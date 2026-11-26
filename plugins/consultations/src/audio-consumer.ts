@@ -116,6 +116,11 @@ export interface AudioJobDeps {
 	 * job diarizes the same audio and labels transcript segments —
 	 * best-effort, failures keep them unspeaker'd. */
 	readonly diarization?: boolean;
+	/** Dedicated diarization backend (P-118): when the host splits ASR
+	 * and diarization across endpoints (e.g. proven Whisper keeps VAD
+	 * segmentation while a newer Speaches serves `/audio/diarization`),
+	 * this runner takes the diarize call. Absent = `ai`. */
+	readonly diarizationAi?: AudioTranscriber;
 	/**
 	 * LLM cleanup pass (P-017). Receives the transcript text plus the
 	 * provider's timed segments when available — the
@@ -473,9 +478,10 @@ export async function processAudioJob(job: AudioJobMessage, deps: AudioJobDeps):
 	}
 	// Speaker diarization (P-118): same audio, best-effort — nulls and
 	// failures keep the segments unspeaker'd rather than failing.
+	const diarizer = deps.diarizationAi ?? deps.ai;
 	const labeledSegments =
-		deps.diarization === true && deps.ai !== undefined
-			? assignSpeakers(segments ?? null, await diarizeAudio(deps.ai, bytes))
+		deps.diarization === true && diarizer !== undefined
+			? assignSpeakers(segments ?? null, await diarizeAudio(diarizer, bytes))
 			: segments;
 	// PL-023: persist the timed segments (with avgLogprob) alongside the
 	// raw transcript — review-mode karaoke sync and uncertainty markers
@@ -682,6 +688,7 @@ export const defaultAudioJobDeps = async (
 		ai: runtime.ai as AudioTranscriber | undefined,
 		model: runtime.audioTranscribeModel,
 		diarization: runtime.audioDiarization === true,
+		diarizationAi: runtime.audioDiarizationAi as AudioTranscriber | undefined,
 		correctTranscript,
 	};
 };
