@@ -11,11 +11,11 @@ repo-root `cuora.toml` are the canonical names.
 
 ## What the worker does
 
-| Route | Purpose |
-| --- | --- |
-| `POST /` | Org webhook endpoint — verifies `X-Hub-Signature-256`, then: `workflow_run` failures → ntfy alert; `repository` created/publicized/renamed → `repo-policy` dispatch to `ktbhealth/workspace`; everything else acked |
-| `POST /token` | Mints ~1h GitHub App (lasius-bot) installation tokens so CI never stores long-lived credentials |
-| `GET /health` | Liveness probe — `{ok, service}` |
+| Route         | Purpose                                                                                                                                                                                                             |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /`      | Org webhook endpoint — verifies `X-Hub-Signature-256`, then: `workflow_run` failures → ntfy alert; `repository` created/publicized/renamed → `repo-policy` dispatch to `ktbhealth/workspace`; everything else acked |
+| `POST /token` | Mints ~1h GitHub App (lasius-bot) installation tokens so CI never stores long-lived credentials                                                                                                                     |
+| `GET /health` | Liveness probe — `{ok, service}`                                                                                                                                                                                    |
 
 The org webhook itself is **not** managed here — it is codified in the
 workspace repo's `infra/github` Pulumi stack (`github.OrganizationWebhook`
@@ -27,19 +27,19 @@ must equal `GITHUB_WEBHOOK_SECRET` below **and** the Pulumi config
 
 Required:
 
-| Secret | Source | Purpose |
-| --- | --- | --- |
+| Secret                  | Source                              | Purpose                                                                                                                           |
+| ----------------------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | `GITHUB_WEBHOOK_SECRET` | `cuora://ktb/github-webhook-secret` | HMAC-SHA256 verify of webhook deliveries. Must match the org webhook's configured secret (Pulumi `ktbhealth:githubWebhookSecret`) |
 
 Optional — ntfy failure alerts (`workflow_run` completed with
 failure/cancelled/timed_out):
 
-| Secret | Source | Purpose |
-| --- | --- | --- |
-| `NTFY_URL` | `cuora://ktb/ntfy-url` | ntfy base URL (e.g. `https://ntfy.ktbhealth…` or self-hosted) |
-| `NTFY_TOPIC` | `cuora://ktb/ntfy-topic` | Topic name appended to the URL |
-| `NTFY_AUTH_TOKEN` | `cuora://ktb/ntfy-auth-token` | Sent as `Authorization: Bearer <token>` |
-| `NTFY_AUTH` | — | Escape hatch: full `Authorization` header value; wins over `NTFY_AUTH_TOKEN` when both set |
+| Secret            | Source                        | Purpose                                                                                    |
+| ----------------- | ----------------------------- | ------------------------------------------------------------------------------------------ |
+| `NTFY_URL`        | `cuora://ktb/ntfy-url`        | ntfy base URL (e.g. `https://ntfy.ktbhealth…` or self-hosted)                              |
+| `NTFY_TOPIC`      | `cuora://ktb/ntfy-topic`      | Topic name appended to the URL                                                             |
+| `NTFY_AUTH_TOKEN` | `cuora://ktb/ntfy-auth-token` | Sent as `Authorization: Bearer <token>`                                                    |
+| `NTFY_AUTH`       | —                             | Escape hatch: full `Authorization` header value; wins over `NTFY_AUTH_TOKEN` when both set |
 
 Unset `NTFY_URL`/`NTFY_TOPIC` → alerts silently skipped. The
 `repository`-event dispatch failure path also notifies via ntfy.
@@ -48,13 +48,13 @@ Optional — GitHub App credentials (`POST /token` **and** the
 `repo-policy` dispatch on repo create/publicize/rename; without them
 repo events are logged and acked, `/token` answers 503):
 
-| Secret | Source | Purpose |
-| --- | --- | --- |
-| `GITHUB_APP_ID` | GitHub App settings (lasius-bot) | App id — JWT `iss` claim |
-| `GITHUB_APP_INSTALLATION_ID` | App → Installations | Installation the tokens are minted for |
-| `GITHUB_APP_PRIVATE_KEY` | App → "Generate a private key" | PKCS#8 PEM, pasted verbatim (newlines are fine — the worker strips armor/whitespace) |
-| `TOKEN_MINT_SECRET` | generated (`openssl rand -hex 32`) | Bearer guarding `POST /token` |
-| `TOKEN_ALLOWED_REPOS` | — | Comma-separated `owner/repo` or bare repo allowlist for caller-narrowed mints; empty = installation default |
+| Secret                       | Source                             | Purpose                                                                                                     |
+| ---------------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `GITHUB_APP_ID`              | GitHub App settings (lasius-bot)   | App id — JWT `iss` claim                                                                                    |
+| `GITHUB_APP_INSTALLATION_ID` | App → Installations                | Installation the tokens are minted for                                                                      |
+| `GITHUB_APP_PRIVATE_KEY`     | App → "Generate a private key"     | PKCS#8 PEM, pasted verbatim (newlines are fine — the worker strips armor/whitespace)                        |
+| `TOKEN_MINT_SECRET`          | generated (`openssl rand -hex 32`) | Bearer guarding `POST /token`                                                                               |
+| `TOKEN_ALLOWED_REPOS`        | —                                  | Comma-separated `owner/repo` or bare repo allowlist for caller-narrowed mints; empty = installation default |
 
 ## Setting / rotating secrets
 
