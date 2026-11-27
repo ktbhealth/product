@@ -10,7 +10,6 @@ import {
 	type AudioObjectLister,
 	type AudioStore,
 	type JsonValue,
-	type QueueDepth,
 	type ScheduledJobInfo,
 } from "@ktb/server-fns";
 import type { TenantSelector } from "@ktb/tenant/selector";
@@ -44,6 +43,7 @@ import {
 	listJobRuns,
 } from "@ktb/jobs-port";
 import type { JobRecord, JobStatus } from "@ktb/jobs-port";
+import { DEFAULT_QUEUE } from "@ktb/jobs-transport-redis";
 import { makeCronRegistry, type CronDescriptor, type CronRunOutcome } from "@ktb/cron-port";
 import {
 	deleteScheduledJob,
@@ -57,7 +57,16 @@ import {
 	type ScheduledJobDispatch,
 } from "@ktb/scheduler-port";
 import { notifySchedulerDo, type SchedulerDoNamespace } from "@ktb/scheduler-do";
-import { makeQueueRegistry, type QueueDescriptor } from "@ktb/queues-port";
+import {
+	asQueueTransport,
+	makeQueueRegistry,
+	queueDescriptorFor,
+	type QueueBindingLike,
+	type QueueDescriptor,
+	type QueueTransport,
+	type QueueTransportKind,
+} from "@ktb/queues-port";
+import { AUDIO_QUEUE_NAME, THEME_ASSETS_QUEUE_NAME } from "./queue-names.ts";
 import {
 	makeInProcessPubSub,
 	mergePubSubSources,
@@ -241,15 +250,19 @@ const recordExporters: Record<ExportFormat, RecordExporter> = {
 	openehr: openEhrExporter,
 };
 
-// Ops probes (T-035): the queue depth signal exists only when the bound
-// queue exposes stats — the dev:node SQLite queue does; the workerd
-// Queue binding doesn't (prod queues are managed in the Cloudflare
-// dashboard, so the ops console reports them as externally managed).
-// The storage probe paginates the bucket's list() with a page cap; a
-// missing listing capability or a failed page resolves null → the page
-// shows "unavailable", never a fake zero.
-const queueDepthProbe = (env.AUDIO_QUEUE as { stats?: () => Promise<QueueDepth> } | undefined)
-	?.stats;
+// Queue transports (QueueTransport port, @ktb/queues-port): every bound
+// endpoint adapts structurally — `send` always, `stats` only when the
+// binding carries a probe (T-035 ops probes). The dev:node SQLite
+// stand-ins do; the workerd Queue bindings don't (prod queues are
+// managed in the Cloudflare dashboard, so the ops console reports them
+// as externally managed). The storage probe paginates the bucket's
+// list() with a page cap; a missing listing capability or a failed
+// page resolves null → the page shows "unavailable", never a fake zero.
+const audioQueue =
+	env.AUDIO_QUEUE === undefined
+		? undefined
+		: asQueueTransport(env.AUDIO_QUEUE as QueueBindingLike, { name: AUDIO_QUEUE_NAME });
+const audioQueueStats = audioQueue?.stats;
 const audioBucketLister = env.AUDIO_BUCKET as unknown as AudioObjectLister | undefined;
 
 // PL-007: the generic jobs port rides the same AUDIO_QUEUE transport —
@@ -257,13 +270,7 @@ const audioBucketLister = env.AUDIO_BUCKET as unknown as AudioObjectLister | und
 // kind-dispatched envelope. Undefined when the queue is unbound; the
 // consumer side lives in @ktb/consultations/audio-consumer (kind →
 // handler registry in @ktb/jobs-port, wired by lib/audio-jobs.ts).
-const jobsQueue = env.AUDIO_QUEUE as unknown as
-	| { send(body: unknown): Promise<unknown> }
-	| undefined;
-const jobs =
-	jobsQueue === undefined
-		? undefined
-		: makeJobs({ send: (envelope) => jobsQueue.send(envelope), db });
+const jobs = audioQueue === undefined ? undefined : makeJobs({ send: audioQueue.send, db });
 
 // The /platform/queue console's smoke kind: jobs-worker registers
 // jobs.ping for the Redis transport; the web consumer needs its own
@@ -285,61 +292,59 @@ const orchestration = jobs === undefined ? undefined : makeOrchestrationHost({ r
 orchestration?.registerStepHandler();
 
 // PL-006 phase 4: theme asset uploads ride a DEDICATED queue
-// (ktb-theme-assets) — image derivatives and font downloads never
-// contend with transcription. Same jobs-port shape: job_runs projection
-// + kind-dispatched envelope; the consumer lives in @ktb/theme/jobs.
-const themeJobsQueue = env.THEME_ASSETS_QUEUE as unknown as
-	| { send(body: unknown): Promise<unknown> }
-	| undefined;
-const themeJobs =
-	themeJobsQueue === undefined
-		? undefined
-		: makeJobs({ send: (envelope) => themeJobsQueue.send(envelope), db });
-
-// Queue registry for /platform/queue (PL-007 follow-up): every queue
-// transport this deployment binds. A stats() probe marks the dev:node
-// SQLite stand-in ("sqlite"); the workerd Queue binding has none ->
-// "cloudflare-queue" with null depth (managed in the Cloudflare
-// dashboard). dev:node additionally publishes REDIS_JOBS_QUEUE — the
-// ktb:jobs list apps/jobs-worker drains — as a "redis"/"jobs-worker"
-// entry. Unbound queues are omitted rather than listed as fake rows.
-const envRecord = env as unknown as Record<string, unknown>;
-const boundQueueTransport = (binding: unknown): "cloudflare-queue" | "sqlite" =>
-	(binding as { stats?: unknown } | undefined)?.stats === undefined ? "cloudflare-queue" : "sqlite";
-const themeQueueStats = (
-	env.THEME_ASSETS_QUEUE as { stats?: () => Promise<QueueDepth> } | undefined
-)?.stats;
-const redisJobsQueue = envRecord.REDIS_JOBS_QUEUE as
-	| { stats?: () => Promise<QueueDepth | null> }
-	| undefined;
-const queueDescriptors: (QueueDescriptor | undefined)[] = [
-	env.AUDIO_QUEUE === undefined
-		? undefined
-		: {
-				id: "audio",
-				name: "ktb-transcription",
-				transport: boundQueueTransport(env.AUDIO_QUEUE),
-				consumer: "in-app" as const,
-				stats: queueDepthProbe,
-			},
+// (THEME_ASSETS_QUEUE_NAME) — image derivatives and font downloads
+// never contend with transcription. Same jobs-port shape: job_runs
+// projection + kind-dispatched envelope; the consumer lives in
+// @ktb/theme/jobs.
+const themeQueue =
 	env.THEME_ASSETS_QUEUE === undefined
 		? undefined
-		: {
-				id: "theme-assets",
-				name: "ktb-theme-assets",
-				transport: boundQueueTransport(env.THEME_ASSETS_QUEUE),
-				consumer: "in-app" as const,
-				stats: themeQueueStats,
-			},
-	redisJobsQueue?.stats === undefined
+		: asQueueTransport(env.THEME_ASSETS_QUEUE as QueueBindingLike, {
+				name: THEME_ASSETS_QUEUE_NAME,
+			});
+const themeJobs = themeQueue === undefined ? undefined : makeJobs({ send: themeQueue.send, db });
+
+// Queue registry for /platform/queue (PL-007 follow-up): every queue
+// transport this deployment binds, described FROM the bound transports
+// themselves — names and depth probes come off the QueueTransport
+// instances, never hardcoded probe tables. A stats-bearing binding is
+// the dev:node SQLite stand-in ("sqlite"); the bare workerd Queue
+// binding has none -> "cloudflare-queue" with null depth. dev:node
+// additionally publishes REDIS_JOBS_QUEUE — the full lazy Redis
+// transport apps/jobs-worker drains — as a "redis"/"jobs-worker"
+// entry (a stats-only probe still satisfies the descriptor; nothing
+// enqueues onto it from the web app). Unbound queues are omitted
+// rather than listed as fake rows.
+const envRecord = env as unknown as Record<string, unknown>;
+const queueKind = (queue: QueueTransport): QueueTransportKind =>
+	queue.stats === undefined ? "cloudflare-queue" : "sqlite";
+const redisJobsQueue = envRecord.REDIS_JOBS_QUEUE as QueueTransport | undefined;
+const queueDescriptors: (QueueDescriptor | undefined)[] = [
+	audioQueue === undefined
 		? undefined
-		: {
+		: queueDescriptorFor(audioQueue, {
+				id: "audio",
+				kind: queueKind(audioQueue),
+				consumer: "in-app",
+			}),
+	themeQueue === undefined
+		? undefined
+		: queueDescriptorFor(themeQueue, {
+				id: "theme-assets",
+				kind: queueKind(themeQueue),
+				consumer: "in-app",
+			}),
+	redisJobsQueue === undefined
+		? undefined
+		: queueDescriptorFor(redisJobsQueue, {
 				id: "jobs",
-				name: envRecord.JOBS_QUEUE?.toString() ?? "ktb:jobs",
-				transport: "redis" as const,
-				consumer: "jobs-worker" as const,
-				stats: redisJobsQueue.stats,
-			},
+				kind: "redis",
+				consumer: "jobs-worker",
+				// Display-name fallback for stats-only probes; the real
+				// transport carries its own `name` (JOBS_QUEUE or the
+				// adapter default).
+				name: envRecord.JOBS_QUEUE?.toString() ?? DEFAULT_QUEUE,
+			}),
 ];
 const queueRegistry = makeQueueRegistry(queueDescriptors.filter((d) => d !== undefined));
 
@@ -666,7 +671,7 @@ setServerRuntime({
 	themeJobs,
 	jobs,
 	audioQueueDepth:
-		typeof queueDepthProbe === "function" ? () => queueDepthProbe().catch(() => null) : undefined,
+		audioQueueStats === undefined ? undefined : () => audioQueueStats().catch(() => null),
 	audioStorageStats:
 		audioBucketLister === undefined ? undefined : () => audioStorageStats(audioBucketLister),
 	queues: () => queueRegistry.list(),

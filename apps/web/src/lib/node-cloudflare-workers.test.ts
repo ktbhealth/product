@@ -288,6 +288,7 @@ describe("node-cloudflare-workers env", () => {
 		process.env.JOBS_QUEUE = "ktb:test-jobs";
 		let captured: { url?: string; queue?: string } | undefined;
 		vi.doMock("@ktb/jobs-transport-redis", () => ({
+			DEFAULT_QUEUE: "ktb:jobs",
 			createRedisJobsTransport: async (opts: { url?: string; queue?: string }) => {
 				captured = opts;
 				return { stats: async () => ({ pending: 1 }) };
@@ -306,6 +307,7 @@ describe("node-cloudflare-workers env", () => {
 		delete process.env.JOBS_QUEUE;
 		let captured: { url?: string; queue?: string } | undefined;
 		vi.doMock("@ktb/jobs-transport-redis", () => ({
+			DEFAULT_QUEUE: "ktb:jobs",
 			createRedisJobsTransport: async (opts: { url?: string; queue?: string }) => {
 				captured = opts;
 				return { stats: async () => null };
