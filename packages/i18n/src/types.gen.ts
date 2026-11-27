@@ -11,11 +11,9 @@ export type I18nKey =
 	| "agenda.actions.noShow"
 	| "agenda.actions.start"
 	| "agenda.actions.started"
-	| "agenda.detailsTitle"
 	| "agenda.durationMin"
 	| "agenda.empty"
 	| "agenda.form.cancel"
-	| "agenda.form.conflict"
 	| "agenda.form.date"
 	| "agenda.form.durationMin"
 	| "agenda.form.note"
@@ -24,12 +22,8 @@ export type I18nKey =
 	| "agenda.form.required"
 	| "agenda.form.save"
 	| "agenda.form.time"
-	| "agenda.moreCount"
 	| "agenda.newAppointment"
-	| "agenda.newAt"
-	| "agenda.nextMonth"
 	| "agenda.nextWeek"
-	| "agenda.previousMonth"
 	| "agenda.previousWeek"
 	| "agenda.sidebarLabel"
 	| "agenda.startingSoon"
@@ -40,9 +34,6 @@ export type I18nKey =
 	| "agenda.status.scheduled"
 	| "agenda.title"
 	| "agenda.today"
-	| "agenda.views.list"
-	| "agenda.views.month"
-	| "agenda.views.week"
 	| "agenda.zk.lockedName"
 	| "app.capture_desc"
 	| "app.capture_error_no_audio"
@@ -539,6 +530,7 @@ export type I18nKey =
 	| "consultations.detail.approveAnamnesis"
 	| "consultations.detail.approveAndNext"
 	| "consultations.detail.approvedToast"
+	| "consultations.detail.audioFailed"
 	| "consultations.detail.back"
 	| "consultations.detail.complaint"
 	| "consultations.detail.confirmTranscript"
@@ -618,27 +610,21 @@ export type I18nKey =
 	| "consultations.list.title"
 	| "consultations.list.transcriptReviewedBadge"
 	| "consultations.list.unlinkedPatient"
-	| "consultations.newConsultation.accessCardHasAccess"
-	| "consultations.newConsultation.accessCardNone"
-	| "consultations.newConsultation.accessCardTitle"
-	| "consultations.newConsultation.accessEmailLabel"
 	| "consultations.newConsultation.accessEmailPlaceholder"
 	| "consultations.newConsultation.accessFailed"
 	| "consultations.newConsultation.accessHint"
 	| "consultations.newConsultation.accessInvalidEmail"
-	| "consultations.newConsultation.accessNo"
 	| "consultations.newConsultation.accessNotNow"
 	| "consultations.newConsultation.accessQuestion"
 	| "consultations.newConsultation.accessSend"
-	| "consultations.newConsultation.accessSendOnSave"
 	| "consultations.newConsultation.accessSent"
-	| "consultations.newConsultation.accessSkip"
 	| "consultations.newConsultation.accessUnsent"
-	| "consultations.newConsultation.accessYes"
 	| "consultations.newConsultation.addPatient"
 	| "consultations.newConsultation.agePlaceholder"
 	| "consultations.newConsultation.ageRequired"
 	| "consultations.newConsultation.anamnesisCopied"
+	| "consultations.newConsultation.anamnesisDrawer"
+	| "consultations.newConsultation.anamnesisDrawerDescription"
 	| "consultations.newConsultation.audioUploadFailed"
 	| "consultations.newConsultation.botDescription"
 	| "consultations.newConsultation.botFailed"
@@ -655,23 +641,28 @@ export type I18nKey =
 	| "consultations.newConsultation.consultationLive"
 	| "consultations.newConsultation.consultationText"
 	| "consultations.newConsultation.copyFailed"
+	| "consultations.newConsultation.copyTranscript"
 	| "consultations.newConsultation.dialogErrorTitle"
 	| "consultations.newConsultation.dialogSavedTitle"
 	| "consultations.newConsultation.dialogUpdatedTitle"
 	| "consultations.newConsultation.dictatingHint"
 	| "consultations.newConsultation.dictationDescription"
+	| "consultations.newConsultation.discardDraft"
+	| "consultations.newConsultation.draftAudio"
+	| "consultations.newConsultation.draftRecovered"
 	| "consultations.newConsultation.engineLabel"
+	| "consultations.newConsultation.exportTranscript"
 	| "consultations.newConsultation.generate"
 	| "consultations.newConsultation.generatedFrom"
 	| "consultations.newConsultation.generating"
 	| "consultations.newConsultation.gotIt"
+	| "consultations.newConsultation.listening"
 	| "consultations.newConsultation.lowConfidenceReprocessing"
 	| "consultations.newConsultation.micHint"
 	| "consultations.newConsultation.modeDictation"
 	| "consultations.newConsultation.modeLabel"
 	| "consultations.newConsultation.modeLive"
 	| "consultations.newConsultation.modelUnavailable"
-	| "consultations.newConsultation.newPatientAccessQuestion"
 	| "consultations.newConsultation.newPatientAgeLabel"
 	| "consultations.newConsultation.newPatientNameLabel"
 	| "consultations.newConsultation.newPatientPlaceholder"
@@ -681,6 +672,7 @@ export type I18nKey =
 	| "consultations.newConsultation.recordingSpeak"
 	| "consultations.newConsultation.recordingTip"
 	| "consultations.newConsultation.recordMic"
+	| "consultations.newConsultation.restoreDraft"
 	| "consultations.newConsultation.saveConsultation"
 	| "consultations.newConsultation.saveFailed"
 	| "consultations.newConsultation.saveSessionExpired"
@@ -691,6 +683,7 @@ export type I18nKey =
 	| "consultations.newConsultation.steps.prepare"
 	| "consultations.newConsultation.steps.review"
 	| "consultations.newConsultation.steps.transcribe"
+	| "consultations.newConsultation.stopCapture"
 	| "consultations.newConsultation.stopDictation"
 	| "consultations.newConsultation.stopMic"
 	| "consultations.newConsultation.stopTab"
@@ -702,6 +695,7 @@ export type I18nKey =
 	| "consultations.newConsultation.teleconsultLinkLabel"
 	| "consultations.newConsultation.title"
 	| "consultations.newConsultation.transcribingLive"
+	| "consultations.newConsultation.transcriptCopied"
 	| "consultations.newConsultation.transcriptionFailed"
 	| "consultations.newConsultation.transcriptionFailedStatus"
 	| "consultations.newConsultation.transcriptionRedone"
@@ -716,18 +710,25 @@ export type I18nKey =
 	| "consultations.newConsultation.viewConsultation"
 	| "consultations.newConsultation.waitingDescription"
 	| "consultations.newConsultation.waitingTitle"
+	| "consultations.newConsultation.yearsOld"
+	| "consultations.review.audioProcessingTag"
 	| "consultations.review.backToConsultations"
 	| "consultations.review.cancelEdit"
+	| "consultations.review.chapters"
 	| "consultations.review.confirmAndContinue"
 	| "consultations.review.deferredTag"
 	| "consultations.review.editedTag"
 	| "consultations.review.editFullText"
+	| "consultations.review.editSection"
 	| "consultations.review.editSegment"
+	| "consultations.review.highConfHint"
+	| "consultations.review.highConfTitle"
 	| "consultations.review.legacyAudioBadge"
 	| "consultations.review.missingDescription"
 	| "consultations.review.missingTitle"
 	| "consultations.review.nextUncertain"
 	| "consultations.review.noAudioBadge"
+	| "consultations.review.noAudioTag"
 	| "consultations.review.notFound"
 	| "consultations.review.pendingCount"
 	| "consultations.review.pendingEdits"
@@ -737,10 +738,18 @@ export type I18nKey =
 	| "consultations.review.regenerateAnamnesis"
 	| "consultations.review.saveEdit"
 	| "consultations.review.sessionDone"
+	| "consultations.review.shortcutConfirm"
+	| "consultations.review.shortcutKeySpace"
+	| "consultations.review.shortcutPlayPause"
+	| "consultations.review.shortcutSeekBack"
+	| "consultations.review.shortcutsTitle"
 	| "consultations.review.staleAnamnesis"
 	| "consultations.review.stepAnamnesis"
 	| "consultations.review.stepTranscript"
 	| "consultations.review.title"
+	| "consultations.review.uncertainProgress"
+	| "consultations.review.uncertainQueue"
+	| "consultations.review.unverifySegment"
 	| "consultations.sections.alergias"
 	| "consultations.sections.antecedentes"
 	| "consultations.sections.conduta"
@@ -758,20 +767,22 @@ export type I18nKey =
 	| "consultations.speakers.patient"
 	| "consultations.transcriptPanel.audioLabel"
 	| "consultations.transcriptPanel.audioStored"
+	| "consultations.transcriptPanel.encryptionNote"
 	| "consultations.transcriptPanel.enhanced"
 	| "consultations.transcriptPanel.enhancementFailed"
 	| "consultations.transcriptPanel.enhancing"
+	| "consultations.transcriptPanel.noChanges"
+	| "consultations.transcriptPanel.playbackRate"
+	| "consultations.transcriptPanel.skipSilence"
 	| "consultations.transcriptPanel.sourceBrowser"
 	| "consultations.transcriptPanel.sourceCorrected"
 	| "consultations.transcriptPanel.sourceServer"
+	| "consultations.transcriptPanel.speakerN"
+	| "consultations.transcriptPanel.speakerUnknown"
+	| "consultations.transcriptPanel.tabChanges"
 	| "consultations.transcriptPanel.tabCorrected"
 	| "consultations.transcriptPanel.tabOriginal"
-	| "consultations.warmup.description"
-	| "consultations.warmup.dismiss"
-	| "consultations.warmup.failed"
-	| "consultations.warmup.preparing"
-	| "consultations.warmup.retry"
-	| "consultations.warmup.title"
+	| "consultations.transcriptPanel.tabTranscript"
 	| "consultations.zk.decryptFailed"
 	| "consultations.zk.exportLocked"
 	| "consultations.zk.lockedHint"
@@ -1845,55 +1856,6 @@ export type I18nKey =
 	| "patients.zk.decryptFailed"
 	| "patients.zk.lockedHint"
 	| "patients.zk.lockedRecord"
-	| "pipeline.applyParams"
-	| "pipeline.backToList"
-	| "pipeline.cancel"
-	| "pipeline.colDescription"
-	| "pipeline.colId"
-	| "pipeline.colNodes"
-	| "pipeline.colUpdated"
-	| "pipeline.colVersion"
-	| "pipeline.connectConfirm"
-	| "pipeline.connectEventType"
-	| "pipeline.connectTitle"
-	| "pipeline.defDescription"
-	| "pipeline.defId"
-	| "pipeline.defSection"
-	| "pipeline.defVersion"
-	| "pipeline.deleteNode"
-	| "pipeline.description"
-	| "pipeline.editorEditTitle"
-	| "pipeline.editorMissing"
-	| "pipeline.editorNewTitle"
-	| "pipeline.empty"
-	| "pipeline.kindAiEcho"
-	| "pipeline.kindAiModel"
-	| "pipeline.kindAiTemplate"
-	| "pipeline.kindEmitEvents"
-	| "pipeline.kindGateEquals"
-	| "pipeline.kindGateFailEvent"
-	| "pipeline.kindGatePassEvent"
-	| "pipeline.kindGatePath"
-	| "pipeline.kindsLoading"
-	| "pipeline.newPipeline"
-	| "pipeline.nodeEmits"
-	| "pipeline.nodeId"
-	| "pipeline.nodeKind"
-	| "pipeline.nodeOn"
-	| "pipeline.nodeParams"
-	| "pipeline.nodeParamsInvalid"
-	| "pipeline.nodeParamsJson"
-	| "pipeline.nodeSection"
-	| "pipeline.onNodeError"
-	| "pipeline.onNodeErrorContinue"
-	| "pipeline.onNodeErrorHalt"
-	| "pipeline.paletteHint"
-	| "pipeline.paletteTitle"
-	| "pipeline.save"
-	| "pipeline.saved"
-	| "pipeline.saveFailed"
-	| "pipeline.selectNodeHint"
-	| "pipeline.title"
 	| "portal.backToApp"
 	| "portal.overview"
 	| "portal.signOut"
@@ -2544,7 +2506,6 @@ export interface I18nTypedT {
 	(key: "agenda.actions.noShow"): Effect.Effect<string>;
 	(key: "agenda.actions.start"): Effect.Effect<string>;
 	(key: "agenda.actions.started"): Effect.Effect<string>;
-	(key: "agenda.detailsTitle"): Effect.Effect<string>;
 	(
 		key: "agenda.durationMin",
 		params: {
@@ -2553,7 +2514,6 @@ export interface I18nTypedT {
 	): Effect.Effect<string>;
 	(key: "agenda.empty"): Effect.Effect<string>;
 	(key: "agenda.form.cancel"): Effect.Effect<string>;
-	(key: "agenda.form.conflict"): Effect.Effect<string>;
 	(key: "agenda.form.date"): Effect.Effect<string>;
 	(key: "agenda.form.durationMin"): Effect.Effect<string>;
 	(key: "agenda.form.note"): Effect.Effect<string>;
@@ -2562,22 +2522,8 @@ export interface I18nTypedT {
 	(key: "agenda.form.required"): Effect.Effect<string>;
 	(key: "agenda.form.save"): Effect.Effect<string>;
 	(key: "agenda.form.time"): Effect.Effect<string>;
-	(
-		key: "agenda.moreCount",
-		params: {
-			count: unknown;
-		},
-	): Effect.Effect<string>;
 	(key: "agenda.newAppointment"): Effect.Effect<string>;
-	(
-		key: "agenda.newAt",
-		params: {
-			time: unknown;
-		},
-	): Effect.Effect<string>;
-	(key: "agenda.nextMonth"): Effect.Effect<string>;
 	(key: "agenda.nextWeek"): Effect.Effect<string>;
-	(key: "agenda.previousMonth"): Effect.Effect<string>;
 	(key: "agenda.previousWeek"): Effect.Effect<string>;
 	(key: "agenda.sidebarLabel"): Effect.Effect<string>;
 	(
@@ -2593,9 +2539,6 @@ export interface I18nTypedT {
 	(key: "agenda.status.scheduled"): Effect.Effect<string>;
 	(key: "agenda.title"): Effect.Effect<string>;
 	(key: "agenda.today"): Effect.Effect<string>;
-	(key: "agenda.views.list"): Effect.Effect<string>;
-	(key: "agenda.views.month"): Effect.Effect<string>;
-	(key: "agenda.views.week"): Effect.Effect<string>;
 	(key: "agenda.zk.lockedName"): Effect.Effect<string>;
 	(key: "app.capture_desc"): Effect.Effect<string>;
 	(key: "app.capture_error_no_audio"): Effect.Effect<string>;
@@ -3181,6 +3124,7 @@ export interface I18nTypedT {
 	(key: "consultations.detail.approveAnamnesis"): Effect.Effect<string>;
 	(key: "consultations.detail.approveAndNext"): Effect.Effect<string>;
 	(key: "consultations.detail.approvedToast"): Effect.Effect<string>;
+	(key: "consultations.detail.audioFailed"): Effect.Effect<string>;
 	(key: "consultations.detail.back"): Effect.Effect<string>;
 	(
 		key: "consultations.detail.complaint",
@@ -3320,25 +3264,10 @@ export interface I18nTypedT {
 	(key: "consultations.list.title"): Effect.Effect<string>;
 	(key: "consultations.list.transcriptReviewedBadge"): Effect.Effect<string>;
 	(key: "consultations.list.unlinkedPatient"): Effect.Effect<string>;
-	(
-		key: "consultations.newConsultation.accessCardHasAccess",
-		params: {
-			patient: unknown;
-		},
-	): Effect.Effect<string>;
-	(
-		key: "consultations.newConsultation.accessCardNone",
-		params: {
-			patient: unknown;
-		},
-	): Effect.Effect<string>;
-	(key: "consultations.newConsultation.accessCardTitle"): Effect.Effect<string>;
-	(key: "consultations.newConsultation.accessEmailLabel"): Effect.Effect<string>;
 	(key: "consultations.newConsultation.accessEmailPlaceholder"): Effect.Effect<string>;
 	(key: "consultations.newConsultation.accessFailed"): Effect.Effect<string>;
 	(key: "consultations.newConsultation.accessHint"): Effect.Effect<string>;
 	(key: "consultations.newConsultation.accessInvalidEmail"): Effect.Effect<string>;
-	(key: "consultations.newConsultation.accessNo"): Effect.Effect<string>;
 	(key: "consultations.newConsultation.accessNotNow"): Effect.Effect<string>;
 	(
 		key: "consultations.newConsultation.accessQuestion",
@@ -3347,25 +3276,24 @@ export interface I18nTypedT {
 		},
 	): Effect.Effect<string>;
 	(key: "consultations.newConsultation.accessSend"): Effect.Effect<string>;
-	(key: "consultations.newConsultation.accessSendOnSave"): Effect.Effect<string>;
 	(
 		key: "consultations.newConsultation.accessSent",
 		params: {
 			email: unknown;
 		},
 	): Effect.Effect<string>;
-	(key: "consultations.newConsultation.accessSkip"): Effect.Effect<string>;
 	(
 		key: "consultations.newConsultation.accessUnsent",
 		params: {
 			email: unknown;
 		},
 	): Effect.Effect<string>;
-	(key: "consultations.newConsultation.accessYes"): Effect.Effect<string>;
 	(key: "consultations.newConsultation.addPatient"): Effect.Effect<string>;
 	(key: "consultations.newConsultation.agePlaceholder"): Effect.Effect<string>;
 	(key: "consultations.newConsultation.ageRequired"): Effect.Effect<string>;
 	(key: "consultations.newConsultation.anamnesisCopied"): Effect.Effect<string>;
+	(key: "consultations.newConsultation.anamnesisDrawer"): Effect.Effect<string>;
+	(key: "consultations.newConsultation.anamnesisDrawerDescription"): Effect.Effect<string>;
 	(
 		key: "consultations.newConsultation.audioUploadFailed",
 		params: {
@@ -3398,6 +3326,7 @@ export interface I18nTypedT {
 	): Effect.Effect<string>;
 	(key: "consultations.newConsultation.consultationText"): Effect.Effect<string>;
 	(key: "consultations.newConsultation.copyFailed"): Effect.Effect<string>;
+	(key: "consultations.newConsultation.copyTranscript"): Effect.Effect<string>;
 	(key: "consultations.newConsultation.dialogErrorTitle"): Effect.Effect<string>;
 	(key: "consultations.newConsultation.dialogSavedTitle"): Effect.Effect<string>;
 	(key: "consultations.newConsultation.dialogUpdatedTitle"): Effect.Effect<string>;
@@ -3408,12 +3337,21 @@ export interface I18nTypedT {
 		},
 	): Effect.Effect<string>;
 	(key: "consultations.newConsultation.dictationDescription"): Effect.Effect<string>;
+	(key: "consultations.newConsultation.discardDraft"): Effect.Effect<string>;
+	(key: "consultations.newConsultation.draftAudio"): Effect.Effect<string>;
+	(
+		key: "consultations.newConsultation.draftRecovered",
+		params: {
+			time: unknown;
+		},
+	): Effect.Effect<string>;
 	(
 		key: "consultations.newConsultation.engineLabel",
 		params: {
 			engine: unknown;
 		},
 	): Effect.Effect<string>;
+	(key: "consultations.newConsultation.exportTranscript"): Effect.Effect<string>;
 	(key: "consultations.newConsultation.generate"): Effect.Effect<string>;
 	(
 		key: "consultations.newConsultation.generatedFrom",
@@ -3423,6 +3361,7 @@ export interface I18nTypedT {
 	): Effect.Effect<string>;
 	(key: "consultations.newConsultation.generating"): Effect.Effect<string>;
 	(key: "consultations.newConsultation.gotIt"): Effect.Effect<string>;
+	(key: "consultations.newConsultation.listening"): Effect.Effect<string>;
 	(key: "consultations.newConsultation.lowConfidenceReprocessing"): Effect.Effect<string>;
 	(
 		key: "consultations.newConsultation.micHint",
@@ -3439,7 +3378,6 @@ export interface I18nTypedT {
 			message: unknown;
 		},
 	): Effect.Effect<string>;
-	(key: "consultations.newConsultation.newPatientAccessQuestion"): Effect.Effect<string>;
 	(key: "consultations.newConsultation.newPatientAgeLabel"): Effect.Effect<string>;
 	(key: "consultations.newConsultation.newPatientNameLabel"): Effect.Effect<string>;
 	(key: "consultations.newConsultation.newPatientPlaceholder"): Effect.Effect<string>;
@@ -3449,6 +3387,7 @@ export interface I18nTypedT {
 	(key: "consultations.newConsultation.recordingSpeak"): Effect.Effect<string>;
 	(key: "consultations.newConsultation.recordingTip"): Effect.Effect<string>;
 	(key: "consultations.newConsultation.recordMic"): Effect.Effect<string>;
+	(key: "consultations.newConsultation.restoreDraft"): Effect.Effect<string>;
 	(key: "consultations.newConsultation.saveConsultation"): Effect.Effect<string>;
 	(key: "consultations.newConsultation.saveFailed"): Effect.Effect<string>;
 	(key: "consultations.newConsultation.saveSessionExpired"): Effect.Effect<string>;
@@ -3459,6 +3398,7 @@ export interface I18nTypedT {
 	(key: "consultations.newConsultation.steps.prepare"): Effect.Effect<string>;
 	(key: "consultations.newConsultation.steps.review"): Effect.Effect<string>;
 	(key: "consultations.newConsultation.steps.transcribe"): Effect.Effect<string>;
+	(key: "consultations.newConsultation.stopCapture"): Effect.Effect<string>;
 	(
 		key: "consultations.newConsultation.stopDictation",
 		params: {
@@ -3480,6 +3420,7 @@ export interface I18nTypedT {
 	(key: "consultations.newConsultation.teleconsultLinkLabel"): Effect.Effect<string>;
 	(key: "consultations.newConsultation.title"): Effect.Effect<string>;
 	(key: "consultations.newConsultation.transcribingLive"): Effect.Effect<string>;
+	(key: "consultations.newConsultation.transcriptCopied"): Effect.Effect<string>;
 	(key: "consultations.newConsultation.transcriptionFailed"): Effect.Effect<string>;
 	(
 		key: "consultations.newConsultation.transcriptionFailedStatus",
@@ -3499,18 +3440,30 @@ export interface I18nTypedT {
 	(key: "consultations.newConsultation.viewConsultation"): Effect.Effect<string>;
 	(key: "consultations.newConsultation.waitingDescription"): Effect.Effect<string>;
 	(key: "consultations.newConsultation.waitingTitle"): Effect.Effect<string>;
+	(
+		key: "consultations.newConsultation.yearsOld",
+		params: {
+			age: unknown;
+		},
+	): Effect.Effect<string>;
+	(key: "consultations.review.audioProcessingTag"): Effect.Effect<string>;
 	(key: "consultations.review.backToConsultations"): Effect.Effect<string>;
 	(key: "consultations.review.cancelEdit"): Effect.Effect<string>;
+	(key: "consultations.review.chapters"): Effect.Effect<string>;
 	(key: "consultations.review.confirmAndContinue"): Effect.Effect<string>;
 	(key: "consultations.review.deferredTag"): Effect.Effect<string>;
 	(key: "consultations.review.editedTag"): Effect.Effect<string>;
 	(key: "consultations.review.editFullText"): Effect.Effect<string>;
+	(key: "consultations.review.editSection"): Effect.Effect<string>;
 	(key: "consultations.review.editSegment"): Effect.Effect<string>;
+	(key: "consultations.review.highConfHint"): Effect.Effect<string>;
+	(key: "consultations.review.highConfTitle"): Effect.Effect<string>;
 	(key: "consultations.review.legacyAudioBadge"): Effect.Effect<string>;
 	(key: "consultations.review.missingDescription"): Effect.Effect<string>;
 	(key: "consultations.review.missingTitle"): Effect.Effect<string>;
 	(key: "consultations.review.nextUncertain"): Effect.Effect<string>;
 	(key: "consultations.review.noAudioBadge"): Effect.Effect<string>;
+	(key: "consultations.review.noAudioTag"): Effect.Effect<string>;
 	(key: "consultations.review.notFound"): Effect.Effect<string>;
 	(
 		key: "consultations.review.pendingCount",
@@ -3535,10 +3488,24 @@ export interface I18nTypedT {
 			n: unknown;
 		},
 	): Effect.Effect<string>;
+	(key: "consultations.review.shortcutConfirm"): Effect.Effect<string>;
+	(key: "consultations.review.shortcutKeySpace"): Effect.Effect<string>;
+	(key: "consultations.review.shortcutPlayPause"): Effect.Effect<string>;
+	(key: "consultations.review.shortcutSeekBack"): Effect.Effect<string>;
+	(key: "consultations.review.shortcutsTitle"): Effect.Effect<string>;
 	(key: "consultations.review.staleAnamnesis"): Effect.Effect<string>;
 	(key: "consultations.review.stepAnamnesis"): Effect.Effect<string>;
 	(key: "consultations.review.stepTranscript"): Effect.Effect<string>;
 	(key: "consultations.review.title"): Effect.Effect<string>;
+	(
+		key: "consultations.review.uncertainProgress",
+		params: {
+			done: unknown;
+			total: unknown;
+		},
+	): Effect.Effect<string>;
+	(key: "consultations.review.uncertainQueue"): Effect.Effect<string>;
+	(key: "consultations.review.unverifySegment"): Effect.Effect<string>;
 	(key: "consultations.sections.alergias"): Effect.Effect<string>;
 	(key: "consultations.sections.antecedentes"): Effect.Effect<string>;
 	(key: "consultations.sections.conduta"): Effect.Effect<string>;
@@ -3556,25 +3523,27 @@ export interface I18nTypedT {
 	(key: "consultations.speakers.patient"): Effect.Effect<string>;
 	(key: "consultations.transcriptPanel.audioLabel"): Effect.Effect<string>;
 	(key: "consultations.transcriptPanel.audioStored"): Effect.Effect<string>;
+	(key: "consultations.transcriptPanel.encryptionNote"): Effect.Effect<string>;
 	(key: "consultations.transcriptPanel.enhanced"): Effect.Effect<string>;
 	(key: "consultations.transcriptPanel.enhancementFailed"): Effect.Effect<string>;
 	(key: "consultations.transcriptPanel.enhancing"): Effect.Effect<string>;
+	(key: "consultations.transcriptPanel.noChanges"): Effect.Effect<string>;
+	(key: "consultations.transcriptPanel.playbackRate"): Effect.Effect<string>;
+	(key: "consultations.transcriptPanel.skipSilence"): Effect.Effect<string>;
 	(key: "consultations.transcriptPanel.sourceBrowser"): Effect.Effect<string>;
 	(key: "consultations.transcriptPanel.sourceCorrected"): Effect.Effect<string>;
 	(key: "consultations.transcriptPanel.sourceServer"): Effect.Effect<string>;
-	(key: "consultations.transcriptPanel.tabCorrected"): Effect.Effect<string>;
-	(key: "consultations.transcriptPanel.tabOriginal"): Effect.Effect<string>;
-	(key: "consultations.warmup.description"): Effect.Effect<string>;
-	(key: "consultations.warmup.dismiss"): Effect.Effect<string>;
 	(
-		key: "consultations.warmup.failed",
+		key: "consultations.transcriptPanel.speakerN",
 		params: {
-			message: unknown;
+			n: unknown;
 		},
 	): Effect.Effect<string>;
-	(key: "consultations.warmup.preparing"): Effect.Effect<string>;
-	(key: "consultations.warmup.retry"): Effect.Effect<string>;
-	(key: "consultations.warmup.title"): Effect.Effect<string>;
+	(key: "consultations.transcriptPanel.speakerUnknown"): Effect.Effect<string>;
+	(key: "consultations.transcriptPanel.tabChanges"): Effect.Effect<string>;
+	(key: "consultations.transcriptPanel.tabCorrected"): Effect.Effect<string>;
+	(key: "consultations.transcriptPanel.tabOriginal"): Effect.Effect<string>;
+	(key: "consultations.transcriptPanel.tabTranscript"): Effect.Effect<string>;
 	(key: "consultations.zk.decryptFailed"): Effect.Effect<string>;
 	(key: "consultations.zk.exportLocked"): Effect.Effect<string>;
 	(key: "consultations.zk.lockedHint"): Effect.Effect<string>;
@@ -5058,60 +5027,6 @@ export interface I18nTypedT {
 	(key: "patients.zk.decryptFailed"): Effect.Effect<string>;
 	(key: "patients.zk.lockedHint"): Effect.Effect<string>;
 	(key: "patients.zk.lockedRecord"): Effect.Effect<string>;
-	(key: "pipeline.applyParams"): Effect.Effect<string>;
-	(key: "pipeline.backToList"): Effect.Effect<string>;
-	(key: "pipeline.cancel"): Effect.Effect<string>;
-	(key: "pipeline.colDescription"): Effect.Effect<string>;
-	(key: "pipeline.colId"): Effect.Effect<string>;
-	(key: "pipeline.colNodes"): Effect.Effect<string>;
-	(key: "pipeline.colUpdated"): Effect.Effect<string>;
-	(key: "pipeline.colVersion"): Effect.Effect<string>;
-	(key: "pipeline.connectConfirm"): Effect.Effect<string>;
-	(key: "pipeline.connectEventType"): Effect.Effect<string>;
-	(key: "pipeline.connectTitle"): Effect.Effect<string>;
-	(key: "pipeline.defDescription"): Effect.Effect<string>;
-	(key: "pipeline.defId"): Effect.Effect<string>;
-	(key: "pipeline.defSection"): Effect.Effect<string>;
-	(key: "pipeline.defVersion"): Effect.Effect<string>;
-	(key: "pipeline.deleteNode"): Effect.Effect<string>;
-	(key: "pipeline.description"): Effect.Effect<string>;
-	(
-		key: "pipeline.editorEditTitle",
-		params: {
-			id: unknown;
-		},
-	): Effect.Effect<string>;
-	(key: "pipeline.editorMissing"): Effect.Effect<string>;
-	(key: "pipeline.editorNewTitle"): Effect.Effect<string>;
-	(key: "pipeline.empty"): Effect.Effect<string>;
-	(key: "pipeline.kindAiEcho"): Effect.Effect<string>;
-	(key: "pipeline.kindAiModel"): Effect.Effect<string>;
-	(key: "pipeline.kindAiTemplate"): Effect.Effect<string>;
-	(key: "pipeline.kindEmitEvents"): Effect.Effect<string>;
-	(key: "pipeline.kindGateEquals"): Effect.Effect<string>;
-	(key: "pipeline.kindGateFailEvent"): Effect.Effect<string>;
-	(key: "pipeline.kindGatePassEvent"): Effect.Effect<string>;
-	(key: "pipeline.kindGatePath"): Effect.Effect<string>;
-	(key: "pipeline.kindsLoading"): Effect.Effect<string>;
-	(key: "pipeline.newPipeline"): Effect.Effect<string>;
-	(key: "pipeline.nodeEmits"): Effect.Effect<string>;
-	(key: "pipeline.nodeId"): Effect.Effect<string>;
-	(key: "pipeline.nodeKind"): Effect.Effect<string>;
-	(key: "pipeline.nodeOn"): Effect.Effect<string>;
-	(key: "pipeline.nodeParams"): Effect.Effect<string>;
-	(key: "pipeline.nodeParamsInvalid"): Effect.Effect<string>;
-	(key: "pipeline.nodeParamsJson"): Effect.Effect<string>;
-	(key: "pipeline.nodeSection"): Effect.Effect<string>;
-	(key: "pipeline.onNodeError"): Effect.Effect<string>;
-	(key: "pipeline.onNodeErrorContinue"): Effect.Effect<string>;
-	(key: "pipeline.onNodeErrorHalt"): Effect.Effect<string>;
-	(key: "pipeline.paletteHint"): Effect.Effect<string>;
-	(key: "pipeline.paletteTitle"): Effect.Effect<string>;
-	(key: "pipeline.save"): Effect.Effect<string>;
-	(key: "pipeline.saved"): Effect.Effect<string>;
-	(key: "pipeline.saveFailed"): Effect.Effect<string>;
-	(key: "pipeline.selectNodeHint"): Effect.Effect<string>;
-	(key: "pipeline.title"): Effect.Effect<string>;
 	(key: "portal.backToApp"): Effect.Effect<string>;
 	(key: "portal.overview"): Effect.Effect<string>;
 	(key: "portal.signOut"): Effect.Effect<string>;
