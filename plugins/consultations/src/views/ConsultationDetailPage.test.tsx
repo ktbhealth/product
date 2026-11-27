@@ -483,6 +483,37 @@ describe("ConsultationDetailPage", () => {
 		expect(screen.getByText(/enhancement failed — showing original/)).toBeTruthy();
 	});
 
+	it("shows the stored-audio chip and clears the status when the live row reports none", async () => {
+		const { unmount } = render(
+			<ConsultationDetailPage
+				c={detail({ audioKey: "k", audioStatus: "stored" })}
+				history={null}
+			/>,
+		);
+		expect(screen.getAllByText(/audio stored/).length).toBeGreaterThan(0);
+		unmount();
+
+		vi.useFakeTimers({ shouldAdvanceTime: true });
+		const api = {
+			getConsultation: vi.fn(async () => ({ audioStatus: null, audioKey: "k" })),
+		};
+		render(
+			<ConsultationDetailPage
+				c={detail({ audioKey: "k", audioStatus: "queued" })}
+				history={null}
+				api={api}
+			/>,
+		);
+		// "queued" renders the enhancing chip until the poll lands…
+		expect(screen.getAllByText(/enhancing transcript/).length).toBeGreaterThan(0);
+		await act(async () => {
+			await vi.advanceTimersByTimeAsync(0);
+		});
+		// …then the live row's null status clears it (the `?? ""` arm).
+		await waitFor(() => expect(screen.queryByText(/enhancing transcript/)).toBeNull());
+		vi.useRealTimers();
+	});
+
 	it("polls getConsultation while the pipeline is in flight", async () => {
 		vi.useFakeTimers({ shouldAdvanceTime: true });
 		const api = {
