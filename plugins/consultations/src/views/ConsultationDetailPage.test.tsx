@@ -1154,7 +1154,7 @@ describe("review stamps (PL-022)", () => {
 				api={{ getConsultation: vi.fn(), deferConsultation }}
 			/>,
 		);
-		await user.click(screen.getAllByText(/Deferred until/)[0]!);
+		await user.click(screen.getByRole("button", { name: /Deferred until/ }));
 		// Clicking the already-selected day deselects it — onSelect gets
 		// undefined and the defer call must not fire again.
 		const selected = document.querySelector<HTMLButtonElement>(
@@ -1510,14 +1510,13 @@ describe("ConsultationDetailPage — review edge cases", () => {
 				api={{ getConsultation: vi.fn(), deferConsultation }}
 			/>,
 		);
-		await user.click(screen.getAllByText(/Deferred until/)[0]!);
+		await user.click(screen.getByRole("button", { name: /Deferred until/ }));
 		// The calendar opens with the deferred day selected — clicking it
 		// again deselects (onSelect(undefined)) instead of re-deferring.
-		// rdp v10 marks the selected gridcell; the DayButton sits inside it.
-		const cell = document.querySelector<HTMLElement>(
-			'[data-slot="popover-content"] [data-day][data-selected]',
+		// The DayButton carries both data-day and data-selected-single.
+		const dayButton = document.querySelector<HTMLElement>(
+			'[data-slot="popover-content"] button[data-day][data-selected-single="true"]',
 		);
-		const dayButton = cell?.querySelector("button");
 		expect(dayButton).toBeTruthy();
 		await user.click(dayButton!);
 		expect(deferConsultation).not.toHaveBeenCalled();

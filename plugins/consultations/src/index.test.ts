@@ -764,7 +764,6 @@ describe("ConsultationsLive", () => {
 		).toMatchObject({ transcript: "browser transcript", engine: "e2" });
 	});
 
-
 	it("audits owner mutations with ids/flags only (P-080)", async () => {
 		const id = await asUser(
 			"u1",

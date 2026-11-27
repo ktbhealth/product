@@ -576,7 +576,6 @@ describe("POST/GET /api/consultations/:id/audio", () => {
 		expect(over.headers.get("content-range")).toBe("bytes */5");
 	});
 
-<<<<<<< HEAD
 	it("ignores malformed and inverted Range headers — full-body 200", async () => {
 		useSession("owner");
 		const id = (await createConsultation(db, { userId: "u-owner", source: "browser" }))!;
