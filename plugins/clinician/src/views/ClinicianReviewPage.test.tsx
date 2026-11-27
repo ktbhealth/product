@@ -1,93 +1,60 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
-	pathname: { current: "/portal/doctor/review/9" },
-	reviewProps: [] as Record<string, unknown>[],
+	props: { current: undefined as Record<string, unknown> | undefined },
 }));
 
 vi.mock("@tanstack/react-router", () => ({
 	useLocation: (opts: { select: (l: { pathname: string }) => unknown }) =>
-		opts.select({ pathname: mocks.pathname.current }),
+		opts.select({ pathname: "/portal/doctor/review" }),
 }));
-
 vi.mock("@ktb/consultations/views", () => ({
 	ReviewModePage: (props: Record<string, unknown>) => {
-		mocks.reviewProps.push(props);
-		return createElement("div", { "data-testid": "review-mode" });
+		mocks.props.current = props;
+		return createElement("div", { "data-testid": "review-mode-page" });
 	},
 }));
 
-vi.mock("@ktb/consultations/apis", () => ({
-	consultationDetailApi: { marker: "detail-api" },
-}));
+import { ClinicianReviewPage } from "./ClinicianReviewPage.tsx";
 
-import { ClinicianReviewPage, type ClinicianReviewData } from "./ClinicianReviewPage.tsx";
-
-const ctx = { plugins: [], locale: "en", i18n: { t: (k: string) => k } };
-
-const queueItem = (id: number) => ({
-	id,
-	engine: null,
-	createdAt: new Date(0),
-	transcript: "",
-	source: null,
-	status: "done",
-	consentAt: null,
-	patientId: null,
-	patientName: null,
-	chiefComplaint: null,
-	hasAnamnesis: false,
-});
-
-const renderPage = (data: unknown) =>
-	render(createElement(ClinicianReviewPage, { data, ctx: ctx as never }));
+const ctx = { plugins: [], locale: "en" };
 
 afterEach(() => {
 	cleanup();
-	mocks.reviewProps.length = 0;
-	mocks.pathname.current = "/portal/doctor/review/9";
+	mocks.props.current = undefined;
 });
 
 describe("ClinicianReviewPage", () => {
 	it("renders nothing for the missing view", () => {
-		const { container } = renderPage({ view: "missing" });
-		expect(container.innerHTML).toBe("");
+		const { container } = render(<ClinicianReviewPage data={{ view: "missing" }} ctx={ctx} />);
+		expect(container.firstChild).toBeNull();
+		expect(mocks.props.current).toBeUndefined();
 	});
 
-	it("mounts ReviewModePage with the queue and no record on the overview", () => {
-		const data: ClinicianReviewData = {
-			view: "queue",
-			queue: [queueItem(9)],
-			author: "u1",
-		};
-		renderPage(data);
-		expect(screen.getByTestId("review-mode")).toBeTruthy();
-		expect(mocks.reviewProps.at(-1)).toMatchObject({
-			queue: [{ id: 9 }],
+	it("defaults absent loader data to the missing view", () => {
+		const { container } = render(<ClinicianReviewPage data={undefined} ctx={ctx} />);
+		expect(container.firstChild).toBeNull();
+	});
+
+	it("maps queue loader data into ReviewModePage", () => {
+		const queue = [{ id: 9 }];
+		render(<ClinicianReviewPage data={{ view: "queue", queue, author: "u1" }} ctx={ctx} />);
+		expect(mocks.props.current).toMatchObject({
+			queue,
 			c: null,
 			author: "u1",
-			portalBase: "/portal/doctor",
 			locale: "en",
+			portalBase: "/portal/doctor",
 		});
 	});
 
-	it("passes the selected record through on the item view", () => {
+	it("passes the resolved record through on the item view", () => {
 		const c = { id: 9 };
-		const data: ClinicianReviewData = {
-			view: "item",
-			queue: [queueItem(9)],
-			c: c as never,
-			author: "u1",
-		};
-		renderPage(data);
-		expect(mocks.reviewProps.at(-1)).toMatchObject({ c, portalBase: "/portal/doctor" });
-	});
-
-	it("defaults malformed data to the missing view", () => {
-		const { container } = renderPage(undefined);
-		expect(container.innerHTML).toBe("");
+		const queue = [{ id: 9 }];
+		render(<ClinicianReviewPage data={{ view: "item", queue, c, author: "u1" }} ctx={ctx} />);
+		expect(mocks.props.current).toMatchObject({ queue, c, author: "u1" });
 	});
 });

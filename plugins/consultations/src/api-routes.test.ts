@@ -576,6 +576,7 @@ describe("POST/GET /api/consultations/:id/audio", () => {
 		expect(over.headers.get("content-range")).toBe("bytes */5");
 	});
 
+<<<<<<< HEAD
 	it("ignores malformed and inverted Range headers — full-body 200", async () => {
 		useSession("owner");
 		const id = (await createConsultation(db, { userId: "u-owner", source: "browser" }))!;
@@ -593,6 +594,19 @@ describe("POST/GET /api/consultations/:id/audio", () => {
 			expect(res.status).toBe(200);
 			expect(res.headers.get("content-length")).toBe("5");
 			expect(new Uint8Array(await res.arrayBuffer())).toEqual(bytes);
+		}
+	});
+
+	it("404s when the object disappears between head and get", async () => {
+		useSession("owner");
+		const id = (await createConsultation(db, { userId: "u-owner", source: "browser" }))!;
+		await post(id, new Uint8Array([1, 2, 3]), "audio/webm");
+		const original = fakeBucket.get;
+		fakeBucket.get = async () => null;
+		try {
+			expect((await get(id)).status).toBe(404);
+		} finally {
+			fakeBucket.get = original;
 		}
 	});
 });

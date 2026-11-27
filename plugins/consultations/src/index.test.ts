@@ -764,6 +764,7 @@ describe("ConsultationsLive", () => {
 		).toMatchObject({ transcript: "browser transcript", engine: "e2" });
 	});
 
+
 	it("audits owner mutations with ids/flags only (P-080)", async () => {
 		const id = await asUser(
 			"u1",
@@ -1174,107 +1175,153 @@ describe("ConsultationsLive", () => {
 		).toBe(0);
 	});
 
-	it("saveTranscriptEdits pins the projection base and skips no-op writes (PL-023)", async () => {
+	it("saveTranscriptEdits persists the log and pins the derived base (PL-023)", async () => {
+		const edits = JSON.stringify([{ at: "2024-01-01T00:00:00Z", by: "u1", u: "QUJD" }]);
+		const editCols = async (cid: number) => {
+			const rows = await testDb
+				.select({
+					edits: consultationsTable.transcriptEdits,
+					base: consultationsTable.transcriptEditsBase,
+				})
+				.from(consultationsTable)
+				.where(eq(consultationsTable.id, cid));
+			return rows[0]!;
+		};
+
+		// correctedTranscript present → base "corrected".
+		const corrected = await asUser(
+			"u1",
+			call((c) => c.create({ userId: "u1", transcript: "t", source: "mic" })),
+		);
+		await testDb
+			.update(consultationsTable)
+			.set({ correctedTranscript: "corr" })
+			.where(eq(consultationsTable.id, corrected!));
+		await asUser(
+			"u1",
+			call((c) => c.saveTranscriptEdits(corrected!, "u1", edits)),
+		);
+		expect(await editCols(corrected!)).toEqual({ edits, base: "corrected" });
+
+		// Only the server transcript → base "server".
+		const server = await asUser(
+			"u1",
+			call((c) => c.create({ userId: "u1", transcript: "t", source: "mic" })),
+		);
+		await testDb
+			.update(consultationsTable)
+			.set({ serverTranscript: "srv" })
+			.where(eq(consultationsTable.id, server!));
+		await asUser(
+			"u1",
+			call((c) => c.saveTranscriptEdits(server!, "u1", edits)),
+		);
+		expect((await editCols(server!)).base).toBe("server");
+
+		// Neither pipeline layer → base "transcript".
+		const plain = await asUser(
+			"u1",
+			call((c) => c.create({ userId: "u1", transcript: "t", source: "mic" })),
+		);
+		await asUser(
+			"u1",
+			call((c) => c.saveTranscriptEdits(plain!, "u1", edits)),
+		);
+		expect((await editCols(plain!)).base).toBe("transcript");
+
+		// A second save keeps the pinned base (no re-derivation).
+		await testDb
+			.update(consultationsTable)
+			.set({ serverTranscript: "srv" })
+			.where(eq(consultationsTable.id, corrected!));
+		await asUser(
+			"u1",
+			call((c) => c.saveTranscriptEdits(corrected!, "u1", edits)),
+		);
+		expect((await editCols(corrected!)).base).toBe("corrected");
+	});
+
+	it("saveTranscriptEdits skips no-op writes and validates entries", async () => {
 		const id = await asUser(
 			"u1",
 			call((c) => c.create({ userId: "u1", transcript: "t", source: "mic" })),
 		);
-		const editLog = JSON.stringify([{ at: "2026-01-01T00:00:00Z", by: "u1", u: "AAAA" }]);
-		const cols = async () =>
+		const stored = async () =>
 			(
 				await testDb
-					.select({
-						e: consultationsTable.transcriptEdits,
-						b: consultationsTable.transcriptEditsBase,
-					})
+					.select({ e: consultationsTable.transcriptEdits })
 					.from(consultationsTable)
 					.where(eq(consultationsTable.id, id!))
-			)[0]!;
+			)[0]!.e;
 
-		// Non-owner denied; missing row no-ops.
-		await expect(
-			asUser(
-				"u2",
-				call((c) => c.saveTranscriptEdits(id!, "u2", editLog)),
-			),
-		).rejects.toMatchObject({ _tag: "Forbidden" });
-		await asUser(
-			"u1",
-			call((c) => c.saveTranscriptEdits(9999, "u1", editLog)),
-		);
-
-		// Empty/invalid plaintext over an absent column is a no-op —
-		// nothing to project anyway.
+		// Empty plaintext log over an absent column → no write.
 		await asUser(
 			"u1",
 			call((c) => c.saveTranscriptEdits(id!, "u1", "[]")),
 		);
+		expect(await stored()).toBeNull();
 		await asUser(
 			"u1",
 			call((c) => c.saveTranscriptEdits(id!, "u1", "not json")),
 		);
-		expect(await cols()).toMatchObject({ e: null, b: null });
+		expect(await stored()).toBeNull();
 
-		// First real write pins the base — a transcript-only row derives
-		// "transcript" (no corrected/server layers yet).
-		await asUser(
-			"u1",
-			call((c) => c.saveTranscriptEdits(id!, "u1", editLog)),
-		);
-		expect(await cols()).toMatchObject({ e: editLog, b: "transcript" });
-
-		// Once pinned, later base-layer arrivals do not move the base.
-		await testDb
-			.update(consultationsTable)
-			.set({ correctedTranscript: "c", serverTranscript: "s" })
-			.where(eq(consultationsTable.id, id!));
-		await asUser(
-			"u1",
-			call((c) => c.saveTranscriptEdits(id!, "u1", editLog)),
-		);
-		expect((await cols()).b).toBe("transcript");
-
-		// An empty log over a populated column is a legit clear.
-		await asUser(
-			"u1",
-			call((c) => c.saveTranscriptEdits(id!, "u1", "[]")),
-		);
-		expect((await cols()).e).toBe("[]");
-	});
-
-	it("saveTranscriptEdits derives corrected/server bases on first write (PL-023)", async () => {
-		const make = async (over: Record<string, unknown>) => {
-			const id = await asUser(
+		// Malformed entry shapes each fail isEntry at a different clause —
+		// every() short-circuits, so one payload per position.
+		for (const bad of [
+			"[null]",
+			'["x"]',
+			"[{}]",
+			'[{"at":"t"}]',
+			'[{"at":"t","by":"u"}]',
+			'[{"at":"t","by":"u","u":1}]',
+		]) {
+			await asUser(
 				"u1",
-				call((c) => c.create({ userId: "u1", transcript: "t", source: "mic" })),
+				call((c) => c.saveTranscriptEdits(id!, "u1", bad)),
 			);
-			await testDb.update(consultationsTable).set(over).where(eq(consultationsTable.id, id!));
-			return id!;
-		};
-		const editLog = JSON.stringify([{ at: "2026-01-01T00:00:00Z", by: "u1", u: "AAAA" }]);
-		const baseOf = async (cid: number) =>
-			(
-				await testDb
-					.select({ b: consultationsTable.transcriptEditsBase })
-					.from(consultationsTable)
-					.where(eq(consultationsTable.id, cid))
-			)[0]!.b;
+		}
+		expect(await stored()).toBeNull();
 
-		const corrected = await make({ correctedTranscript: "c" });
+		// Once a log exists, a malformed overwrite still lands (the
+		// "clear" path) — and a non-log JSON payload parses to [].
+		const good = JSON.stringify([{ at: "t", by: "u1", u: "QUJD" }]);
 		await asUser(
 			"u1",
-			call((c) => c.saveTranscriptEdits(corrected, "u1", editLog)),
+			call((c) => c.saveTranscriptEdits(id!, "u1", good)),
 		);
-		expect(await baseOf(corrected)).toBe("corrected");
-
-		const serverOnly = await make({ serverTranscript: "s" });
+		expect(await stored()).toBe(good);
 		await asUser(
 			"u1",
-			call((c) => c.saveTranscriptEdits(serverOnly, "u1", editLog)),
+			call((c) => c.saveTranscriptEdits(id!, "u1", "{}")),
 		);
-		expect(await baseOf(serverOnly)).toBe("server");
+		expect(await stored()).toBe("{}");
 	});
 
+	it("saveTranscriptEdits enforces authz and tolerates missing rows", async () => {
+		const id = await asUser(
+			"u1",
+			call((c) => c.create({ userId: "u1", transcript: "t", source: "mic" })),
+		);
+		// Non-owner and principal mismatch both fail Forbidden.
+		await expect(
+			asUser(
+				"u1",
+				call((c) => c.saveTranscriptEdits(id!, "u2", "[]")),
+			),
+		).rejects.toMatchObject({ _tag: "Forbidden" });
+		await expect(
+			asUser(
+				"u2",
+				call((c) => c.saveTranscriptEdits(id!, "u2", "[]")),
+			),
+		).rejects.toMatchObject({ _tag: "Forbidden" });
+		// Missing row is a silent no-op.
+		await asUser(
+			"u1",
+			call((c) => c.saveTranscriptEdits(9999, "u1", "[]")),
+		);
+	});
 	it("reviewTranscript stamps the current edit-log length (PL-023)", async () => {
 		const id = await asUser(
 			"u1",
@@ -1298,8 +1345,8 @@ describe("ConsultationsLive", () => {
 			.where(eq(consultationsTable.id, id!));
 		expect(rows[0]!.e).toBe(2);
 	});
-});
 
+});
 describe("anamnesis integrity versioning (T-138)", () => {
 	let runtime: ManagedRuntime.ManagedRuntime<Consultations | Integrity, never>;
 	let testDb: ReturnType<typeof makeDb>;
@@ -2865,6 +2912,37 @@ describe("ConsultationsLive tenant scope (P-053)", () => {
 		expect(live).not.toBeNull();
 	});
 
+	it("saveTranscriptEdits under zk takes envelopes only and skips the empty-log gate", async () => {
+		const id = await asTenant(
+			"u1",
+			TENANT_ZK,
+			call((c) => c.create({ userId: "u1", source: "browser" })),
+		);
+		// Plaintext over a ZK tenant fails the cipher gate.
+		await expect(
+			asTenant(
+				"u1",
+				TENANT_ZK,
+				call((c) => c.saveTranscriptEdits(id!, "u1", "[]")),
+			),
+		).rejects.toMatchObject({ _tag: "Forbidden", path: "consultation.update" });
+		// A v1. envelope passes; the prefix bypasses the empty-log skip
+		// and the pinned base derives from the (empty) transcript.
+		await asTenant(
+			"u1",
+			TENANT_ZK,
+			call((c) => c.saveTranscriptEdits(id!, "u1", "v1.c2VjcmV0")),
+		);
+		const rows = await testDb
+			.select({
+				e: consultationsTable.transcriptEdits,
+				b: consultationsTable.transcriptEditsBase,
+			})
+			.from(consultationsTable)
+			.where(eq(consultationsTable.id, id!));
+		expect(rows[0]).toEqual({ e: "v1.c2VjcmV0", b: "transcript" });
+	});
+
 	it("attachAnamnesis under zk stores envelopes with the client signature and rejects plaintext", async () => {
 		const saved = await asTenant(
 			"u1",
@@ -3009,44 +3087,6 @@ describe("ConsultationsLive tenant scope (P-053)", () => {
 		);
 		expect(detail?.anamnesisRaw).toBe(ENV2);
 		expect(detail?.anamnesis).toBeNull();
-	});
-
-	it("saveTranscriptEdits stores v1. envelopes under zk and rejects plaintext (PL-023)", async () => {
-		const saved = await asTenant(
-			"u1",
-			TENANT_ZK,
-			call((c) => c.save("u1", saveInput({ transcript: ENV, anamnesis: ENV2 }))),
-		);
-		// Plaintext edit log under ZK → the cipher gate fails closed.
-		await expect(
-			asTenant(
-				"u1",
-				TENANT_ZK,
-				call((c) =>
-					c.saveTranscriptEdits(
-						saved.id,
-						"u1",
-						JSON.stringify([{ at: "2026-01-01T00:00:00Z", by: "u1", u: "AAAA" }]),
-					),
-				),
-			),
-		).rejects.toMatchObject({ _tag: "Forbidden", path: "consultation.update" });
-		// Envelope payloads are opaque — stored verbatim even though the
-		// log does not parse as plaintext entries.
-		await asTenant(
-			"u1",
-			TENANT_ZK,
-			call((c) => c.saveTranscriptEdits(saved.id, "u1", "v1.bG9yby1sb2c")),
-		);
-		const stored = await testDb
-			.select({
-				e: consultationsTable.transcriptEdits,
-				b: consultationsTable.transcriptEditsBase,
-			})
-			.from(consultationsTable)
-			.where(eq(consultationsTable.id, saved.id));
-		expect(stored[0]?.e).toBe("v1.bG9yby1sb2c");
-		expect(stored[0]?.b).toBe("transcript");
 	});
 });
 

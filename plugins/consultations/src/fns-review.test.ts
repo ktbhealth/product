@@ -40,8 +40,8 @@ import {
 	editAnamnesisFn,
 	countPendingReviewFn,
 	deferConsultationFn,
-	nextPendingReviewFn,
 	saveTranscriptEditsFn,
+	nextPendingReviewFn,
 	reviewTranscriptFn,
 } from "./fns.ts";
 
@@ -74,7 +74,7 @@ beforeEach(() => {
 	mocks.deferConsultation.mockReturnValue(Effect.succeed(undefined));
 	mocks.nextPendingReview.mockReturnValue(Effect.succeed(44));
 	mocks.countPendingReview.mockReturnValue(Effect.succeed(3));
-	mocks.saveTranscriptEdits.mockReturnValue(Effect.succeed(undefined));
+	mocks.saveTranscriptEdits.mockReturnValue(Effect.void);
 });
 
 describe("review server fns (PL-022)", () => {
@@ -219,28 +219,25 @@ describe("review server fns (PL-022)", () => {
 });
 
 describe("saveTranscriptEditsFn (PL-023)", () => {
-	it("delegates id + edits to the service", async () => {
+	const input = { id: 9, edits: "[]" };
+
+	it("delegates to the service and reports ok", async () => {
 		runEffects();
-		const edits = JSON.stringify([{ at: "2026-01-01T00:00:00Z", by: "u1", u: "AAAA" }]);
-		await expect(saveTranscriptEditsFn({ data: { id: 7, edits } } as never)).resolves.toEqual({
-			ok: true,
-		});
-		expect(mocks.saveTranscriptEdits).toHaveBeenCalledWith(7, "u1", edits);
+		await expect(saveTranscriptEditsFn({ data: input } as never)).resolves.toEqual({ ok: true });
+		expect(mocks.saveTranscriptEdits).toHaveBeenCalledWith(9, "u1", "[]");
 	});
 
-	it("collapses Forbidden to { ok: false }", async () => {
-		mocks.saveTranscriptEdits.mockReturnValue(Effect.fail(new Forbidden({ path: "x" })));
+	it("collapses Forbidden to ok:false", async () => {
 		runEffects();
-		await expect(saveTranscriptEditsFn({ data: { id: 7, edits: "[]" } } as never)).resolves.toEqual(
-			{ ok: false },
+		mocks.saveTranscriptEdits.mockReturnValue(
+			Effect.fail(new Forbidden({ path: "consultation.update" })),
 		);
+		await expect(saveTranscriptEditsFn({ data: input } as never)).resolves.toEqual({ ok: false });
 	});
 
-	it("returns { ok: false } without a session user", async () => {
+	it("is ok:false without a session user", async () => {
 		mocks.getDoctorUser.mockResolvedValueOnce(null);
-		await expect(saveTranscriptEditsFn({ data: { id: 7, edits: "[]" } } as never)).resolves.toEqual(
-			{ ok: false },
-		);
-		expect(mocks.runAs).not.toHaveBeenCalled();
+		await expect(saveTranscriptEditsFn({ data: input } as never)).resolves.toEqual({ ok: false });
+		expect(mocks.saveTranscriptEdits).not.toHaveBeenCalled();
 	});
 });
