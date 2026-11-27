@@ -1322,31 +1322,48 @@ describe("ConsultationsLive", () => {
 			call((c) => c.saveTranscriptEdits(9999, "u1", "[]")),
 		);
 	});
-	it("reviewTranscript stamps the current edit-log length (PL-023)", async () => {
+
+	it("reviewTranscript stamps the edit-log op count (PL-023)", async () => {
 		const id = await asUser(
 			"u1",
 			call((c) => c.create({ userId: "u1", transcript: "t", source: "mic" })),
 		);
-		const editLog = JSON.stringify([
-			{ at: "2026-01-01T00:00:00Z", by: "u1", u: "AAAA" },
-			{ at: "2026-01-01T00:01:00Z", by: "u1", u: "BBBB" },
+		const reviewedEdits = async () =>
+			(
+				await testDb
+					.select({ n: consultationsTable.transcriptReviewedEdits })
+					.from(consultationsTable)
+					.where(eq(consultationsTable.id, id!))
+			)[0]!.n;
+
+		// A two-entry log binds the stamp to its op count.
+		const two = JSON.stringify([
+			{ at: "t", by: "u1", u: "QUJD" },
+			{ at: "t", by: "u1", u: "REVG" },
 		]);
 		await asUser(
 			"u1",
-			call((c) => c.saveTranscriptEdits(id!, "u1", editLog)),
+			call((c) => c.saveTranscriptEdits(id!, "u1", two)),
 		);
 		await asUser(
 			"u1",
 			call((c) => c.reviewTranscript(id!, "u1")),
 		);
-		const rows = await testDb
-			.select({ e: consultationsTable.transcriptReviewedEdits })
-			.from(consultationsTable)
-			.where(eq(consultationsTable.id, id!));
-		expect(rows[0]!.e).toBe(2);
-	});
+		expect(await reviewedEdits()).toBe(2);
 
+		// An unparseable/empty log still counts as "edits present" (1).
+		await asUser(
+			"u1",
+			call((c) => c.saveTranscriptEdits(id!, "u1", "{}")),
+		);
+		await asUser(
+			"u1",
+			call((c) => c.reviewTranscript(id!, "u1")),
+		);
+		expect(await reviewedEdits()).toBe(1);
+	});
 });
+
 describe("anamnesis integrity versioning (T-138)", () => {
 	let runtime: ManagedRuntime.ManagedRuntime<Consultations | Integrity, never>;
 	let testDb: ReturnType<typeof makeDb>;

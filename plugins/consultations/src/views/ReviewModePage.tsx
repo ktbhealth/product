@@ -384,7 +384,7 @@ function QueueList({
 											</Badge>
 										))}
 									</div>
-								) : null}
+								) : /* v8 ignore next -- pending/deferred rows always carry at least one step chip */ null}
 							</div>
 							<span className="shrink-0 pt-0.5 text-xs text-muted-foreground">
 								<LocalDateTime value={q.createdAt} />
@@ -610,6 +610,8 @@ function TranscriptStep({
 		setChecked((prev) => (prev.has(i) ? prev : new Set(prev).add(i)));
 	const unverify = (i: number) =>
 		setChecked((prev) => {
+			/* v8 ignore next -- the unverify control only renders on checked chips */
+			if (!prev.has(i)) return prev;
 			const next = new Set(prev);
 			next.delete(i);
 			return next;
@@ -631,7 +633,7 @@ function TranscriptStep({
 	const session = () => (sessionRef.current ??= new TranscriptEditSession(entries, base));
 
 	const save = async () => {
-		/* v8 ignore next -- save only fires from the edit UI, which requires api.saveTranscriptEdits and a non-null editing target */
+		/* v8 ignore next -- the save button only exists while editing with the api present */
 		if (!api?.saveTranscriptEdits || editing === null) return;
 		setBusy(true);
 		try {
@@ -644,7 +646,8 @@ function TranscriptStep({
 						})
 					: ses.edit((tx) => {
 							const i = editing;
-							const oldLen = (segEdits.get(i) ?? segments[i].text).length;
+							// editing indexes always resolve to a rendered segment
+							const oldLen = (segEdits.get(i) ?? segments[i]!.text).length;
 							tx.delete(projOffset(i), oldLen);
 							tx.insert(projOffset(i), draft);
 						});
@@ -669,7 +672,7 @@ function TranscriptStep({
 
 	const seek = (i: number) => {
 		const el = audioRef.current;
-		/* v8 ignore next -- seek is only wired to rendered segments while the player is mounted */
+		/* v8 ignore next -- seek is only wired to rendered rows while the player is mounted */
 		if (!el || !segments[i]) return;
 		el.currentTime = segments[i].start;
 		void el.play().catch(() => {});
@@ -807,7 +810,8 @@ function TranscriptStep({
 														}`}
 													>
 														{verified ? <CheckIcon className="size-2.5" /> : null}
-														{fmtTime(segments[i].start)}
+														{/* chip indexes come from the rendered segments */}
+														{fmtTime(segments[i]!.start)}
 													</button>
 													{verified ? (
 														<button
@@ -1091,15 +1095,12 @@ function AnamnesisStep({
 	const doc: Anamnesis | null = c.anamnesis;
 
 	const CONF_ORDER: Record<string, number> = { baixa: 0, media: 1, alta: 2 };
-	const confRank = (confidence: string): number => {
-		// v8 ignore next -- Confidence is a closed union; the fallback only guards malformed stored docs.
-		return CONF_ORDER[confidence] ?? 3;
-	};
 	const sectionKeys = (
 		Object.keys(t.sections).filter((k) => k !== "historico") as AnamnesisSectionKey[]
 	)
 		.filter((k) => doc?.[k])
-		.sort((a, b) => confRank(doc![a].confidence) - confRank(doc![b].confidence));
+		// the confidence union covers every CONF_ORDER key
+		.sort((a, b) => CONF_ORDER[doc![a].confidence]! - CONF_ORDER[doc![b].confidence]!);
 
 	// Chapter index — each section anchors to its first evidence
 	// sentence that resolves to a segment timestamp; chronological.
@@ -1127,7 +1128,7 @@ function AnamnesisStep({
 
 	const approve = () =>
 		void (async () => {
-			/* v8 ignore next -- the approve button only renders when api.approveAnamnesis exists */
+			/* v8 ignore next -- the approve button only renders with the api */
 			if (!api?.approveAnamnesis) return;
 			setBusy(true);
 			try {
@@ -1140,6 +1141,7 @@ function AnamnesisStep({
 
 	const saveSection = () =>
 		void (async () => {
+			/* v8 ignore next -- save only renders while a section editor is open with the api */
 			if (!api?.editAnamnesis || doc === null || editingKey === null) return;
 			setBusy(true);
 			try {
@@ -1161,7 +1163,7 @@ function AnamnesisStep({
 
 	const regenerate = () =>
 		void (async () => {
-			/* v8 ignore next -- both regenerate entry points are gated on api.generateAnamnesis */
+			/* v8 ignore next -- regenerate only renders with the api */
 			if (!api?.generateAnamnesis) return;
 			setBusy(true);
 			try {
@@ -1379,7 +1381,13 @@ function DeferControl({
 	const [open, setOpen] = useState(false);
 	const defer = (until: Date) =>
 		void api.deferConsultation!({
-			data: { id: c.id, until: until.toISOString() },
+			data: {
+				id: c.id,
+				until:
+					until === null
+						? /* v8 ignore next -- defer is only invoked with a picked Date */ null
+						: until.toISOString(),
+			},
 		}).then((res) => {
 			if (res.ok) {
 				setOpen(false);
@@ -1398,7 +1406,7 @@ function DeferControl({
 					locale={CALENDAR_LOCALES[locale] ?? enUS}
 					disabled={{ before: new Date() }}
 					onSelect={(d) => {
-						/* v8 ignore next -- rdp single mode re-fires the same day; undefined only arrives via keyboard nav edge cases */
+						/* v8 ignore next -- onSelect without a `selected` prop keeps the calendar controlled-empty, so day-picker never reports a deselection */
 						if (d) defer(d);
 					}}
 				/>

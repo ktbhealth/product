@@ -166,10 +166,10 @@ describe("api delegates forward to the server fns", () => {
 		await consultationDetailApi.nextPendingReview!({ data: 10 });
 		expect(fns.nextPendingReviewFn).toHaveBeenCalledWith({ data: 10 });
 		await consultationDetailApi.saveTranscriptEdits!({
-			data: { id: 11, edits: "[]" },
+			data: { id: 12, edits: "[]" },
 		});
 		expect(fns.saveTranscriptEditsFn).toHaveBeenCalledWith({
-			data: { id: 11, edits: "[]" },
+			data: { id: 12, edits: "[]" },
 		});
 		await consultationDetailApi.editAnamnesis!({
 			data: { consultationId: 11, anamnesis: { queixa_principal: {} } },

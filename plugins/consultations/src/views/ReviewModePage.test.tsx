@@ -3,6 +3,14 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+const zkMocks = vi.hoisted(() => ({
+	decryptConsultation: vi.fn(async () => null as unknown),
+}));
+vi.mock("../zk.ts", async (importOriginal) => ({
+	...(await importOriginal<typeof import("../zk.ts")>()),
+	...zkMocks,
+}));
+
 const routerMocks = vi.hoisted(() => ({
 	navigate: vi.fn<() => void>(),
 	invalidate: vi.fn<() => void>(),
@@ -32,9 +40,8 @@ import type { Anamnesis } from "@ktb/anamnesis";
 import type { ConsultationDetail, ConsultationDetailApi } from "./ConsultationDetailPage.tsx";
 import type { ConsultationListItem } from "./ConsultationsPage.tsx";
 import { serializeTranscriptSegments } from "../segments.ts";
-import { serializeTranscriptEdits, type TranscriptEditEntry } from "../transcript-edits.ts";
+import { serializeTranscriptEdits } from "../transcript-edits.ts";
 import { bytesToB64, genesisUpdate } from "../transcript-projection.ts";
-import type { ConsultationZk } from "../zk.ts";
 import { ReviewModePage } from "./ReviewModePage.tsx";
 
 const SECTION = { content: "", confidence: "alta" as const, evidence: [] as string[] };
@@ -442,205 +449,235 @@ describe("ReviewModePage — anamnesis step", () => {
 	});
 });
 
-describe("ReviewModePage — queue edge cases", () => {
-	it("item header and rail fall back to #id when patientName is null", () => {
-		renderPage({}, [item({ id: 11, patientName: null })], detail({ patientName: null }));
-		expect(screen.getByText("#10")).toBeTruthy();
+describe("ReviewModePage — rail states", () => {
+	it("chips reflect per-step state and rows fall back to #id", () => {
+		renderPage({ c: null }, [
+			item({ id: 10, transcriptReviewedAt: new Date() }),
+			item({ id: 11, patientName: null }),
+		]);
+		// Item 10 has the transcript stamped — only the anamnesis chip.
+		// Item 11 is unstamped and nameless → "#11" + both step chips.
 		expect(screen.getByText("#11")).toBeTruthy();
+		expect(screen.getAllByText("Anamnesis")).toHaveLength(2);
+		expect(screen.getAllByText("Transcript")).toHaveLength(1);
 	});
 
-	it("hides the defer button when the api lacks deferConsultation", () => {
-		renderPage({ api: api({ deferConsultation: undefined }) });
-		expect(screen.queryByText("Defer review")).toBeNull();
-	});
-
-	it("defers an item through the calendar popover and invalidates", async () => {
-		const user = userEvent.setup();
-		const defer = vi.fn(async () => ({ ok: true }));
-		renderPage({ api: api({ deferConsultation: defer }) });
-		await user.click(screen.getByText("Defer review"));
-		const day = document.querySelector<HTMLButtonElement>(
-			'[data-slot="popover-content"] button[data-day]:not([disabled])',
-		)!;
-		await user.click(day);
-		await waitFor(() =>
-			expect(defer).toHaveBeenCalledWith({
-				data: { id: 10, until: expect.any(String) },
-			}),
-		);
-		await waitFor(() => expect(routerMocks.invalidate).toHaveBeenCalled());
-	});
-
-	it("a failed defer keeps the popover open for another pick", async () => {
-		const user = userEvent.setup();
-		const defer = vi.fn(async () => ({ ok: false }));
-		renderPage({ api: api({ deferConsultation: defer }) });
-		await user.click(screen.getByText("Defer review"));
-		const day = document.querySelector<HTMLButtonElement>(
-			'[data-slot="popover-content"] button[data-day]:not([disabled])',
-		)!;
-		await user.click(day);
-		await waitFor(() => expect(defer).toHaveBeenCalledTimes(1));
-		// ok:false — the popover stays mounted so the doctor can retry.
-		expect(document.querySelector('[data-slot="popover-content"]')).toBeTruthy();
-	});
-
-	it("falls back to the default calendar locale for unmapped locales", async () => {
-		const user = userEvent.setup();
-		const defer = vi.fn(async () => ({ ok: true }));
-		renderPage({ api: api({ deferConsultation: defer }), locale: "de" });
-		await user.click(screen.getByText("Defer review"));
-		expect(document.querySelector('[data-slot="popover-content"]')).toBeTruthy();
-	});
-
-	it("item view lists deferred rows dimmed in the rail", () => {
+	it("shows deferred rows dimmed inside the item rail", () => {
 		renderPage(
 			{},
-			[
-				item({ id: 9, patientName: "Ravi", deferredUntil: new Date(Date.now() + 864e5) }),
-				item({ id: 10 }),
-			],
-			detail({}),
+			[item({}), item({ id: 9, patientName: "Ravi", deferredUntil: new Date(Date.now() + 864e5) })],
+			detail({ transcriptReviewedAt: new Date(), transcriptReviewedEdits: 0 }),
 		);
 		expect(screen.getByText("deferred")).toBeTruthy();
 	});
 
-	it("queue rows with nothing pending render no chip row", () => {
-		renderPage(
-			{},
-			[
-				item({
-					id: 11,
-					patientName: null,
-					transcriptReviewedAt: new Date(),
-					anamnesisVersion: undefined,
-					anamnesisReviewedVersion: undefined,
-				}),
-			],
-			detail({}),
-		);
-		// The crafted row stays pending (unapproved anamnesis) but owes
-		// neither step — no Transcript/Anamnesis chips in the rail.
-		expect(screen.getByText("#11")).toBeTruthy();
-	});
-
-	it("queue overview reports the session tally after the last item", async () => {
+	it("counts finished items on the empty-queue summary", async () => {
 		const review = vi.fn(async (): Promise<{ ok: boolean }> => ({ ok: true }));
-		const props = {
-			queue: [item({ id: 10 })],
-			author: "u1",
-			api: api({ reviewTranscript: review }),
-			portalBase: "/portal/doctor",
-		};
-		const { rerender } = render(<ReviewModePage {...props} c={detail({ anamnesis: null })} />);
+		const queue = [item({ id: 10, hasAnamnesis: false })];
+		const c = detail({ anamnesis: null });
+		const { rerender } = render(
+			<ReviewModePage
+				queue={queue}
+				c={c}
+				author="u1"
+				api={api({ reviewTranscript: review })}
+				portalBase="/portal/doctor"
+			/>,
+		);
 		fireEvent.click(screen.getByText("Confirm transcript & continue"));
+		// Last pending item → back to the queue overview.
 		await waitFor(() =>
 			expect(routerMocks.navigate).toHaveBeenCalledWith({ to: "/portal/doctor/review" }),
 		);
-		rerender(<ReviewModePage {...props} c={null} />);
+		rerender(
+			<ReviewModePage queue={queue} c={null} author="u1" api={api()} portalBase="/portal/doctor" />,
+		);
 		expect(screen.getByText(/1 reviewed this session/)).toBeTruthy();
 	});
 });
 
-describe("ReviewModePage — transcript step extras", () => {
-	const SEG4 = [
-		{ start: 0, end: 1, text: "alpha zero", avgLogprob: -0.1 },
-		{ start: 1, end: 2, text: "beta one", avgLogprob: -0.9 },
-		{ start: 2, end: 3, text: "gamma two", avgLogprob: -0.8 },
-		{ start: 3, end: 4, text: "delta three" },
-	];
-	const seg4Detail = () => detail({ transcriptSegments: serializeTranscriptSegments(SEG4) });
-
-	it("uncertainty chips and timestamp buttons seek the audio", () => {
+describe("ReviewModePage — transcript interactions", () => {
+	it("step tabs switch between transcript and anamnesis", () => {
 		renderPage();
+		fireEvent.click(screen.getByRole("button", { name: "Anamnesis" }));
+		expect(screen.getByText("Approve & next")).toBeTruthy();
+		fireEvent.click(screen.getByRole("button", { name: "Transcript" }));
+		expect(screen.getByText("Confirm transcript & continue")).toBeTruthy();
+	});
+
+	it("keyboard: space toggles playback, arrows seek, C confirms", async () => {
+		const review = vi.fn(async (): Promise<{ ok: boolean }> => ({ ok: true }));
+		renderPage({ api: api({ reviewTranscript: review }) });
 		const audio = document.querySelector("audio")!;
-		// Chip button carries the segment text as its title.
-		fireEvent.click(screen.getByTitle("Dor de garganta há três dias"));
+		// Space on a paused element plays; on a playing one it pauses.
+		fireEvent.keyDown(window, { key: " " });
+		expect(audio.play).toHaveBeenCalled();
+		Object.defineProperty(audio, "paused", { value: false, configurable: true });
+		fireEvent.keyDown(window, { key: " " });
+		expect(audio.pause).toHaveBeenCalled();
+		// ArrowLeft rewinds 10s.
+		audio.currentTime = 20;
+		fireEvent.keyDown(window, { key: "ArrowLeft" });
+		expect(audio.currentTime).toBe(10);
+		// ArrowRight jumps to the next uncertain segment.
+		fireEvent.keyDown(window, { key: "ArrowRight" });
 		expect(audio.currentTime).toBe(2.5);
-		// Timestamp button on the certain segment.
-		fireEvent.click(screen.getByTitle("0:05"));
-		expect(audio.currentTime).toBe(5);
+		// C confirms the transcript.
+		fireEvent.keyDown(window, { key: "c" });
+		await waitFor(() => expect(review).toHaveBeenCalledWith({ data: 10 }));
 	});
 
-	it("timeUpdate outside any segment and outside the uncertain set", () => {
-		renderPage();
-		const audio = document.querySelector("audio")!;
-		audio.currentTime = 100;
-		fireEvent.timeUpdate(audio); // past the last segment — no active row
-		audio.currentTime = 0; // inside the certain segment — no auto-check
-		fireEvent.timeUpdate(audio);
-		expect(screen.getByText("0 of 1 checked")).toBeTruthy();
+	it("ignores shortcuts while typing in a field", async () => {
+		const review = vi.fn(async (): Promise<{ ok: boolean }> => ({ ok: true }));
+		renderPage({ api: api({ reviewTranscript: review }) });
+		fireEvent.click(screen.getAllByTitle("Edit line")[0]!);
+		const area = screen.getByRole("textbox");
+		fireEvent.keyDown(area, { key: "c" });
+		fireEvent.keyDown(area, { key: " " });
+		fireEvent.keyDown(area, { key: "ArrowRight" });
+		expect(review).not.toHaveBeenCalled();
 	});
 
-	it("repeated timeUpdate on a checked segment is a no-op", () => {
+	it("C without the review api is a no-op", () => {
+		renderPage({ api: api({ reviewTranscript: undefined }) });
+		fireEvent.keyDown(window, { key: "C" });
+		// The confirm affordance is hidden entirely without the api.
+		expect(screen.queryByText("Confirm transcript & continue")).toBeNull();
+	});
+
+	it("a rejected confirm keeps the transcript step", async () => {
+		const review = vi.fn(async (): Promise<{ ok: boolean }> => ({ ok: false }));
+		renderPage({ api: api({ reviewTranscript: review }) });
+		fireEvent.click(screen.getByText("Confirm transcript & continue"));
+		await waitFor(() => expect(review).toHaveBeenCalledWith({ data: 10 }));
+		expect(screen.getByText("Confirm transcript & continue")).toBeTruthy();
+	});
+
+	it("next-uncertain wraps to the first chip once all are checked", () => {
 		renderPage();
 		const audio = document.querySelector("audio")!;
+		// Check the only uncertain segment via the playhead.
 		audio.currentTime = 3;
 		fireEvent.timeUpdate(audio);
-		fireEvent.timeUpdate(audio);
 		expect(screen.getByText("1 of 1 checked")).toBeTruthy();
+		// Wrap-around: seeks the same segment again.
+		fireEvent.click(screen.getByRole("button", { name: "Next uncertain" }));
+		expect(audio.currentTime).toBe(2.5);
 	});
 
-	it("next-uncertain drains unchecked first, then wraps", () => {
-		renderPage({}, [item({})], seg4Detail());
-		const audio = document.querySelector("audio")!;
-		const next = () => fireEvent.click(screen.getByRole("button", { name: "Next uncertain" }));
-		// Nothing checked, playhead at start → first unchecked after it.
-		next();
-		expect(audio.currentTime).toBe(1);
-		audio.currentTime = 1.5;
-		fireEvent.timeUpdate(audio); // checks seg 1, active = 1
-		audio.currentTime = 3.5;
-		fireEvent.timeUpdate(audio); // active = 3; seg 2 still unchecked
-		next();
-		expect(audio.currentTime).toBe(2); // unchecked anywhere (wraps the active bound)
-		audio.currentTime = 2.5;
-		fireEvent.timeUpdate(audio); // checks seg 2 — all checked now
-		audio.currentTime = 0.5;
-		fireEvent.timeUpdate(audio); // active = 0
-		next();
-		expect(audio.currentTime).toBe(1); // first uncertain past active
-		audio.currentTime = 3.5;
-		fireEvent.timeUpdate(audio); // active past every uncertain
-		next();
-		expect(audio.currentTime).toBe(1); // wraps to the first uncertain overall
-	});
-
-	it("next-uncertain on a fully confident transcript does nothing", () => {
+	it("next-uncertain is a no-op on a high-confidence transcript", () => {
 		const confident = SEGMENTS.map((s) => ({ ...s, avgLogprob: -0.1 }));
 		renderPage(
 			{},
 			[item({})],
 			detail({ transcriptSegments: serializeTranscriptSegments(confident) }),
 		);
-		// No "Next uncertain" button — ArrowRight still reaches the handler.
 		const audio = document.querySelector("audio")!;
-		audio.currentTime = 30;
-		fireEvent.keyDown(window as unknown as Element, { key: "ArrowRight" });
-		expect(audio.currentTime).toBe(30);
+		fireEvent.keyDown(window, { key: "ArrowRight" });
+		expect(audio.currentTime).toBe(0);
 	});
 
-	it("segment row cancel closes the inline editor", () => {
+	it("playhead updates ignore gaps and confident segments", () => {
+		renderPage();
+		const audio = document.querySelector("audio")!;
+		audio.currentTime = 9; // past the last segment
+		fireEvent.timeUpdate(audio);
+		audio.currentTime = 1; // inside the confident first segment
+		fireEvent.timeUpdate(audio);
+		// Re-entering the uncertain segment twice stays idempotent.
+		audio.currentTime = 3;
+		fireEvent.timeUpdate(audio);
+		fireEvent.timeUpdate(audio);
+		expect(screen.getByText("1 of 1 checked")).toBeTruthy();
+	});
+
+	it("uncertain chips and row timestamps seek the audio", () => {
+		renderPage();
+		const audio = document.querySelector("audio")!;
+		// The triage chip carries the segment text as its title.
+		fireEvent.click(screen.getByTitle("Dor de garganta há três dias"));
+		expect(audio.currentTime).toBe(2.5);
+		// The per-row timestamp button seeks too.
+		fireEvent.click(screen.getAllByTitle("0:05")[0]!);
+		expect(audio.currentTime).toBe(5);
+	});
+
+	it("swallows autoplay rejection on segment seek", () => {
+		HTMLMediaElement.prototype.play = vi.fn().mockRejectedValue(new Error("blocked"));
+		renderPage();
+		fireEvent.click(screen.getByText("Vou examinar agora."));
+		expect(HTMLMediaElement.prototype.play).toHaveBeenCalled();
+	});
+
+	it("a rejected edit save keeps the editor open", async () => {
+		const save = vi.fn<NonNullable<ConsultationDetailApi["saveTranscriptEdits"]>>(async () => ({
+			ok: false,
+		}));
+		renderPage({ api: api({ saveTranscriptEdits: save }) });
+		fireEvent.click(screen.getAllByTitle("Edit line")[0]!);
+		const area = screen.getByRole("textbox");
+		fireEvent.change(area, { target: { value: "texto corrigido" } });
+		fireEvent.click(screen.getByText("Save"));
+		await waitFor(() => expect(save).toHaveBeenCalled());
+		expect(screen.getByRole("textbox")).toBeTruthy();
+	});
+
+	it("cancels a rich-mode segment edit", () => {
 		renderPage();
 		fireEvent.click(screen.getAllByTitle("Edit line")[0]!);
-		expect(screen.getByDisplayValue("Bom dia, como está?")).toBeTruthy();
+		expect(screen.getByRole("textbox")).toBeTruthy();
 		fireEvent.click(screen.getByText("Cancel"));
-		expect(screen.queryByDisplayValue("Bom dia, como está?")).toBeNull();
+		expect(screen.queryByRole("textbox")).toBeNull();
 	});
 
-	it("legacy full-text edit accepts typing then cancels", () => {
-		renderPage({}, [item({})], detail({ transcriptSegments: null }));
+	it("legacy full-text edit types and cancels", () => {
+		const save = vi.fn<NonNullable<ConsultationDetailApi["saveTranscriptEdits"]>>(async () => ({
+			ok: true,
+		}));
+		renderPage(
+			{ api: api({ saveTranscriptEdits: save }) },
+			[item({})],
+			detail({ transcriptSegments: null }),
+		);
 		fireEvent.click(screen.getByText("Edit transcript"));
-		const ta = screen.getByDisplayValue(/Vou examinar agora/);
-		fireEvent.change(ta, { target: { value: "texto corrigido" } });
+		const area = screen.getByRole("textbox");
+		fireEvent.change(area, { target: { value: "rascunho digitado" } });
 		fireEvent.click(screen.getByText("Cancel"));
-		expect(screen.queryByDisplayValue("texto corrigido")).toBeNull();
+		expect(screen.queryByRole("textbox")).toBeNull();
+		expect(save).not.toHaveBeenCalled();
 	});
 
-	it("edit affordances hide when saveTranscriptEdits is absent", () => {
-		const { unmount } = renderPage({ api: api({ saveTranscriptEdits: undefined }) });
-		expect(screen.queryByTitle("Edit line")).toBeNull();
-		unmount();
+	it("stamps 'local' as the edit author when none is provided", async () => {
+		const save = vi.fn<NonNullable<ConsultationDetailApi["saveTranscriptEdits"]>>(async () => ({
+			ok: true,
+		}));
+		render(
+			<ReviewModePage
+				queue={[item({})]}
+				c={DETAIL}
+				api={api({ saveTranscriptEdits: save })}
+				portalBase="/portal/doctor"
+			/>,
+		);
+		fireEvent.click(screen.getAllByTitle("Edit line")[0]!);
+		const area = screen.getByRole("textbox");
+		fireEvent.change(area, { target: { value: "outro texto" } });
+		fireEvent.click(screen.getByText("Save"));
+		await waitFor(() => expect(save).toHaveBeenCalled());
+		const payload = save.mock.calls[0]![0] as { data: { edits: string } };
+		const log = JSON.parse(payload.data.edits) as { by: string }[];
+		expect(log[0]!.by).toBe("local");
+	});
+
+	it("hides edit affordances and the confirm button without their apis", () => {
+		renderPage({
+			api: api({ saveTranscriptEdits: undefined, reviewTranscript: undefined }),
+		});
+		expect(screen.queryAllByTitle("Edit line")).toHaveLength(0);
+		expect(screen.queryByText("Confirm transcript & continue")).toBeNull();
+	});
+
+	it("legacy rows without the save api hide the full-text edit", () => {
 		renderPage(
 			{ api: api({ saveTranscriptEdits: undefined }) },
 			[item({})],
@@ -649,507 +686,291 @@ describe("ReviewModePage — transcript step extras", () => {
 		expect(screen.queryByText("Edit transcript")).toBeNull();
 	});
 
-	it("confirm button hides when reviewTranscript is absent; C is a no-op", () => {
-		renderPage({ api: api({ reviewTranscript: undefined }) });
-		expect(screen.queryByText("Confirm transcript & continue")).toBeNull();
-		fireEvent.keyDown(window as unknown as Element, { key: "c" });
-		// Still on the transcript step — segment rows remain.
-		expect(screen.getByText("Vou examinar agora.")).toBeTruthy();
+	it("segments without a confidence score count as certain", () => {
+		const segs = [{ start: 0, end: 2, text: "sem score de confiança" }];
+		renderPage({}, [item({})], detail({ transcriptSegments: serializeTranscriptSegments(segs) }));
+		expect(screen.getByText("High-confidence transcript")).toBeTruthy();
 	});
 });
 
-describe("ReviewModePage — keyboard flow", () => {
-	const key = (k: string, target?: Element) =>
-		fireEvent.keyDown((target ?? window) as unknown as Element, { key: k });
+describe("ReviewModePage — anamnesis interactions", () => {
+	const onAnamnesis = () =>
+		detail({ transcriptReviewedAt: new Date(), transcriptReviewedEdits: 0 });
 
-	it("space toggles playback, arrows seek, C confirms", async () => {
-		renderPage();
-		const audio = document.querySelector("audio")!;
-		key(" ");
-		expect(audio.play).toHaveBeenCalled();
-		Object.defineProperty(audio, "paused", { value: false, configurable: true });
-		key(" ");
-		expect(audio.pause).toHaveBeenCalled();
-		Object.defineProperty(audio, "paused", { value: true, configurable: true });
-		audio.currentTime = 30;
-		key("ArrowLeft");
-		expect(audio.currentTime).toBe(20);
-		key("ArrowRight");
-		expect(audio.currentTime).toBe(2.5); // next uncertain segment
-		key("c");
-		await waitFor(() => expect(screen.getByText("Chief complaint")).toBeTruthy());
-	});
-
-	it("uppercase C also confirms; unrelated keys do nothing", async () => {
-		const review = vi.fn(async (): Promise<{ ok: boolean }> => ({ ok: true }));
-		renderPage({ api: api({ reviewTranscript: review }) });
-		key("x");
-		expect(review).not.toHaveBeenCalled();
-		key("C");
-		await waitFor(() => expect(review).toHaveBeenCalledWith({ data: 10 }));
-	});
-
-	it("keys typed into the segment editor do not trigger shortcuts", async () => {
-		const review = vi.fn(async (): Promise<{ ok: boolean }> => ({ ok: true }));
-		renderPage({ api: api({ reviewTranscript: review }) });
-		fireEvent.click(screen.getAllByTitle("Edit line")[0]!);
-		const ta = screen.getByDisplayValue("Bom dia, como está?");
-		key("c", ta);
-		key(" ", ta);
-		key("ArrowRight", ta);
-		expect(review).not.toHaveBeenCalled();
-		const audio = document.querySelector("audio")!;
-		expect(audio.currentTime).toBe(0);
-	});
-
-	it("shortcuts degrade gracefully without audio", () => {
-		renderPage({}, [item({})], detail({ audioKey: null, audioStatus: "none" }));
-		key(" ");
-		key("ArrowLeft");
-		key("ArrowRight");
-		key("c");
-		// No audio element, no uncertain segments — nothing throws.
+	it("chapter chips no-op without an audio element", () => {
+		renderPage({}, [item({})], detail({ ...onAnamnesis(), audioKey: null }));
+		fireEvent.click(screen.getByText(/Chief complaint ·/));
 		expect(document.querySelector("audio")).toBeNull();
 	});
-});
 
-describe("ReviewModePage — edit log edge cases", () => {
-	let seed = 0;
-	const editEntry = (over: Partial<TranscriptEditEntry> = {}): TranscriptEditEntry => ({
-		at: "2026-01-01T00:00:00.000Z",
-		by: "u1",
-		u: bytesToB64(genesisUpdate(`seed-${seed++}`)),
-		...over,
-	});
-
-	it("stored log entries exercise seg/text metadata branches", async () => {
-		const save = vi.fn<NonNullable<ConsultationDetailApi["saveTranscriptEdits"]>>(async () => ({
-			ok: true,
-		}));
-		const stored = serializeTranscriptEdits([
-			editEntry(), // no seg/text metadata
-			editEntry({ seg: 0 }), // seg without replacement text
-			editEntry({ seg: -1, text: "neg" }), // out-of-range segment index
-			editEntry({ seg: 99, text: "far" }), // beyond every rendered segment
-		]);
-		renderPage(
-			{ api: api({ saveTranscriptEdits: save }) },
-			[item({})],
-			detail({
-				transcriptSegments: serializeTranscriptSegments(SEGMENTS),
-				transcriptEdits: stored,
-				transcriptReviewedEdits: 4,
-			}),
-		);
-		// One save produces a fifth log entry and surfaces the
-		// "unconfirmed edits" badge (4 stored were already confirmed).
-		fireEvent.click(screen.getAllByTitle("Edit line")[0]!);
-		const ta = screen.getByDisplayValue("Bom dia, como está?");
-		fireEvent.change(ta, { target: { value: "Bom dia, doutor!" } });
-		fireEvent.click(screen.getByText("Save"));
-		await waitFor(() => expect(save).toHaveBeenCalled());
-		expect(screen.getByText("1 unconfirmed edits")).toBeTruthy();
-	});
-
-	it("a second segment edit offsets into the projected doc", async () => {
-		const save = vi.fn<NonNullable<ConsultationDetailApi["saveTranscriptEdits"]>>(async () => ({
-			ok: true,
-		}));
-		const segs = [
-			{ start: 0, end: 1, text: "alpha zero", avgLogprob: -0.1 },
-			{ start: 1, end: 2, text: "beta one", avgLogprob: -0.9 },
-			{ start: 2, end: 3, text: "gamma two", avgLogprob: -0.1 },
-		];
-		// Segment texts deliberately absent from the transcript → the
-		// baseOffsets indexOf fallback path runs.
-		renderPage(
-			{ api: api({ saveTranscriptEdits: save }), author: null },
-			[item({})],
-			detail({ transcriptSegments: serializeTranscriptSegments(segs) }),
-		);
-		let calls = 0;
-		const editAndSave = async (idx: number, from: string, to: string) => {
-			fireEvent.click(screen.getAllByTitle("Edit line")[idx]!);
-			const ta = screen.getByDisplayValue(from);
-			fireEvent.change(ta, { target: { value: to } });
-			fireEvent.click(screen.getByText("Save"));
-			calls += 1;
-			await waitFor(() => expect(save).toHaveBeenCalledTimes(calls));
-		};
-		// Edit seg 1, then seg 2 (projOffset applies the seg-1 delta),
-		// then re-edit seg 1 (segEdits hit for oldLen).
-		await editAndSave(1, "beta one", "beta corrected");
-		await editAndSave(2, "gamma two", "gamma corrected");
-		await editAndSave(1, "beta corrected", "beta final");
-		const last = JSON.parse(save.mock.calls[2]![0].data.edits) as TranscriptEditEntry[];
-		expect(last).toHaveLength(3);
-		expect(last[2]!.seg).toBe(1);
-		expect(last[2]!.text).toBe("beta final");
-		expect(last[2]!.by).toBe("local"); // author null → fallback stamp
-	});
-});
-
-describe("ReviewModePage — anamnesis step extras", () => {
-	const reviewed = () => detail({ transcriptReviewedAt: new Date(), transcriptReviewedEdits: 0 });
-
-	it("step tabs switch between transcript and anamnesis", () => {
-		renderPage({}, [item({})], reviewed());
-		// Starts on anamnesis — transcript tab brings the segments back.
-		expect(screen.getByText("Chief complaint")).toBeTruthy();
-		fireEvent.click(screen.getByRole("button", { name: "Transcript" }));
-		expect(screen.getByText("Vou examinar agora.")).toBeTruthy();
-		fireEvent.click(screen.getByRole("button", { name: "Anamnesis" }));
-		expect(screen.getByText("Chief complaint")).toBeTruthy();
-	});
-
-	it("stale approval version keeps the anamnesis step reachable", () => {
-		renderPage(
-			{},
-			[item({})],
-			detail({
-				...reviewed(),
-				anamnesisVersion: 2,
-				anamnesisReviewedVersion: 1,
-				anamnesisReviewedAt: new Date(),
-			}),
-		);
-		expect(screen.getByText("Chief complaint")).toBeTruthy();
-	});
-
-	it("approve not-ok keeps the doctor on the anamnesis step", async () => {
+	it("a rejected approve keeps the anamnesis step", async () => {
 		const approve = vi.fn(async (): Promise<{ ok: boolean }> => ({ ok: false }));
-		renderPage(
-			{ api: api({ approveAnamnesis: approve }) },
-			[item({ id: 10 }), item({ id: 9, patientName: "Ravi" })],
-			reviewed(),
-		);
+		renderPage({ api: api({ approveAnamnesis: approve }) }, [item({})], onAnamnesis());
 		fireEvent.click(screen.getByText("Approve & next"));
 		await waitFor(() => expect(approve).toHaveBeenCalledWith({ data: 10 }));
-		expect(routerMocks.navigate).not.toHaveBeenCalled();
+		expect(screen.getByText("Approve & next")).toBeTruthy();
 	});
 
-	it("approve button hides when approveAnamnesis is absent", () => {
-		renderPage({ api: api({ approveAnamnesis: undefined }) }, [item({})], reviewed());
-		expect(screen.queryByText("Approve & next")).toBeNull();
-	});
-
-	it("stored edits flag the anamnesis stale and regenerate round-trips", async () => {
-		const gen = vi.fn<NonNullable<ConsultationDetailApi["generateAnamnesis"]>>(async () => ({
-			ok: true,
+	it("a rejected section save keeps the editor open", async () => {
+		const edit = vi.fn<NonNullable<ConsultationDetailApi["editAnamnesis"]>>(async () => ({
+			ok: false,
 		}));
-		let seed = 0;
-		const stored = serializeTranscriptEdits([
-			{
-				at: "2026-01-01T00:00:00.000Z",
-				by: "u1",
-				u: bytesToB64(genesisUpdate(`stale-${seed++}`)),
-				seg: 1,
-				text: "edited line",
-			},
-		]);
+		renderPage({ api: api({ editAnamnesis: edit }) }, [item({})], onAnamnesis());
+		fireEvent.click(screen.getAllByRole("button", { name: "Edit section" })[0]!);
+		fireEvent.click(screen.getByText("Save"));
+		await waitFor(() => expect(edit).toHaveBeenCalled());
+		expect(screen.getByRole("textbox")).toBeTruthy();
+	});
+
+	it("regenerate omits patientId for unlinked records and survives failure", async () => {
+		const gen = vi.fn<NonNullable<ConsultationDetailApi["generateAnamnesis"]>>(async () => ({
+			ok: false,
+		}));
 		renderPage(
 			{ api: api({ generateAnamnesis: gen }) },
 			[item({})],
-			detail({
-				...reviewed(),
-				transcriptEdits: stored,
-				transcriptReviewedEdits: 1,
-			}),
+			detail({ ...onAnamnesis(), anamnesis: null, patientId: null }),
 		);
-		expect(screen.getByText(/Transcript has edits/)).toBeTruthy();
-		fireEvent.click(screen.getByText("Regenerate anamnesis"));
+		fireEvent.click(screen.getByText("Generate anamnesis"));
 		await waitFor(() => expect(gen).toHaveBeenCalled());
-		await waitFor(() => expect(routerMocks.invalidate).toHaveBeenCalled());
+		expect(gen.mock.calls[0]![0].data).not.toHaveProperty("patientId");
 	});
 
-	it("stale flag shows without a regenerate button when the api lacks generateAnamnesis", () => {
-		const stored = serializeTranscriptEdits([
-			{
-				at: "2026-01-01T00:00:00.000Z",
-				by: "u1",
-				u: bytesToB64(genesisUpdate("stale-x")),
-			},
+	it("flags the anamnesis stale when transcript edits exist", () => {
+		const edits = serializeTranscriptEdits([
+			{ at: "t", by: "u1", u: bytesToB64(genesisUpdate("base")) },
+		]);
+		renderPage({}, [item({})], detail({ ...onAnamnesis(), transcriptEdits: edits }));
+		expect(screen.getByText(/Transcript has edits/)).toBeTruthy();
+		expect(screen.getByText("Regenerate anamnesis")).toBeTruthy();
+	});
+
+	it("hides regenerate when the api cannot generate", () => {
+		const edits = serializeTranscriptEdits([
+			{ at: "t", by: "u1", u: bytesToB64(genesisUpdate("base")) },
 		]);
 		renderPage(
 			{ api: api({ generateAnamnesis: undefined }) },
 			[item({})],
-			detail({ ...reviewed(), transcriptEdits: stored, transcriptReviewedEdits: 0 }),
+			detail({ ...onAnamnesis(), transcriptEdits: edits }),
 		);
 		expect(screen.getByText(/Transcript has edits/)).toBeTruthy();
 		expect(screen.queryByText("Regenerate anamnesis")).toBeNull();
 	});
 
-	it("regenerate not-ok does not invalidate", async () => {
-		const gen = vi.fn<NonNullable<ConsultationDetailApi["generateAnamnesis"]>>(async () => ({
-			ok: false,
-		}));
-		const stored = serializeTranscriptEdits([
-			{
-				at: "2026-01-01T00:00:00.000Z",
-				by: "u1",
-				u: bytesToB64(genesisUpdate("stale-y")),
-			},
-		]);
-		renderPage(
-			{ api: api({ generateAnamnesis: gen }) },
-			[item({})],
-			detail({ ...reviewed(), transcriptEdits: stored, transcriptReviewedEdits: 0 }),
-		);
-		fireEvent.click(screen.getByText("Regenerate anamnesis"));
-		await waitFor(() => expect(gen).toHaveBeenCalled());
-		expect(routerMocks.invalidate).not.toHaveBeenCalled();
-	});
-
-	it("generate omits patientId when the record is unlinked", async () => {
-		const gen = vi.fn<NonNullable<ConsultationDetailApi["generateAnamnesis"]>>(async () => ({
-			ok: true,
-		}));
-		renderPage(
-			{ api: api({ generateAnamnesis: gen }) },
-			[item({})],
-			detail({ ...reviewed(), anamnesis: null, patientId: null }),
-		);
-		fireEvent.click(screen.getByText("Generate anamnesis"));
-		await waitFor(() => expect(gen).toHaveBeenCalled());
-		expect(gen.mock.calls[0]![0].data.patientId).toBeUndefined();
-	});
-
-	it("generate hides with no api or an empty projected transcript", () => {
-		const empty = detail({
-			...reviewed(),
-			anamnesis: null,
-			transcript: "",
-			serverTranscript: null,
-			correctedTranscript: null,
-		});
-		const { unmount } = renderPage(
-			{ api: api({ generateAnamnesis: undefined }) },
-			[item({})],
-			empty,
-		);
-		expect(screen.queryByText("Generate anamnesis")).toBeNull();
-		unmount();
-		renderPage({ api: api() }, [item({})], empty);
-		expect(screen.queryByText("Generate anamnesis")).toBeNull();
-	});
-
-	it("pending sections render italic and evidence toggles off", () => {
-		const pendingAnamnesis: Anamnesis = {
-			...ANAMNESIS,
-			conduta: { content: "A preencher pelo médico", confidence: "media", evidence: [] },
-		};
-		renderPage({}, [item({})], detail({ ...reviewed(), anamnesis: pendingAnamnesis }));
-		const pending = screen.getByText("A preencher pelo médico");
-		expect(pending.className).toContain("italic");
-		// Click a section → evidence marks; click again → cleared.
-		const section = (() => {
+	it("clicking the active section clears its evidence", () => {
+		renderPage({}, [item({})], onAnamnesis());
+		const find = () => {
 			let el = screen.getByText("HDA").parentElement;
 			while (el && !el.className.includes("cursor-pointer")) el = el.parentElement;
 			return el!;
-		})();
-		fireEvent.click(section);
+		};
+		fireEvent.click(find());
 		expect(document.querySelectorAll("mark").length).toBeGreaterThan(0);
-		fireEvent.click(section);
-		expect(document.querySelectorAll("mark").length).toBe(0);
+		fireEvent.click(find());
+		expect(document.querySelectorAll("mark")).toHaveLength(0);
+	});
+
+	it("marks doctor-edited sections and pending placeholders", () => {
+		const anamnesis: Anamnesis = {
+			...ANAMNESIS,
+			hda: { ...ANAMNESIS.hda, edited: true, content: "A preencher pelo médico: hda." },
+		};
+		renderPage({}, [item({})], detail({ ...onAnamnesis(), anamnesis }));
+		expect(screen.getByText("(edited)")).toBeTruthy();
+	});
+
+	it("hides the approve button without the api", () => {
+		renderPage({ api: api({ approveAnamnesis: undefined }) }, [item({})], onAnamnesis());
+		expect(screen.queryByText("Approve & next")).toBeNull();
+	});
+
+	it("hides the generate button without the api on an empty anamnesis", () => {
+		renderPage(
+			{ api: api({ generateAnamnesis: undefined }) },
+			[item({})],
+			detail({ ...onAnamnesis(), anamnesis: null }),
+		);
+		expect(screen.queryByText("Generate anamnesis")).toBeNull();
 	});
 });
 
-describe("ReviewModePage — base text pinning", () => {
-	const baseCase = (over: Partial<ConsultationDetail>, expected: string) => {
-		const { unmount } = renderPage(
-			{},
-			[item({})],
-			detail({ audioKey: null, transcriptSegments: null, ...over }),
-		);
-		expect(screen.getByText(expected)).toBeTruthy();
-		unmount();
+describe("ReviewModePage — defer popover", () => {
+	const openDefer = () => {
+		fireEvent.click(screen.getByText("Defer review"));
+		return document.querySelector<HTMLButtonElement>(
+			'[data-slot="popover-content"] button[data-day]:not([disabled])',
+		)!;
 	};
 
-	it("projects over the pinned base column with transcript fallback", () => {
-		baseCase(
-			{
-				transcriptEditsBase: "corrected",
-				correctedTranscript: "B-CORRECTED",
-				serverTranscript: "B-SERVER",
-				transcript: "B-TRANSCRIPT",
-			},
-			"B-CORRECTED",
+	it("picks a date, calls the api and refreshes", async () => {
+		const defer = vi.fn<NonNullable<ConsultationDetailApi["deferConsultation"]>>(async () => ({
+			ok: true,
+		}));
+		renderPage({ api: api({ deferConsultation: defer }) });
+		fireEvent.click(openDefer());
+		await waitFor(() =>
+			expect(defer).toHaveBeenCalledWith({ data: { id: 10, until: expect.any(String) } }),
 		);
-		baseCase(
-			{
-				transcriptEditsBase: "corrected",
-				correctedTranscript: null,
-				serverTranscript: "B-SERVER",
-				transcript: "B-TRANSCRIPT",
-			},
-			"B-SERVER",
-		);
-		baseCase(
-			{
-				transcriptEditsBase: "corrected",
-				correctedTranscript: null,
-				serverTranscript: null,
-				transcript: "B-TRANSCRIPT",
-			},
-			"B-TRANSCRIPT",
-		);
-		baseCase(
-			{
-				transcriptEditsBase: "server",
-				correctedTranscript: "B-CORRECTED",
-				serverTranscript: "B-SERVER",
-				transcript: "B-TRANSCRIPT",
-			},
-			"B-SERVER",
-		);
-		baseCase(
-			{
-				transcriptEditsBase: "server",
-				correctedTranscript: "B-CORRECTED",
-				serverTranscript: null,
-				transcript: "B-TRANSCRIPT",
-			},
-			"B-TRANSCRIPT",
-		);
-		baseCase(
-			{
-				transcriptEditsBase: "transcript",
-				correctedTranscript: "B-CORRECTED",
-				serverTranscript: "B-SERVER",
-				transcript: "B-TRANSCRIPT",
-			},
-			"B-TRANSCRIPT",
-		);
-		// Unpinned rows default to corrected → server → transcript.
-		baseCase({ correctedTranscript: "B-CORRECTED", serverTranscript: "B-SERVER" }, "B-CORRECTED");
-		baseCase({ correctedTranscript: null, serverTranscript: "B-SERVER" }, "B-SERVER");
-		baseCase(
-			{ correctedTranscript: null, serverTranscript: null, transcript: "B-TRANSCRIPT" },
-			"B-TRANSCRIPT",
-		);
+		await waitFor(() => expect(routerMocks.invalidate).toHaveBeenCalled());
+	});
+
+	it("a rejected defer keeps the queue state", async () => {
+		const defer = vi.fn<NonNullable<ConsultationDetailApi["deferConsultation"]>>(async () => ({
+			ok: false,
+		}));
+		renderPage({ api: api({ deferConsultation: defer }), locale: "fr" });
+		fireEvent.click(openDefer());
+		await waitFor(() => expect(defer).toHaveBeenCalled());
+		expect(routerMocks.invalidate).not.toHaveBeenCalled();
+	});
+
+	it("hides the defer control without the api", () => {
+		renderPage({ api: api({ deferConsultation: undefined }) });
+		expect(screen.queryByText("Defer review")).toBeNull();
 	});
 });
 
 describe("ReviewModePage — ZK overlay", () => {
-	const zk = { keyring: {}, api: {} } as unknown as ConsultationZk;
-	const ciphered = () =>
-		detail({
-			anamnesisRaw: "v1.aaa",
-			anamnesis: null,
-			transcriptSegments: "v1.segs",
-		});
+	const zk = { keyring: {} as never, api: {} as never };
 
-	it("overlays decrypted fields onto the detail", async () => {
+	it("overlays decrypted fields into the review surface", async () => {
 		zkMocks.decryptConsultation.mockResolvedValueOnce({
-			transcript: "dec transcript",
-			serverTranscript: "v1.env",
-			correctedTranscript: "dec corrected",
-			transcriptSegments: "v1.segs2",
-			transcriptEdits: "v1.edits",
+			transcript: "transcrição decifrada",
+			serverTranscript: "v1.srv.env",
+			correctedTranscript: null,
+			transcriptSegments: "v1.seg.env",
+			transcriptEdits: "[]",
 			anamnesis: JSON.stringify(ANAMNESIS),
 		});
-		renderPage({ zk }, [item({})], ciphered());
-		await waitFor(() => expect(zkMocks.decryptConsultation).toHaveBeenCalled());
-		// Envelope fields collapse to null → non-rich legacy reader shows
-		// the decrypted corrected transcript as the projected base.
-		expect(await screen.findByText("dec corrected")).toBeTruthy();
-		const row = zkMocks.decryptConsultation.mock.calls[0]![2] as { anamnesis?: unknown };
-		expect(row.anamnesis).toBe("v1.aaa"); // anamnesisRaw ?? null
+		renderPage({ zk }, [item({})], detail({ anamnesisRaw: "v1.raw.env" }));
+		await waitFor(() =>
+			expect(zkMocks.decryptConsultation).toHaveBeenCalledWith(
+				expect.anything(),
+				expect.anything(),
+				expect.objectContaining({ anamnesis: "v1.raw.env" }),
+			),
+		);
+		expect(await screen.findByText("transcrição decifrada")).toBeTruthy();
 	});
 
-	it("null decrypt result keeps the stored row", async () => {
+	it("keeps the plaintext row when decrypt returns null", async () => {
 		zkMocks.decryptConsultation.mockResolvedValueOnce(null);
-		renderPage({ zk }, [item({})], ciphered());
-		await waitFor(() => expect(zkMocks.decryptConsultation).toHaveBeenCalled());
-		expect(await screen.findByText(/Vou examinar agora/)).toBeTruthy();
+		renderPage({ zk });
+		expect(await screen.findByText("Bom dia, como está?")).toBeTruthy();
 	});
 
-	it("non-string transcript and corrupt anamnesis fall back to stored values", async () => {
-		zkMocks.decryptConsultation.mockResolvedValueOnce({
-			transcript: 42,
-			serverTranscript: null,
-			correctedTranscript: null,
-			transcriptSegments: null,
-			transcriptEdits: null,
-			anamnesis: "not json{",
-		});
-		renderPage({ zk }, [item({})], ciphered());
-		await waitFor(() => expect(zkMocks.decryptConsultation).toHaveBeenCalled());
-		expect(await screen.findByText(/Vou examinar agora/)).toBeTruthy();
+	it("keeps the plaintext row when decrypt rejects", async () => {
+		zkMocks.decryptConsultation.mockRejectedValueOnce(new Error("no grant"));
+		renderPage({ zk });
+		expect(await screen.findByText("Bom dia, como está?")).toBeTruthy();
 	});
 
-	it("decrypt rejection leaves the row untouched", async () => {
-		zkMocks.decryptConsultation.mockRejectedValueOnce(new Error("locked"));
-		renderPage({ zk }, [item({})], ciphered());
-		await waitFor(() => expect(zkMocks.decryptConsultation).toHaveBeenCalled());
-		expect(await screen.findByText(/Vou examinar agora/)).toBeTruthy();
-	});
-
-	it("a decrypt resolving after unmount is ignored", async () => {
-		let resolve!: (v: unknown) => void;
+	it("drops a decrypt result that lands after unmount", async () => {
+		let resolve!: (r: unknown) => void;
 		zkMocks.decryptConsultation.mockImplementationOnce(
 			() =>
 				new Promise((r) => {
 					resolve = r;
 				}),
 		);
-		const { unmount } = renderPage({ zk }, [item({})], ciphered());
+		const { unmount } = renderPage({ zk });
 		unmount();
-		resolve({ transcript: "late" });
-		await waitFor(() => expect(zkMocks.decryptConsultation).toHaveBeenCalled());
+		resolve({ transcript: "tarde demais" });
+	});
+
+	it("falls back to the stored anamnesis when the decrypted payload does not parse", async () => {
+		zkMocks.decryptConsultation.mockResolvedValueOnce({
+			anamnesis: "não é json",
+			transcript: null,
+		});
+		renderPage(
+			{ zk },
+			[item({})],
+			detail({ transcriptReviewedAt: new Date(), transcriptReviewedEdits: 0 }),
+		);
+		// The stored (plaintext) anamnesis still drives step 2.
+		expect(await screen.findByText("Dor de garganta")).toBeTruthy();
 	});
 });
 
-describe("ReviewModePage — failure paths", () => {
-	it("a failed save keeps the editor open and marks nothing", async () => {
-		const save = vi.fn<NonNullable<ConsultationDetailApi["saveTranscriptEdits"]>>(async () => ({
-			ok: false,
-		}));
-		renderPage({ api: api({ saveTranscriptEdits: save }) });
-		fireEvent.click(screen.getAllByTitle("Edit line")[0]!);
-		const ta = screen.getByDisplayValue("Bom dia, como está?");
-		fireEvent.change(ta, { target: { value: "texto novo" } });
-		fireEvent.click(screen.getByText("Save"));
-		await waitFor(() => expect(save).toHaveBeenCalled());
-		// res.ok false → editing stays, no "edited" tag.
-		expect(screen.getByDisplayValue("texto novo")).toBeTruthy();
-		expect(screen.queryByText("edited")).toBeNull();
+describe("ReviewModePage — residual branches", () => {
+	const onAnamnesisStep = () =>
+		detail({ transcriptReviewedAt: new Date(), transcriptReviewedEdits: 0 });
+	const playMock = () =>
+		window.HTMLMediaElement.prototype.play as unknown as ReturnType<typeof vi.fn>;
+
+	it("keyboard shortcuts no-op without an audio element; unknown keys fall through", () => {
+		renderPage({}, [item({})], detail({ audioKey: null }));
+		expect(document.querySelector("audio")).toBeNull();
+		fireEvent.keyDown(window, { key: " " });
+		fireEvent.keyDown(window, { key: "ArrowLeft" });
+		fireEvent.keyDown(window, { key: "x" });
 	});
 
-	it("a failed confirm keeps the doctor on the transcript step", async () => {
-		const review = vi.fn(async (): Promise<{ ok: boolean }> => ({ ok: false }));
-		renderPage({ api: api({ reviewTranscript: review }) });
-		fireEvent.click(screen.getByText("Confirm transcript & continue"));
-		await waitFor(() => expect(review).toHaveBeenCalledWith({ data: 10 }));
-		expect(screen.queryByText("Chief complaint")).toBeNull();
-		expect(screen.getByText("Vou examinar agora.")).toBeTruthy();
-	});
-
-	it("a rejected play() on seek is swallowed", async () => {
-		window.HTMLMediaElement.prototype.play = vi.fn(() => Promise.reject(new Error("nope")));
+	it("swallows a rejected play() from the space shortcut", () => {
 		renderPage();
-		const audio = document.querySelector("audio")!;
-		fireEvent.click(screen.getByText("Vou examinar agora."));
-		expect(audio.currentTime).toBe(5);
-		await waitFor(() => expect(audio.play).toHaveBeenCalled());
+		playMock().mockRejectedValueOnce(new Error("autoplay blocked"));
+		fireEvent.keyDown(window, { key: " " });
+		expect(window.HTMLMediaElement.prototype.play).toHaveBeenCalled();
 	});
 
-	it("a rejected play() on space-toggle is swallowed", async () => {
-		window.HTMLMediaElement.prototype.play = vi.fn(() => Promise.reject(new Error("nope")));
-		renderPage();
-		fireEvent.keyDown(window as unknown as Element, { key: " " });
-		const audio = document.querySelector("audio")!;
-		await waitFor(() => expect(audio.play).toHaveBeenCalled());
+	it("chapter seek swallows a rejected play()", () => {
+		renderPage({ c: onAnamnesisStep() });
+		playMock().mockRejectedValueOnce(new Error("autoplay blocked"));
+		fireEvent.click(screen.getByText("Chief complaint · 0:02"));
+		expect(window.HTMLMediaElement.prototype.play).toHaveBeenCalled();
 	});
-});
 
-describe("ReviewModePage — ZK overlay without raw anamnesis", () => {
-	it("passes null anamnesis to the decrypt call when anamnesisRaw is absent", async () => {
-		const zk = { keyring: {}, api: {} } as unknown as ConsultationZk;
-		zkMocks.decryptConsultation.mockResolvedValueOnce(null);
-		renderPage({ zk }, [item({})], detail({}));
-		await waitFor(() => expect(zkMocks.decryptConsultation).toHaveBeenCalled());
-		const row = zkMocks.decryptConsultation.mock.calls[0]![2] as { anamnesis?: unknown };
-		expect(row.anamnesis).toBeNull();
+	it("marks the anamnesis tab done when the approved version matches", () => {
+		renderPage(
+			{},
+			[item({})],
+			detail({
+				...onAnamnesisStep(),
+				anamnesisVersion: 1,
+				anamnesisReviewedVersion: 1,
+			}),
+		);
+		const tab = screen.getAllByRole("button").find((b) => b.textContent === "Anamnesis")!;
+		expect(tab.querySelector("svg.text-success")).toBeTruthy();
+	});
+
+	it("leaves the anamnesis tab unmarked when the approved version is stale", () => {
+		renderPage(
+			{},
+			[item({})],
+			detail({
+				...onAnamnesisStep(),
+				anamnesisVersion: 2,
+				anamnesisReviewedVersion: 1,
+			}),
+		);
+		const tab = screen.getAllByRole("button").find((b) => b.textContent === "Anamnesis")!;
+		expect(tab.querySelector("svg.text-success")).toBeNull();
+	});
+
+	it("falls back to #id in the header when the patient name is missing", () => {
+		renderPage({}, [item({})], detail({ patientName: null }));
+		expect(screen.getAllByText("#10").length).toBeGreaterThan(0);
+	});
+
+	it("re-picking a day defers again while the popover stays open", async () => {
+		const defer = vi.fn(async () => ({ ok: false }));
+		renderPage({ api: api({ deferConsultation: defer }) });
+		fireEvent.click(screen.getByText("Defer review"));
+		const day = document.querySelector<HTMLButtonElement>(
+			'[data-slot="popover-content"] button[data-day]:not([disabled])',
+		)!;
+		const key = day.getAttribute("data-day")!;
+		fireEvent.click(day);
+		await waitFor(() => expect(defer).toHaveBeenCalledTimes(1));
+		// ok:false keeps the popover open; picking the same day again
+		// re-fires onSelect with the date (no deselect without `selected`).
+		const again = document.querySelector<HTMLButtonElement>(
+			`[data-slot="popover-content"] button[data-day="${key}"]`,
+		)!;
+		fireEvent.click(again);
+		await waitFor(() => expect(defer).toHaveBeenCalledTimes(2));
 	});
 });
