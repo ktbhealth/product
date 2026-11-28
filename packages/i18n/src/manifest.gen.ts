@@ -867,6 +867,63 @@ export const I18N_MANIFEST = {
 		"calendar.failed": {
 			params: [],
 		},
+		"calendar.filters.title": {
+			params: [],
+		},
+		"calendar.filters.dateFrom": {
+			params: [],
+		},
+		"calendar.filters.dateTo": {
+			params: [],
+		},
+		"calendar.filters.textQuery": {
+			params: [],
+		},
+		"calendar.filters.textPlaceholder": {
+			params: [],
+		},
+		"calendar.filters.location": {
+			params: [],
+		},
+		"calendar.filters.locationPlaceholder": {
+			params: [],
+		},
+		"calendar.filters.participant": {
+			params: [],
+		},
+		"calendar.filters.participantPlaceholder": {
+			params: [],
+		},
+		"calendar.filters.eventTypes": {
+			params: [],
+		},
+		"calendar.filters.typeDefault": {
+			params: [],
+		},
+		"calendar.filters.typeOutOfOffice": {
+			params: [],
+		},
+		"calendar.filters.typeFocusTime": {
+			params: [],
+		},
+		"calendar.filters.typeBirthday": {
+			params: [],
+		},
+		"calendar.filters.tag": {
+			params: [],
+		},
+		"calendar.filters.tagKeyPlaceholder": {
+			params: [],
+		},
+		"calendar.filters.tagValuePlaceholder": {
+			params: [],
+		},
+		"calendar.filters.apply": {
+			params: [],
+		},
+		"calendar.filters.cancel": {
+			params: [],
+		},
 		"calendar.review.title": {
 			params: [],
 		},
