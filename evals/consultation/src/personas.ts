@@ -80,7 +80,7 @@ export const sampleMatrix = (matrix: PersonaMatrix, step: number, start = 0): Pe
 	return all.filter((_, i) => (i - start) % Math.max(1, step) === 0);
 };
 
-// ---------- persona enrichment (T-128) ----------
+// ---------- persona enrichment ----------
 
 /** Synthetic patient name tags by gender — NEVER real identifiers.
  * The greeting beat speaks them; they exist so a validator can tell

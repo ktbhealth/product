@@ -1,7 +1,7 @@
 import { integer, sqliteTable, text } from "@ktb/db/table";
 
 /**
- * Plugin-owned table definition (P-061): aggregated into the drizzle
+ * Plugin-owned table definition: aggregated into the drizzle
  * schema by the generated packages/db/src/schema.gen.ts, so consumers
  * keep importing it from `@ktb/db/schema` (or `@ktb/notifications/schema`).
  *

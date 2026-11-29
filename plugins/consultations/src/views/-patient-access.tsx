@@ -8,7 +8,7 @@ import type { ConsultationMessages } from "../i18n.ts";
 
 type Nc = ConsultationMessages["newConsultation"];
 
-/** Where the linked patient stands on portal access (T-258). `unknown`
+/** Where the linked patient stands on portal access. `unknown`
  * means the lookup is unavailable or failed — the save dialog's
  * after-the-fact question stays the fallback then. */
 export type AccessStanding =

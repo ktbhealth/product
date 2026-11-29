@@ -5,7 +5,7 @@ import { elementKindsLive } from "@ktb/platform/element-kinds";
 import { BUILDER_BLOCK_KIND_DEFS } from "./kinds.tsx";
 
 /**
- * Server-side half of the builder-blocks element kinds (P-108):
+ * Server-side half of the builder-blocks element kinds:
  * registers one `ElementKindDescriptor` per kind into the shared
  * `ElementKinds` registry at layer build. The kinds are declared once
  * in ./kinds.tsx via `defineElementKind` — `BUILDER_BLOCK_KIND_DEFS`

@@ -12,7 +12,7 @@ import { b64uToBytes, hexToBytes } from "@ktb/crypto";
 import { sha256Hex } from "@ktb/crypto/digest";
 
 /**
- * @ktb/vault-keyring — env-backed SecretKeyring driver (P-098 C1).
+ * @ktb/vault-keyring — env-backed SecretKeyring driver.
  *
  * `VAULT_MASTER_KEY` is a 32-byte key-encryption key encoded as hex
  * (64 chars) or base64/base64url. It wraps each secret's per-row DEK

@@ -92,7 +92,7 @@ describe("generateDataset", () => {
 		expect(s.scriptHash).toBe(fnvHex(s.script));
 	});
 
-	it("registers synthetic blob provenance for every produced audio (M1)", async () => {
+	it("registers synthetic blob provenance for every produced audio", async () => {
 		const { layer, stored, blobMetaCalls } = makeLayer();
 		await Effect.runPromise(Effect.provide(generateDataset(input()), layer));
 		expect(blobMetaCalls).toHaveLength(4);
@@ -227,7 +227,7 @@ describe("generateDataset", () => {
 		expect(a.stored.map((s) => s.id)).not.toEqual(b.stored.map((s) => s.id));
 	});
 
-	it("personas differing only in optional fields get distinct ids (M7)", async () => {
+	it("personas differing only in optional fields get distinct ids", async () => {
 		const base = personas[0]!;
 		const { layer, stored } = makeLayer();
 		const r = await Effect.runPromise(
@@ -245,7 +245,7 @@ describe("generateDataset", () => {
 	});
 });
 
-describe("domainParams (P-079)", () => {
+describe("domainParams", () => {
 	it("a cohort param separates sample ids; absent keeps the old derivation", async () => {
 		const a = makeLayer();
 		const b = makeLayer();
@@ -256,12 +256,12 @@ describe("domainParams (P-079)", () => {
 		);
 		await Effect.runPromise(Effect.provide(generateDataset(input({ domainParams: {} })), c.layer));
 		expect(a.stored.map((s) => s.id)).not.toEqual(b.stored.map((s) => s.id));
-		// Empty/absent params derive the pre-P-079 ids.
+		// Empty/absent params derive the pre- ids.
 		expect(a.stored.map((s) => s.id)).toEqual(c.stored.map((s) => s.id));
 	});
 });
 
-describe("persona-driven voices (T-128/T-130)", () => {
+describe("persona-driven voices", () => {
 	it("derives speakerVoices from enriched gender when the acoustic omits them", async () => {
 		const { layer, stored } = makeLayer();
 		const r = await Effect.runPromise(

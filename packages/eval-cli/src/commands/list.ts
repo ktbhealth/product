@@ -6,10 +6,10 @@
  * The CI-checkable command: every suite's refs are resolved against
  * the built ContributionRegistry under its declared adapterProfile —
  * including contribution `config` validation and gate preset
- * expansion (P-078). Unresolved refs and invalid configs are printed,
+ * expansion. Unresolved refs and invalid configs are printed,
  * not hidden; --strict exits 1 when any suite has one.
  *
- * Dataset registry check (P-076): when --workdir is given, each
+ * Dataset registry check: when --workdir is given, each
  * suite's `dataset {id, version}` pin is looked up in that workdir's
  * EvalStorePort — a suite whose dataset was never `eval generate`d
  * (or was generated under a different version) prints a `! dataset`
@@ -64,7 +64,7 @@ export const makeListCommand = (ctx: CmdContext) =>
 					try: () => loadSuites(dir),
 					catch: userError,
 				});
-				// Domain definitions (P-079) — domain.ts files discovered
+				// Domain definitions — domain.ts files discovered
 				// alongside the manifests; each suite's `domain` id +
 				// `domainParams` resolve against them.
 				const domains = yield* Effect.tryPromise({
@@ -93,7 +93,7 @@ export const makeListCommand = (ctx: CmdContext) =>
 					const res = resolveSuite(registry, manifest, profile);
 					unresolvedTotal += res.unresolved.length;
 					configErrorTotal += res.configErrors.length;
-					// Domain resolution (P-079): extends chain +
+					// Domain resolution: extends chain +
 					// domainParams merged. A missing definition is a
 					// warning only — params-less domains are legal and
 					// commands fall back to defaults; a resolution
@@ -123,7 +123,7 @@ export const makeListCommand = (ctx: CmdContext) =>
 					};
 					yield* Console.log(`  ${counts("eval.stage", manifest.stages.length)}`);
 					yield* Console.log(`  ${counts("eval.metric", manifest.metrics.length)}`);
-					// Gates display the EXPANDED count (P-078): preset
+					// Gates display the EXPANDED count: preset
 					// refs resolve to their concrete gate invocations.
 					yield* Console.log(`  ${counts("eval.gate", res.gates.length)}`);
 					const presetCount = manifest.gates.filter((g) => g.preset !== undefined).length;
@@ -132,7 +132,7 @@ export const makeListCommand = (ctx: CmdContext) =>
 					}
 					yield* Console.log(`  ${counts("eval.capability", Object.keys(manifest.caps).length)}`);
 					if (adapters !== "") yield* Console.log(`  adapters  ${adapters}`);
-					// Per-profile capability satisfiability (T-120): one
+					// Per-profile capability satisfiability: one
 					// line showing which adapter profiles can satisfy
 					// this suite's caps — a partial profile (e.g. cloud)
 					// names exactly which cap ids it lacks.
@@ -149,13 +149,13 @@ export const makeListCommand = (ctx: CmdContext) =>
 					for (const u of res.unresolved) {
 						yield* Console.log(`  ! ${kindLabel(u.kind)} "${u.id}" — ${u.reason}`);
 					}
-					// Contribution config validation failures (P-078) —
+					// Contribution config validation failures —
 					// the ref exists; its `config` failed the declared
 					// validator.
 					for (const e of res.configErrors) {
 						yield* Console.log(`  ! ${kindLabel(e.kind)} "${e.id}" — invalid config: ${e.error}`);
 					}
-					// Domain definition line (P-079): resolved version +
+					// Domain definition line: resolved version +
 					// extends chain, or the honest gap.
 					if (domainError !== undefined) {
 						yield* Console.log(`  ! domain — ${domainError}`);
@@ -178,7 +178,7 @@ export const makeListCommand = (ctx: CmdContext) =>
 						dagErrors++;
 						yield* Console.log(`  ! dag — ${res.dagError}`);
 					}
-					// Cross-suite input refs (P-077): WARN semantics —
+					// Cross-suite input refs: WARN semantics —
 					// a missing source suite is printed and counted
 					// toward --strict, but never blocks listing. Full
 					// resolution (store reads) happens at `eval run`.

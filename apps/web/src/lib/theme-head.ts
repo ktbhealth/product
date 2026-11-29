@@ -1,8 +1,7 @@
 import type { ResolvedTheme } from "@ktb/theme/types";
 import { themeHead, themeTitle } from "@ktb/theme/head";
 
-/** Theme head projection shared by the portal-context dispatchers
- * (was duplicated across platform.tsx and portal.$instance.$.tsx):
+/** Theme head projection shared by the portal-context dispatchers:
  * favicon/OG/font links + title from the resolved instance theme.
  * The `:root`/`.dark` style block is NOT emitted here — PortalShell
  * owns the single style emitter via `themeCss`. */

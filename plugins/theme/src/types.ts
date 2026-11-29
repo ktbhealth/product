@@ -1,5 +1,5 @@
 /**
- * Wire/shared types for @ktb/theme (P-082). Everything here is plain
+ * Wire/shared types for @ktb/theme. Everything here is plain
  * JSON — `ResolvedTheme` crosses the server-fn boundary into route
  * loaders and React props, so it must stay serializable and free of
  * Effect/drizzle imports. Client-safe: views, route components and the
@@ -90,7 +90,7 @@ export type ThemeFontFallbackMetrics = FontFallbackMetrics;
  */
 export type ThemeFontAsset = FontAssetManifest;
 
-/** `fonts.assets` values: a bare URL string (Phase-3 shape, still
+/** `fonts.assets` values: a bare URL string (still
  * supported) or a full {@link ThemeFontAsset} written by the font job. */
 export type ThemeFontAssetValue = string | ThemeFontAsset;
 
@@ -170,7 +170,7 @@ export interface ThemeFontConfig {
 		readonly heading?: ThemeFontSource | null;
 		readonly mono?: ThemeFontSource | null;
 	};
-	/** Self-hosted font files (Phase 4 asset pipeline): family → URL or
+	/** Self-hosted font files: family → URL or
 	 * storage ref. Until files exist the shell skips `@font-face`
 	 * gracefully. */
 	readonly assets?: Readonly<Record<string, ThemeFontAssetValue>>;
@@ -191,7 +191,7 @@ export interface ThemeFontConfig {
 }
 
 /** Brand asset refs stored on `theme_definitions.brand`. Values are
- * URLs today; Phase 4 swaps storage refs for derived asset URLs. */
+ * URL strings. */
 export interface ThemeBrand {
 	readonly appName?: string | null;
 	readonly logoLight?: string | null;
@@ -224,7 +224,7 @@ export interface ResolvedTheme {
 	readonly fonts: ThemeFontConfig | null;
 	/** Google Fonts stylesheet hrefs — empty unless delivery opts in. */
 	readonly fontLinks: readonly string[];
-	/** `@font-face` rules for self-hosted fonts — "" until Phase 4
+	/** `@font-face` rules for self-hosted fonts — "" when no
 	 * asset files exist. */
 	readonly fontFaceCss: string;
 	readonly brand: ThemeBrand | null;
@@ -268,7 +268,7 @@ export interface ThemeAssetSummary {
 	readonly createdAt: string;
 }
 
-/** Cookie carrying the admin theme preview selection (P-082/PL-006):
+/** Cookie carrying the admin theme preview selection:
  * httpOnly, short-lived, honored by every shell loader only after the
  * PlatformAdmin gate. Value is a `theme_definitions.id`. */
 export const THEME_PREVIEW_COOKIE = "ktb-theme-preview";

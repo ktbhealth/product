@@ -1,5 +1,5 @@
 /**
- * llm.ts — LlmPort + EvalPort over the Workers AI REST API (M4).
+ * llm.ts — LlmPort + EvalPort over the Workers AI REST API.
  *
  * Same transport as asr.ts — POST
  * {endpoint}/client/v4/accounts/{accountId}/ai/run/{model} — but with a

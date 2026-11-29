@@ -4,7 +4,7 @@ import * as Data from "effect/Data";
 import { makeRegistry } from "@ktb/kernel";
 
 /**
- * registry.ts — the eval contribution registry (P-070).
+ * registry.ts — the eval contribution registry.
  *
  * Suites resolve their stage / metric / gate / capability references
  * through this small typed registry: plugins register
@@ -18,9 +18,9 @@ import { makeRegistry } from "@ktb/kernel";
  * `meta`/`impl`-agnostic form — this module stays generic; what a stage
  * or gate DOES is the contributor's business.
  *
- * Contributors (P-074 phase 3): capability plugins under plugins/* are
+ * Contributors: capability plugins under plugins/* are
  * data-only registrars — each declares a `contributions` array on its
- * plugin manifest (P-070). They cannot
+ * plugin manifest. They cannot
  * host adapter code themselves (plugins/* is inside the arch preset
  * PORT_GLOBS: no node:*, provider literals, or adapter imports), so
  * `meta.adapters` maps adapter keys to the exempt-edge packages
@@ -31,7 +31,7 @@ import { makeRegistry } from "@ktb/kernel";
  */
 
 /**
- * The eval contribution kinds (P-070): namespaced `eval.*` ids so they
+ * The eval contribution kinds: namespaced `eval.*` ids so they
  * can share the generalized plugin `contributions` channel without
  * colliding with other domains' kinds. Each id is also a registered
  * `ContributionKindDescriptor` (see ./kinds.ts) whose slot is
@@ -61,7 +61,7 @@ export const Contribution = Schema.Struct({
 export type Contribution = typeof Contribution.Type;
 
 /**
- * Outcome of a contribution-declared config validation (P-078).
+ * Outcome of a contribution-declared config validation.
  * `ok` carries the decoded config (schema defaults applied);
  * `error` is a human-readable reason surfaced by `eval list` /
  * command resolution.
@@ -71,7 +71,7 @@ export type ConfigValidation =
 	| { readonly ok: false; readonly error: string };
 
 /**
- * A contribution's config validator (P-078) — CODE owned by the
+ * A contribution's config validator — CODE owned by the
  * contributor. effect/Schema is not JSON-serializable, so the config
  * shape cannot live in `meta`; instead the contributor registers a
  * function beside its contribution and manifests stay pure data.
@@ -129,7 +129,7 @@ export class ContributionRegistry {
 
 	/** Register a contribution. Throws `DuplicateContributionError`
 	 * when the same kind+id is already registered. `validateConfig`
-	 * (P-078) rides along untouched — it is a runtime function, not
+	 * rides along untouched — it is a runtime function, not
 	 * registry data. */
 	register(contribution: ContributionWithConfig): void {
 		this.entries.register(contribution);
@@ -137,7 +137,7 @@ export class ContributionRegistry {
 
 	/** Look up a contribution by kind+id. Throws
 	 * `UnknownContributionError` when absent. The returned type keeps
-	 * `validateConfig` visible (P-078). */
+	 * `validateConfig` visible. */
 	get(kind: ContributionKind, id: string): ContributionWithConfig {
 		const entry = this.entries.lookup(keyOf(kind, id));
 		if (entry === undefined) {
@@ -146,7 +146,7 @@ export class ContributionRegistry {
 		return entry;
 	}
 
-	/** The contribution's declared config validator (P-078), or
+	/** The contribution's declared config validator, or
 	 * `undefined` when it declares none — callers treat "config on a
 	 * validator-less contribution" as unverifiable, never silently
 	 * accepted. */

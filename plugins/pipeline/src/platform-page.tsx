@@ -20,7 +20,7 @@ const asRows = (data: unknown): readonly OrchestrationListRow[] =>
 		: [];
 
 /**
- * `panel.pages` component for /platform/pipelines (P-120 phase 4):
+ * `panel.pages` component for /platform/pipelines:
  * the host dispatcher hands the loader Effect's result as `data`; this
  * wrapper narrows it into the view's props. `ctx.i18n`/`ctx.locale`
  * feed the plugin catalog (plugins cannot import the host i18n

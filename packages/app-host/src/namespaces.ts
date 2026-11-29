@@ -1,7 +1,7 @@
 import type { Plugin } from "@ktb/kernel";
 
 /**
- * Route → i18n namespace derivation (PL-008 Phase 2). Which message
+ * Route → i18n namespace derivation (Phase 2). Which message
  * namespaces a pathname needs is a pure function of the plugin
  * registry: the page that will render (same exact-then-longest-
  * wildcard rule as the dispatcher) plus every chrome contribution

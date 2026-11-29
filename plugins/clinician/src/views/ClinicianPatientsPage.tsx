@@ -7,7 +7,7 @@ import { patientDeleteApi } from "@ktb/patients/apis";
 import { usePortalBase } from "./portal-base.ts";
 
 /** The instance's patients list — the patients domain's list view
- * mounted as a portal page (P-081). `data` is the owner-scoped list the
+ * mounted as a portal page. `data` is the owner-scoped list the
  * page loader returned; mutations refresh through the router like the
  * app route does. */
 export function ClinicianPatientsPage({ data, ctx }: { data: unknown; ctx: PageContext }) {

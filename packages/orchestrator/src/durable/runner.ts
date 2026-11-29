@@ -29,7 +29,7 @@ import {
 import type { LoadedOrchestrationRun } from "./types.ts";
 
 /**
- * runner.ts — the durable orchestration runner (phase 2).
+ * runner.ts — the durable orchestration runner.
  *
  * Runs survive process restarts: `start` persists the run row + seed
  * event and enqueues one `orchestrator.step` job; each step job loads

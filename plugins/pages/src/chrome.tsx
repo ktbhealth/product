@@ -9,7 +9,7 @@ const NAV_LINK =
 	"rounded-lg px-3 py-1.5 text-sm font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground";
 
 /**
- * App-header nav contributed to `app.header.nav` (P-060/T-083): renders
+ * App-header nav contributed to `app.header.nav`: renders
  * one link per published `pages` row flagged `showInNav`, fetched
  * through the plugin's public server fn — nav membership is data, not
  * code. Renders nothing while loading or when the list is empty (the

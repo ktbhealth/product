@@ -206,7 +206,7 @@ describe("policyNumberError", () => {
 	});
 });
 
-describe("consultConditions wer-above (P-078)", () => {
+describe("consultConditions wer-above", () => {
 	const outputs = new Map<string, unknown>([
 		["transcribe", { wer: 0.4 }],
 		["cleanup", { wer: 0.1 }],

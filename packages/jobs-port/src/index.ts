@@ -10,10 +10,10 @@ import { tenantStorageId, type TenantId } from "@ktb/tenant";
 import { jobRuns } from "./schema.ts";
 
 /**
- * @ktb/jobs-port — the generic job backbone (PL-007): an enqueue port,
+ * @ktb/jobs-port — the generic job backbone: an enqueue port,
  * the wire message envelope, a kind→handler consumer dispatch and the
  * `job_runs` status projection. Transport (Cloudflare Queue today) and
- * payload schemas stay at the edge per ADR-0001; this package owns the
+ * payload schemas stay at the edge per; this package owns the
  * contract, the projection repo helpers and the dispatch loop.
  *
  * Named `jobs-port` because `@ktb/jobs` is already the /platform jobs
@@ -460,7 +460,7 @@ export const dispatchJobInline = async (
 };
 
 /**
- * Composition-built kind → handler registry (PL-007). Each composition
+ * Composition-built kind → handler registry. Each composition
  * root constructs its own via {@link makeJobHandlerRegistry} and
  * registers the kinds it owns — builtin kinds plus whatever its edge
  * wiring contributes (apps/web wires plugin-owned kinds like

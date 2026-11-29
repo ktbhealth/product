@@ -8,7 +8,7 @@ import { optionalSessionHandler, sessionHandler } from "@ktb/server-fns";
 import { AiModels, type ModelCard } from "./models.ts";
 import type { AiModelKind } from "./schema.ts";
 
-// AI model catalog server functions (P-098 WS-B): platform-scope CRUD.
+// AI model catalog server functions: platform-scope CRUD.
 // Every fn calls the AiModels service, which enforces PlatformAdmin for
 // platform scope — denials collapse to `{ ok: false }` / `[]` like the
 // other admin surfaces.

@@ -8,7 +8,7 @@ import { appPages } from "#/lib/registry.ts";
 import { plugins } from "#/plugins.ts";
 
 /**
- * App-shell page dispatch (P-059) — the generic dispatcher lives in
+ * App-shell page dispatch — the generic dispatcher lives in
  * @ktb/app-host/client (`createAppDispatch`); this module binds it to
  * the app's server fns, i18n slice extractor, root loader data and
  * registries.

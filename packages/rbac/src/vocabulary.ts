@@ -1,5 +1,5 @@
 /**
- * Permission vocabulary mechanics (P-054): the flat `"resource.action"`
+ * Permission vocabulary mechanics: the flat `"resource.action"`
  * string helpers the engine and product layers share. The engine is
  * domain-blind — it validates tuple SHAPE, never catalog membership —
  * so this module carries no concrete catalog. Each product/plugin

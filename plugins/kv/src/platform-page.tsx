@@ -24,7 +24,7 @@ const asNamespace = (row: unknown): KvAdminPageData["namespaces"][number] | null
 };
 
 /**
- * `panel.pages` component for /platform/kv (P-090): the host
+ * `panel.pages` component for /platform/kv: the host
  * dispatcher hands the loader Effect's result (`{ items, total,
  * namespaces }` — first page of entries across all scopes plus the
  * namespace overview) as `data`; this wrapper narrows it into the

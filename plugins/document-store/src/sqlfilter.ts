@@ -4,7 +4,7 @@ import { documentRecords } from "./schema.ts";
 import type { DocumentFilter } from "./query.ts";
 
 /**
- * SQL pushdown for `DocumentStore.find` (T-149) — compiles the SAFE
+ * SQL pushdown for `DocumentStore.find` — compiles the SAFE
  * subset of a validated {@link DocumentFilter} into a WHERE fragment
  * over `json_extract(document_records.data, '$.path')` so SQLite does
  * the first-pass filtering instead of JS scanning every visible row.

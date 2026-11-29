@@ -14,12 +14,12 @@ import type {
 	SampleResult,
 } from "./schema.ts";
 
-// Generic ports moved to @ktb/eval-core (P-074); the generative/
+// Port contracts live in @ktb/eval-core — the generative/
 // decision ENDPOINT contracts (LlmPort, the factories and the
-// Platform* services) followed so production plugins can depend on
-// @ktb/eval-core instead of this evals/-workspace pack. Re-exported so
+// Platform* services) live there too, so production plugins depend on
+// @ktb/eval-core rather than this evals/-workspace pack. Re-exported so
 // consumers keep importing the tags from `@ktb/eval-consultation`
-// directly. The Context key strings are unchanged — serialized service
+// directly. The Context key strings are contract — serialized service
 // references key on them.
 export {
 	DecisionsFactory,
@@ -57,7 +57,7 @@ export type { LlmEndpointDescriptor, LlmEndpointPreset, TaskEnvelope } from "@kt
  * output straight in, so a caller that routes real consult text
  * through TtsPort would egress unscrubbed PHI to a hosted voice
  * endpoint. Today the only producer is the synthetic dataset
- * generator — keep it that way. TODO(phase-2): a guardTtsPort
+ * generator — keep it that way. TODO: a guardTtsPort
  * mirroring guardAsrPort (scrub-or-refuse on untrusted provenance)
  * once real-audio ingest exists. */
 export class TtsPort extends Context.Service<
@@ -178,7 +178,7 @@ export class DatasetStorePort extends Context.Service<
 		 * `file://` AudioRefs, provider-hosted URLs). Same meta contract
 		 * as `putBlob`: omitted origin records `unknown`. This is what
 		 * makes `getBlobMeta` answer in the real generate→transcribe
-		 * flow (M1). */
+		 * flow. */
 		readonly putBlobMeta: (
 			uri: string,
 			meta?: { readonly origin: SampleOrigin },
@@ -232,7 +232,7 @@ export interface EvalRunnerOutcome {
 
 /**
  * Executes the transcription-eval pipeline over caller-owned items —
- * the in-app validator workflow's run step (P-081). The caller keeps
+ * the in-app validator workflow's run step. The caller keeps
  * state (progress rows, verdicts); the port reports per-item outcomes
  * through `onSample` so progress lands durably as each sample finishes
  * rather than in one end-of-run blob. Implementations live in adapter

@@ -21,7 +21,7 @@ import { page, type PageRow, type PageRowInsert } from "./schema.ts";
 export type { PageRow } from "./schema.ts";
 
 /**
- * Pages domain service (T-083): DB-backed pages rendered through
+ * Pages domain service: DB-backed pages rendered through
  * the generic `pages` contribution — one "/*" wildcard descriptor whose
  * guard/loader call `publishedByPath` with the request path. Admin
  * methods re-check the `PlatformAdmin` gate inside the service (defense
@@ -305,7 +305,7 @@ export class Pages extends Context.Service<
 		 * missing. Admin-gated — the site-builder editor loads through
 		 * this. */
 		readonly adminGet: (id: number) => Effect.Effect<PageRow | null, PageError>;
-		/** Write the page's `builderJson` (PL-014): `null` clears the
+		/** Write the page's `builderJson`: `null` clears the
 		 * builder document (page falls back to the legacy render path),
 		 * a string must parse to a JSON object (the versioned
 		 * `{version, data}` wrapper is validated by the writer — this

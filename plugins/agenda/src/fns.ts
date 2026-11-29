@@ -76,7 +76,7 @@ export type ListAppointmentsFnResult =
 
 /**
  * Appointments in [from, to] for calendar ranges outside the loader
- * window (T-259) — month grids, far-off weeks. Inverted or wider than
+ * window — month grids, far-off weeks. Inverted or wider than
  * MAX_LIST_RANGE_DAYS ranges are refused rather than clamped.
  */
 export const listAppointmentsFn = createServerFn({ method: "GET" })

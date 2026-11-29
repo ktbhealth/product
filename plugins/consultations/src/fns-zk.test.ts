@@ -40,7 +40,7 @@ vi.mock("@ktb/server-fns", async (importOriginal) => {
 });
 /** Minimal DbClient — `deleteConsultationRow`'s rollback reads the
  * audio key then deletes: `db.select().from().where().limit()` +
- * `db.delete().where()`; the P-101 tuple cleanup then runs
+ * `db.delete().where()`; the tuple cleanup then runs
  * `db.delete(relationTuples).where(…).returning()` on the same
  * thenable-with-returning shape (empty result → no epoch bump). */
 const whereResult = () =>
@@ -104,7 +104,7 @@ const anamnesis = {
 const version = { contentHash: "sha256:abc", signature: "sig-1" };
 const grant = { readerKind: "device" as const, readerPubkey: "pub-1", wrappedDek: "w1.x.y" };
 
-/** Envelope-shaped save payload — the browser's ZK write (T-145). */
+/** Envelope-shaped save payload — the browser's ZK write. */
 const cipheredSave = (extra: Record<string, unknown> = {}) => ({
 	ciphered: true as const,
 	transcript: "v1.aXYtLmN0",

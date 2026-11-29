@@ -11,11 +11,7 @@ export type { EditList, EditOp };
  * verified (and, with the inverse ops, rolled back).
  *
  * Producers are the generative ports (LlmPort.correct); this module
- * owns APPLICATION. The word-level diff/invert helpers that used to
- * live here (`diffTexts`, `invertEdits`, `revertEdits`,
- * `emptyEditList`) had no callers and were removed — re-add a
- * producer only when a stage actually needs to synthesize an
- * EditList locally.
+ * owns APPLICATION.
  */
 
 /** An op claimed to remove text that does not match the base — the

@@ -3,7 +3,7 @@ import { index, integer, sqliteTable, text, uniqueIndex } from "@ktb/db/table";
 import { groups } from "@ktb/groups/schema";
 
 /**
- * Machine registry (P-098 D1) — shells, VMs, GPU nodes and remote
+ * Machine registry — shells, VMs, GPU nodes and remote
  * endpoints that workloads (ACP agents, eval runners, transcription
  * adapters) can be scheduled onto.
  *

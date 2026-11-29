@@ -13,7 +13,7 @@ let nextId = 0;
  * WhisperTranscriber — one adapter, any MediaStream source.
  * Client-side Whisper (transformers.js worker; webgpu → wasm).
  * The SOURCE decides the speaker label — separate streams,
- * free diarization (ADR-0002).
+ * free diarization.
  */
 export class WhisperTranscriber implements Transcriber {
 	private stream: MediaStream | null = null;
@@ -36,7 +36,7 @@ export class WhisperTranscriber implements Transcriber {
 	private epoch = 0;
 	private inflight = 0;
 	private emit: ((event: TranscriptEvent) => void) | null = null;
-	// Session stats for the server-fallback heuristic (ADR-0002).
+	// Session stats for the server-fallback heuristic.
 	private voicedSec = 0;
 	private sessionChars = 0;
 	// Parallel MediaRecorder capture — only uploaded when confidence is low.

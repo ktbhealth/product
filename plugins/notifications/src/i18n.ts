@@ -90,7 +90,7 @@ export const isNotificationLocale = (locale: string): locale is NotificationLoca
 export const notificationMessages = (locale: string): NotificationMessages =>
 	CATALOGS[isNotificationLocale(locale) ? locale : BASE_LOCALE];
 
-/** DB namespace this catalog imports into (PL-008 Phase 4). */
+/** DB namespace this catalog imports into. */
 export const I18N_NAMESPACE = "notifications";
 
 /** Locale→catalog accessor the baseline importer discovers. */

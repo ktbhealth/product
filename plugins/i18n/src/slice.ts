@@ -15,7 +15,7 @@ import { listPublishedRows } from "./store.ts";
 const SEP = " ";
 
 /**
- * Route-scoped catalog slice (PL-008 Phase 2): resolves every message
+ * Route-scoped catalog slice (Phase 2): resolves every message
  * in `namespaces` for the request's scope chain + locale chain down to
  * final templates, keyed `namespace.key`. This is what loader data
  * carries to the client — `t()` there is a pure map lookup + render,

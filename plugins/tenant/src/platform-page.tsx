@@ -3,7 +3,7 @@ import type { TenantRow } from "./index.ts";
 import { AdminTenantsPage } from "./views/AdminTenantsPage.tsx";
 
 /**
- * `panel.pages` component for /platform/tenants (P-053): the host
+ * `panel.pages` component for /platform/tenants: the host
  * dispatcher hands the loader Effect's result as `data`; this wrapper
  * narrows it back into the view's props (the admin gate already ran in
  * the layout's beforeLoad and inside `Tenants.list`). `ctx.locale`

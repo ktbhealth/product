@@ -1,10 +1,10 @@
 /**
- * Query engine for `DocumentStore.find` (P-089) — evaluates filters
+ * Query engine for `DocumentStore.find` — evaluates filters
  * in JS over the parsed `data` JSON of rows already fenced by SQL
  * (collection + tenant/owner scope). This JS matcher is the SEMANTIC
  * SOURCE OF TRUTH: `find` additionally compiles the provably-safe
  * subset of a filter into a SQL `json_extract` prefilter
- * (sqlfilter.ts, T-149) that only narrows the rows reaching this
+ * (sqlfilter.ts) that only narrows the rows reaching this
  * matcher — results are identical either way, and anything SQL can't
  * express ($regex, deep literals, exotic paths, defs with migrations)
  * stays fully here. The remaining tradeoff is deliberate: field
@@ -60,14 +60,14 @@ export interface FindQuery {
 const FIND_LIMIT_DEFAULT = 100;
 export const FIND_LIMIT_MAX = 500;
 
-/** Hard cap on rows a single `find` scans in JS (T-128). `find`
+/** Hard cap on rows a single `find` scans in JS. `find`
  * evaluates filters/sorts in memory over the caller's whole visible
  * slice; past this bound the honest answer is a typed
  * `InvalidDocumentQuery`, not a multi-second scan. Collections that
  * outgrow it should graduate to a dedicated table (see module doc). */
 export const FIND_SCAN_MAX_ROWS = 10_000;
 
-/** Filter-structure DoS bounds (T-128): `$and`/`$or` nesting deeper
+/** Filter-structure DoS bounds: `$and`/`$or` nesting deeper
  * than this or a filter with more total nodes than this is rejected
  * by `validateFilter` before any row is scanned. Node counting: each
  * filter object, each field condition, each operator entry and each
@@ -394,7 +394,7 @@ export const REGEX_MAX_PATTERN_LENGTH = 200;
  * security boundary). */
 const NESTED_QUANTIFIER_RE = /\([^()]*[+*?{][^()]*\)\s*[+*?{]/;
 
-/** Second cheap heuristic (T-128): a quantified group containing an
+/** Second cheap heuristic: a quantified group containing an
  * alternation — `(a|ab)+`, `(x|xy)*` — is the other classic
  * catastrophic-backtracking shape the nested-quantifier regex misses.
  * Deliberately conservative: `(cat|dog)+` is also rejected even though

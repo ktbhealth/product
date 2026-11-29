@@ -6,7 +6,7 @@ import type * as ManagedRuntime from "effect/ManagedRuntime";
 import { resetServerRuntime, setServerRuntime, type ServerRuntime } from "./runtime.ts";
 
 /**
- * Shared harness for plugin `fns.test.ts` suites (T-149): every plugin
+ * Shared harness for plugin `fns.test.ts` suites: every plugin
  * server-fn test needs the same three pieces — a `createServerFn` chain
  * stub, fresh per-call request `Headers`, and a `ServerRuntime` whose
  * `run`/`runAs` provide `Auth`/`Principal` over a `ManagedRuntime`.
@@ -120,7 +120,7 @@ export const stubAuth = (read: () => Session | null | Promise<Session | null>): 
  * `actorId`), locale is `"en"` and `audioTranscribeModel` a fixed test
  * value. `overrides` merges last so a test can wire extra capabilities
  * — e.g. `{ pluginEnabled: async () => false }` for the enablement
- * gate (T-149).
+ * gate.
  *
  * Pair with `resetServerFnRuntime()` in `afterAll`.
  */

@@ -2,8 +2,8 @@ import { defineStateMachine } from "@ktb/statemachine";
 
 /**
  * status-machines.ts — the eval pipeline's two status lifecycles as
- * `@ktb/statemachine` declarations, replacing the status literals the
- * generation tick used to keep in sync by hand.
+ * `@ktb/statemachine` declarations — the single source of the status
+ * vocabulary.
  *
  * `eval_instance.status` (instanceMachine):
  *

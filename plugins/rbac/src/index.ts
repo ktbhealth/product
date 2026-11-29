@@ -33,7 +33,7 @@ import { ensureSuperadminRole, SUPERADMIN_ROLE_NAME } from "./seed.ts";
 
 export type { Role };
 
-/** Grant row shape kept for the admin wire (`RolePermissionRow` in
+/** Grant row shape for the admin wire (`RolePermissionRow` in
  * api.ts): tuples carry no `role_id`, so the row is projected back —
  * `id` is the tuple id, `resource`/`action` the tuple's
  * object_type/relation. */
@@ -228,7 +228,7 @@ export async function updateRole(
 	if (input.description !== undefined) patch.description = input.description;
 	if (input.meta !== undefined) patch.meta = input.meta;
 	if (Object.keys(patch).length === 0) return getRole(db, input.id);
-	// P-101: tuples key on the role NAME — a rename must rewrite both
+	// tuples key on the role NAME — a rename must rewrite both
 	// tuple shapes (grant tuples carry it in subject_id, member tuples
 	// in object_id), so the previous name is needed up front.
 	let previousName: string | null = null;
@@ -267,7 +267,7 @@ export async function updateRole(
 }
 
 export async function deleteRole(db: DbClient, id: number): Promise<void> {
-	// P-101: resolve the name first — tuples carry it polymorphically
+	// resolve the name first — tuples carry it polymorphically
 	// (grant tuples in subject_id, member tuples in object_id).
 	const role = await getRole(db, id);
 	await db.delete(roles).where(eq(roles.id, id));
@@ -283,7 +283,7 @@ export async function deleteRole(db: DbClient, id: number): Promise<void> {
 }
 
 /**
- * T-188 grant mirrors: strict `tenantPolicy` resolution hides
+ * grant mirrors: strict `tenantPolicy` resolution hides
  * `tenant_id NULL` tuples, so a role's global grant catalog must
  * exist pinned to every tenant the role has member tuples in. Mirrors
  * are DERIVED state — `pinRoleGrantMirrors` inserts the missing
@@ -360,7 +360,7 @@ export async function setRolePermission(
 		grantedBy: null,
 	});
 	// Re-pin this grant's tenant mirrors: effect/expires changes must
-	// propagate and member tenants missing the mirror get it (T-188).
+	// propagate and member tenants missing the mirror get it.
 	await deleteGrantMirrors(db, role.name, input);
 	await pinRoleGrantMirrors(db, role.name, input);
 }
@@ -371,7 +371,7 @@ export async function revokeRolePermission(
 ): Promise<void> {
 	// Drop the grant tuple (role name lookup needed — tuples key on
 	// name, not id) plus its tenant-pinned mirrors — a revoked grant
-	// must not linger under strict tenantPolicy (T-188).
+	// must not linger under strict tenantPolicy.
 	const role = await getRole(db, input.roleId);
 	if (role === null) return;
 	await db
@@ -423,7 +423,7 @@ async function findMemberTuple(
 	return rows[0] ?? null;
 }
 
-// ---------- relation tuples (the only grant store, P-101) ----------
+// ---------- relation tuples (the only grant store) ----------
 
 /** Tenant predicate shared by tuple reads/writes: NULL tenantId
  * matches only NULL rows (SQL `=` never matches NULL, so global
@@ -494,7 +494,7 @@ export async function assignSubject(
 	const role = await getRole(db, input.roleId);
 	if (role === null) return null;
 	const expiresAt = normalizeExpiresAt(input.expiresAt);
-	// TEXT column; P-053 tenant ids are string|number — normalize.
+	// TEXT column; tenant ids are string|number — normalize.
 	const tenantId = input.tenantId == null ? null : String(input.tenantId);
 	const existing = await findMemberTuple(db, {
 		roleName: role.name,
@@ -530,7 +530,7 @@ export async function assignSubject(
 		tuple = rows[0];
 	}
 	if (tuple === undefined) return null;
-	// T-188: a tenant-pinned membership needs the role's grant catalog
+	// a tenant-pinned membership needs the role's grant catalog
 	// mirrored to that tenant — strict tenantPolicy hides the global
 	// (tenant_id NULL) grant tuples. Global (NULL tenant) assignments
 	// create no tenant scope, so they pin nothing.
@@ -915,9 +915,9 @@ export const rbacTablesPlugin = definePlugin({
 	},
 });
 
-// Chrome contribution (P-060): the console sidebar entry lives in the
+// Chrome contribution: the console sidebar entry lives in the
 // `portal.sidebar` chrome region; the dep edge orders it after the
-// shell like the retired panel entry.
+// shell.
 export const rbacChromePlugin = definePlugin({
 	i18nKeys: {
 		groups: { Identity: "panel_group_identity" },

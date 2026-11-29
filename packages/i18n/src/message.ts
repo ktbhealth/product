@@ -1,6 +1,6 @@
 /**
  * ICU MessageFormat-1 subset — the single parser/renderer/validator for
- * i18n message templates (P-083 / ADR-0003). Pure functions, no I/O.
+ * i18n message templates. Pure functions, no I/O.
  *
  * Supported syntax:
  *   {name}                    simple param
@@ -319,7 +319,7 @@ const renderTokens = (
 		if (t.kind === "text") {
 			// Inside a plural case, `#` renders the plural arg (ICU) —
 			// except `#` immediately followed by a digit, which reads as
-			// an id reference ("Consultation #42") and stays literal.
+			// an id reference ("Consultation ") and stays literal.
 			out += pound === undefined ? t.text : t.text!.replace(/#(?!\d)/g, pound);
 			continue;
 		}
@@ -498,7 +498,7 @@ export const validateAgainstSignature = (
 	return issues;
 };
 
-/** Pseudo-locale for QA (PL-008 Phase 6): `qps` resolves the default
+/** Pseudo-locale for QA (Phase 6): `qps` resolves the default
  * locale's templates, then accents vowels, wraps in brackets and pads
  * ~30% so layout overflows surface in testing. Param tokens `{…}` are
  * left intact so signatures still validate. */

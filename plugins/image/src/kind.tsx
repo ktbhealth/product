@@ -10,7 +10,7 @@ import { ImageElementEditor } from "./views/ImageElementEditor.tsx";
 import { ImageView } from "./views/ImageView.tsx";
 
 /**
- * The `"image"` element kind (P-111), declared ONCE via
+ * The `"image"` element kind, declared ONCE via
  * `defineElementKind` (@ktb/platform): `manifest` feeds the
  * `elementKinds` contribution in BOTH ./index.ts and ./client.ts (the
  * same object, so client/server parity is structural), and `live`

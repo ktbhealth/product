@@ -1,6 +1,6 @@
 /**
  * systemone.ts — EvalPort over a self-hosted System One decision
- * server (`POST /v1/systemone`, TypeSafe wire shape) (M2).
+ * server (`POST /v1/systemone`, TypeSafe wire shape).
  *
  * Speaks the same request/response contract as TypeSafe's hosted
  * System One API — object-keyed questions, per-question typed
@@ -303,7 +303,7 @@ export const makeSystemOneEval = (opts: SystemOneEvalOptions): Layer.Layer<EvalP
 							// Endpoint hash alongside the model name —
 							// self-hosted servers have no version
 							// endpoint, so URL fingerprint + model is the
-							// drift signal (P-076).
+							// drift signal.
 							engineVersion: fnvHex(baseUrl),
 							inputHash: `q${qhash}`,
 							startedAt: started,

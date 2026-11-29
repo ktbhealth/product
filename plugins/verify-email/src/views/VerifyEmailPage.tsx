@@ -36,11 +36,10 @@ export interface VerifyEmailPageProps {
 
 /**
  * /verify-email — resend screen for the sign-up verification link,
- * migrated from the retired host file route into a `pages` descriptor
- * (plugin id `verify-email.pages`). Signed-in users resend to their
- * own address; anonymous visitors type one. The confirmation is the
- * same whether or not the address has an account, so the page never
- * reveals which emails are registered.
+ * contributed as a `pages` descriptor (plugin id `verify-email.pages`).
+ * Signed-in users resend to their own address; anonymous visitors type
+ * one. The confirmation is the same whether or not the address has an
+ * account, so the page never reveals which emails are registered.
  *
  * Session facts come from `authClient.useSession()` (email +
  * emailVerified); the account's `patientOnly` flag — which picks the

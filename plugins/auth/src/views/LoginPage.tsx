@@ -25,12 +25,11 @@ import { authMessages, I18N_NAMESPACE } from "../i18n.ts";
 import { ForgotPasswordLink } from "./ForgotPasswordLink.tsx";
 
 /**
- * Sign-in / create-account page (moved from apps/web/src/routes/login.tsx,
- * P-062). `locale` arrives via the route loader (localeFn) — plugins
+ * Sign-in / create-account page. `locale` arrives via the route loader (localeFn) — plugins
  * cannot import the host's Paraglide runtime. `emailEnabled` tells the
  * sign-up flow whether a verification message can actually be sent.
  * The better-auth client is inherently impl-bound (documented
- * vite.config exception, same role the host route files had).
+ * vite.config exception).
  */
 export function LoginPage({
 	i18n,
@@ -39,11 +38,11 @@ export function LoginPage({
 	emailEnabled,
 	secretaryLoginEnabled,
 }: {
-	/** DB catalog slice for this route's namespaces (PL-008). */
+	/** DB catalog slice for this route's namespaces. */
 	i18n?: PageI18nSlice;
 	readonly locale: string;
 	readonly emailEnabled: boolean;
-	/** Whether /login/secretary's whole flow is live (P-058) — the
+	/** Whether /login/secretary's whole flow is live — the
 	 * /login picker's rule, resolved by the route loader. */
 	readonly secretaryLoginEnabled: boolean;
 }) {

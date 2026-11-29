@@ -22,7 +22,7 @@ const decodeSetSuspended = Schema.decodeUnknownSync(SetSuspendedInput);
 type Result<T> = { readonly ok: true; readonly data: T } | { readonly ok: false };
 
 /**
- * Suspend or reactivate a user (T-034). Suspension bans sign-in at the
+ * Suspend or reactivate a user. Suspension bans sign-in at the
  * Auth port — sessions are revoked and `getSession` returns null until
  * reactivated.
  */

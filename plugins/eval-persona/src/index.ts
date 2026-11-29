@@ -627,7 +627,7 @@ export const EvalInstancesLive = Layer.effect(
 								return { script: r.script, turns: r.turns, mode: "template" };
 							})();
 				const rand = rng(item.id);
-				// WS-F: the generated consultation persists as a REAL
+				// the generated consultation persists as a REAL
 				// consultations row (synthetic=1, evalItemId provenance)
 				// so evals exercise the actual pipeline records — the
 				// gold script lands as the consultation transcript and
@@ -732,7 +732,7 @@ export const EvalInstancesLive = Layer.effect(
 				const inFlight = items.some((i) => i.status === "generating");
 				if (!inFlight) {
 					const okCount = items.filter((i) => i.status === "done").length;
-					// Dataset manifest (WS-D): written whenever the instance
+					// Dataset manifest: written whenever the instance
 					// produced ANY items — `ready` cohorts get the registry
 					// identity runs pin, and a `failed` instance still
 					// records the partial corpus it attempted (sampleCount

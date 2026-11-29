@@ -232,7 +232,7 @@ describe("root document", () => {
 
 	it("renders the plugin-owned chrome regions from the real registry", () => {
 		const html = render();
-		// theme.brand → app.header.brand (PL-006: brand lives in theme data)
+		// theme.brand → app.header.brand (brand lives in theme data)
 		expect(html).toContain("KTB Health");
 		expect(html).toContain('href="/"');
 		// auth.chrome → app.header.session (anonymous → single sign-in entry)
@@ -285,7 +285,7 @@ describe("root document", () => {
 		expect(html).not.toContain("My consultations");
 	});
 
-	it("hides a disabled plugin's chrome contributions (P-058)", () => {
+	it("hides a disabled plugin's chrome contributions", () => {
 		state.pluginStates = {
 			enabled: plugins.filter((p) => p.id !== "site.chrome").map((p) => p.id),
 		};

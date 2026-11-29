@@ -55,7 +55,7 @@ const agendaLoader = () =>
 		const principal = yield* Principal;
 		if (principal === null) return { appointments: [], patients: [] };
 		const appointments = yield* Appointments;
-		// Loader poke (P-008): every agenda view runs the same idempotent
+		// Loader poke: every agenda view runs the same idempotent
 		// reminder sweep the cron fires — keeps dev (no crons) live and
 		// covers any missed windows in prod. System path, cheap indexed
 		// read, failure must never 500 the page.
@@ -163,7 +163,7 @@ export const agendaServicesPlugin = definePlugin({
 	services: AppointmentsLive,
 });
 
-/** Agenda pages under the clinical portals (P-081): mounted as page
+/** Agenda pages under the clinical portals: mounted as page
  * descriptors the host's splat dispatcher serves — patients never
  * reach them because only doctor/secretary portal instances exist for
  * these paths and the audience gate runs before the page does.

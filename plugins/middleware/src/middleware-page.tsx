@@ -17,8 +17,7 @@ import {
 import { I18N_NAMESPACE, middlewareMessages, type MiddlewareMessages } from "./i18n.ts";
 
 /**
- * /platform/middleware — the request-pipeline inspector (PL-015,
- * read-only v1): every collected middleware stage in effective run
+ * /platform/middleware — the request-pipeline inspector (read-only v1): every collected middleware stage in effective run
  * order with its scope and live enablement, plus the effective chain
  * each registered page route resolves. Chain computation is the same
  * pure scope matching the runner applies (`middlewareScopeMatches`

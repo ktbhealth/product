@@ -3,7 +3,7 @@ import { index, integer, sqliteTable, text, uniqueIndex } from "@ktb/db/table";
 import { groups } from "@ktb/groups/schema";
 
 /**
- * AI prompt registry (P-098 WS-C) — versioned prompts as data,
+ * AI prompt registry — versioned prompts as data,
  * replacing hardcoded PROMPT/CLEANUP_SYSTEM_PROMPT/eval scriptgen
  * strings. Consumers resolve `{name, version?, locale?}` through
  * `AiPrompts.resolve`; the resolved template + variable schema feed
@@ -11,7 +11,7 @@ import { groups } from "@ktb/groups/schema";
  *
  * Versioning: `(scope, name, version, locale)` is unique — bumping
  * `version` creates a new row, never mutates history, so eval
- * experiments can pin `name@version` for reproducibility (T-135).
+ * experiments can pin `name@version` for reproducibility.
  * `locale` is "" for locale-neutral prompts or a BCP-47 tag
  * ("pt-BR", "en", "es"); resolution prefers exact locale, then "".
  *

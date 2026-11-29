@@ -1,5 +1,5 @@
 /**
- * Tenant selector transport helpers (P-053) — dependency-free on
+ * Tenant selector transport helpers — dependency-free on
  * purpose: `@ktb/server-fns` session helpers import this subpath, and
  * that module is reachable from client bundles through plugin index
  * files, so it must not pull in `@ktb/db`/drizzle/effect.

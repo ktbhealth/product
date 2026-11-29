@@ -4,7 +4,7 @@ import { listJobRuns } from "@ktb/jobs-port";
 import { insertOutboxRecord } from "@ktb/outbox";
 import { insertScheduledJob } from "@ktb/scheduler-port";
 
-// Scheduler dispatch (P-094): the scheduler-heartbeat cron runner claims
+// Scheduler dispatch: the scheduler-heartbeat cron runner claims
 // due scheduled_jobs rows and dispatches each through dispatchScheduledJob.
 // With AUDIO_QUEUE bound the job becomes a queue envelope; without it the
 // inline fallback kind-dispatches through the job-handler registry with the same

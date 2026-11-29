@@ -301,7 +301,7 @@ describe("listActorAuditEntries", () => {
 	});
 });
 
-describe("audit chain (T-139)", () => {
+describe("audit chain", () => {
 	let db: ReturnType<typeof makeDb>;
 
 	beforeAll(() => {
@@ -1070,7 +1070,7 @@ describe("listPatientAuditEntries", () => {
 	});
 });
 
-describe("Audit patientList (P-086)", () => {
+describe("Audit patientList", () => {
 	let runtime: ManagedRuntime.ManagedRuntime<Audit, never>;
 
 	beforeAll(async () => {
@@ -1158,7 +1158,7 @@ describe("Audit patientList (P-086)", () => {
 	});
 });
 
-describe("sanitizeAuditDetail (P-087 D1)", () => {
+describe("sanitizeAuditDetail", () => {
 	it("drops blocklisted keys at any depth and keeps legit ids/flags", () => {
 		const clean = sanitizeAuditDetail({
 			patientId: 5,
@@ -1270,7 +1270,7 @@ describe("sanitizeAuditDetail (P-087 D1)", () => {
 	});
 });
 
-describe("hasRecentAuditRead (P-087 D3)", () => {
+describe("hasRecentAuditRead", () => {
 	it("matches NULL columns via IS NULL and respects the window", async () => {
 		const db = makeDb(makeTestD1(DDL));
 		await insertAuditEntry(db, {
@@ -1294,7 +1294,7 @@ describe("hasRecentAuditRead (P-087 D3)", () => {
 	});
 });
 
-describe("Audit record coalescing + runtime config (P-087 D3/D5)", () => {
+describe("Audit record coalescing + runtime config (/D5)", () => {
 	// PluginStates is resolved per record() call from the CALLER's
 	// context (serviceOption) — provide it on the effect, not the layer.
 	const depsFor = (db: DbClient) =>

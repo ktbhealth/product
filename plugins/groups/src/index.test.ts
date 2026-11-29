@@ -168,7 +168,7 @@ describe("groups repo", () => {
 		expect(await deleteGroup(db, 999)).toBe(false);
 	});
 
-	it("mirrors membership writes into relation_tuples (P-101)", async () => {
+	it("mirrors membership writes into relation_tuples", async () => {
 		const group = (await createGroup(db, {
 			name: "Tuples",
 			slug: "tuples",
@@ -225,7 +225,7 @@ describe("groups repo", () => {
 		expect(await tuplesFor()).toHaveLength(0);
 	});
 
-	it("re-adding a member refreshes an existing tuple instead of duplicating (P-101)", async () => {
+	it("re-adding a member refreshes an existing tuple instead of duplicating", async () => {
 		const group = (await createGroup(db, {
 			name: "Readd",
 			slug: "readd",
@@ -340,7 +340,7 @@ describe("GroupsLive", () => {
 			Layer.succeed(PlatformAdmin, makePlatformAdminGate(parsePlatformAdminEmails("admin@x.com"))),
 		);
 		// Provide the real audit service so admin mutations write
-		// admin_audit rows (T-037); the "PermissionInvalidator" describe
+		// admin_audit rows; the "PermissionInvalidator" describe
 		// below intentionally omits it to cover the optional-absent path.
 		const allDeps = Layer.merge(deps, AuditLive.pipe(Layer.provide(deps)));
 		runtime = ManagedRuntime.make(GroupsLive.pipe(Layer.provideMerge(allDeps)));

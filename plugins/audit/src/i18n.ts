@@ -10,7 +10,7 @@ import { paramMessage } from "@ktb/i18n";
 
 export const AUDIT_LOCALES = ["en", "pt-BR", "es"] as const;
 
-/** DB namespace this catalog imports into (PL-008 Phase 4). */
+/** DB namespace this catalog imports into (Phase 4). */
 export const I18N_NAMESPACE = "audit";
 
 /** Locale→messages accessor the baseline importer discovers. */
@@ -20,7 +20,7 @@ export const BASE_LOCALE: AuditLocale = "en";
 
 export interface AuditMessages {
 	readonly title: string;
-	/** Staff-feed heading (P-080) — the portal page reuses this view
+	/** Staff-feed heading — the portal page reuses this view
 	 * with its own title instead of the console's "Audit log". */
 	readonly activityTitle: string;
 	readonly description: (shown: number, total: number) => string;

@@ -4,7 +4,7 @@ import { KTB_DEFAULT_THEME } from "./default-theme.ts";
 import { deriveThemeTokens } from "./palette.ts";
 import { themeStyleCss } from "./present.ts";
 
-describe("KTB_DEFAULT_THEME — the built-in platform default (PL-006 phase 7)", () => {
+describe("KTB_DEFAULT_THEME — the built-in platform default", () => {
 	it("is a synthetic platform-scope ResolvedTheme carrying the KTB brand", () => {
 		expect(KTB_DEFAULT_THEME.id).toBe(0);
 		expect(KTB_DEFAULT_THEME.scope).toBe("platform");
@@ -40,7 +40,7 @@ describe("KTB_DEFAULT_THEME — the built-in platform default (PL-006 phase 7)",
 		expect(KTB_DEFAULT_THEME.fonts?.delivery).toBe("self-host");
 		expect(KTB_DEFAULT_THEME.fonts?.families?.sans).toBe("Geist");
 		expect(KTB_DEFAULT_THEME.fonts?.families?.mono).toBe("Geist Mono");
-		// No font files until the Phase 4 asset pipeline fills assets.
+		// No font files until the asset pipeline fills assets.
 		expect(KTB_DEFAULT_THEME.fontLinks).toEqual([]);
 		expect(KTB_DEFAULT_THEME.fontFaceCss).toBe("");
 		expect(KTB_DEFAULT_THEME.styleCss).toContain('"Geist"');

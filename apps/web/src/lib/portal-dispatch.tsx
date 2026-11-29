@@ -31,10 +31,10 @@ const rootApi = getRouteApi("__root__");
 const headerEnabled = plugins.some((p) => p.id === platformHeaderPlugin.id);
 
 /**
- * Namespaced portal dispatch (was routes/portal.$instance.$.tsx):
+ * Namespaced portal dispatch:
  * `/portal/<instanceId>/*` resolves the contributed `portals`
  * instance by id, 404s when no plugin declares it, when its owner
- * plugin is disabled (P-058) or when the portalPageDataFn
+ * plugin is disabled or when the portalPageDataFn
  * audience/page gate denies, then renders the contributed page
  * inside PortalShell with the instance's portal.* chrome. Session is
  * required — portal audiences never include anonymous. Unknown
@@ -72,13 +72,13 @@ export const portalLoader = async ({
 	const [states, audiences, theme, tenant] = await Promise.all([
 		pluginStatesFn(),
 		portalAudiencesFn(),
-		// Instance → tenant → platform fallback (P-082).
+		// Instance → tenant → platform fallback.
 		themeScopeFn({ data: { scope: "portal-instance", id: instanceId } }),
 		// Bound tenant for `when.minUserCounts` chrome gates.
 		boundTenantFn(),
 	]);
 	const enabled = enabledIdSet(states);
-	// Package-granular gates (P-058): both the page's package and the
+	// Package-granular gates: both the page's package and the
 	// portal instance's package must be live — same contract as the
 	// server-side pageData/CQRS gates.
 	if (!entryEnabled(plugins, enabled, pageEntry) || !entryEnabled(plugins, enabled, entry)) {
@@ -163,7 +163,7 @@ export function PortalInstanceShell({ loaderData }: { loaderData: PortalLoaderDa
 	const switchablePortals = portalInstances
 		.filter((e) => portalAdmits(e.instance, audiences))
 		.map((e) => e.instance);
-	// Brand slot (P-082/PL-006): theme brand mark + `portal.brand`
+	// Brand slot: theme brand mark + `portal.brand`
 	// chrome components scoped to THIS instance. The built-in KTB
 	// default keeps brand data present with zero theme rows; an
 	// empty slot renders only for brand-less themes.
@@ -177,7 +177,7 @@ export function PortalInstanceShell({ loaderData }: { loaderData: PortalLoaderDa
 		},
 		theme,
 		i18n,
-		// A pinned portal locale (PL-008) leaves the picker a single
+		// A pinned portal locale leaves the picker a single
 		// option — effectively hidden, since the cookie can't win.
 		instance.locale === undefined ? undefined : [instance.locale],
 	);

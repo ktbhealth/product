@@ -2,7 +2,7 @@
  * Shared DSL grammar — the identifier/collection/permission regexes and
  * prototype-pollution denylist that every declarative-definition plugin
  * (wizards, triggers, flows, views, api, document-store) validates
- * against. Extracted from the plugins so the spellings can never drift:
+ * against. Shared so the spellings can never drift:
  * a collection name accepted by one def kind is accepted by all of
  * them, and a forbidden path segment is forbidden everywhere.
  *

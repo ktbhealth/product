@@ -42,7 +42,7 @@ export function AdminPatientsPage({
 	patients: AdminPatientRow[];
 	/** User accounts for the create form's owner picker. */
 	owners: OwnerOption[];
-	/** DB catalog slice for this route's namespaces (PL-008). */
+	/** DB catalog slice for this route's namespaces. */
 	i18n?: PageI18nSlice;
 	/** Active UI locale, injected by the host via the panel page ctx. */
 	locale?: string;
@@ -87,7 +87,7 @@ export function AdminPatientsPage({
 			render: (p) => (
 				<span className="font-medium">
 					{isCipheredPatient(p) ? (
-						// ZK row (T-144): the console has no keys —
+						// ZK row: the console has no keys —
 						// the envelope stays opaque.
 						<span className="text-muted-foreground">{t.zk.lockedRecord}</span>
 					) : (

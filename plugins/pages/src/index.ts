@@ -21,9 +21,9 @@ import { Pages, PagesLive } from "./service.ts";
 import { PageView } from "./views/PageView.tsx";
 
 /**
- * Pages plugin (T-083): admin-authored pages stored in the
+ * Pages plugin: admin-authored pages stored in the
  * `pages` table and rendered through the generic `pages`
- * contribution — the P-059 mechanism built for exactly this. One
+ * contribution — the mechanism built for exactly this. One
  * "/*" wildcard descriptor serves every unpublished path: its `guard`
  * 404s paths with no published row and its `loader` returns the row
  * plus the resolved rich-text `content`, so DB pages need no code and
@@ -59,7 +59,7 @@ export const pagesServicesPlugin = definePlugin({
 });
 
 /**
- * Chrome contribution (P-060): the /platform/pages console sidebar
+ * Chrome contribution: the /platform/pages console sidebar
  * entry (Presentation group) plus the app-header nav component that lists
  * published pages flagged `showInNav` — fetched at render time via the
  * plugin's public server fn, so nav membership is data, not code.
@@ -149,7 +149,7 @@ export const pagesRenderPlugin = definePlugin({
 		{
 			id: "pages.db",
 			path: "/*",
-			// Route-registry key (PL-011): every custom-page slug resolves
+			// Route-registry key: every custom-page slug resolves
 			// through `Routes.match(path)` → "pages.custom".
 			routeKey: "pages.custom",
 			context: "app",
@@ -198,7 +198,7 @@ export const pagesRenderPlugin = definePlugin({
 					if (page.layoutId !== null) {
 						const layoutsService = yield* Effect.serviceOption(Layouts);
 						if (Option.isSome(layoutsService)) {
-							// PL-014: a layout edited in the site builder stores a
+							// a layout edited in the site builder stores a
 							// Puck document instead of section slots — the view
 							// prefers it, so skip the legacy slot resolution.
 							const layoutDoc = yield* layoutsService.value.getById(page.layoutId);
@@ -336,7 +336,7 @@ declare module "@ktb/kernel" {
 	}
 }
 
-// Route-registry keys (PL-011): the path literal must match the page
+// Route-registry keys: the path literal must match the page
 // descriptor's `path`/`routeKey` above — `Routes.route()` types params
 // off it.
 declare module "@ktb/platform/routes" {

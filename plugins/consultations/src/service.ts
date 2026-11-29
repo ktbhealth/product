@@ -127,7 +127,7 @@ export class Consultations extends Context.Service<
 		/** One-shot variant of the audioJobs projection — platform admins only. */
 		readonly adminAudioJobs: () => Effect.Effect<AudioJobRow[], Forbidden>;
 		/**
-		 * Single audio-job record for the admin retry path (T-035):
+		 * Single audio-job record for the admin retry path:
 		 * carries the R2 key + owner/tenant the re-enqueued
 		 * AudioJobMessage needs. Platform admins only.
 		 */
@@ -174,7 +174,7 @@ export class Consultations extends Context.Service<
 		) => Effect.Effect<void, Forbidden>;
 		/**
 		 * Materialize version-1 integrity rows for anamneses written
-		 * before record_versions existed (T-138 backfill) — idempotent,
+		 * before record_versions existed (backfill) — idempotent,
 		 * batched by BACKFILL_BATCH, platform admins only. `remaining`
 		 * reports rows still unversioned after this pass.
 		 */
@@ -183,7 +183,7 @@ export class Consultations extends Context.Service<
 			Forbidden
 		>;
 		/**
-		 * `verifyIntegrity(entity, id)` for anamneses (T-139): re-derives
+		 * `verifyIntegrity(entity, id)` for anamneses: re-derives
 		 * the version chain and checks the row's integrity columns still
 		 * point at the chain head. Same read authz as `get`; null when
 		 * the consultation does not exist.
@@ -210,7 +210,7 @@ export class Consultations extends Context.Service<
 			excludeId?: number,
 		) => Effect.Effect<PatientHistory | null, Forbidden>;
 		/**
-		 * Raw history rows for the client-side history build (T-145):
+		 * Raw history rows for the client-side history build:
 		 * under ZK `anamnesis` is an opaque envelope — the client
 		 * decrypts and derives `factContent` itself. Same authz and
 		 * null-when-not-owned contract as `history`.
@@ -221,7 +221,7 @@ export class Consultations extends Context.Service<
 			excludeId?: number,
 		) => Effect.Effect<PatientHistoryRows | null, Forbidden>;
 		/**
-		 * Patient-portal reads (T-141): the saved records (`anamnesis`
+		 * Patient-portal reads: the saved records (`anamnesis`
 		 * present) of `patientId` the bound principal may see through an
 		 * *active* `patient_access` link — resolved via the
 		 * patient-access plugin's `PortalAccess` port, re-checked per
@@ -271,7 +271,7 @@ export const ConsultationsLive = Layer.effect(
 			Effect.gen(function* () {
 				const owner = yield* patientQueries["patients.ownerOf"]({ id: patientId });
 				if (owner === null) return yield* Effect.fail(new Forbidden({ path }));
-				// Tenant-owned patients are governed by membership (P-053):
+				// Tenant-owned patients are governed by membership:
 				// any member of the patient's tenant may link it; the
 				// ownerId check applies to personal patients only.
 				if (owner.tenantId !== null) {
@@ -280,7 +280,7 @@ export const ConsultationsLive = Layer.effect(
 					}
 					return;
 				}
-				// T-182: the personal-patient fence is the `owner` relation
+				// the personal-patient fence is the `owner` relation
 				// tuple — the same check Patients' row authz runs.
 				if (permissions === null) {
 					return yield* Effect.fail(new Forbidden({ path: `rbac.patient.${patientId}.owner` }));
@@ -310,7 +310,7 @@ export const ConsultationsLive = Layer.effect(
 			});
 		yield* events.subscribeAfterCommit(ConsultationAudioUpdated, (event) =>
 			// After-commit handlers must not inherit the publisher's
-			// ambient tenant — re-bind from the event payload (P-053 D).
+			// ambient tenant — re-bind from the event payload (D).
 			// null/absent = personal scope, same as old events.
 			runAsTenantId(
 				event.tenantId ?? null,
@@ -332,15 +332,15 @@ export const ConsultationsLive = Layer.effect(
 				botId?: string;
 			}) {
 				yield* requirePrincipalUser(fields.userId, "consultation.create");
-				// No separate create check: the retired permix `create:
-				// true` rule only asserted a bound principal, which
-				// requirePrincipalUser already guarantees.
+				// No separate create check: the create gate only asserts a
+				// bound principal, which requirePrincipalUser already
+				// guarantees.
 				if (fields.patientId !== undefined) {
 					yield* requireOwnedPatient(fields.patientId, "consultation.create");
 				}
 				const tenant = yield* Tenant;
 				const tenantId = tenantScopeId(tenant);
-				// T-145: bot/live creates carry an empty transcript ("" stays
+				// bot/live creates carry an empty transcript ("" stays
 				// legal) — a populated transcript under ZK must be an envelope.
 				yield* requireCipheredWhenZk(db, tenantId, [fields.transcript], "consultation.create");
 				yield* Effect.annotateCurrentSpan({ userId: fields.userId, source: fields.source });
@@ -348,7 +348,7 @@ export const ConsultationsLive = Layer.effect(
 					userId: fields.userId,
 					source: fields.source,
 				});
-				// P-101 owner tuple: subject = fields.userId (already pinned
+				// owner tuple: subject = fields.userId (already pinned
 				// to principal.userId); grantedBy = the acting principal
 				// (actorId when a delegate signs in on the doctor's behalf).
 				const principal = yield* Principal;
@@ -418,13 +418,13 @@ export const ConsultationsLive = Layer.effect(
 				input: SaveConsultationInput,
 			) {
 				yield* requirePrincipalUser(userId, "consultation.create");
-				// Same as create: requirePrincipalUser covers the retired
-				// permix `create: true` rule.
+				// Same as create: requirePrincipalUser covers the create
+				// gate's bound-principal assertion.
 				if (input.patientId !== undefined) {
 					yield* requireOwnedPatient(input.patientId, "patient.read");
 				}
 				const tenant = yield* Tenant;
-				// T-145: under ZK, transcript + anamnesis must already be
+				// under ZK, transcript + anamnesis must already be
 				// envelopes; outside ZK neither may be.
 				yield* requireCipheredWhenZk(
 					db,
@@ -446,9 +446,9 @@ export const ConsultationsLive = Layer.effect(
 							: (principal.actorId ?? principal.userId),
 					),
 				);
-				// T-138 interim integrity: server-side content hash as
+				// interim integrity: server-side content hash as
 				// version 1 — for ZK writes the client supplied the signed
-				// hash of the plaintext document (T-145), which persists on
+				// hash of the plaintext document, which persists on
 				// the same columns. A failed/absent integrity plugin never
 				// blocks the save.
 				const recorded = yield* recordVersion({
@@ -525,7 +525,7 @@ export const ConsultationsLive = Layer.effect(
 						tenantId,
 					}),
 				]);
-				// T-037: covers the /platform/ops audio-job retry, which
+				// covers the /platform/ops audio-job retry, which
 				// re-enqueues then lands here.
 				yield* audit({
 					action: "consultations.audio.requeue",
@@ -583,7 +583,7 @@ export const ConsultationsLive = Layer.effect(
 							tenantId,
 						}),
 					]);
-					// T-037: admin-created consultation — ids/source only,
+					// admin-created consultation — ids/source only,
 					// never the transcript (PHI stays out of the audit log).
 					yield* audit({
 						action: "consultations.create",
@@ -657,7 +657,7 @@ export const ConsultationsLive = Layer.effect(
 				// Missing row → the UPDATE below is a no-op; nothing to authorize.
 				if (owner !== null) {
 					yield* authorizeConsultationRow(platformAdmin, permissions, owner, "consultation.update");
-					// T-145: the ROW's tenant governs the cipher rule — the
+					// the ROW's tenant governs the cipher rule — the
 					// ambient scope may be personal while the row is
 					// tenant-owned.
 					yield* requireCipheredWhenZk(
@@ -882,7 +882,7 @@ export const ConsultationsLive = Layer.effect(
 				excludeId?: number,
 			) {
 				yield* requirePrincipalUser(userId, "consultation.read");
-				// T-182: the patient fence is the owner tuple — same check
+				// the patient fence is the owner tuple — same check
 				// requireOwnedPatient runs, reported as null per the
 				// history contract.
 				if (!(yield* canReadPatientHistory(patientId))) return null;

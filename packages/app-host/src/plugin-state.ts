@@ -1,5 +1,5 @@
 /**
- * Client-side enabled-plugin filtering (P-058). `pluginStatesFn` returns
+ * Client-side enabled-plugin filtering. `pluginStatesFn` returns
  * the enabled id set (no `plugin_state` row = enabled); every registry
  * consumer filters through `enabledPlugins` before reading
  * chrome/landing/panel contributions so a disabled plugin renders

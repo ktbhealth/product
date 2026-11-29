@@ -21,7 +21,7 @@ import {
 } from "./service.ts";
 
 /**
- * DocumentStoreAdmin — the platform-admin console surface (P-089).
+ * DocumentStoreAdmin — the platform-admin console surface.
  * Every method re-checks the `PlatformAdmin` env-allowlist gate inside
  * the service (defense in depth — the /platform layout, page guard and
  * server fns gate too), then delegates to `DocumentStore` with
@@ -50,7 +50,7 @@ export interface AdminCollectionInfo {
 	/** Has a `document_collections` registry row (records may exist). */
 	readonly registered: boolean;
 	readonly recordCount: number;
-	/** The resolved def declares schema `migrations` (T-130) — stored
+	/** The resolved def declares schema `migrations` — stored
 	 * documents below `version` can be brought forward by
 	 * `migrateCollection` (or lazily on read). Always false for defs
 	 * reconstructed from `schema_json` alone (migrations are code and
@@ -104,14 +104,14 @@ export class DocumentStoreAdmin extends Context.Service<
 			id: number,
 		) => Effect.Effect<DocumentRecord | null, Forbidden | DocumentStoreError>;
 		/** Validate + insert a document (all scopes visible to checks).
-		 * `options.idempotencyKey` replays a prior keyed insert (T-127). */
+		 * `options.idempotencyKey` replays a prior keyed insert. */
 		readonly insertDocument: (
 			collection: string,
 			data: Record<string, unknown>,
 			options?: DocumentWriteOptions,
 		) => Effect.Effect<DocumentRecord, Forbidden | DocumentStoreError>;
 		/** Merge-patch a document across all scopes.
-		 * `options.expectedVersion` adds the If-Match guard (T-127). */
+		 * `options.expectedVersion` adds the If-Match guard. */
 		readonly updateDocument: (
 			collection: string,
 			id: number,
@@ -124,7 +124,7 @@ export class DocumentStoreAdmin extends Context.Service<
 			collection: string,
 			id: number,
 		) => Effect.Effect<void, Forbidden | DocumentStoreError>;
-		/** Eager schema-migration sweep (T-130): rewrite every stored
+		/** Eager schema-migration sweep: rewrite every stored
 		 * document of the collection whose `schema_version` is behind
 		 * the current def through its `migrations` chain. Per-document
 		 * failures are reported, not thrown. */

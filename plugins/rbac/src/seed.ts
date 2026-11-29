@@ -17,7 +17,7 @@ import { PERMISSION_CATALOG } from "./catalog.ts";
  *
  * The seed runs at service-layer build and is create-only: it inserts
  * the role plus its full grant set as relation_tuples rows (the only
- * grant store since T-183) when the name is absent, then bumps the
+ * grant store since) when the name is absent, then bumps the
  * permission epoch and writes a system-actor audit row.
  * An existing `superadmin` role is left untouched — grants an admin
  * revoked stay revoked. The result distinguishes the two "exists"

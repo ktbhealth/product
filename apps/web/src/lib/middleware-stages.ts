@@ -9,9 +9,8 @@ import { PluginStates } from "@ktb/platform/plugin-states";
 import { getDoctorUser, getSessionUser } from "./auth.ts";
 
 /**
- * Built-in request-middleware stages (PL-015 / P-110): the page-dispatch
- * gates that used to be inline checks in `pageData` (fns.ts), now
- * expressed as ordered pipeline stages. They are HOST stages — session
+ * Built-in request-middleware stages: the page-dispatch
+ * gates, expressed as ordered pipeline stages. They are HOST stages — session
  * resolution is a composition-root concern plugin contributions cannot
  * reach — so they arrive via `AppOptions.middleware`, not the plugin
  * registry. The same list is handed to createApp for the

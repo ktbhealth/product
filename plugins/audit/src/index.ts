@@ -108,7 +108,7 @@ export interface AuditFacets {
 	readonly targetTypes: readonly (string | null)[];
 }
 
-/** Outcome of walking the tamper-evident audit chain (T-139). */
+/** Outcome of walking the tamper-evident audit chain. */
 export interface AuditVerifyResult {
 	/** "verified" = every link holds; "tampered" = a rewrite was detected;
 	 * "empty" = the log has no rows. */
@@ -122,7 +122,7 @@ export interface AuditVerifyResult {
  * smuggle an unbounded blob into the log. */
 const DETAIL_MAX = 4000;
 
-// ---------- detail safety (P-087 D1) ----------
+// ---------- detail safety ----------
 
 /** Plugin id whose `plugin_state` row carries this service's runtime
  * config (D5) — kept in sync with `auditServicesPlugin.id` below. */
@@ -145,7 +145,7 @@ const DEFAULT_AUDIT_CONFIG: AuditRuntimeConfig = {
 };
 
 /**
- * PHI/secret key blocklist for audit `detail` payloads (P-087 D1).
+ * PHI/secret key blocklist for audit `detail` payloads.
  * SUBSTRING match (deliberately not `\b`) so camelCase keys like
  * `patientName`/`fileName` are caught — over-redaction is acceptable,
  * under-redaction is not. Call-site audit (2026-11): legit keys that
@@ -257,7 +257,7 @@ const sanitizeAuditValue = (value: unknown, depth: number, seen: WeakSet<object>
 
 /**
  * Recursively sanitize an audit `detail` payload before serialization
- * (P-087 D1): drops blocklisted keys at ANY depth, caps nesting
+ * drops blocklisted keys at ANY depth, caps nesting
  * ({@link DETAIL_MAX_DEPTH}), array length ({@link DETAIL_MAX_ARRAY})
  * and string length ({@link DETAIL_MAX_STRING}), coerces/drops
  * non-JSON-safe values (bigint→string, NaN/Infinity→null,
@@ -300,7 +300,7 @@ const serializeDetail = (detail: AuditEntryInput["detail"]): string | null => {
 };
 
 /**
- * Chain hash over a stored audit row (T-139): canonical SHA-256 of the
+ * Chain hash over a stored audit row: canonical SHA-256 of the
  * row's content fields INCLUDING its own `prevHash`, so each hash
  * commits to the whole history behind it. Timestamps hash as epoch ms
  * (ISO strings would re-format differently across drivers).
@@ -383,7 +383,7 @@ export async function insertAuditEntry(
 }
 
 /**
- * Read-event coalescing probe (P-087 D3): true when an identical
+ * Read-event coalescing probe: true when an identical
  * `(actorUserId, action, targetType, targetId)` row already exists with
  * `created_at` inside the trailing `windowMs`. NULL columns compare
  * with `IS NULL` (drizzle `isNull`) — a null-actor system read
@@ -674,7 +674,7 @@ export async function listActorAuditEntries(
 }
 
 /** Patient-record scope shared by the listing and the facet query
- * (P-086): `target_id` is TEXT while `consultations.id`/
+ * `target_id` is TEXT while `consultations.id`/
  * `detail.patientId` are integers — CAST keeps the comparison
  * type-exact, and the json_valid CASE guards json_extract against
  * malformed detail JSON (NULL detail → json_valid NULL → no match). */
@@ -698,7 +698,7 @@ const patientAuditScope = (db: DbClient, patientId: number) =>
 	);
 
 /**
- * Newest-first audit listing scoped to ONE patient record (P-086) —
+ * Newest-first audit listing scoped to ONE patient record —
  * the patient portal's access log. NOT tenant-scoped: a patient may
  * have records in several clinics, so the fence is the record itself.
  * A row matches when it names the patient directly
@@ -735,7 +735,7 @@ export async function listPatientAuditEntries(
 
 /**
  * OPTIONAL patient-side authorization for {@link Audit.patientList}
- * (P-086) — consumer-defined like `Permissions`: the patient-access
+ * — consumer-defined like `Permissions`: the patient-access
  * plugin provides the live layer, and implementations read the bound
  * `Principal` themselves per call (the service is request-scoped).
  * Absent ⇒ `patientList` fails closed.
@@ -770,7 +770,7 @@ export class PatientAuditAccess extends Context.Service<
  * doctor sees their own. Self is always visible for a signed-in
  * principal; an absent principal or an empty actor set fails closed.
  *
- * `patientList` is the patient-facing feed (P-086): NOT tenant-scoped
+ * `patientList` is the patient-facing feed: NOT tenant-scoped
  * — a patient may have records across clinics — so authorization is
  * the OPTIONAL `PatientAuditAccess` port's per-record `canView`,
  * resolved via `serviceOption` per call (same no-dep-edge rule: the
@@ -796,7 +796,7 @@ export class Audit extends Context.Service<
 		 * permitted actor keys are unioned in so every visible actor is
 		 * filterable even before it has entries. */
 		readonly activityFacets: () => Effect.Effect<AuditFacets, Forbidden>;
-		/** Patient-scoped newest-first feed (P-086): entries naming the
+		/** Patient-scoped newest-first feed: entries naming the
 		 * patient's own record across every tenant. `Forbidden` when the
 		 * optional {@link PatientAuditAccess} port is absent or denies —
 		 * fail closed, never tenant-scoped. */
@@ -818,7 +818,7 @@ export const AuditLive = Layer.effect(
 	Effect.gen(function* () {
 		const db = yield* Db;
 		const platformAdmin = yield* PlatformAdmin;
-		/** Runtime config (P-087 D5), resolved PER CALL through
+		/** Runtime config, resolved PER CALL through
 		 * `PluginStates.config("audit.services")` so /platform/plugins
 		 * edits apply without a restart (one `plugin_state` row read per
 		 * record — record is not a hot path). PluginStates merges stored
@@ -871,7 +871,7 @@ export const AuditLive = Layer.effect(
 			return actors;
 		});
 		return Audit.of({
-			/** `*.read` convention (P-087 D2/D3): read events coalesce —
+			/** `*.read` convention (/D3): read events coalesce —
 			 * skip the insert when an identical (actor, action, target)
 			 * row landed inside `readCoalesceMs`. Mutations never
 			 * coalesce. Probe and insert share one caught promise: a
@@ -1022,9 +1022,9 @@ export const auditServicesPlugin = definePlugin({
 	services: AuditLive,
 });
 
-// Chrome contribution (P-060): the console sidebar entry lives in the
+// Chrome contribution: the console sidebar entry lives in the
 // `portal.sidebar` chrome region; the dep edge orders it after the
-// shell like the retired panel entry.
+// shell.
 export const auditChromePlugin = definePlugin({
 	i18nKeys: {
 		groups: { Assurance: "panel_group_assurance" },

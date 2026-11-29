@@ -1,7 +1,7 @@
 import { integer, sqliteTable } from "@ktb/db/table";
 
 /**
- * Declaration helpers for tenant-scoped tables (P-053).
+ * Declaration helpers for tenant-scoped tables.
  *
  * `tenantTable` is `sqliteTable` under a name that marks intent: the
  * `arch/tenant-scope` lint rule treats any table declared through it

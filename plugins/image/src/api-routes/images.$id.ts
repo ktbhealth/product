@@ -6,7 +6,7 @@ import { createPluginApiRoute, getServerRuntime, run } from "@ktb/server-fns";
 import { Images } from "../service.ts";
 
 /**
- * GET /api/images/:id — serve a media-library image (P-111).
+ * GET /api/images/:id — serve a media-library image.
  *
  * Public (site content is public): resolves the `images` row, then
  * streams the stored object back — never a bucket URL. Cache-friendly:
@@ -16,7 +16,7 @@ import { Images } from "../service.ts";
  * 404 for absent content, 503 when storage isn't configured.
  *
  * Mounted by `imageRoutesPlugin` (physical("/api", "src/api-routes"));
- * the bucket arrives through the ServerRuntime registry (P-033).
+ * the bucket arrives through the ServerRuntime registry.
  */
 export const Route = createPluginApiRoute("image.routes")("/api/images/$id")({
 	server: {

@@ -12,7 +12,7 @@ import { documentStoreMessages, I18N_NAMESPACE } from "../i18n.ts";
 
 export interface CollectionsAdminPageProps {
 	readonly collections: readonly CollectionWire[];
-	/** DB catalog slice for this route's namespaces (PL-008). */
+	/** DB catalog slice for this route's namespaces. */
 	i18n?: PageI18nSlice;
 	readonly locale?: string;
 }
@@ -24,8 +24,7 @@ export interface CollectionsAdminPageProps {
  * collection's document browser (/platform/document-store/<name>).
  *
  * Built on the shared table kit (`@ktb/views/table`): `TablePage`
- * shell with a `Column` model; the kit's empty state replaces the
- * old dashed placeholder.
+ * shell with a `Column` model.
  */
 export function CollectionsAdminPage({ collections, i18n, locale }: CollectionsAdminPageProps) {
 	const t = sliceMessages(i18n, I18N_NAMESPACE, documentStoreMessages(locale));

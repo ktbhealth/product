@@ -72,7 +72,7 @@ describe("defineSuite", () => {
 		expect(() => defineSuite({ ...valid, caps: { asr: 42 } })).toThrowError(Schema.SchemaError);
 	});
 
-	it("accepts DAG node entries and cross-suite inputs (P-077)", () => {
+	it("accepts DAG node entries and cross-suite inputs", () => {
 		const m = defineSuite({
 			...valid,
 			stages: [
@@ -120,7 +120,7 @@ describe("defineSuite", () => {
 		);
 	});
 
-	it("accepts metric ref objects, stage config, and gate presets (P-078)", () => {
+	it("accepts metric ref objects, stage config, and gate presets", () => {
 		const m = defineSuite({
 			...valid,
 			stages: ["asr", { id: "judge", config: { questions: "q1" } }],
@@ -139,7 +139,7 @@ describe("defineSuite", () => {
 		});
 	});
 
-	it("rejects ambiguous or misplaced gate entry fields (P-078)", () => {
+	it("rejects ambiguous or misplaced gate entry fields", () => {
 		// Neither id nor preset.
 		expect(() => defineSuite({ ...valid, gates: [{ config: {} }] })).toThrowError(
 			Schema.SchemaError,

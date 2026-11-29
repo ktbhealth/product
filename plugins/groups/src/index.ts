@@ -95,7 +95,7 @@ export async function deleteGroup(db: DbClient, id: number): Promise<boolean> {
 	const rows = await db.delete(groups).where(eq(groups.id, id)).returning({ id: groups.id });
 	const deleted = rows.length > 0;
 	if (deleted) {
-		// P-101: the group's member tuples go with it — group_members
+		// the group's member tuples go with it — group_members
 		// rows cascade via FK, relation_tuples has no FK by design.
 		await db
 			.delete(relationTuples)
@@ -123,10 +123,10 @@ async function countGroupMembers(db: DbClient, groupId: number): Promise<number>
 	return rows[0]?.n ?? 0;
 }
 
-// ---------- relation tuples (P-101 dual-write) ----------
+// ---------- relation tuples (dual-write) ----------
 
 /**
- * P-101: `relation_tuples` mirrors group membership as a
+ * `relation_tuples` mirrors group membership as a
  * Zanzibar-style graph (object_type='group', relation='member',
  * subject = the member) so the permission resolver can walk it.
  * Group member tuples are always global (tenant_id NULL),
@@ -340,7 +340,7 @@ export const GroupsLive = Layer.effect(
 				yield* platformAdmin.requireAdmin();
 				const row = yield* Effect.promise(() => createGroup(db, input));
 				if (row !== null) {
-					// T-037: groups double as tenants — the new row's id is
+					// groups double as tenants — the new row's id is
 					// both target and tenant scope.
 					yield* audit({
 						action: "groups.create",
@@ -382,7 +382,7 @@ export const GroupsLive = Layer.effect(
 			addMember: Effect.fn("Groups.addMember")(function* (input: AddGroupMemberInput) {
 				yield* platformAdmin.requireAdmin();
 				const member = yield* Effect.promise(() => addMember(db, input));
-				// Membership feeds RBAC group-derived grants (P-054) — bump
+				// Membership feeds RBAC group-derived grants — bump
 				// the permission epoch so cached grant sets re-resolve.
 				if (invalidatePermissions !== undefined) yield* invalidatePermissions();
 				if (member !== null) {
@@ -427,7 +427,7 @@ export const GroupsLive = Layer.effect(
 				yield* platformAdmin.requireAdmin();
 				const member = yield* Effect.promise(() => updateMemberRole(db, input));
 				// Role changes feed RBAC group-derived grants — same epoch
-				// bump as add/remove (P-054).
+				// bump as add/remove.
 				if (member !== null && invalidatePermissions !== undefined) {
 					yield* invalidatePermissions();
 				}
@@ -526,9 +526,9 @@ export const groupsCqrsPlugin = definePlugin({
 	cqrs: { queries: [GroupsQueries] },
 });
 
-// Chrome contribution (P-060): the console sidebar entry lives in the
+// Chrome contribution: the console sidebar entry lives in the
 // `portal.sidebar` chrome region; the dep edge orders it after the
-// shell like the retired panel entry.
+// shell.
 export const groupsChromePlugin = definePlugin({
 	i18nKeys: {
 		labels: {

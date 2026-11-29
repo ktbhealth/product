@@ -10,7 +10,7 @@ import {
 } from "./fns.ts";
 
 /**
- * View-facing API adapters for the patients route modules (P-033): the
+ * View-facing API adapters for the patients route modules: the
  * views speak small interfaces; these bind them to this plugin's server
  * fns. Kept in one module so the wiring is testable without a router.
  */
@@ -29,7 +29,7 @@ export const patientDeleteApi: PatientDeleteApi = {
 };
 
 /**
- * ZK surface for the doctor views (T-144): device listing, own DEK
+ * ZK surface for the doctor views: device listing, own DEK
  * envelopes and grant writes — all bound-tenant scoped inside the
  * vault fns. Only ever receives pubkeys/`w1.` envelopes.
  */

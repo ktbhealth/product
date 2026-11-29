@@ -8,7 +8,7 @@ interface AdminPatientsData {
 }
 
 /**
- * `panel.pages` component for /platform/patients (P-050): the host
+ * `panel.pages` component for /platform/patients: the host
  * dispatcher hands the loader Effect's result as `data`; this wrapper
  * narrows it back into the view's props so the page contract stays a
  * single `{ data }` (the admin gate already ran in the layout's

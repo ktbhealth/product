@@ -28,9 +28,8 @@ import {
 export type { PageDataResult } from "./dispatch.ts";
 
 /**
- * Server-side page dispatch + request-middleware runner (PL-015 /
- * P-110 / P-050 / P-059 / P-081), extracted from the app composition
- * root so any @ktb/app-host consumer gets the same pipeline. The app
+ * Server-side page dispatch + request-middleware runner (/
+ * ) — generic host pipeline for any @ktb/app-host consumer. The app
  * supplies its runtime (`run`/`runAs`), its registries (server plugin
  * list + the client page maps) and its enabled-id source; everything
  * else — stage ordering, enablement gating, guard/loader merge — is
@@ -99,7 +98,7 @@ export interface PageMiddlewareRunnerDeps {
 }
 
 /**
- * Build the request-middleware runner (PL-015 / P-110): resolves the
+ * Build the request-middleware runner: resolves the
  * effective stage chain for a page-dispatch request — host built-ins
  * plus every plugin-contributed `middleware` stage whose scope claims
  * it — and executes them LINEARLY with early return. Each stage runs
@@ -109,7 +108,7 @@ export interface PageMiddlewareRunnerDeps {
  * binding the page guard/loader get afterwards.
  *
  * Enablement: plugin-contributed stages are gated package-granular
- * (P-058) — a disabled plugin's stages are SKIPPED, not denied; the
+ * — a disabled plugin's stages are SKIPPED, not denied; the
  * `ktb.plugin.enabled` built-in still owns the page-owner verdict.
  * The predicate is the same `entryEnabled` the MiddlewareStages admin
  * view reports, over the enabled-id set the deps supply. Built-ins
@@ -221,7 +220,7 @@ const portalEntryForPath = (portalEntries: ReturnType<typeof collectPortals>, pa
 	portalEntries.find((e) => e.instance.id === portalInstanceIdForPath(path));
 
 /**
- * Shared page dispatch (P-050/P-059/P-081): resolves the descriptor
+ * Shared page dispatch: resolves the descriptor
  * registered for `input.path` in the shell's page map and runs its
  * Effect handlers. Portal pages require a session AND membership in
  * the path's portal instance audience (anonymous → notfound); app
@@ -253,11 +252,11 @@ export const dispatchPage = async (
 	// it from the path the same way collectPages does.
 	const context = entry.context ?? defaultPageContext(path);
 	if (context !== shell) return { status: "notfound" };
-	// Request-middleware pipeline (PL-015/P-110): the former inline
+	// Request-middleware pipeline: the former inline
 	// gates — principal/session resolution, plugin enablement, portal
 	// audience — now run as ordered stages plus any plugin-contributed
 	// `middleware` stages, linear with early return. Portal instances
-	// may declare `subject: "doctor"` (P-081): the principal stage then
+	// may declare `subject: "doctor"`: the principal stage then
 	// resolves the doctor-acting user — `Principal.userId` is the acting
 	// doctor's id and `actorId` the signed-in account, exactly like the
 	// plugins' own server fns; no doctor profile to act as → deny →

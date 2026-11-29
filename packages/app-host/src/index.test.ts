@@ -52,14 +52,13 @@ describe("createApp", () => {
 		expect(plugins.length).toBeGreaterThan(0);
 	});
 
-	it("discovers eval capability packs with their generic contributions (P-070)", () => {
-		// Eval capability packs joined the registry when the negative
-		// globs were removed: they carry eval.* entries on the
-		// `contributions` channel — data the host never collects
-		// (consumers opt in per kind), so discovery stays side-effect
-		// free for them. Domain packs are NOT plugins (P-075):
-		// eval.consult dissolved into evals/consultation and no longer
-		// appears here.
+	it("discovers eval capability packs with their generic contributions", () => {
+		// Eval capability packs join the registry carrying eval.*
+		// entries on the `contributions` channel — data the host never
+		// collects (consumers opt in per kind), so discovery stays
+		// side-effect free for them. Domain packs are NOT plugins:
+		// eval.consult lives in evals/consultation and does not appear
+		// here.
 		const byId = new Map(plugins.map((p) => [p.id, p]));
 		for (const id of ["llm.eval", "storage.dataset", "transcription.asr", "transcription.tts"]) {
 			expect(byId.has(id), id).toBe(true);
@@ -218,7 +217,7 @@ describe("createApp", () => {
 						)
 						.run();
 					// Resolution reads relation_tuples (the only grant
-					// store since T-183): the grant tuple (role subject,
+					// store since): the grant tuple (role subject,
 					// wildcard object) and the membership tuple (role
 					// object, 'member' relation) are all that is needed —
 					// the roles row above is metadata only.
@@ -465,7 +464,7 @@ describe("createApp", () => {
 		});
 	});
 
-	describe("plugin enabled gate (P-058)", () => {
+	describe("plugin enabled gate", () => {
 		const user = { id: "u1", email: "u1@x.com" };
 		const unread = () =>
 			app.runAs(

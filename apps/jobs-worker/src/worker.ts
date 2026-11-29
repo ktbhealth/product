@@ -1,5 +1,5 @@
 /**
- * Local jobs worker loop (P-098 B2) — transport-agnostic pump: pull a
+ * Local jobs worker loop — transport-agnostic pump: pull a
  * batch, hand it to the kind-dispatched consumer, repeat. Transport
  * errors back off briefly instead of hot-looping; shutdown is driven
  * by the AbortSignal so SIGINT drains cleanly.

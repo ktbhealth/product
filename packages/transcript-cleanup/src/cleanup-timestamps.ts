@@ -1,7 +1,7 @@
 import type { EditOp } from "@ktb/eval-core";
 
 /**
- * Timestamped corrector input (T-207) — optionally render ASR
+ * Timestamped corrector input — optionally render ASR
  * segments as `[m:ss] text` lines so the corrector sees WHERE in the
  * consult each phrase sits. The EditList contract is unchanged: ops
  * come back quoting `remove` text, and `at` offsets index into

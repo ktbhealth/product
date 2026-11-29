@@ -11,7 +11,7 @@ import { richTextElement } from "./kind.tsx";
  * `plugins/<name>/src/client.ts`). Only the client-consumed
  * contributions are carried: the chrome entry, the panel page
  * descriptor (component only — the guard/loader Effects stay
- * server-side in ./index.ts) and the elementKinds manifest (P-102 —
+ * server-side in./index.ts) and the elementKinds manifest (—
  * the server descriptor registers via RichTextElementKindLive in the
  * services layer, never mirrored here). Dep ids are literals: importing ./index.ts
  * would pull the server graph (Db, services, Layers) into the client
@@ -59,7 +59,7 @@ export const richTextPanelPlugin = definePlugin({
 	},
 });
 
-/** Element-kind manifest (P-102): `richTextElement.manifest` is the
+/** Element-kind manifest: `richTextElement.manifest` is the
  * SAME object richTextElementsPlugin carries in ./index.ts — the kind
  * is declared once in ./kind.tsx via `defineElementKind`, so client and
  * server manifests cannot drift (RichTextView is platejs-free;

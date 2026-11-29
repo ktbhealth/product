@@ -4,7 +4,7 @@ import { Binding } from "@ktb/db";
 
 /**
  * Postgres Row-Level Security for tenant tables — progressive
- * enhancement on top of the portable `scopedRepo` baseline (P-053).
+ * enhancement on top of the portable `scopedRepo` baseline.
  *
  * RLS only exists on Postgres; on SQLite/D1 these helpers are a
  * dialect-detected no-op. Isolation must NEVER depend on RLS being

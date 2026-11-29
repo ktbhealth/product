@@ -33,17 +33,16 @@ export interface PortalSignInPageProps {
 }
 
 /**
- * /login/patient — patient sign-in (moved from the host file route
- * apps/web/src/routes/login-patient.tsx). Same accounts as the doctor
+ * /login/patient — patient sign-in. Same accounts as the doctor
  * page — what differs is where it leads (the portal) and what a
  * sign-up creates: a patient account has no doctor profile.
  *
- * Post-sign-in funnel (unchanged from the host route): a staff
+ * Post-sign-in funnel: a staff
  * account — a doctor/secretary profile and no patient side — does not
  * satisfy the patient audience, so /portal would 404 it at the gate;
  * it routes through the same funnel as /login/doctor instead
  * (/portal/<instance> by profile role, "/" when nothing resolves). The
- * doctor cross-link follows the /login picker's rule (P-058/P-099):
+ * doctor cross-link follows the /login picker's rule:
  * no offer when the doctor sign-in tile is not live.
  */
 export function PortalSignInPage({ data, ctx }: PortalSignInPageProps) {

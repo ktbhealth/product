@@ -11,7 +11,7 @@ import { paramMessage } from "@ktb/i18n";
 /** Locales with a catalog; the host asserts it covers every app locale. */
 export const PORTAL_LOCALES = ["en", "pt-BR", "es"] as const;
 
-/** DB namespace this catalog imports into (PL-008 Phase 4). */
+/** DB namespace this catalog imports into. */
 export const I18N_NAMESPACE = "patient-portal";
 
 /** Locale→messages accessor the baseline importer discovers. */
@@ -36,7 +36,7 @@ export interface PortalMessages {
 	readonly viewConsultation: string;
 	readonly consultationsEmptyTitle: string;
 	readonly consultationsEmptyDescription: string;
-	/** Access log (P-086): heading of /portal/activity and the link to
+	/** Access log: heading of /portal/activity and the link to
 	 * it on the portal home — shown only while a record is open. */
 	readonly activityTitle: string;
 	readonly activityLink: string;
@@ -49,7 +49,7 @@ export interface PortalMessages {
 	readonly sections: Record<AnamnesisSectionKey, string>;
 	readonly emptyTitle: string;
 	readonly emptyDescription: string;
-	/** Zero-knowledge (T-148): a record this device cannot decrypt —
+	/** Zero-knowledge: a record this device cannot decrypt —
 	 * the clinic has not wrapped its DEK to this device (yet). */
 	readonly zk: {
 		readonly lockedRecord: string;

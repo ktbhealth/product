@@ -84,7 +84,7 @@ describe("fake queue and env", () => {
 });
 
 // The theme-assets doubles mirror the audio bucket/queue — separate
-// store + sent log (PL-006 phase 4) so theme tests never mix with
+// store + sent log so theme tests never mix with
 // consultation audio fixtures.
 const themeBucket = env.THEME_ASSETS_BUCKET as unknown as Bucket;
 

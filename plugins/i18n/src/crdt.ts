@@ -1,14 +1,14 @@
 import { LoroDoc } from "loro-crdt";
 
 /**
- * Loro CRDT helpers for rich-text message editing (P-083). CRDT lives
+ * Loro CRDT helpers for rich-text message editing. CRDT lives
  * ONLY on the edit path — reads use the materialized `i18n_messages.value`,
  * so `t()` never pays CRDT cost. Each message has one LoroDoc whose
  * single text field "value" holds the HTML; ops merge automatically,
  * which is the concurrency answer (no last-write-wins).
  *
  * Spike note: Loro is WASM — verified in workerd before Phase 3 relies
- * on it (PL-008). Node-side behavior is covered by tests here.
+ * on it. Node-side behavior is covered by tests here.
  */
 
 const FIELD = "value";

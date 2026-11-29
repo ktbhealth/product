@@ -26,7 +26,7 @@ export const aiPromptTablesPlugin = definePlugin({
 });
 
 /**
- * AI prompt registry service (P-098 WS-C): versioned prompt CRUD +
+ * AI prompt registry service: versioned prompt CRUD +
  * the ungated `resolve` PromptPort read. Writes append versions —
  * history is never mutated. Audit resolves via serviceOption —
  * absence is legal.

@@ -37,7 +37,7 @@ export const jobsHeaderPlugin = definePlugin({
 	],
 });
 
-// Route subtree composed into the host's virtualRouteConfig (P-033):
+// Route subtree composed into the host's virtualRouteConfig:
 // the SSE route module lives in THIS package (src/api-routes/**) and is
 // discovered by a physical() directory scan mounted under the shared
 // "/api" prefix, alongside the host's own api directory. The directory
@@ -55,7 +55,7 @@ export const jobsRoutesPlugin = definePlugin({
 });
 
 /**
- * Ops console services (T-035): the `Ops` port aggregates the signals
+ * Ops console services: the `Ops` port aggregates the signals
  * behind /platform/ops — the audio-pipeline job projection (delegated
  * to Consultations, which re-checks PlatformAdmin) and the host-published
  * queue/storage probes. The dep edge orders it after the consultations
@@ -68,9 +68,9 @@ export const opsServicesPlugin = definePlugin({
 	services: OpsLive,
 });
 
-// Chrome contribution (P-060): the console sidebar entry lives in the
+// Chrome contribution: the console sidebar entry lives in the
 // `portal.sidebar` chrome region; the dep edge orders it after the
-// shell like the retired panel entry.
+// shell.
 export const opsChromePlugin = definePlugin({
 	i18nKeys: {
 		labels: {

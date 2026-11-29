@@ -1,7 +1,7 @@
 import * as Context from "effect/Context";
 
 /**
- * SecretKeyring port (P-098 C1): the key-wrap boundary for server-side
+ * SecretKeyring port: the key-wrap boundary for server-side
  * secret storage (plugins/vault `vault_secret`). Consumers generate a
  * fresh AES-256 DEK per secret, store the DEK only as a wrapped
  * envelope, and wrap/unwrap through this port — the KEK itself never

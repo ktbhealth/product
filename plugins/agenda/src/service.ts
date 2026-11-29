@@ -48,7 +48,7 @@ export interface AppointmentPatch {
 
 /**
  * The owner already has a live appointment overlapping the requested
- * slot (P-119-A). Carries the clashing row id so the view can point at
+ * slot. Carries the clashing row id so the view can point at
  * it; a double-booking is a logistics error, never a silent write.
  */
 export class AppointmentConflict extends Data.TaggedError("AppointmentConflict")<{
@@ -63,7 +63,7 @@ export const DEFAULT_DURATION_MIN = 30;
 export const REMINDER_LEAD_MS = 15 * 60 * 1000;
 
 /**
- * Tenant visibility fence (P-053-B), same contract as
+ * Tenant visibility fence, same contract as
  * `patientScope` (@ktb/patients): a row is visible when the
  * `tenantScopeCondition` fence admits it AND it is either a personal
  * row the caller owns or a tenant-owned row (membership already proved

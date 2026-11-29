@@ -23,7 +23,7 @@ import { actingAs, createPluginApiRoute, getSessionUser, runAs } from "@ktb/serv
  * The route module lives in this package and is mounted into the host's
  * virtual route tree by `jobsRoutesPlugin` (physical("/api",
  * "src/api-routes")); the session/runtime boundary is @ktb/server-fns,
- * so no host imports are needed (P-033).
+ * so no host imports are needed.
  */
 export const Route = createPluginApiRoute("jobs.routes")("/api/jobs")({
 	server: {

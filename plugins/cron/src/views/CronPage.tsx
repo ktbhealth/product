@@ -51,7 +51,7 @@ interface CronPageProps {
 	readonly entries: readonly ScheduleEntryInfo[] | null;
 	readonly scheduleKinds?: readonly string[] | null;
 	readonly schedulableKinds?: readonly SchedulableKindInfo[] | null;
-	/** DB catalog slice for this route's namespaces (PL-008). */
+	/** DB catalog slice for this route's namespaces. */
 	readonly i18n?: PageI18nSlice;
 	readonly locale: string;
 }

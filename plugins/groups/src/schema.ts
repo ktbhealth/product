@@ -4,7 +4,7 @@ import { integer, sqliteTable, text, uniqueIndex } from "@ktb/db/table";
  * Generic groups: clinics, orgs, cohorts or any custom grouping. `kind`
  * is free-form; `meta` is an optional JSON payload stored as text.
  *
- * Plugin-owned table definition (P-061): aggregated into the drizzle
+ * Plugin-owned table definition: aggregated into the drizzle
  * schema by the generated packages/db/src/schema.gen.ts, so consumers
  * keep importing it from `@ktb/db/schema` (or `@ktb/groups/schema`).
  */
@@ -18,7 +18,7 @@ export const groups = sqliteTable("groups", {
 	updatedAt: integer("updated_at", { mode: "timestamp_ms" })
 		.$onUpdate(() => /* @__PURE__ */ new Date())
 		.notNull(),
-	// Zero-knowledge flag (PL-007 F2, T-142): ZK tenants encrypt all
+	// Zero-knowledge flag: ZK tenants encrypt all
 	// record content client-side via the clinic keyring (`@ktb/vault`);
 	// non-ZK tenants keep today's plaintext flow during migration.
 	// Declared last so the migration is a plain ALTER TABLE ADD COLUMN.

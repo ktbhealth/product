@@ -8,7 +8,7 @@ import { fnvHex, LlmPort, PortError, type RunRecord, type TaskEnvelope } from "@
 import { buildPrompt } from "./prompt.ts";
 
 /**
- * Browser-side BYOK extractor (PL-007 F3, T-146): the ZK consult
+ * Browser-side BYOK extractor: the ZK consult
  * pipeline calls the clinic's own LLM provider directly — the key is
  * sealed in the device keyring (@ktb/crypto/keyring putSecret), the
  * transcript and the key never touch a KTB server. The wire protocol

@@ -12,7 +12,7 @@ import type { PatientAccessRelation, PatientAccessStatus } from "./schema.ts";
 /** Locales with a catalog; the host asserts it covers every app locale. */
 export const PATIENT_ACCESS_LOCALES = ["en", "pt-BR", "es"] as const;
 
-/** DB namespace this catalog imports into (PL-008 Phase 4). */
+/** DB namespace this catalog imports into. */
 export const I18N_NAMESPACE = "patient-access";
 
 /** Locale→messages accessor the baseline importer discovers. */
@@ -39,7 +39,7 @@ export interface PatientAccessMessages {
 	readonly relation: Record<PatientAccessRelation, string>;
 	readonly status: Record<Exclude<PatientAccessStatus, "revoked">, string>;
 	readonly errors: Record<PatientInviteErrorCode | "failed", string>;
-	/** Zero-knowledge (T-148): label for a patient name this device
+	/** Zero-knowledge: label for a patient name this device
 	 * cannot decrypt — the raw envelope never renders. */
 	readonly zk: { readonly lockedRecord: string };
 	/** Invite email — `doctor` is the doctor's display name. */

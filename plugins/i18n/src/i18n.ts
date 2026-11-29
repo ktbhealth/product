@@ -602,7 +602,7 @@ export const isI18nAdminLocale = (locale: string): locale is I18nAdminLocale =>
 export const i18nAdminMessages = (locale: string): I18nAdminMessages =>
 	CATALOGS[isI18nAdminLocale(locale) ? locale : BASE_LOCALE];
 
-/** DB namespace this catalog imports into (PL-008 Phase 4). */
+/** DB namespace this catalog imports into (Phase 4). */
 export const I18N_NAMESPACE = "i18n.admin";
 
 /** Manifest importer entrypoint (tools/gen-i18n-manifest.mjs). */

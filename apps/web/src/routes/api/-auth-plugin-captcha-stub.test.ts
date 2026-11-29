@@ -10,7 +10,7 @@ vi.mock("@tanstack/react-start/server", () => reactStartServerMock());
 // captcha driver is selected once, at layer build time.
 env.CAPTCHA_STUB = "1";
 
-// The route module lives in plugins/auth (P-062); importing platform.ts
+// The route module lives in plugins/auth; importing platform.ts
 // composes the app runtime (authHandler capability + Captcha layer) the
 // route reaches through @ktb/server-fns.
 const { Route } = await import("@ktb/auth-plugin/api-route");

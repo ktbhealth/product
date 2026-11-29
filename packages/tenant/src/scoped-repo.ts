@@ -18,7 +18,7 @@ import { Tenant, TenantAccess } from "./context.ts";
 
 /**
  * Tenant-scoped data access — the portable, non-bypassable isolation
- * baseline (P-053). Works identically on SQLite, D1 and Postgres; RLS
+ * baseline. Works identically on SQLite, D1 and Postgres; RLS
  * (see `./rls`) is defense-in-depth on top, never the contract.
  *
  * A table opts in by declaring a `tenantId` column mapped to

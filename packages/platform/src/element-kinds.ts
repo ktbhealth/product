@@ -6,7 +6,7 @@ import * as Option from "effect/Option";
 import type { ElementKind } from "@ktb/kernel";
 
 /**
- * Element-kind registry (P-102 phase 3): managed content generalized
+ * Element-kind registry: managed content generalized
  * into declarative kinds. A plugin that owns a content kind (rich
  * text today; layouts/templates consume it tomorrow) registers ONE
  * `ElementKindDescriptor` at layer build — next to its own service

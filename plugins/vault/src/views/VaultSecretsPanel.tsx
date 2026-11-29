@@ -49,7 +49,7 @@ export interface VaultSecretsApi {
 const KINDS: readonly VaultSecretKind[] = ["api-key", "token", "password", "pem", "generic"];
 
 /**
- * Server-side secrets manager (P-098 C2): lists SecretMeta rows for
+ * Server-side secrets manager: lists SecretMeta rows for
  * the bound tenant — names/providers/versions only, never values.
  * Mutations (add = upsert by name, rotate, delete) render for tenant
  * admins; the service re-checks the role server-side regardless.

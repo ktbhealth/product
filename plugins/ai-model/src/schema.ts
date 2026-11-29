@@ -3,7 +3,7 @@ import { index, integer, sqliteTable, text, uniqueIndex } from "@ktb/db/table";
 import { groups } from "@ktb/groups/schema";
 
 /**
- * AI model catalog (P-098 WS-B) — the registry of models consumers
+ * AI model catalog — the registry of models consumers
  * (LLM factories, eval judges, transcription adapters) resolve
  * against, replacing the bare `model` string column on endpoints.
  *

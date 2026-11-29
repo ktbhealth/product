@@ -254,7 +254,7 @@ describe("collectDocumentCollections", () => {
 	});
 });
 
-describe("collection migrations (T-130)", () => {
+describe("collection migrations", () => {
 	it("defineCollection keeps an ordered migrations block", () => {
 		const migrate = (doc: Record<string, unknown>) => doc;
 		const def = defineCollection({

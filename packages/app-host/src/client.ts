@@ -17,11 +17,11 @@ import { collectPages, collectPortals } from "./pages.ts";
  *
  * @ktb/platform's client manifest (@ktb/platform/client) is registered
  * explicitly alongside the plugins/* glob — packages/platform lives below
- * the plugin system but still contributes registry entries (T-088).
+ * the plugin system but still contributes registry entries.
  */
 export const plugins: readonly Plugin[] = orderPlugins(
 	discoverPlugins({
-		// Same glob as ./index.ts — eval packs included (P-070); their
+		// Same glob as./index.ts — eval packs included; their
 		// client.ts mirrors are bare-id markers since eval.*
 		// contributions have no browser consumer.
 		...import.meta.glob("../../../plugins/*/src/client.ts", { eager: true }),
@@ -29,7 +29,7 @@ export const plugins: readonly Plugin[] = orderPlugins(
 	}),
 );
 
-// Registry-derived collections (P-058/P-059/P-060): pure helpers over the
+// Registry-derived collections: pure helpers over the
 // plugin list, re-exported so apps consume one client entry. The page
 // maps are computed once here — the registry is static.
 export * from "./app-dispatch.tsx";
@@ -45,7 +45,7 @@ export * from "./plugin-state.ts";
 /** Every contributed page by path (first in topo order wins). */
 export const { pages, appPages, portalPages } = collectPages(plugins);
 
-/** Every contributed portal instance (P-081), in topo order — the
+/** Every contributed portal instance, in topo order — the
  * portal shells and the switcher resolve descriptors from this. */
 export const portalInstances = collectPortals(plugins);
 

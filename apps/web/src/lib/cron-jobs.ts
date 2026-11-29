@@ -18,7 +18,7 @@ export interface AppCronJob {
 export const APP_CRON_JOBS: readonly AppCronJob[] = [
 	{
 		id: "scheduler-heartbeat",
-		// Runtime scheduler (P-094): every-minute heartbeat that claims
+		// Runtime scheduler: every-minute heartbeat that claims
 		// due `scheduled_jobs` rows and dispatches them through the jobs
 		// backbone. This is the ONLY trigger dynamic schedules need —
 		// cron_expr/run_at live in the DB, editable at runtime.

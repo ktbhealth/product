@@ -1,5 +1,5 @@
 /**
- * eval.ts — EvalPort over a Jev service (`/v1/systemone`) (M2).
+ * eval.ts — EvalPort over a Jev service (`/v1/systemone`).
  *
  * The decision model receives {state, questions} and must return
  * bounded typed answers with calibrated probabilities — Schema-decoded
@@ -95,7 +95,7 @@ export const makeJevEval = (opts: JevEvalOptions): Layer.Layer<EvalPort> => {
 							engine: "jev",
 							// Endpoint hash — the service exposes no model/
 							// version field, so the URL fingerprint is the
-							// honest drift signal (P-076).
+							// honest drift signal.
 							engineVersion: fnvHex(baseUrl),
 							inputHash: `q${qhash}`,
 							startedAt: started,

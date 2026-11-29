@@ -5,7 +5,7 @@ import { Schema } from "effect";
 import { peekServerRuntime } from "./runtime.ts";
 
 /**
- * Plugin route gating (P-058): route modules under a plugin's `src/routes`
+ * Plugin route gating: route modules under a plugin's `src/routes`
  * tree build their `Route` through `createPluginFileRoute` instead of bare
  * `createFileRoute`, so a disabled plugin's pages 404 automatically —
  * no per-loader `PluginStates.isEnabled` opt-in.
@@ -14,7 +14,7 @@ import { peekServerRuntime } from "./runtime.ts";
  * `"patients.routes"`): the check resolves it to its plugin PACKAGE
  * (`plugins/<pkg>`, stamped on the registry plugin) and stays live
  * while ANY member id is enabled — the same package-granular contract
- * as page dispatch and the CQRS gate (P-058). Pass the id explicitly
+ * as page dispatch and the CQRS gate. Pass the id explicitly
  * at each call site — there is no per-package constant to keep in
  * sync.
  *
@@ -59,7 +59,7 @@ export class PluginDisabledError extends Error {
 }
 
 /**
- * Server-fn enablement gate (T-149): call `await requirePluginEnabled(
+ * Server-fn enablement gate: call `await requirePluginEnabled(
  * "<pkg>.<concern>")` as the first statement of a plugin server-fn
  * handler so a disabled plugin's fns fail instead of serving. Uses the
  * same package-granular `ServerRuntime.pluginEnabled` capability and

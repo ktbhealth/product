@@ -8,15 +8,12 @@ import { Schema } from "effect";
  * `font_families` catalog) plus the theme managed-font cascade
  * (`variants.fontAsset` → self-host @font-face manifest).
  *
- * Before this module the contract was hand-rolled on both sides and
- * had already drifted: the writer stamped `weights`/`variable`/
- * `weightAxis`/`axes`/`unicodeRange`/`subsetKeys`/`fontAsset` while
- * the reader re-implemented each field's validation independently
- * (and still reads the legacy singular `subsetKey`). Writers and
- * readers now share the types + schemas below and the tolerant
- * normalizers — stored JSON is untrusted, so readers validate
- * field-by-field (malformed entries drop, they never fail the whole
- * row) while the schemas pin the canonical shape for writers/tests.
+ * Writers and readers share the types + schemas below and the
+ * tolerant normalizers — stored JSON is untrusted, so readers
+ * validate field-by-field (malformed entries drop, they never fail
+ * the whole row) while the schemas pin the canonical shape for
+ * writers/tests. The reader also accepts the legacy singular
+ * `subsetKey` spelling (see {@link CatalogFontVariants.subsetKey}).
  *
  * Plain TS + effect/Schema only — no db/drizzle imports — so both
  * plugins and client-safe type re-exports can consume it.

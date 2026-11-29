@@ -38,7 +38,7 @@ interface QueuePageProps {
 	readonly queues: readonly QueueInfo[] | null;
 	readonly runs: readonly JobRecord[] | null;
 	readonly kinds: readonly string[] | null;
-	/** DB catalog slice for this route's namespaces (PL-008). */
+	/** DB catalog slice for this route's namespaces. */
 	readonly i18n?: PageI18nSlice;
 	readonly locale: string;
 }

@@ -3,7 +3,7 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
 /**
- * Template-kind registry (P-107): the plugin-contributed half of the
+ * Template-kind registry: the plugin-contributed half of the
  * templates capability. A plugin that owns a templatable content kind
  * (layouts today; pages once builderJson lands) registers ONE
  * `TemplateKind` descriptor at layer build — next to its own service
@@ -38,7 +38,7 @@ import * as Layer from "effect/Layer";
  * surface hands over — e.g. a layout doc) into a JSON-safe payload,
  * `deserialize` inverts it for `Templates.instantiate`, and
  * `validate` reports issues (empty = storable). A template is a
- * SNAPSHOT, not a live reference (P-107): instantiation goes through
+ * SNAPSHOT, not a live reference: instantiation goes through
  * the owning plugin's own create path, so deleting a source row never
  * breaks a stored template and vice versa — no delete hooks involved.
  */

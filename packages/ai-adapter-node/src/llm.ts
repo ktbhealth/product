@@ -7,14 +7,14 @@
  * session/prompt — and the scope teardown kills the process, so a hung
  * or crashed agent can't leak between calls. The `ws` HTTP transport
  * and the `task.submit` wire format belong to @ktb/ai-adapter-acp; the
- * session-level LlmPort logic moved there in F3b
- * (`makeAcpSessionLlm`), this file only supplies the spawned
+ * session-level LlmPort logic lives in @ktb/ai-adapter-acp
+ * (`makeAcpSessionLlm`); this file only supplies the spawned
  * transport and the descriptor dispatch.
  *
  * Runtime gate: this package is an adapter — platform APIs are allowed —
  * but it can only spawn under Node/Bun. Under workerd `process` is
  * absent (or `node:child_process` unusable) and resolution fails as a
- * typed PortError, same contract as before the split.
+ * typed PortError.
  */
 
 import * as Effect from "effect/Effect";

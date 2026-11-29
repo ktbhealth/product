@@ -1,5 +1,5 @@
 /**
- * Flush coalescing for `flushTelemetry` (M4).
+ * Flush coalescing for `flushTelemetry`.
  *
  * The worker entry schedules a flush via `ctx.waitUntil` after EVERY
  * fetch and queue batch. On Workers each flush can translate into

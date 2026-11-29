@@ -4,7 +4,7 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 
 /**
- * External `ref` targets (T-149): the port that lets a `ref` field
+ * External `ref` targets: the port that lets a `ref` field
  * point at a typed-table row owned by another plugin — e.g.
  * `f.ref({ entity: "patients" })` storing `patients.id` — instead of
  * forcing consumers to keep a bare id column and join by hand.

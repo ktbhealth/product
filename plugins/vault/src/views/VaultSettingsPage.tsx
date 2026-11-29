@@ -48,7 +48,7 @@ export interface VaultPageData {
 	readonly role: string | null;
 	readonly zk: boolean;
 	readonly devices: readonly ClinicKey[];
-	/** Server-side secrets metadata (P-098 C2) — values never load. */
+	/** Server-side secrets metadata — values never load. */
 	readonly secrets?: readonly SecretMeta[];
 }
 
@@ -264,7 +264,7 @@ export function VaultSettingsPage({
 		}
 	}, [admin, api, fail, keyring, ownDevice, phraseInput, refresh]);
 
-	// ── BYOK extraction key (T-146): optional provider key sealed to
+	// ── BYOK extraction key: optional provider key sealed to
 	// this device; without one the ZK consult pipeline stays on the
 	// local heuristic. The key is write-only — never rendered back.
 	const [byokConfigured, setByokConfigured] = useState<boolean | null>(null);

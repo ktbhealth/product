@@ -543,7 +543,7 @@ describe("server fns", () => {
 		// Unknown console paths have no descriptor → notfound.
 		expect(await portalPageDataFn({ data: "/platform/nope" })).toEqual({ status: "notfound" });
 
-		// Signed-in non-admin → still not admin. The P-081 audience gate
+		// Signed-in non-admin → still not admin. The audience gate
 		// hides every /platform page behind the platform-admin rule, so
 		// page data collapses to notfound before any loader runs.
 		serverFnRequestHeaders.current = new Headers({ cookie });
@@ -595,7 +595,7 @@ describe("server fns", () => {
 		// The audioJobs CQRS query answers the same admin gate.
 		const audioJobs = await adminListAudioJobsFn();
 		expect(Array.isArray(audioJobs)).toBe(true);
-		// T-125: domain listings moved to the /platform layout's dashboard
+		// domain listings live in the /platform layout's dashboard
 		// slot contexts — page data carries only the plugin registry feed.
 		const dashboard = (await pageData("/platform")) as {
 			pluginStates?: { pluginId: string; enabled: boolean }[];
@@ -684,7 +684,7 @@ describe("server fns", () => {
 		};
 		// No shipped plugin uses `guard` yet — register throwaway
 		// descriptors directly on the (mutable) registry map. The owner
-		// id must be a real enabled plugin for the P-058 gate.
+		// id must be a real enabled plugin for the gate.
 		const pages = portalPages as unknown as Map<string, { page: PanelPage; pluginId: string }>;
 		pages.set(denied.path, { page: denied, pluginId: "platform.routes" });
 		pages.set(allowed.path, { page: allowed, pluginId: "platform.routes" });
@@ -785,7 +785,7 @@ describe("server fns", () => {
 		expect(await consoleDeniedFn()).toEqual([]);
 	});
 
-	it("clinical portal pages serve doctor-scoped data (P-081)", async () => {
+	it("clinical portal pages serve doctor-scoped data", async () => {
 		// Anonymous → the audience gate fails before any loader runs.
 		serverFnRequestHeaders.current = new Headers();
 		expect(await portalPageDataFn({ data: "/portal/doctor" })).toEqual({
@@ -861,7 +861,7 @@ describe("server fns", () => {
 		});
 	});
 
-	it("platform page data reports notfound for a disabled plugin (P-058)", async () => {
+	it("platform page data reports notfound for a disabled plugin", async () => {
 		serverFnRequestHeaders.current = new Headers({ cookie });
 		const page: PanelPage = {
 			id: "test.disabled",
@@ -870,7 +870,7 @@ describe("server fns", () => {
 			loader: () => Effect.succeed("never"),
 		};
 		const pages = portalPages as unknown as Map<string, { page: PanelPage; pluginId: string }>;
-		// platform.* plugins are system:true (P-062) — isEnabled ignores
+		// platform.* plugins are system:true — isEnabled ignores
 		// rows for them, so the disable probe needs a disableable owner.
 		pages.set(page.path, { page, pluginId: "consultations.services" });
 		// Direct row write: the dep invariant lives in PluginStates.setEnabled
@@ -886,7 +886,7 @@ describe("server fns", () => {
 		}
 	});
 
-	it("app page data fn serves public pages to anonymous callers (P-059)", async () => {
+	it("app page data fn serves public pages to anonymous callers", async () => {
 		serverFnRequestHeaders.current = new Headers();
 		const page: Page = {
 			id: "test.app",
@@ -971,7 +971,7 @@ describe("server fns", () => {
 		}
 	});
 
-	it("app page data fn reports notfound for a disabled plugin (P-058)", async () => {
+	it("app page data fn reports notfound for a disabled plugin", async () => {
 		serverFnRequestHeaders.current = new Headers();
 		const page: Page = {
 			id: "test.app-disabled",
@@ -983,7 +983,7 @@ describe("server fns", () => {
 			string,
 			{ page: Page; pluginId: string; context?: string }
 		>;
-		// platform.* plugins are system:true (P-062) — isEnabled ignores
+		// platform.* plugins are system:true — isEnabled ignores
 		// rows for them, so the disable probe needs a disableable owner.
 		pages.set(page.path, { page, pluginId: "consultations.services", context: "app" });
 		await db
@@ -997,7 +997,7 @@ describe("server fns", () => {
 		}
 	});
 
-	it("page data gates at package granularity: one disabled id keeps the package live (P-058)", async () => {
+	it("page data gates at package granularity: one disabled id keeps the package live", async () => {
 		const adminCookie = await signIn("platform-admin@ktb.test");
 		serverFnRequestHeaders.current = new Headers({ cookie: adminCookie });
 		// /platform is owned by dashboard.panel; the dashboard package's
@@ -1027,7 +1027,7 @@ describe("server fns", () => {
 		expect((await portalPageDataFn({ data: "/platform" })).status).toBe("ok");
 	});
 
-	it("pluginEnabledFn gates plugin file/api routes at package granularity (P-058)", async () => {
+	it("pluginEnabledFn gates plugin file/api routes at package granularity", async () => {
 		const patientIds = plugins.filter((p) => p.pkg === "patients").map((p) => p.id);
 		expect(patientIds).toContain("patients.routes");
 		const disable = (ids: readonly string[]) =>

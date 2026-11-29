@@ -3,8 +3,8 @@ import { EvalPort, type Contribution } from "@ktb/eval-core";
 import { LlmPort } from "@ktb/eval-consultation/ports";
 
 /**
- * llm.eval — generative + decision capability plugin (P-074 phase 3,
- * P-070).
+ * llm.eval — generative + decision capability plugin (phase 3,
+ *).
  *
  * DATA-ONLY registrar, same contract as transcription.tts: declares
  * the eval-core contributions (on the manifest's `contributions`

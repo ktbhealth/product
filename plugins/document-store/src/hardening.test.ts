@@ -45,7 +45,7 @@ const targets = defineCollection({
 });
 
 /** Two ref fields to the SAME target collection — exercises the
- * batched existence check (one IN query per target, T-129). */
+ * batched existence check (one IN query per target,). */
 const multi = defineCollection({
 	name: "hard.multi",
 	fields: {
@@ -78,7 +78,7 @@ const tenantA: TenantValue = { id: 1, kind: "clinic", slug: "a", role: "member" 
 
 const DEFS = [notes, targets, multi, precedence, nullified];
 
-describe("DocumentStore hardening (T-127/T-129)", () => {
+describe("DocumentStore hardening", () => {
 	let runtime: ManagedRuntime.ManagedRuntime<DocumentStore, never>;
 	let db: ReturnType<typeof makeDb>;
 
@@ -109,7 +109,7 @@ describe("DocumentStore hardening (T-127/T-129)", () => {
 				return e;
 			});
 
-	// ---------- T-127: row version / expectedVersion ----------
+	// ---------- row version / expectedVersion ----------
 
 	it("returns version 1 on insert and bumps it on every update", async () => {
 		const created = await as(call((s) => s.insert("hard.notes", { title: "v", count: 1 })));
@@ -270,7 +270,7 @@ describe("DocumentStore hardening (T-127/T-129)", () => {
 		expect(got?.version).toBe(2);
 	});
 
-	// ---------- T-127: idempotent inserts ----------
+	// ---------- idempotent inserts ----------
 
 	it("replays an insert on idempotencyKey hit instead of duplicating", async () => {
 		const first = await as(
@@ -510,7 +510,7 @@ describe("DocumentStore hardening (T-127/T-129)", () => {
 		expect(rec.data).toMatchObject({ title: "again" });
 	});
 
-	// ---------- T-129: batched ref validation ----------
+	// ---------- batched ref validation ----------
 
 	it("checks multiple refs to one target collection correctly", async () => {
 		const t = await as(call((s) => s.insert("hard.targets", { label: "ok" })));
@@ -537,7 +537,7 @@ describe("DocumentStore hardening (T-127/T-129)", () => {
 		);
 	});
 
-	// ---------- T-129: per-isolate collection cache ----------
+	// ---------- per-isolate collection cache ----------
 
 	/** DB-only collection (never contributed): exercises the
 	 * schema_json → def cache path. The v2 def bumps `version` so
@@ -642,7 +642,7 @@ describe("DocumentStore hardening (T-127/T-129)", () => {
 	});
 });
 
-// ---------- T-147: corrupt schema_json ----------
+// ---------- corrupt schema_json ----------
 
 const good = defineCollection({
 	name: "t147.good",
@@ -667,7 +667,7 @@ const pointsAtEntity = defineCollection({
 
 const T147_DEFS = [good, refTarget, pointsAtCorrupt, pointsAtEntity];
 
-describe("DocumentStore corrupt schema_json (T-147)", () => {
+describe("DocumentStore corrupt schema_json", () => {
 	let runtime: ManagedRuntime.ManagedRuntime<DocumentStore, never>;
 	let db: ReturnType<typeof makeDb>;
 
@@ -766,7 +766,7 @@ describe("DocumentStore corrupt schema_json (T-147)", () => {
 		const updated = await as(call((s) => s.update("t147.good", created.id, { title: "ok2" })));
 		expect(updated.version).toBe(2);
 		// delete on t147.target runs the allDefs ref scan over BOTH
-		// corrupt rows — the pre-T-147 SyntaxError defect path.
+		// corrupt rows — the pre- SyntaxError defect path.
 		const target = await as(call((s) => s.insert("t147.target", { label: "t" })));
 		await as(call((s) => s.delete("t147.target", target.id)));
 		expect(await as(call((s) => s.get("t147.target", target.id)))).toBeNull();

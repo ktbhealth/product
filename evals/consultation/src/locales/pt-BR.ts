@@ -83,7 +83,7 @@ const numberToWords = (n: number): string => {
 	return String(n);
 };
 
-// ---------- PHI patterns (moved verbatim from anonymize.ts) ----------
+// ---------- PHI patterns ----------
 
 const PII_PATTERNS: LocaleProfile["piiPatterns"] = [
 	// CPF: 123.456.789-00 or 12345678900 (word-bounded).
@@ -107,7 +107,7 @@ const PII_PATTERNS: LocaleProfile["piiPatterns"] = [
 	},
 ];
 
-// ---------- script slot tables (moved verbatim from scriptgen.ts) ----------
+// ---------- script slot tables ----------
 
 const SCRIPT: ScriptContent = {
 	greeting: {

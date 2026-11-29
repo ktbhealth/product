@@ -4,13 +4,13 @@
  * passes the active locale through `BoundaryContext.locale` and the
  * boundary resolves its strings here. A locale catalog must implement
  * `NotFoundPageMessages` in full — a missing key is a type error, not
- * an English fallback at runtime. Copy stays documentation-only (T-021).
+ * an English fallback at runtime. Copy stays documentation-only.
  */
 
 /** Locales with a catalog; the host asserts it covers every app locale. */
 export const NOT_FOUND_PAGE_LOCALES = ["en", "pt-BR", "es"] as const;
 
-/** DB namespace this catalog imports into (PL-008 Phase 4). The plugin
+/** DB namespace this catalog imports into. The plugin
  * id is `not-found-page.boundary` — the namespace is the id minus its
  * last segment. */
 export const I18N_NAMESPACE = "not-found-page";

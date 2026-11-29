@@ -3,7 +3,7 @@ import type { ContributionKindDescriptor, PluginContribution } from "@ktb/kernel
 import type { ConfigValidator, ContributionKind, ContributionWithConfig } from "./registry.ts";
 
 /**
- * kinds.ts — the eval domain's contribution-kind descriptors (P-070).
+ * kinds.ts — the eval domain's contribution-kind descriptors.
  *
  * These register the `eval.*` kinds on the generalized plugin
  * contribution channel: every entry is a `PluginContribution` carried
@@ -59,7 +59,7 @@ export const toEvalContribution = (
 	if (entry.version === undefined) {
 		throw new Error(`eval contribution "${entry.kind}:${entry.id}" is missing a version`);
 	}
-	// `validateConfig` (P-078) is not part of the kernel's JSON-only
+	// `validateConfig` is not part of the kernel's JSON-only
 	// PluginContribution contract — it rides as an extra field on the
 	// entry object and is passed through untouched. Absent → omitted
 	// so the decoded shape stays `{kind, id, version, meta}`.

@@ -27,7 +27,7 @@ import {
 } from "./index.ts";
 import { relationTuples } from "@ktb/db/schema";
 
-// Tuple builders — relation_tuples is the only grant store (T-183),
+// Tuple builders — relation_tuples is the only grant store,
 // so tests seed it directly. `grant` is the admin role-grant shape
 // (<resource>,'*',<action>,'role',<name>); `member` is the assignment
 // shape ('role',<name>,'member',<subject>).
@@ -397,7 +397,7 @@ describe("buildPermissions", () => {
 		}
 	});
 
-	it("resolves direct user grant tuples (P-101 forward-compat)", async () => {
+	it("resolves direct user grant tuples (forward-compat)", async () => {
 		// No role involved: a grant tuple addressed straight at the user.
 		await db.insert(relationTuples).values({
 			objectType: "billing",

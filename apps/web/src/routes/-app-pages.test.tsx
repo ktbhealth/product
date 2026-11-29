@@ -102,7 +102,7 @@ afterEach(() => {
 	vi.clearAllMocks();
 });
 
-describe("/$ app page dispatcher (P-059)", () => {
+describe("/$ app page dispatcher", () => {
 	it("passes the parsed search through loaderDeps", () => {
 		expect(opts(Route).loaderDeps({ search: { page: "2" } })).toEqual({ search: { page: "2" } });
 	});
@@ -116,7 +116,7 @@ describe("/$ app page dispatcher (P-059)", () => {
 		expect(mocks.appPageDataFn).not.toHaveBeenCalled();
 	});
 
-	it("throws notFound when the owning plugin is disabled (P-058)", async () => {
+	it("throws notFound when the owning plugin is disabled", async () => {
 		entry("/about");
 		mocks.pluginStatesFn.mockResolvedValue({ enabled: [] });
 		await expect(
@@ -244,7 +244,7 @@ describe("/$ app page dispatcher (P-059)", () => {
 		});
 	});
 
-	it("404s before the page beforeLoad hook when the owning plugin is disabled (P-058)", async () => {
+	it("404s before the page beforeLoad hook when the owning plugin is disabled", async () => {
 		const beforeLoad = vi.fn(async () => ({ theme: "x" }));
 		entry("/about", "plugin-a", { beforeLoad });
 		mocks.pluginStatesFn.mockResolvedValue({ enabled: [] });

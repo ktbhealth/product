@@ -5,7 +5,7 @@ import type { PtbrConsult } from "./types.ts";
 
 /**
  * dataset.ts — projects authored PtbrConsult records into schema
- * `Sample` rows for the `consult-ptbr-synthetic` dataset (T-042).
+ * `Sample` rows for the `consult-ptbr-synthetic` dataset.
  *
  * These are AUTHORED synthetic transcripts — `origin: "synthetic"`
  * is honest (no real patient data anywhere in the cohort) and keeps
@@ -46,8 +46,8 @@ export const ptbrSyntheticAudioUri = (consult: PtbrConsult): string =>
 	`pending://ptbr-synthetic/${consult.slug}`;
 
 /** Gold provenance tag — authored content validated by the dataset
- * author (T-042), distinct from "generator" (template path) and
- * "physician:<id>" (phase-2 real consults). */
+ * author, distinct from "generator" (template path) and
+ * "physician:<id>" (real consults). */
 const PTBR_SYNTHETIC_VALIDATED_BY = "author:ptbr-synthetic@v2";
 
 /** Slugs force-assigned to the "heldout" split regardless of the

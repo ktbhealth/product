@@ -51,7 +51,7 @@ export function AdminConsultationsPage({
 	owners: OwnerOption[];
 	/** Patients for the create form's patient picker. */
 	patients: ConsultationPatientOption[];
-	/** DB catalog slice for this route's namespaces (PL-008). */
+	/** DB catalog slice for this route's namespaces. */
 	i18n?: PageI18nSlice;
 	/** Active UI locale, injected by the host via the panel page ctx. */
 	locale?: string;

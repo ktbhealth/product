@@ -9,7 +9,7 @@ import { MiddlewareStages } from "@ktb/platform/middleware";
 import { MiddlewarePage } from "./middleware-page.tsx";
 
 /**
- * Middleware console plugin (PL-015 / P-110): the /platform/middleware
+ * Middleware console plugin: the /platform/middleware
  * inspector — the ordered request-pipeline registry (stages table +
  * per-route effective chains), read-only v1. The page loader reads the
  * `MiddlewareStages` service the composition root provides from the

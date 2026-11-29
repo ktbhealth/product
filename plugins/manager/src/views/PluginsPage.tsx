@@ -81,7 +81,7 @@ export interface PluginsPageProps {
 	/** State map keyed by plugin id, from the page loader. */
 	readonly states: ReadonlyMap<string, PluginStateInfo>;
 	/** Active UI locale injected by the host via the panel page ctx. */
-	/** DB catalog slice for this route's namespaces (PL-008). */
+	/** DB catalog slice for this route's namespaces. */
 	i18n?: PageI18nSlice;
 	readonly locale?: string;
 	/** When false, disabling skips the cascade confirm dialog (the
@@ -159,7 +159,7 @@ const pageWindow = (page: number, total: number): readonly (number | "…")[] =>
 };
 
 /**
- * /platform/plugins console view (P-058): every discovered plugin with
+ * /platform/plugins console view: every discovered plugin with
  * its contributions, dep status and runtime state. Toolbar filters by
  * text/status with client-side pagination; toggles cascade through an
  * alertdialog (dependents are disabled together); enables are refused
@@ -192,8 +192,8 @@ export function PluginsPage({
 	const [configFor, setConfigFor] = useState<Plugin | null>(null);
 	const [pendingDisable, setPendingDisable] = useState<readonly string[] | null>(null);
 	// Enable/disable writes share one mutation slot — busy/error and
-	// router.invalidate() come from the kit; `failed` drives the same
-	// banner the local state used to.
+	// router.invalidate() come from the kit; `failed` drives the
+	// banner.
 	const setEnabled = useServerMutation<{ ids: string[]; enabled: boolean }>(setPluginEnabledFn);
 	const busy = setEnabled.busy;
 	const failed = setEnabled.error;
@@ -501,7 +501,7 @@ export function PluginsPage({
 }
 
 /** Status cell content: enable switch + status/system badge + the
- * blocked/system hints that used to live in the row component. */
+ * blocked/system hints. */
 function PluginStatusCell({
 	plugin,
 	enabled,
@@ -520,7 +520,7 @@ function PluginStatusCell({
 	onToggle: (enabled: boolean) => void;
 }) {
 	const status: RowStatus = statusOf(enabled, missing);
-	// `system: true` manifest plugins (P-062) can never be disabled —
+	// `system: true` manifest plugins can never be disabled —
 	// the toggle renders locked with a "System" badge and hint.
 	const system = plugin.system === true;
 	const name = pluginDisplayName(plugin);

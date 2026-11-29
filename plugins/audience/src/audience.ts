@@ -4,7 +4,7 @@ import type { SearchSchemaInput } from "@tanstack/react-router";
  * Landing page audiences — the same four sections as the docs site
  * (`docs` repo, content/docs/<lang>/<audience>). The active audience
  * lives in the URL as `?audience=…` so a link can open the landing for
- * one audience. Renamed from `persona` (P-056) — "persona" collides
+ * one audience. Renamed from `persona` — "persona" collides
  * with the Rive avatar in `@ktbhealth/ui` ai-elements.
  */
 export const AUDIENCES = ["doctors", "patients", "developers", "business"] as const;

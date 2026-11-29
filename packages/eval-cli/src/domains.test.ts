@@ -44,7 +44,7 @@ beforeAll(() => {
 			params: { dataset: { count: 8, step: 7 }, voices: ["v1"], keep: { deep: 1 } },
 		 };`,
 	);
-	// Variant pack — extends base, overrides params only (the P-079
+	// Variant pack — extends base, overrides params only (the
 	// proof: no code fork).
 	write(
 		"variant/package.json",

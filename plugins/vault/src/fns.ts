@@ -9,7 +9,7 @@ import { Tenant, tenantScopeId } from "@ktb/tenant";
 import { Vault, type ClinicKey } from "./index.ts";
 import { Secrets, type SecretMeta } from "./secrets.ts";
 
-// Clinic vault server functions (PL-007 F2, T-143): device enrollment,
+// Clinic vault server functions: device enrollment,
 // admin approval/revocation and the one-way zk enable switch. Every fn
 // scopes by the BOUND tenant (x-tenant-* headers → TenantResolver —
 // never a client-supplied id): the caller can only ever touch the
@@ -202,7 +202,7 @@ export const vaultRevokeDeviceFn = createServerFn({ method: "POST" })
 	);
 
 /**
- * Record DEK grants (T-144): the client wraps a record's DEK to each
+ * Record DEK grants: the client wraps a record's DEK to each
  * authorized reader pubkey and POSTs only the `w1.` envelopes —
  * `readerKind` is "device" (clinic members) or "patient" (portal).
  */
@@ -236,7 +236,7 @@ export const vaultGrantAccessFn = createServerFn({ method: "POST" })
 
 /**
  * The caller's wrapped DEK envelopes for a batch of records, keyed by
- * entityId — one round-trip for a whole list page (T-144). Records the
+ * entityId — one round-trip for a whole list page. Records the
  * caller cannot read are simply absent from the map.
  */
 export const vaultDekEnvelopesFn = createServerFn({ method: "GET" })
@@ -269,7 +269,7 @@ export const vaultDekEnvelopesFn = createServerFn({ method: "GET" })
 		),
 	);
 
-/** One-way zk enable for the bound tenant — admin+ (T-143). */
+/** One-way zk enable for the bound tenant — admin+. */
 export const vaultEnableZkFn = createServerFn({ method: "POST" }).handler(
 	sessionHandler(async ({ run }): Promise<Result<null>> => {
 		return run(
@@ -285,7 +285,7 @@ export const vaultEnableZkFn = createServerFn({ method: "POST" }).handler(
 	}),
 );
 
-// ── Server-side secrets (P-098 C2) ────────────────────────────────
+// ── Server-side secrets ────────────────────────────────
 //
 // Tenant-scoped credential management: the bound tenant IS the scope —
 // a caller can only ever list/write secrets of the clinic their

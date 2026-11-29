@@ -34,7 +34,7 @@ import { makeTranscriptOrchestratorRegistry } from "@ktb/plugin-pipeline-transcr
 import { correctTranscriptEffect } from "./transcript-cleanup.ts";
 
 /**
- * Probe-order suite for the P-120 cutover: OrchestratorRegistry wins
+ * Probe-order suite for the cutover: OrchestratorRegistry wins
  * when bound and knowing `consultation-transcript`; PipelineRegistry
  * is the transition fallback. Stub registries pin WHICH engine ran
  * (distinct corrected/engine markers) and exercise every failure arm;

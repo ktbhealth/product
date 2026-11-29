@@ -112,7 +112,7 @@ export const richTextPanelPlugin = definePlugin({
 });
 
 /**
- * Element-kind contribution (P-102): `"rich-text"` is the first
+ * Element-kind contribution: `"rich-text"` is the first
  * citizen of the managed-content registry — `RichTextView` renders
  * resolved payloads platejs-free, `RichTextElementEditor` adapts the
  * Plate editor to the kind's `{ value, onChange }` contract. The kind

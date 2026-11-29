@@ -174,7 +174,7 @@ describe("decideAutoAccept", () => {
 		expect(d.metrics?.wer).toBe(0.03);
 	});
 
-	it("rejects empty entityVerdicts — no clinical audit is not a clean bill (M10)", () => {
+	it("rejects empty entityVerdicts — no clinical audit is not a clean bill", () => {
 		const d = decideAutoAccept(
 			result({
 				correctedMetrics: { wer: 0.01, cer: 0.01, criticalErrors: 0, entityVerdicts: [] },
@@ -185,7 +185,7 @@ describe("decideAutoAccept", () => {
 		expect(d.reasons.join()).toContain("no corrected entity verdicts");
 	});
 
-	it("rejects a harmful cleanup edit even when everything else is clean (M5)", () => {
+	it("rejects a harmful cleanup edit even when everything else is clean", () => {
 		const d = decideAutoAccept(
 			result({
 				editVerdicts: [{ editIndex: 0, classification: "harmful" }],
@@ -196,7 +196,7 @@ describe("decideAutoAccept", () => {
 		expect(d.reasons.join()).toContain("harmful edits 1 > 0");
 	});
 
-	it("rejects unjudged edits — unknown is not benign (M5)", () => {
+	it("rejects unjudged edits — unknown is not benign", () => {
 		const d = decideAutoAccept(
 			result({
 				editVerdicts: [
@@ -247,7 +247,7 @@ describe("gateRun", () => {
 		expect(g.rejected[0]?.id).toBe("bad");
 	});
 
-	it("an empty run is not green — no evidence is not a pass (M10)", () => {
+	it("an empty run is not green — no evidence is not a pass", () => {
 		const g = gateRun([], policy);
 		expect(g.green).toBe(false);
 		expect(g.accepted).toBe(0);

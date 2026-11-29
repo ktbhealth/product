@@ -3,7 +3,7 @@ import type { Contribution } from "@ktb/eval-core";
 import { TtsPort } from "@ktb/eval-consultation/ports";
 
 /**
- * transcription.tts — TTS capability plugin (P-074 phase 3, P-070).
+ * transcription.tts — TTS capability plugin.
  *
  * Capability plugins are DATA-ONLY registrars: they declare which
  * eval-core contributions (eval.stage/eval.capability kinds on the

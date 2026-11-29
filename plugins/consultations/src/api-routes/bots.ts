@@ -15,9 +15,9 @@ import { STUB_CALL } from "../stub-call.ts";
  * missing RECALL_API_KEY is a 503), we simulate them in-process — same
  * appendTranscript path the webhook uses.
  *
- * Moved from apps/web/src/routes/api/bots.ts — the Bot driver, the
- * Consultations service and the session/runtime boundary all resolve
- * through @ktb/server-fns, so the plugin owns the route end to end.
+ * The Bot driver, the Consultations service and the session/runtime
+ * boundary all resolve through @ktb/server-fns, so the plugin owns
+ * the route end to end.
  */
 export const Route = createPluginApiRoute("consultations.routes")("/api/bots")({
 	server: {
@@ -64,7 +64,7 @@ export const Route = createPluginApiRoute("consultations.routes")("/api/bots")({
 						});
 						// Tenant id stamped on the row travels with the
 						// simulated call so its system-path appends re-bind
-						// the same scope (P-053 phase D).
+						// the same scope.
 						return { id, tenantId: tenantScopeId(tenant) };
 					}),
 				);

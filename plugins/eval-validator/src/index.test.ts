@@ -69,7 +69,7 @@ const make = (
 		runner?: "none" | Parameters<typeof runnerLayer>[0];
 		/** Absent = no EvalArtifacts bound; value = driver returning it. */
 		artifacts?: Uint8Array | null | "fail";
-		/** Absent = no Jobs bound; value = enqueuer stub (WS-E). */
+		/** Absent = no Jobs bound; value = enqueuer stub. */
 		jobs?: JobsEnqueuer;
 	} = {},
 ) => {
@@ -396,7 +396,7 @@ describe("EvalValidator", () => {
 		await rt.dispose();
 	});
 
-	it("WS-F: reject deletes the item's consultations row; an ok sample writes pipeline outputs back", async () => {
+	it("reject deletes the item's consultations row; an ok sample writes pipeline outputs back", async () => {
 		const { rt, run, db } = make();
 		const { instanceId, itemIds } = await seedCohort(db, { count: 2 });
 		for (const [i, id] of itemIds.entries()) {
@@ -902,7 +902,7 @@ describe("EvalValidator — run CRUD + patient context", () => {
 	});
 });
 
-describe("EvalValidator — WS-E jobs dispatch", () => {
+describe("EvalValidator — jobs dispatch", () => {
 	const stubJobs = (sent: { kind: string; payload: unknown }[], fail?: Error): JobsEnqueuer => ({
 		enqueue: async (kind, payload) => {
 			if (fail !== undefined) throw fail;

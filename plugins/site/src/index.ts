@@ -3,9 +3,9 @@ import { definePlugin, type Plugin } from "@ktb/kernel";
 import { SiteLocaleToggle } from "./chrome.tsx";
 
 /**
- * Site chrome plugin (P-060): the app-shell regions owned by @ktb/site —
- * locale toggle and the footer disclaimer note. The brand block moved
- * to the theme plugin in PL-006 phase 7 (brand lives in theme data).
+ * Site chrome plugin: the app-shell regions owned by @ktb/site —
+ * locale toggle and the footer disclaimer note; brand lives in theme
+ * data via the theme plugin.
  * Mirrors ./client.ts (the client-discovery manifest); parity is
  * asserted by apps/web/src/plugins.test.ts.
  */

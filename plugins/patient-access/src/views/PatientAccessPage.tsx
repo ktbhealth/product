@@ -60,7 +60,7 @@ export function PatientAccessPage({
 	patient: { readonly id: number; readonly name: string };
 	links: readonly PatientLinkItem[];
 	/** Active UI locale, injected by the host. */
-	/** DB catalog slice for this route's namespaces (PL-008). */
+	/** DB catalog slice for this route's namespaces. */
 	i18n?: PageI18nSlice;
 	locale: string;
 	api: PatientAccessApi;

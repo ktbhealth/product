@@ -13,7 +13,7 @@ import {
 } from "@ktbhealth/ui/components/table";
 
 /**
- * Renderer components for the `builder-blocks` element kinds (P-108).
+ * Renderer components for the `builder-blocks` element kinds.
  *
  * Every block is a pure function of its props payload: the elementKinds
  * contract hands the renderer `{ value }` where `value` is exactly what
@@ -67,7 +67,7 @@ const SECTION_TONE_VALUES = ["default", "muted"] as const;
 
 /** `section` — a full-width band with vertical padding and an optional
  * muted background. Children composition lands with the Puck editor
- * (PL-014); v1 renders the band itself. */
+ *; v1 renders the band itself. */
 export const SectionBlock = ({ value }: { readonly value: unknown }) => {
 	const props = isRecord(value) ? value : {};
 	const padding = pick(props.padding, SECTION_PADDING_VALUES, "md");
@@ -115,7 +115,7 @@ const COLUMNS_COLS: Record<number, string> = {
 const COLUMNS_GAP_VALUES = ["sm", "md", "lg"] as const;
 
 /** `columns` — an N-column grid. Cells are dashed placeholders until the
- * editor supplies droppable children (PL-014). */
+ * editor supplies droppable children. */
 export const ColumnsBlock = ({ value }: { readonly value: unknown }) => {
 	const props = isRecord(value) ? value : {};
 	const count =

@@ -1,8 +1,8 @@
 /**
- * Product-controlled vocabulary for `PluginMeta.keywords` (P-082).
+ * Product-controlled vocabulary for `PluginMeta.keywords`.
  *
- * Moved out of @ktb/kernel: the kernel contract types `keywords` as
- * open strings — the vocabulary is product data, owned here next to
+ * The kernel contract types `keywords` as open strings — the
+ * vocabulary is product data, owned here next to
  * the plugin-management surfaces that consume it (the plugins map's
  * "Domains" view groups by the FIRST keyword — the domain lane).
  *

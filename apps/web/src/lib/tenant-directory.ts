@@ -13,7 +13,7 @@ import {
 } from "@ktb/tenant";
 
 /**
- * TenantDirectory adapter (P-053, phase A — resolution only).
+ * TenantDirectory adapter.
  *
  * Tenant membership is stored in the groups plugin's tables
  * (`groups` + `group_members`, memberKind="user"): each group is a

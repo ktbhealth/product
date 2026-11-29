@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { JobEnvelope } from "@ktb/jobs-port";
 
-// platform.ts wires the durable orchestration runner (P-120 phase 2):
+// platform.ts wires the durable orchestration runner:
 // `orchestrator.step` registers in the composition-built
 // jobHandlerRegistry and the ServerRuntime gains the
 // `orchestration.startRun` capability — both only when AUDIO_QUEUE is

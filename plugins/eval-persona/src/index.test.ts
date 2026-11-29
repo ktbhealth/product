@@ -307,7 +307,7 @@ describe("EvalInstances", () => {
 		expect(docs.every((doc) => doc.synthetic)).toBe(true);
 		const users = await db.select().from(userTable);
 		expect(users.every((u) => u.email.endsWith("@eval.ktb"))).toBe(true);
-		// WS-F: each item also persists a REAL consultations row —
+		// each item also persists a REAL consultations row —
 		// synthetic=1, source=eval, evalItemId provenance, gold script
 		// as the transcript the run pipeline writes back onto.
 		const consults = await db.select().from(consultations);

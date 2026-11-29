@@ -159,7 +159,7 @@ describe("local store layer", () => {
 		expect(r.missing).toBeNull();
 	});
 
-	it("putBlobMeta records provenance without bytes (M1)", async () => {
+	it("putBlobMeta records provenance without bytes", async () => {
 		const layer = makeLocalStoreLayer(root);
 		const run = <A>(e: Effect.Effect<A, unknown, DatasetStorePort>) =>
 			Effect.runPromise(Effect.provide(e, layer));
@@ -502,7 +502,7 @@ it("getSample returns null for unknown ids", async () => {
 	);
 });
 
-describe("local eval store (P-076)", () => {
+describe("local eval store", () => {
 	const evalRoot = fs.mkdtempSync(path.join(os.tmpdir(), "eval-store-"));
 	const run = <A>(e: Effect.Effect<A, unknown, EvalStorePort>) =>
 		Effect.runPromise(Effect.provide(e, makeLocalEvalStoreLayer(evalRoot)));
@@ -700,7 +700,7 @@ describe("evalRunnerLocalDriver", () => {
 		expect(first.audioUri).toBe("file:///work/tts/audio/a.wav");
 		expect(first.asrText).toBe("hello world");
 		expect(first.wer).toBe(0);
-		// WS-D: tts + asr records ride the outcome, tagged per item.
+		// tts + asr records ride the outcome, tagged per item.
 		const recs = outcomes[0]!.records ?? [];
 		expect(recs.map((r) => r.stage)).toEqual(["asr", "asr"]);
 		expect(recs.every((r) => r.runId === "eval-1" && r.sampleId === "1")).toBe(true);

@@ -87,7 +87,7 @@ function Unavailable({ t }: { t: OpsMessages }) {
 }
 
 /**
- * /platform/ops console view (T-035) — aggregates the ops signals that
+ * /platform/ops console view — aggregates the ops signals that
  * actually exist: the consultation audio-pipeline job table (with admin
  * retry for failed/stored rows), the transcription queue depth (dev
  * queue only — prod reports unavailable), audio bucket storage stats,
@@ -113,7 +113,7 @@ export function OpsPage({
 	queue: QueueDepth | null;
 	storage: AudioStorageStats | null;
 	/** Active UI locale, injected by the host via the panel page ctx. */
-	/** DB catalog slice for this route's namespaces (PL-008). */
+	/** DB catalog slice for this route's namespaces. */
 	i18n?: PageI18nSlice;
 	locale?: string;
 }) {

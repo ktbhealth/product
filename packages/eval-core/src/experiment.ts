@@ -1,7 +1,7 @@
 import type { CalibrationReport, Experiment } from "./schema.ts";
 
 /**
- * experiment.ts — experiment comparison + calibration rendering (P-076).
+ * experiment.ts — experiment comparison + calibration rendering.
  *
  * Pure functions over the persisted artifacts: `eval report --compare`
  * diffs two Experiments (identity fields + the open `summary` metrics

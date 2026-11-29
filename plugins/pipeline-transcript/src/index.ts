@@ -14,7 +14,7 @@ export * from "./pack.ts";
  * pipeline.transcript — the `consultation-transcript` pipeline pack
  * and its OrchestrationDef twin.
  *
- * Contributes BOTH engines during the P-120 cutover: the
+ * Contributes BOTH engines during the cutover: the
  * `transcriptPipelinePack` on `pipelines` (PipelineRegistry) and the
  * parity `transcriptOrchestrationPack` on `orchestrations`
  * (OrchestratorRegistry) — the orchestration kinds invoke the SAME

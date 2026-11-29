@@ -3,9 +3,9 @@
  * eslint-plugin-arch bundle and replaces TWO rules with local copies:
  *
  * 1. `plugin-contract` — also accepts `clientStub({...})` entries in
- *    `plugins/<pkg>/src/client.ts` (T-157).
+ * `plugins/<pkg>/src/client.ts`.
  * 2. `package-boundary` — drops the `schema.ts` basename exemption
- *    (T-143): plugin schema modules now import FK targets and the
+ * plugin schema modules now import FK targets and the
  *    table DSL through `@ktb/<plugin>/schema` and
  *    `@ktb/db/{table,auth}` package specifiers, which drizzle-kit's
  *    tsx loader resolves as long as the dep edge is declared in
@@ -18,9 +18,9 @@
  * the dep bumped, delete this file and point `lint.jsPlugins` back at
  * `@ktbhealth/workspace/eslint-plugin-arch`.
  *
- * The rules below are verbatim ports of the upstream sources (same AST
- * checks) with the noted deltas: `clientStub` admitted for client.ts
- * entries only in plugin-contract (server index.ts manifests must
+ * The rules below are local implementations of the upstream rules
+ * (same AST checks) with the noted deltas: `clientStub` admitted for
+ * client.ts entries only in plugin-contract (server index.ts manifests must
  * still use `definePlugin`), and `schema.ts` removed from the
  * package-boundary exemption list (`*.gen.*` and `*.test.*` stay —
  * schema.gen.ts is still a relative-path aggregation by design).
@@ -151,7 +151,7 @@ const pluginContract = {
 
 /* ------------------------------------------------------------------ */
 /* package-boundary — verbatim port of eslint-plugin-package-boundary  */
-/* minus the `schema.ts` basename exemption (T-143).                  */
+/* minus the `schema.ts` basename exemption. */
 /* ------------------------------------------------------------------ */
 
 /** `<abs>/plugins/<pkg>` (or packages/apps/evals) prefix of a filename. */

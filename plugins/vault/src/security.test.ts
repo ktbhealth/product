@@ -18,7 +18,7 @@ import { Secrets, SecretsLive, SecretError, vaultSecret, secretRefFor } from "./
 import { getSecretById } from "./secrets.ts";
 
 /**
- * Pen-test-lite (P-098 C5): attack scenarios against the secrets store.
+ * Pen-test-lite: attack scenarios against the secrets store.
  * Each test names the threat it exercises — these are the cases an
  * attacker with DB read/write or ref-guessing ability would try.
  */

@@ -19,7 +19,7 @@ import { evalInstance, evalInstanceItem } from "@ktb/eval-persona/schema";
  *   with its metrics JSON (wer, cleanup.werAfter, anamnesis
  *   completeness, diff material, audioUri).
  *
- * Plugin-owned table definitions (P-061): aggregated into the drizzle
+ * Plugin-owned table definitions: aggregated into the drizzle
  * schema by the generated packages/db/src/schema.gen.ts.
  */
 
@@ -87,7 +87,7 @@ export const evalRunSample = sqliteTable(
 );
 export type EvalRunSample = typeof evalRunSample.$inferSelect;
 
-/** Per-stage audit records (WS-D): one row per RunRecord a runner
+/** Per-stage audit records: one row per RunRecord a runner
  * emits (tts/asr/cleanup/anamnesis calls). The indexed columns
  * (stage/engine/model/startedAt) are projections for slicing;
  * `payload` holds the FULL eval-core RunRecord JSON — the row IS the

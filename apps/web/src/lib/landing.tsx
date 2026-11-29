@@ -6,12 +6,12 @@ import { enabledIdSet, enabledPlugins } from "#/lib/registry.ts";
 
 const rootApi = getRouteApi("__root__");
 
-// Landing dispatch (was routes/index.tsx): a plugin may own the whole
+// Landing dispatch: a plugin may own the whole
 // landing page (`landing.page`); the first ENABLED contribution in
-// topo order wins (P-058). The audience plugin (P-056) owns it — the
+// topo order wins. The audience plugin owns it — the
 // fallback only renders if no landing plugin is registered.
 function MissingLanding() {
-	// Brand comes from the resolved theme (PL-006 phase 7) — the
+	// Brand comes from the resolved theme — the
 	// built-in KTB default keeps `appName` populated with zero rows.
 	const { theme } = rootApi.useLoaderData();
 	return (

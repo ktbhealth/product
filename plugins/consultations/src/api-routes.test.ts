@@ -43,7 +43,7 @@ const handlersOf = (r: unknown) =>
 	(r as { options: { server: { handlers: Record<string, (a: never) => Promise<Response>> } } })
 		.options.server.handlers;
 
-// In-plugin harness (P-033): the routes reach the app runtime through
+// In-plugin harness: the routes reach the app runtime through
 // @ktb/server-fns, so the test publishes its own ManagedRuntime — a stub
 // Auth port (cookie → session) over an in-memory D1 + the real
 // PatientsLive/ConsultationsLive. runAs mirrors @ktb/app-host: it binds
@@ -105,7 +105,7 @@ const services = Layer.mergeAll(
 	patientsHandlers,
 	PatientsLive.pipe(Layer.provide(infra)),
 	ConsultationsLive.pipe(Layer.provide(Layer.mergeAll(infra, patientsHandlers))),
-	// Real audit service so the sensitive-read emissions (P-086) write
+	// Real audit service so the sensitive-read emissions write
 	// admin_audit rows the tests can assert on.
 	AuditLive.pipe(Layer.provide(infra)),
 );
@@ -248,7 +248,7 @@ describe("GET /api/transcribe", () => {
 		expect(await res.json()).toEqual({ text: "transcrição do servidor" });
 	});
 
-	it("403s inside a zero-knowledge tenant — browser transcription only (T-146)", async () => {
+	it("403s inside a zero-knowledge tenant — browser transcription only", async () => {
 		useSession("owner");
 		const zkRuntime = ManagedRuntime.make(
 			Layer.mergeAll(
@@ -322,7 +322,7 @@ describe("GET /api/consultations/:id/pdf", () => {
 		expect((await pdf.arrayBuffer()).byteLength).toBeGreaterThan(100);
 	});
 
-	it("refuses to render a PDF for a ciphered anamnesis envelope (T-146)", async () => {
+	it("refuses to render a PDF for a ciphered anamnesis envelope", async () => {
 		useSession("owner");
 		const id = (await createConsultation(db, { userId: "u-owner", source: "mic" }))!;
 		await db
@@ -363,7 +363,7 @@ describe("POST/GET /api/consultations/:id/audio", () => {
 		}
 	});
 
-	it("stores ciphertext but never enqueues Whisper under a ZK tenant (T-147)", async () => {
+	it("stores ciphertext but never enqueues Whisper under a ZK tenant", async () => {
 		useSession("owner");
 		const zkRuntime = ManagedRuntime.make(
 			Layer.mergeAll(
@@ -633,7 +633,7 @@ describe("GET /api/patients/:id/export", () => {
 	});
 });
 
-describe("sensitive-read audit emissions (P-086)", () => {
+describe("sensitive-read audit emissions", () => {
 	const auditRows = () => db.select().from(adminAudit);
 	const entriesFor = (action: string, targetId: number | string) =>
 		auditRows().then((rows) =>

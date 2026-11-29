@@ -53,7 +53,7 @@ export function WhisperWarmupCard({
 	/** `transcriptionDriverId` from ../backend.ts — the card only makes
 	 * sense when the resolved engine actually downloads a model. */
 	driverId: string | null;
-	/** DB catalog slice for this route's namespaces (PL-008). */
+	/** DB catalog slice for this route's namespaces. */
 	i18n?: PageI18nSlice;
 	/** Active UI locale, injected by the host. */
 	locale?: string;

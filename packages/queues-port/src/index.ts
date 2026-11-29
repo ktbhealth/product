@@ -20,7 +20,7 @@
  * projection — per-kind lifecycle counts come from there, not from
  * this registry.
  *
- * Delivery semantics stay at the edge per ADR-0001: this package owns
+ * Delivery semantics stay at the edge per this package owns
  * the contract, the zero-dependency binding/memory adapters and the
  * registry; network transports (Redis today) live in adapter packages.
  */

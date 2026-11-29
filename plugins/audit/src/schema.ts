@@ -7,7 +7,7 @@ import { index, integer, sqliteTable, text } from "@ktb/db/table";
 import { groups } from "@ktb/groups/schema";
 
 /**
- * Platform admin audit log (T-037): one append-only row per
+ * Platform admin audit log: one append-only row per
  * PlatformAdmin-gated mutation, written by the `Audit.record` port from
  * inside each admin service method. `action` is a dot-namespaced verb
  * ("users.suspend", "groups.member.add", "rbac.role.update");
@@ -18,7 +18,7 @@ import { groups } from "@ktb/groups/schema";
  * deletion. `tenantId` is the tenant (`groups.id`) scope the action
  * belonged to — NULL for platform-global actions.
  *
- * Plugin-owned table definition (P-061): aggregated into the drizzle
+ * Plugin-owned table definition: aggregated into the drizzle
  * schema by the generated packages/db/src/schema.gen.ts — consumers
  * keep importing it from `@ktb/db/schema` (or `@ktb/audit/schema`).
  * The `tenant_id` column is declared inline (`integer("tenant_id")`,
@@ -36,7 +36,7 @@ export const adminAudit = sqliteTable(
 		targetId: text("target_id"),
 		detail: text(),
 		tenantId: integer("tenant_id").references(() => groups.id, { onDelete: "set null" }),
-		// Tamper-evident chain link (T-139): SHA-256 over the previous
+		// Tamper-evident chain link: SHA-256 over the previous
 		// row's canonical content INCLUDING its own prev_hash — every row
 		// commits to the whole log history. NULL on the first entry and
 		// on rows predating the chain (verifiers treat them as genesis).
@@ -47,9 +47,9 @@ export const adminAudit = sqliteTable(
 		index("admin_audit_created_at_idx").on(table.createdAt),
 		index("admin_audit_action_idx").on(table.action),
 		index("admin_audit_actor_idx").on(table.actorUserId),
-		// Tenant-scoped activity feed (P-080): newest-first per tenant.
+		// Tenant-scoped activity feed: newest-first per tenant.
 		index("admin_audit_tenant_created_idx").on(table.tenantId, table.createdAt),
-		// Read-event coalescing lookup (P-087 D3): "does an identical
+		// Read-event coalescing lookup: "does an identical
 		// (actor, action, target) row exist within the window" — the
 		// created_at tail bounds the recency scan.
 		index("admin_audit_dedupe_idx").on(

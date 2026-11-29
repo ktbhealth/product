@@ -143,7 +143,7 @@ describe("collectChrome", () => {
 		expect(ids()).toEqual(["a.plain"]);
 	});
 
-	it("collects loginTile content like any other kind (P-099)", () => {
+	it("collects loginTile content like any other kind", () => {
 		const Icon = () => null;
 		const plugins = [
 			plugin("a", [

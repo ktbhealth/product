@@ -86,7 +86,7 @@ export interface LayoutRef {
 
 export interface PagesAdminPageProps {
 	readonly pages: readonly AdminPageRow[];
-	/** Plugin-contributed page descriptors (P-104) — rendered as
+	/** Plugin-contributed page descriptors — rendered as
 	 * read-only rows tagged with their owning plugin id. */
 	readonly providedPages?: readonly ProvidedPageRef[];
 	readonly docs: readonly RichTextDocRef[];
@@ -108,9 +108,9 @@ export interface PagesAdminPageProps {
 	readonly layoutEnabled: boolean;
 	/** True when the site-builder package is installed and enabled —
 	 * DB rows gain an "Open in builder" action linking to the Puck
-	 * editor (PL-014). */
+	 * editor. */
 	readonly builderEnabled?: boolean;
-	/** DB catalog slice for this route's namespaces (PL-008). */
+	/** DB catalog slice for this route's namespaces. */
 	i18n?: PageI18nSlice;
 	readonly locale?: string;
 }
@@ -155,7 +155,7 @@ const formFrom = (row: AdminPageRow | null): FormState =>
 			};
 
 /** Table row: a `pages` record (editable) or a plugin page
- * descriptor (read-only, P-104). */
+ * descriptor (read-only). */
 type PagesTableRow =
 	| ({ readonly kind: "db" } & AdminPageRow)
 	| ({ readonly kind: "plugin" } & ProvidedPageRef);
@@ -188,7 +188,7 @@ const SCHEMAS_CONSOLE = "/platform/schemas" as string;
 const LAYOUTS_CONSOLE = "/platform/layouts" as string;
 
 /**
- * /platform/pages console view (T-083): CRUD over the `pages`
+ * /platform/pages console view: CRUD over the `pages`
  * table. Published pages render publicly through the wildcard `pages`
  * descriptor; `showInNav` pages join the app-header nav. Mutations go
  * through the plugin's admin-gated server fns; the loader re-runs via

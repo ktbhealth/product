@@ -28,7 +28,7 @@ export type PluginId = Extract<keyof PluginRegistry, string>;
  * be overridden without conflicts. */
 export type PluginPriority = "low" | "medium" | "high";
 
-/** Declarative config contract on `PluginBase.meta.config` (P-058): a
+/** Declarative config contract on `PluginBase.meta.config`: a
  * JSON Schema document (draft 2020-12) — plain serializable JSON, safe
  * on BOTH the server and client registries. It is the projection of the
  * plugin's `configSchema` (effect/Schema) produced by
@@ -41,7 +41,7 @@ export interface PluginConfigSchema {
 	readonly schema: JsonSchema.Document<"draft-2020-12">;
 }
 
-/** Optional plugin metadata for the /platform/plugins manager (P-058):
+/** Optional plugin metadata for the /platform/plugins manager:
  * display name/description/version, an icon (any component accepting
  * `className`, like lucide icons), and the config schema above. */
 export interface PluginMeta {
@@ -50,7 +50,7 @@ export interface PluginMeta {
 	readonly version?: string;
 	readonly icon?: ComponentType<{ readonly className?: string }>;
 	readonly config?: PluginConfigSchema;
-	/** Manifest tags (P-082): the first keyword is the plugin's domain
+	/** Manifest tags: the first keyword is the plugin's domain
 	 * lane — it drives grouping in the plugins map — and the rest
 	 * describe role/audience. Open strings: the controlled vocabulary
 	 * is product data (@ktb/platform/keywords) enforced by the host's
@@ -59,7 +59,7 @@ export interface PluginMeta {
 }
 
 /**
- * One entry in a plugin's generic `contributions` array (P-070) — the
+ * One entry in a plugin's generic `contributions` array — the
  * kind-agnostic channel for contribution kinds that have no dedicated
  * typed field on the Plugin union (domain kinds like `"eval.stage"`,
  * or kinds introduced after this contract froze). `kind` is the
@@ -104,7 +104,7 @@ export interface PluginBase {
 	 * (e.g. @ktb/platform's explicit manifest): those keep per-id
 	 * enable checks. Enable-state surfaces (page dispatch, CQRS groups,
 	 * plugin file/api routes) are PACKAGE-granular: a package is live
-	 * while ANY of its member plugin ids is enabled (P-058). */
+	 * while ANY of its member plugin ids is enabled. */
 	readonly pkg?: string;
 	/** Display/config metadata consumed by the platform plugin manager. */
 	readonly meta?: PluginMeta;
@@ -125,7 +125,7 @@ export interface PluginBase {
 	 * type-erased (`Layer.Any`), so this is a documented contract, not a
 	 * statically enforced one. */
 	readonly optionalDeps?: readonly PluginId[];
-	/** System plugin (P-062): host infrastructure that can never be
+	/** System plugin: host infrastructure that can never be
 	 * disabled — `PluginStates.isEnabled` short-circuits true and
 	 * `setEnabled(…, false)` is rejected server-side, so a stale
 	 * `plugin_state` row can never turn it off. Config writes stay
@@ -137,7 +137,7 @@ export interface PluginBase {
 	 * Higher wins; ties break by plugin topo order. Absent = "medium". */
 	readonly priority?: PluginPriority;
 	/** Generic contribution entries for kinds without a dedicated typed
-	 * field (P-070). Each entry names a registered kind id; consumers
+	 * field. Each entry names a registered kind id; consumers
 	 * opt in by collecting only the kinds they know (see
 	 * `collectKindContributions` in ./kinds.ts). May accompany a typed
 	 * contribution field — the generic channel is not bound by the

@@ -16,7 +16,7 @@ import { ImageElementKindLive, IMAGE_ELEMENT_KIND } from "./element-kind.ts";
 import { ImagesLive } from "./service.ts";
 
 /**
- * Element-kind registration (P-111): `ImageElementKindLive` registers
+ * Element-kind registration: `ImageElementKindLive` registers
  * the "image" descriptor into the shared `ElementKinds` registry at
  * layer build — when the registry is provided (the app-host `core`
  * contract) — and builds cleanly without it (serviceOption absent

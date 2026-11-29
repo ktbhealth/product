@@ -56,7 +56,7 @@ export function AcceptInvitePage({
 }: {
 	/** Null when the link is unknown, already used or expired. */
 	readonly invite: AcceptInviteInvite | null;
-	/** DB catalog slice for this route's namespaces (PL-008). */
+	/** DB catalog slice for this route's namespaces. */
 	i18n?: PageI18nSlice;
 	readonly locale: string;
 	readonly api: AcceptInviteApi;

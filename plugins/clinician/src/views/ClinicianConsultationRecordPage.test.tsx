@@ -66,7 +66,7 @@ describe("ClinicianConsultationRecordPage", () => {
 		});
 	});
 
-	it("resumes an agenda shell: its patient wins over ?patientId (T-257)", () => {
+	it("resumes an agenda shell: its patient wins over ?patientId", () => {
 		mocks.search.current = { patientId: "9" };
 		render(
 			<ClinicianConsultationRecordPage

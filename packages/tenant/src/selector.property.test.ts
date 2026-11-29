@@ -14,7 +14,7 @@ import {
 } from "./index.ts";
 
 /**
- * Property-style fuzz for the tenant selector transport (P-053).
+ * Property-style fuzz for the tenant selector transport.
  *
  * `tenantSelectorFromHeaders` is pure — random header combinations
  * (missing, malformed, conflicting, duplicate) must always produce a

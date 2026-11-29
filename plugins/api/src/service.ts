@@ -169,7 +169,7 @@ export const ApiLive = Layer.effect(
 					return yield* Effect.fail(apiError(403, "forbidden", "permission check unavailable"));
 				}
 				const { resource, action } = splitPermission(exposure.permission);
-				// P-084: exposures serve tenant-scoped document data, so
+				// exposures serve tenant-scoped document data, so
 				// the grant check binds the ambient tenant under
 				// "strict" — global (tenant_id NULL) grants do not bleed
 				// in. No bound Tenant → tenant-less check, global

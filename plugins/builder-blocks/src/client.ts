@@ -11,8 +11,8 @@ import { BUILDER_BLOCK_KINDS } from "./kinds.tsx";
  * `plugins/<name>/src/client.ts`). Only the client-consumed
  * contributions are carried: the chrome entry, the panel page
  * descriptor (component only — the guard/loader Effects stay
- * server-side in ./index.ts) and the elementKinds manifest (P-108 —
- * the server descriptors register via BUILDER_BLOCKS_ELEMENT_KINDS_LIVE
+ * server-side in ./index.ts) and the elementKinds manifest
+ * (the server descriptors register via BUILDER_BLOCKS_ELEMENT_KINDS_LIVE
  * in the services layer, never mirrored here). Dep ids are literals:
  * importing ./index.ts would pull the server graph into the client
  * bundle. Keep in sync — parity is asserted by apps/web/src/plugins.test.ts.
@@ -56,7 +56,7 @@ export const builderBlocksPanelPlugin = definePlugin({
 	},
 });
 
-/** Element-kind manifest (P-108): mirrors builderBlocksElementsPlugin
+/** Element-kind manifest: mirrors builderBlocksElementsPlugin
  * in ./index.ts — same BUILDER_BLOCK_KINDS entries (kind/label/
  * description/category/icon/fields/renderer/editor all come from the
  * shared ./kinds.tsx module, so parity is structural). The server

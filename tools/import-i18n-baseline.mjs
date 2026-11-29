@@ -1,13 +1,12 @@
 #!/usr/bin/env bun
 /**
  * i18n:import-baseline — imports code-side catalogs into the DB as
- * `global`/`published` rows (PL-008 Phase 1). Idempotent: existing rows
+ * `global`/`published` rows. Idempotent: existing rows
  * are never overwritten (the DB is canonical; panel edits win).
  *
  * Sources: apps/web/messages/*.json → namespace `app` (baseline source), plus every
- * migrated plugin catalog — a plugin opts in by exporting
- * `I18N_NAMESPACE` + `i18nMessagesFor(locale)` from src/i18n.ts
- * (PL-008 Phase 4). String leaves import verbatim; paramMessage
+ * plugin catalog — a plugin opts in by exporting
+ * `I18N_NAMESPACE` + `i18nMessagesFor(locale)` from src/i18n.ts. String leaves import verbatim; paramMessage
  * function leaves import their i18nTemplate (kind "text"); plain
  * function messages are still skipped with a warning — they migrate
  * to MF1 templates per-key.
@@ -67,7 +66,7 @@ for (const file of readdirSync(messagesDir).filter((f) => f.endsWith(".json"))) 
 	}
 }
 
-// Migrated plugin catalogs (Phase 4): src/i18n.ts must export
+// Plugin catalogs: src/i18n.ts must export
 // I18N_NAMESPACE + i18nMessagesFor(locale) → flat string record.
 const pluginsDir = join(root, "plugins");
 const pluginWarnings = [];
@@ -127,7 +126,7 @@ if (sqlPath !== null) {
 	const lit = (v) => `'${String(v).replaceAll("'", "''")}'`;
 	const stmts = [];
 
-	// Locales — runtime data; new locales need no rebuild (P-083).
+	// Locales — runtime data; new locales need no rebuild.
 	// enabled = code !== 'qps', same rule as the runtime seed/import.
 	const localeRows = Object.entries(LOCALE_META).map(
 		([code, meta]) =>
@@ -196,7 +195,7 @@ if (sqlPath !== null) {
 
 	const result = await syncBaseline(db, entries);
 
-	// Locale rows — runtime data; new locales need no rebuild (P-083).
+	// Locale rows — runtime data; new locales need no rebuild.
 	for (const [code, meta] of Object.entries(LOCALE_META)) {
 		await db
 			.insert(i18nLocales)

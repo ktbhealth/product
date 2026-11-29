@@ -12,11 +12,11 @@ import { CryptoFormatError } from "@ktb/crypto";
 import { Keyring, makeKeyring, memorySecretStore, memoryStore } from "@ktb/crypto/keyring";
 
 /**
- * Passthrough EntityCipher for non-ZK deployments (T-140): rows persist
+ * Passthrough EntityCipher for non-ZK deployments: rows persist
  * exactly as today — no field becomes ciphertext. The spec contract is
  * still enforced (undeclared keys throw `CryptoFormatError`), so a
  * record classified wrong in a spec fails identically under both impls.
- * Real per-tenant DEK impls land with the vault plugin (PL-007 F2).
+ * Real per-tenant DEK impls land with the vault plugin.
  */
 const passthrough = async (_spec: CipherSpec, _dek: CryptoKey, row: CipherRow) => {
 	for (const key of Object.keys(row)) {
@@ -51,7 +51,7 @@ export const passthroughCipherDriver: Driver<CipherDriverEnv> = {
 };
 
 /**
- * Stub keyring (T-141): real crypto over an EPHEMERAL memory store —
+ * Stub keyring: real crypto over an EPHEMERAL memory store —
  * non-ZK tenants never touch it, tests get working unwrap/sign paths
  * without IndexedDB. A fresh device identity per layer build; nothing
  * persists across restarts.

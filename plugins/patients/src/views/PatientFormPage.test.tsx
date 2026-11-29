@@ -340,7 +340,7 @@ describe("PatientFormPage — pt-BR", () => {
 	});
 });
 
-describe("PatientFormPage — ZK (T-144)", () => {
+describe("PatientFormPage — ZK", () => {
 	const zkApi: PatientZkApi = {
 		devices: vi.fn(async () => []),
 		dekEnvelopes: vi.fn(async () => ({})),

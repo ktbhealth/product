@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { getJobRun, listJobRuns, type JobEnvelope } from "@ktb/jobs-port";
 
-// platform.ts publishes the generic jobs enqueuer (PL-007) on the server
+// platform.ts publishes the generic jobs enqueuer on the server
 // runtime when AUDIO_QUEUE is bound — same recompose pattern as
 // platform-ops-probes.test.ts.
 
@@ -64,7 +64,7 @@ describe("platform jobs enqueuer", () => {
 	});
 });
 
-describe("platform theme-jobs enqueuer (PL-006 phase 4)", () => {
+describe("platform theme-jobs enqueuer", () => {
 	it(
 		"enqueues theme envelopes through the dedicated queue binding",
 		{ timeout: 30_000 },

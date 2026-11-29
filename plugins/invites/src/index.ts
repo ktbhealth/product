@@ -359,7 +359,7 @@ export const invitesRoutesPlugin = definePlugin({
 	id: "invites.routes",
 	meta: { keywords: ["invites", "routes"] },
 	routes: [physical("/invite", "../../../../plugins/invites/src/routes")],
-	// Route-registry def (PL-011) for the file-route subtree above.
+	// Route-registry def for the file-route subtree above.
 	contributions: [routeContribution("invites.index", { path: "/invite" })],
 });
 
@@ -381,7 +381,7 @@ declare module "@ktb/kernel" {
 	}
 }
 
-// Route-registry key (PL-011): the path literal must match the
+// Route-registry key: the path literal must match the
 // `routeContribution` meta above — `Routes.route()` types params off it.
 declare module "@ktb/platform/routes" {
 	interface RouteRegistry {

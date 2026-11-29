@@ -12,7 +12,7 @@ import { createPluginApiRoute, getDoctorUser, runAs } from "@ktb/server-fns";
  * The route module lives in this package and is mounted into the host's
  * virtual route tree by `consultationsRoutesPlugin`
  * (physical("/api", "src/api-routes")); the session/runtime boundary is
- * @ktb/server-fns, so no host imports are needed (P-033).
+ * @ktb/server-fns, so no host imports are needed.
  */
 export const Route = createPluginApiRoute("consultations.routes")("/api/consultations/$id/pdf")({
 	server: {
@@ -51,7 +51,7 @@ export const Route = createPluginApiRoute("consultations.routes")("/api/consulta
 					}),
 				);
 				if (!detail) return Response.json({ error: "not found" }, { status: 404 });
-				// T-146: a ZK row stores a `v1.` envelope — the server cannot
+				// a ZK row stores a `v1.` envelope — the server cannot
 				// render it (fail closed; the client exports in the browser).
 				if (detail.anamnesisRaw?.startsWith("v1.")) {
 					return Response.json(

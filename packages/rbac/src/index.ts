@@ -58,7 +58,7 @@ export async function readEpoch(db: DbClient): Promise<number> {
 
 /**
  * Bump the permission epoch — call after EVERY write to
- * `relation_tuples` (P-101) or any group-membership table.
+ * `relation_tuples` or any group-membership table.
  * Cached grant sets key on the epoch, so the next resolve sees fresh
  * data without explicit cache purging.
  */
@@ -107,12 +107,12 @@ export class PermissionInvalidator extends Context.Service<
 export type TenantPolicy = "inherit" | "strict";
 
 export interface PermissionOptions {
-	/** Active tenant (P-053 `Tenant.id` is `string | number`; stored
+	/** Active tenant (`Tenant.id` is `string | number`; stored
 	 * normalized to text). Undefined = global grants only —
 	 * tenant-scoped grants never leak into a tenant-less context. */
 	readonly tenantId?: string | number;
 	/** How tenant_id NULL (global) grants apply to a tenant-scoped
-	 * check (P-084):
+	 * check:
 	 * - "inherit" (default, current behaviour): visible tuples are
 	 *   `tenant_id IS NULL OR tenant_id = tid` — global grants satisfy
 	 *   any tenant check.
@@ -206,7 +206,7 @@ const keyOf = (userId: string, tenantId: string | undefined, tenantPolicy: Tenan
 
 /**
  * Tenant predicate shared by grant and object-tuple resolution
- * (P-084). `tid` undefined → `tenant_id IS NULL` under BOTH policies
+ *. `tid` undefined → `tenant_id IS NULL` under BOTH policies
  * (tenant-scoped tuples never leak into a tenant-less context).
  * `tid` set + "inherit" → `tenant_id IS NULL OR = tid` (global grants
  * satisfy every tenant — the historical bleed). `tid` set + "strict"
@@ -262,7 +262,7 @@ export const buildPermissions = (
 			// Same tenant/expiry scope as grant resolution: tenant_id
 			// NULL is global, set = scoped; absent tenant context sees
 			// global tuples only. tenantPolicy selects whether global
-			// tuples also satisfy a tenant-scoped check (P-084).
+			// tuples also satisfy a tenant-scoped check.
 			const tenantCond = tenantCondFor(tid, tenantPolicy);
 			const unexpired = or(
 				isNull(relationTuples.expiresAt),
@@ -366,7 +366,7 @@ export const buildPermissions = (
 		tenantId: string | number | undefined,
 		tenantPolicy: TenantPolicy = "inherit",
 	): Effect.fn.Return<GrantSet> {
-		// Tenant ids are `string | number` (P-053); the column is TEXT,
+		// Tenant ids are `string | number`; the column is TEXT,
 		// so normalize once — "1" and 1 address the same grant.
 		const tid = tenantId === undefined ? undefined : String(tenantId);
 		const epoch = yield* Effect.promise(() => readEpoch(db));
@@ -378,12 +378,12 @@ export const buildPermissions = (
 		}
 
 		const groupIds = groupIdsFor === undefined ? [] : yield* groupIdsFor(userId);
-		// P-101: resolution reads the relation_tuples graph — the only
-		// grant store since T-183 dropped role_permissions/subject_roles.
+		// resolution reads the relation_tuples graph — the only
+		// grant store since dropped role_permissions/subject_roles.
 		// Role membership is a member tuple (object_type='role',
 		// relation='member') whose subject is the user or one of their
 		// groups; the member tuple's tenant/expiry scope the assignment
-		// exactly like subject_roles did. tenantPolicy (P-084) decides
+		// exactly like subject_roles did. tenantPolicy decides
 		// whether tenant_id NULL tuples satisfy a tenant-scoped check.
 		// Stryker disable next-line ConditionalExpression,EqualityOperator: with empty groupIds, inArray([]) compiles to `false`, so the pushed (subjectKind='group' AND false) condition is always false and `or(userCond, false)` is identical to userCond alone.
 		const subjectConds = [

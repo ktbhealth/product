@@ -62,7 +62,7 @@ const fakeQueue = {
 	},
 };
 
-/** Theme-assets doubles (PL-006 phase 4): separate store + sent log so
+/** Theme-assets doubles: separate store + sent log so
  * theme tests never mix with consultation audio fixtures. */
 export const themeAssetsStore = new Map<string, { data: Uint8Array; contentType?: string }>();
 export const themeAssetsQueueSent: unknown[] = [];

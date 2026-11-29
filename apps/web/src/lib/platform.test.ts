@@ -35,7 +35,7 @@ import { getI18n } from "@ktb/server-fns";
 
 import { ai, auth, BindingLive, db, flushTelemetry, runAs } from "./platform.ts";
 
-// Tenant fixtures (P-053): u1 belongs to exactly one tenant (clinic-a) so
+// Tenant fixtures: u1 belongs to exactly one tenant (clinic-a) so
 // the resolver's selectDefault auto-picks it; u-multi belongs to two and
 // must fall back to personal scope; u-none belongs to none.
 let clinicAId = 0;

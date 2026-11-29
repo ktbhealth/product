@@ -20,7 +20,7 @@ import {
 // depth, same contract as the page guard).
 
 /**
- * On-demand tamper-evident chain walk (T-139): platform admins only.
+ * On-demand tamper-evident chain walk: platform admins only.
  * `null` for anonymous callers, non-admins (Forbidden → null, same
  * "not visible" contract as the other admin fns) and when the Audit
  * service is absent from the runtime.

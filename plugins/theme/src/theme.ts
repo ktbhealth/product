@@ -1,8 +1,8 @@
 /**
- * Theme domain port + repo (P-082): `theme_definitions` rows resolved
+ * Theme domain port + repo: `theme_definitions` rows resolved
  * per request scope with the fallback chain
- * portal-instance → tenant → platform → main row → null (PL-006
- * phase 7 — the ui token defaults in globals.css are the final CSS
+ * portal-instance → tenant → platform → main row → null (the
+ * ui token defaults in globals.css are the final CSS
  * fallback; the KTB brand ships as a seeded main row on empty
  * databases, so fresh deploys still resolve real theme data).
  *
@@ -201,7 +201,7 @@ export async function deleteTheme(db: DbClient, id: number): Promise<void> {
 /**
  * Create-only seed (rbac seed.ts precedent): when the table is EMPTY,
  * insert the KTB default as a real platform row flagged is_main —
- * the resolve() fallback that replaced the old runtime constant.
+ * resolve()'s fallback row.
  * Returns true when a row was inserted. onConflictDoNothing covers a
  * concurrent boot racing the same seed; the caller logs-and-swallows
  * any failure so seeding never breaks boot.

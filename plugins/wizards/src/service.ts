@@ -422,8 +422,9 @@ export const WizardsLive = Layer.effect(
 		type LiveResolution = Exclude<StepResolution, { kind: "invalid" }>;
 
 		/** Parsed definition snapshots keyed by the raw definition_json —
-		 * every run op used to re-parse + re-validate the same immutable
-		 * snapshot. Bounded FIFO; defs are small JSON docs. */
+		 * run ops share the same immutable snapshot, so caching avoids a
+		 * re-parse + re-validate per op. Bounded FIFO; defs are small
+		 * JSON docs. */
 		const DEFINITION_CACHE_LIMIT = 100;
 		const definitionCache = new Map<string, WizardDefinition>();
 		const parseDefinitionCached = (raw: string, runId: number) =>
@@ -678,7 +679,7 @@ export const WizardsLive = Layer.effect(
 				return Effect.fail(new WizardPermissionDenied({ key: definition.id, permission }));
 			}
 			const { resource, action } = splitPermission(permission);
-			// P-084: wizard runs write tenant-scoped document data, so the
+			// wizard runs write tenant-scoped document data, so the
 			// grant check binds the ambient tenant under "strict" —
 			// global (tenant_id NULL) grants do not bleed in. No bound
 			// Tenant → tenant-less check, global grants only.

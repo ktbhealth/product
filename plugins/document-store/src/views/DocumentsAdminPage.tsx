@@ -66,7 +66,7 @@ export interface DocumentsAdminPageProps {
 	/** First page from the panel loader; later pages come from
 	 * `documentsFn`. */
 	readonly initialPage: DocumentsPageWire;
-	/** DB catalog slice for this route's namespaces (PL-008). */
+	/** DB catalog slice for this route's namespaces. */
 	i18n?: PageI18nSlice;
 	readonly locale?: string;
 }

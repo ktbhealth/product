@@ -155,7 +155,7 @@ describe("portalPageDataFn", () => {
 	});
 
 	it("answers ok with null data for a page without a loader", async () => {
-		// The P-081 audience gate requires platform-admin membership for
+		// The audience gate requires platform-admin membership for
 		// /platform/* paths — sign in as the allowlisted test admin.
 		hoisted.user = { id: "u1", email: "platform-admin@ktb.test", name: "Admin" };
 		const page = {
@@ -172,7 +172,7 @@ describe("portalPageDataFn", () => {
 	});
 });
 
-describe("appPageDataFn (P-059)", () => {
+describe("appPageDataFn", () => {
 	const register = (page: Page) => {
 		const pages = appPages as unknown as Map<
 			string,

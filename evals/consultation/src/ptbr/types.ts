@@ -1,7 +1,7 @@
 import type { GoldEntity } from "../schema.ts";
 
 /**
- * ptbr/ — the authored pt-BR consultation cohort (T-042).
+ * ptbr/ — the authored pt-BR consultation cohort.
  *
  * Unlike the template-rendered synthetic path (scriptgen.ts), these
  * records are HAND-AUTHORED dataset content: realistic Brazilian

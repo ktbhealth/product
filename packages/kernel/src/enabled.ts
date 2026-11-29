@@ -1,5 +1,5 @@
 /**
- * Package-granular enable-state predicates (P-058). The `plugin_state`
+ * Package-granular enable-state predicates. The `plugin_state`
  * store is per plugin id, but every enable-state SURFACE — page
  * dispatch, plugin file/api routes, CQRS groups — treats
  * `plugins/<pkg>` as one deployable unit: live while ANY member plugin

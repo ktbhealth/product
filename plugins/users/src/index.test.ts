@@ -103,7 +103,7 @@ describe("UsersLive", () => {
 			Layer.succeed(PlatformAdmin, makePlatformAdminGate(parsePlatformAdminEmails("admin@x.com"))),
 		);
 		// The audit plugin is optional — provide the real AuditLive over
-		// the same db so mutations write admin_audit rows (T-037).
+		// the same db so mutations write admin_audit rows.
 		const allDeps = Layer.mergeAll(deps, AuditLive.pipe(Layer.provide(deps)));
 		runtime = ManagedRuntime.make(UsersLive.pipe(Layer.provideMerge(allDeps)));
 	});

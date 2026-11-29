@@ -59,7 +59,7 @@ export class CronAdmin extends Context.Service<
 		readonly entries: () => Effect.Effect<readonly ScheduleEntryInfo[] | null, Forbidden>;
 		readonly scheduleKinds: () => Effect.Effect<readonly string[] | null, Forbidden>;
 		/** `jobs.schedulable` declarations — kind picker metadata with
-		 * params schemas and suggested defaults (P-094). */
+		 * params schemas and suggested defaults. */
 		readonly schedulableKinds: () => Effect.Effect<
 			readonly SchedulableKindInfo[] | null,
 			Forbidden

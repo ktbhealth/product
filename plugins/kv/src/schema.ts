@@ -3,13 +3,13 @@ import { sql } from "drizzle-orm";
 import { index, integer, sqliteTable, text, uniqueIndex } from "@ktb/db/table";
 
 /**
- * kv_entries (P-090) — the TTL'd, namespaced key/value store plugins
+ * kv_entries — the TTL'd, namespaced key/value store plugins
  * use for durable small state instead of bespoke tables. One row per
  * (namespace, key, tenant-scope, owner-scope) slice; `value` is JSON
  * text, `expires_at` is epoch-ms (NULL = never), `version` is the
  * optimistic-concurrency counter bumped by every write.
  *
- * Scope model mirrors the patients tenant semantics (P-053):
+ * Scope model mirrors the patients tenant semantics:
  * `tenant_id` NULL + `owner_id` set = personal row owned by that user;
  * `tenant_id` set = tenant-owned row shared by the tenant's members
  * (`owner_id` stays NULL — owner scoping only applies to personal

@@ -9,7 +9,7 @@ import {
 } from "./fns.ts";
 
 /**
- * View-facing API adapter for the agenda pages (P-033): the views speak
+ * View-facing API adapter for the agenda pages: the views speak
  * a small interface; this binds it to the plugin's server fns. Kept in
  * one module so the wiring is testable without a router.
  */

@@ -70,10 +70,10 @@ export interface ConsultationDetail {
 	consentAt: Date | null;
 	createdAt: Date;
 	patientName: string | null;
-	/** Raw stored `anamnesis` column (T-145): a `v1.` envelope under ZK —
+	/** Raw stored `anamnesis` column: a `v1.` envelope under ZK —
 	 * `anamnesis` stays null there until the client decrypts it. */
 	anamnesisRaw?: string | null;
-	/** Audio pipeline fields (P-015..P-017) — null/none on older rows. */
+	/** Audio pipeline fields — null/none on older rows. */
 	audioKey: string | null;
 	audioStatus: string;
 	audioError: string | null;
@@ -82,7 +82,7 @@ export interface ConsultationDetail {
 	enhancementEngine: string | null;
 }
 
-/** Raw history rows for the client-side ZK history build (T-145). */
+/** Raw history rows for the client-side ZK history build. */
 export interface ConsultationHistoryRows {
 	readonly count: number;
 	readonly rows: readonly {
@@ -95,7 +95,7 @@ export interface ConsultationHistoryRows {
 /** Optional live refetch — enables polling while the audio pipeline runs. */
 export interface ConsultationDetailApi {
 	getConsultation(input: { data: number }): Promise<ConsultationAudioInfo | null>;
-	/** Integrity re-verification for the anamnesis badge (T-139). */
+	/** Integrity re-verification for the anamnesis badge. */
 	verifyIntegrity?(input: { data: number }): Promise<ConsultationIntegrityReport | null>;
 }
 
@@ -114,17 +114,17 @@ export function ConsultationDetailPage({
 }: {
 	c: ConsultationDetail;
 	history: PatientHistory | null;
-	/** Raw history rows — the ZK path (T-145); the view decrypts each
+	/** Raw history rows — the ZK path; the view decrypts each
 	 * row's `anamnesis` and derives the visit facts itself. */
 	historyRows?: ConsultationHistoryRows | null;
 	api?: ConsultationDetailApi;
-	/** DB catalog slice for this route's namespaces (PL-008). */
+	/** DB catalog slice for this route's namespaces. */
 	i18n?: PageI18nSlice;
 	/** Active UI locale, injected by the host (route loader / panel ctx). */
 	locale?: string;
-	/** Portal instance base path — internal links stay under it (P-081). */
+	/** Portal instance base path — internal links stay under it. */
 	portalBase?: string;
-	/** ZK context (T-145): present only on ZK tenants — `c` arrives with
+	/** ZK context: present only on ZK tenants — `c` arrives with
 	 * `v1.` envelopes and is decrypted in the browser; without a grant
 	 * the page renders the locked state. */
 	zk?: ConsultationZk;
@@ -133,7 +133,7 @@ export function ConsultationDetailPage({
 	const portalPath = (path: string) => (portalBase ? `${portalBase}${path}` : path);
 	const [toast, setToast] = useState<ToastData | null>(null);
 
-	// Client-side decrypt under ZK (T-145): the stored envelopes become
+	// Client-side decrypt under ZK: the stored envelopes become
 	// plaintext fields; a missing/failed grant renders the locked page.
 	const [dec, setDec] = useState<{
 		anamnesis: Anamnesis | null;
@@ -173,7 +173,7 @@ export function ConsultationDetailPage({
 		};
 	}, [zk, c]);
 
-	// Client-side history build under ZK (T-145): decrypt each prior
+	// Client-side history build under ZK: decrypt each prior
 	// consultation's anamnesis and derive the visit facts locally.
 	const [decHistory, setDecHistory] = useState<PatientHistory | null>(null);
 	useEffect(() => {
@@ -201,7 +201,7 @@ export function ConsultationDetailPage({
 		};
 	}, [zk, historyRows]);
 	const history = zk ? decHistory : historyProp;
-	// ZK audio playback (T-147): the stored object is framed ciphertext —
+	// ZK audio playback: the stored object is framed ciphertext —
 	// fetch it, unwrap the consultation DEK, decrypt in the browser and
 	// hand the <audio> element an object URL. Locked/missing grant → no
 	// player, exactly like the rest of the record.
@@ -237,7 +237,7 @@ export function ConsultationDetailPage({
 		(c.audioStatus === "done" && Boolean(c.serverTranscript) && !c.correctedTranscript);
 	const live = useConsultationAudio(api && pipelineActive ? api.getConsultation : undefined, c.id);
 	// `dec` overlays the client-decrypted fields under ZK; `live` the
-	// polled audio-pipeline state — never active under ZK (T-147).
+	// polled audio-pipeline state — never active under ZK.
 	const v = { ...c, ...(live ?? {}), ...(dec ?? {}) };
 	// Clickable transcript evidence: at most one section's grounding
 	// sentences are marked up in the transcript at a time; turning a
@@ -252,7 +252,7 @@ export function ConsultationDetailPage({
 		// jsdom has no scrollIntoView — the optional call keeps tests quiet.
 		transcriptRef.current?.querySelector("mark")?.scrollIntoView?.({ block: "nearest" });
 	}, [evidence, v.transcript, v.serverTranscript, v.correctedTranscript]);
-	// Tamper-evidence badge (T-139): re-verify the anamnesis version
+	// Tamper-evidence badge: re-verify the anamnesis version
 	// chain once on mount — only meaningful when an anamnesis exists.
 	const [integrity, setIntegrity] = useState<ConsultationIntegrityReport | null>(null);
 	useEffect(() => {
@@ -278,7 +278,7 @@ export function ConsultationDetailPage({
 			.then(() => setToast({ id: Date.now(), text: t.detail.anamnesisCopied }));
 	}
 
-	// Locked record (T-145): the device holds no grant for this
+	// Locked record: the device holds no grant for this
 	// consultation's DEK — nothing clinical is rendered.
 	if (locked) {
 		return (
@@ -358,7 +358,7 @@ export function ConsultationDetailPage({
 								<Button type="button" variant="outline" onClick={copy}>
 									{t.common.copy}
 								</Button>
-								{/* T-146: the server-side PDF reads plaintext columns —
+								{/* the server-side PDF reads plaintext columns —
 								 * impossible under ZK. The export is gated (not hidden):
 								 * a disabled control states why instead of silently
 								 * dropping the affordance. */}

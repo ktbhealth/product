@@ -12,7 +12,7 @@
 
 export const SIGN_IN_LOCALES = ["en", "pt-BR", "es"] as const;
 
-/** DB namespace this catalog imports into (PL-008 Phase 4). The
+/** DB namespace this catalog imports into. The
  * plugin ids (`sign-in-page.pages`) strip their last segment to the
  * same namespace — see packages/app-host/src/namespaces.ts. */
 export const I18N_NAMESPACE = "sign-in-page";

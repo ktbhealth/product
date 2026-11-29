@@ -27,7 +27,7 @@ export const isPlatformAdmin = (platformAdmin: PlatformAdminShape) =>
 	platformAdminAdmits(platformAdmin);
 
 /**
- * Tenant visibility fence (P-053-B) — same model as the patients
+ * Tenant visibility fence — same model as the patients
  * plugin, built on the shared `tenantRowScope` kit: a consultation row
  * is visible to the caller when the tenant fence admits it
  * (`tenant_id` NULL or in the caller's accessible tenant set —
@@ -41,15 +41,14 @@ export const consultationScope = (userId: string): Effect.Effect<SQL> =>
 	Effect.map(tenantRowScope(consultations, consultations.userId, userId), (scope) => scope as SQL);
 
 /**
- * Row-level authz (P-053-B). Tenant-owned rows (`tenant_id` set) are
+ * Row-level authz. Tenant-owned rows (`tenant_id` set) are
  * governed by tenant membership: any member of the row's tenant may
  * read/operate it — `userId` stays creator attribution and is NOT an
  * access grant outside the tenant. Everyone else needs the
  * platform-admin override, which works cross-tenant. Personal rows
- * (`tenant_id` NULL) keep the owner-scoped check — now a
- * relation-tuple lookup (T-182): `consultation:<id>#owner@user:<caller>`,
- * the same fence the retired permix `userId === principal.userId` rule
- * enforced. A missing `Permissions` port (rbac plugin not composed)
+ * (`tenant_id` NULL) keep the owner-scoped check — a
+ * relation-tuple lookup: `consultation:<id>#owner@user:<caller>`.
+ * A missing `Permissions` port (rbac plugin not composed)
  * fails closed with the same `rbac.<type>.<id>.<relation>` path
  * `requireObject` reports.
  */

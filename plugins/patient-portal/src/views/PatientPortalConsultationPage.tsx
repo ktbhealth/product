@@ -13,7 +13,7 @@ import { PortalConsultationPage } from "./PortalConsultationPage.tsx";
  * "missing" when the link was revoked between guard and loader (the
  * guard already 404s anything the caller may not see). The record
  * keeps its raw `anamnesis` column so the client-side ZK pass can
- * decrypt it (T-148). */
+ * decrypt it. */
 export type PatientPortalConsultationData =
 	| { readonly view: "missing" }
 	| { readonly view: "detail"; readonly consultation: PortalConsultation };
@@ -21,8 +21,7 @@ export type PatientPortalConsultationData =
 /** One consultation in the patient portal as a portal-instance page —
  * read-only, mounted under /portal/patient/consultations/*. ZK rows
  * arrive as envelopes: the device keyring unwraps what this device was
- * granted; a record it cannot open renders the locked card, exactly
- * like the retired /portal/consultations/$id route did. */
+ * granted; a record it cannot open renders the locked card. */
 export function PatientPortalConsultationPage({ data, ctx }: { data: unknown; ctx: PageContext }) {
 	const detail = data as PatientPortalConsultationData | null;
 	const consultation = detail?.view === "detail" ? detail.consultation : null;

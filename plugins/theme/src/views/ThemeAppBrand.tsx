@@ -6,8 +6,7 @@ import type { ResolvedTheme } from "../types.ts";
 import { ThemeBrandMark } from "./ThemeBrandMark.tsx";
 
 /**
- * App-shell brand block contributed to `app.header.brand` (PL-006
- * phase 7): renders the resolved theme's brand mark — logo pair,
+ * App-shell brand block contributed to `app.header.brand`): renders the resolved theme's brand mark — logo pair,
  * wordmark or app name — linking to "/". The theme arrives through the
  * host-injected `ChromeProps.theme` (kernel stays dependency-free, so
  * the payload is narrowed here); absent brand data renders nothing

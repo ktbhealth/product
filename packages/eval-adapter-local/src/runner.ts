@@ -23,7 +23,7 @@ import { makeLocalAsr } from "./asr.ts";
 import { makeLocalTts } from "./tts.ts";
 
 /**
- * Driver providing `EvalRunner` (P-081, T-134): the in-app validator's
+ * Driver providing `EvalRunner`: the in-app validator's
  * run step executed through the local pipeline — edge-tts synthesis
  * (multi-voice per turn) → local faster-whisper ASR → WER/CER metrics.
  * Item outcomes stream back through `onSample` so the caller persists
@@ -71,7 +71,7 @@ export const makeEvalRunner = <E>(ports: Layer.Layer<TtsPort | AsrPort, E>) => {
 			// Per-stage audit trail — every port record is tagged with
 			// this item's identity (same `eval-<id>` namespace the
 			// cleanup taskId uses) and returned on the outcome so the
-			// platform can persist it (WS-D). datasetVersion stays
+			// platform can persist it. datasetVersion stays
 			// absent: the runner doesn't know the cohort's manifest.
 			const records: RunRecord[] = [];
 			const tag = (r: RunRecord): RunRecord => ({
@@ -99,7 +99,7 @@ export const makeEvalRunner = <E>(ports: Layer.Layer<TtsPort | AsrPort, E>) => {
 			const asrText = asrResult.text;
 
 			// Preferred path when the runtime binds a registry that knows
-			// the shared `consultation-transcript` cleanup (P-120
+			// the shared `consultation-transcript` cleanup (
 			// cutover): OrchestratorRegistry first — the OrchestrationDef
 			// twin contributed via plugin manifests — then
 			// PipelineRegistry, the transition fallback. The stages

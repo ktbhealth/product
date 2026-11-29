@@ -45,7 +45,7 @@ vi.mock("@ktb/server-fns", async (importOriginal) => {
 	};
 });
 /** Minimal DbClient — `deletePatientRow`'s rollback calls
- * `db.delete(table).where(cond)` + `db.batch(stmts)`; the P-101 tuple
+ * `db.delete(table).where(cond)` + `db.batch(stmts)`; the tuple
  * cleanup then runs `db.delete(relationTuples).where(…).returning()`
  * (empty result → no epoch bump). */
 const fakeDb = {
@@ -100,7 +100,7 @@ beforeEach(() => {
 	mocks.grantAccess.mockReturnValue(Effect.succeed([]));
 });
 
-/** Envelope-shaped wire draft — the browser's ZK payload (T-144). */
+/** Envelope-shaped wire draft — the browser's ZK payload. */
 const cipheredDraft = (extra: Record<string, unknown> = {}) => ({
 	ciphered: true as const,
 	name: "v1.aXYtLmN0",

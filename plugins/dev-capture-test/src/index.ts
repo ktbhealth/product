@@ -4,11 +4,10 @@ import * as Effect from "effect/Effect";
 import { CaptureTestPage, devCaptureTestBeforeLoad } from "./capture-test-page.tsx";
 
 /**
- * Dev-only spike page (T-012): `/capture-test` proves that tab audio
- * (e.g. a WhatsApp Web call) is capturable via getDisplayMedia. Ported
- * from the host route apps/web/src/routes/capture-test.tsx into a
- * generic `pages` descriptor (P-059) — the host `/$` splat dispatches
- * it inside the app shell.
+ * Dev-only spike page: `/capture-test` proves that tab audio
+ * (e.g. a WhatsApp Web call) is capturable via getDisplayMedia — a
+ * generic `pages` descriptor the host `/$` splat dispatches
+ * inside the app shell.
  *
  * Gating is fail-closed and identical to the host route: `beforeLoad`
  * (isomorphic — runs on SSR and client navigations) returns

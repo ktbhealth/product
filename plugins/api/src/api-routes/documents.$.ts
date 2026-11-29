@@ -36,7 +36,7 @@ import {
  * The route module lives in this package and is mounted into the host's
  * virtual route tree by `apiRoutesPlugin` (physical("/api",
  * "src/api-routes")); the session/runtime boundary is @ktb/server-fns,
- * so no host imports are needed (P-033).
+ * so no host imports are needed.
  */
 
 const notFoundResponse = () => toErrorResponse(apiError(404, "not_found", "not found"));

@@ -21,7 +21,7 @@ import {
 } from "@ktb/orchestrator";
 
 /**
- * orchestrator-ai — the `ai` orchestration kind, moved out of
+ * orchestrator-ai — the `ai` orchestration kind, kept out of
  * @ktb/orchestrator's builtins so the engine package stays
  * domain-blind. The kind binds EVAL ports: it probes the canonical
  * service tags (`LlmPort`/`DecisionsPort`/`AsrPort` and the
@@ -61,8 +61,8 @@ const getPath = (root: unknown, path: string): unknown => {
 // ---------------------------------------------------------------------------
 // Template interpolation (`${event.payload.x}` / `${state.x}` /
 // `${config.x}` / `${params.x}` / `${node.id}`) — a plain dotted-path
-// resolver, no expression evaluation. Moved here with the `ai` kind:
-// it is the only kind that interpolates.
+// resolver, no expression evaluation — the only kind that
+// interpolates.
 // ---------------------------------------------------------------------------
 
 /** Everything `${…}` placeholders resolve against. */

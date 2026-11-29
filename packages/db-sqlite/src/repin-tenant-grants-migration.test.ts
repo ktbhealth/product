@@ -8,7 +8,7 @@ import { afterAll, describe, expect, it } from "vitest";
 
 import { applyMigrations } from "./migrate.ts";
 
-// T-188: strict tenantPolicy hides tenant_id NULL tuples, so 0064
+// strict tenantPolicy hides tenant_id NULL tuples, so 0064
 // mirrors every global role grant (object_id '*', subject_kind 'role')
 // onto each tenant the role has a tenant-pinned member tuple in. This
 // runs the real migration files over a database holding pre-0064 data.
@@ -27,7 +27,7 @@ const tuple = (
 	`INSERT INTO relation_tuples (object_type, object_id, relation, subject_kind, subject_id, effect, tenant_id, expires_at, granted_by, created_at) ` +
 	`VALUES ('${objectType}', '${objectId}', '${relation}', '${subjectKind}', '${subjectId}', 'allow', ${tenantId === null ? "NULL" : `'${tenantId}'`}, NULL, NULL, 0)`;
 
-describe("repin tenant grants migration (T-188)", () => {
+describe("repin tenant grants migration", () => {
 	const dir = mkdtempSync(join(tmpdir(), "ktb-repin-grants-"));
 	const sqlite = new Database(":memory:");
 	const files = readdirSync(MIGRATIONS)
@@ -57,7 +57,7 @@ describe("repin tenant grants migration (T-188)", () => {
 		}[];
 
 	it("pins global role grants to member tenants only", () => {
-		// Schema as it was before T-188.
+		// Schema as it was before
 		stage((name) => name < FIRST_NEW);
 		applyMigrations(sqlite, dir);
 

@@ -54,7 +54,7 @@ const lazyOwned = defineCollection({
 	fields: { v: f.string() },
 });
 
-/** Contributed with schema migrations (T-130) — covers hasMigrations
+/** Contributed with schema migrations — covers hasMigrations
  * and the admin migrateCollection sweep. */
 const migNotes = defineCollection({
 	name: "admin.mignotes",
@@ -419,7 +419,7 @@ describe("DocumentStoreAdminLive", () => {
 		}
 	});
 
-	it("migrateCollection sweeps stored documents unscoped (T-130)", async () => {
+	it("migrateCollection sweeps stored documents unscoped", async () => {
 		// Register the collection, then seed an unversioned (v1) row
 		// directly — schema_version defaults to 1.
 		await store.runPromise(Effect.flatMap(DocumentStore, (s) => s.ensureCollection(migNotes)));

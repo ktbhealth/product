@@ -13,7 +13,7 @@ export interface OpsPageData {
 }
 
 /**
- * `panel.pages` component for /platform/ops (T-035): the host
+ * `panel.pages` component for /platform/ops: the host
  * dispatcher hands the loader Effect's result as `data`; this wrapper
  * narrows it back into the view's props (the admin gate already ran in
  * the page `guard`, the layout's beforeLoad and inside every service

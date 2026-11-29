@@ -13,7 +13,7 @@ import { isEmptySelector } from "./selector.ts";
 import type { TenantSelector } from "./selector.ts";
 
 /**
- * @ktb/tenant — generic request-scoped tenancy for kernel apps (P-053).
+ * @ktb/tenant — generic request-scoped tenancy for kernel apps.
  *
  * The package owns the *mechanics* of tenancy; apps own the *data*:
  * tenant kinds, the role ranking, selector transport and the

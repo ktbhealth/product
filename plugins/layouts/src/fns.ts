@@ -30,7 +30,7 @@ export interface LayoutDocWire {
 	readonly config: string;
 	readonly sectionCount: number;
 	readonly updatedAt: string;
-	/** Versioned Puck document (PL-014) — null while the layout uses
+	/** Versioned Puck document — null while the layout uses
 	 * the legacy section-slot `config`. */
 	readonly builderJson: string | null;
 }

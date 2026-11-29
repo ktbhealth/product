@@ -31,7 +31,7 @@ export interface PanelSidebarItem {
 export interface PanelHeaderAction {
 	readonly id: string;
 	/** The host injects the active UI locale plus the route-scoped DB
-	 * catalog slice (PL-008) — header actions are self-contained
+	 * catalog slice — header actions are self-contained
 	 * components that cannot import the host's i18n runtime, so they
 	 * resolve their own copy from them. */
 	readonly component: ComponentType<{
@@ -48,7 +48,7 @@ export interface PanelHeaderAction {
  * compile error. A plugin that only anchors dependency edges (e.g.
  * `platform.admin`, `platform.panel`) is a MarkerPlugin: no dedicated
  * contribution field — it may still carry generic `contributions`
- * entries (P-070) for kinds without a typed field. Everything is
+ * entries for kinds without a typed field. Everything is
  * statically imported — workerd can't do
  * dynamic module loading, and static keeps 100% type safety.
  *
@@ -57,12 +57,12 @@ export interface PanelHeaderAction {
  * discriminate the union.
  */
 
-/** Host-injected context handed to `pages` page components (P-059): the
+/** Host-injected context handed to `pages` page components: the
  * discovered plugin registry, so contributed pages can render
  * plugin-aware views without importing the app host, plus the active
  * UI locale so views resolve their own localized copy, plus the
  * session user when one exists (app pages may be public). */
-/** Resolved DB-catalog slice injected into page contexts (PL-008):
+/** Resolved DB-catalog slice injected into page contexts:
  * `namespace.key` → MF1 template for the active locale + scope chain. */
 export interface PageI18nSlice {
 	readonly locale: string;
@@ -91,7 +91,7 @@ export interface PageContext {
  * discovered plugin registry, so console pages can render
  * plugin-aware views without importing the app host, plus the active
  * UI locale so views resolve their own localized copy. Same payload
- * as `PageContext` (P-059 unified the two). */
+ * as `PageContext` (unified the two). */
 export interface PanelPageContext extends PageContext {}
 
 /** Route facts every page lifecycle hook receives. `path` is the
@@ -163,7 +163,7 @@ export interface PageLifecycle {
 	readonly head?: PageHead;
 }
 
-/** A console page contributed via `panel.pages` (P-050): the host
+/** A console page contributed via `panel.pages`: the host
  * mounts a generic dispatcher at `path` under /platform, runs `loader`
  * as an Effect under the session principal (`runAs` binds Principal +
  * Tenant — authz stays inside the domain services), and renders
@@ -181,7 +181,7 @@ export interface PageLifecycle {
 export interface PanelPage extends PageLifecycle {
 	readonly id: string;
 	readonly path: string;
-	/** Optional route-registry key (PL-011): when set, the routes
+	/** Optional route-registry key: when set, the routes
 	 * registry (@ktb/platform `routes`) registers this page under it
 	 * instead of the derived "<pluginId>/<pageId>" — declare the same
 	 * key→path pair in `RouteRegistry` for compile-time `route()`
@@ -192,7 +192,7 @@ export interface PanelPage extends PageLifecycle {
 	readonly guard?: (path: string) => Effect.Effect<boolean, unknown, unknown>;
 }
 
-/** A page contributed via `pages` (P-059): the host mounts a generic
+/** A page contributed via `pages`: the host mounts a generic
  * splat dispatcher that resolves `path` against the registry, runs
  * `guard` then `loader` as Effects (server-side, under the session
  * principal when one exists — app pages may be public), and renders
@@ -225,7 +225,7 @@ export interface PanelPage extends PageLifecycle {
 export interface Page extends PageLifecycle {
 	readonly id: string;
 	readonly path: string;
-	/** Optional route-registry key (PL-011): same contract as
+	/** Optional route-registry key: same contract as
 	 * `PanelPage.routeKey` — the routes registry registers this page
 	 * under the given key for `Routes.route()`/`Routes.match()`. */
 	readonly routeKey?: string;
@@ -283,7 +283,7 @@ export interface BoundariesPlugin extends PluginBase, ForbiddenContributions<"bo
 }
 
 /** Dependency anchor only — no dedicated contribution field (generic
- * `contributions` entries are still allowed, P-070). */
+ * `contributions` entries are still allowed,). */
 export interface MarkerPlugin extends PluginBase, ForbiddenContributions<never> {}
 
 /** Drizzle table slice composed into @ktb/db/schema. */
@@ -302,10 +302,8 @@ export interface ServicesPlugin extends PluginBase, ForbiddenContributions<"serv
 /** CQRS message groups (E.20): the query/command groups the host
  * folds into the app-wide QueryBus/CommandBus dispatch tables at
  * composition — declared explicitly on the manifest, the same
- * registry that carries services/tables/routes. This replaces the
- * retired `plugins/<pkg>/src/api.ts` filesystem convention (the host
- * used to glob every api module and filter group-shaped exports).
- * Server-only — group objects carry handler metadata and never reach
+ * registry that carries services/tables/routes. Server-only — group
+ * objects carry handler metadata and never reach
  * the client registry (`clientStub` rejects the field). Events need
  * no declaration: `EventBus` is already app-wide. Enable-state
  * gating stays package-granular — the host tags each group with the
@@ -350,7 +348,7 @@ export interface ChromeWhen {
 	readonly minUserCounts?: Readonly<Record<string, number>>;
 }
 
-/** A named portal instance (P-081): a sidebar-shell surface scoped to
+/** A named portal instance: a sidebar-shell surface scoped to
  * an audience — the platform admin console, a clinician portal, a
  * translator portal, … `id` is the instance id chrome contributions
  * and audience rules refer to; `basePath` is where the instance's
@@ -372,7 +370,7 @@ export interface PortalInstance {
 	readonly icon?: ComponentType<{ readonly className?: string }>;
 	readonly audience?: string;
 	readonly subject?: string;
-	/** Pinned UI locale for this portal (PL-008 Phase 6) — when set it
+	/** Pinned UI locale for this portal (Phase 6) — when set it
 	 * overrides the visitor's locale cookie for all copy under the
 	 * portal (e.g. a clinic portal pinned to pt-BR). */
 	readonly locale?: string;
@@ -421,13 +419,13 @@ export interface ChromeProps {
 	readonly setLocale: (locale: string) => void;
 	readonly labels: Readonly<Record<string, string>>;
 	readonly signOut: () => Promise<void>;
-	/** Host-injected resolved theme for the current shell (P-082/PL-006
+	/** Host-injected resolved theme for the current shell (
 	 * phase 7): the shape is owned by the theme plugin (`@ktb/theme`
 	 * `ResolvedTheme`) — the kernel stays dependency-free, so brand
 	 * chrome narrows it. Absent/null when no theme resolved (the host
 	 * always injects the built-in default in practice). */
 	readonly theme?: unknown;
-	/** Route-scoped DB catalog slice for chrome components (PL-008). */
+	/** Route-scoped DB catalog slice for chrome components. */
 	readonly i18n?: PageI18nSlice;
 }
 
@@ -453,11 +451,11 @@ export type ChromeContent =
 	  }
 	| { readonly kind: "footerBlock"; readonly block: LandingFooterBlock }
 	| { readonly kind: "note"; readonly key: string; readonly fallback: string }
-	/** One tile on the /login role picker (P-099): each sign-in flow's
+	/** One tile on the /login role picker: each sign-in flow's
 	 * owning plugin declares its own entry into the `app.login.tiles`
 	 * region; the host resolves `labelKey` against its `app.*` message
 	 * slice (falling back to `fallback`) and gates the whole flow on
-	 * `requires` — plugin ids checked package-granularly (P-058), the
+	 * `requires` — plugin ids checked package-granularly, the
 	 * same contract `entryEnabled` applies to registry entries. */
 	| {
 			readonly kind: "loginTile";
@@ -493,7 +491,7 @@ export type ChromeContent =
  * `order` sorts within the region (ascending, `order ?? Infinity`),
  * ties break by plugin topo order then array index; `when` filters by
  * pathname and session state at render time. `portal` scopes the contribution to ONE
- * portal instance (P-081): only consulted for `portal.*` regions —
+ * portal instance: only consulted for `portal.*` regions —
  * absent means the default instance ("platform"), so pre-portal
  * contributions keep rendering in the platform console only. */
 export interface ChromeContribution {
@@ -507,8 +505,7 @@ export interface ChromeContribution {
 
 /** Shell chrome slots: ordered, per-page-filtered contributions into
  * named regions owned by the host shells (app marketing chrome,
- * portal sidebars/headers). Replaces the retired landingNav/landingFooter
- * fields and the sidebar/headerActions halves of `panel`. */
+ * portal sidebars/headers). */
 export interface ChromePlugin extends PluginBase, ForbiddenContributions<"chrome"> {
 	readonly chrome: ReadonlyArray<ChromeContribution>;
 }
@@ -518,7 +515,7 @@ export interface ChromePlugin extends PluginBase, ForbiddenContributions<"chrome
  * import the host's i18n runtime). */
 export interface LandingPageProps {
 	readonly locale?: string;
-	/** Route-scoped DB catalog slice (PL-008). */
+	/** Route-scoped DB catalog slice. */
 	readonly i18n?: PageI18nSlice;
 }
 
@@ -545,7 +542,7 @@ export interface PanelPlugin extends PluginBase, ForbiddenContributions<"panel">
 	};
 }
 
-/** Props the host injects into an element kind's `renderer` (P-102):
+/** Props the host injects into an element kind's `renderer`:
  * `value` is exactly what the kind's server-side `ElementKinds`
  * descriptor `resolve`d for the stored ref — the renderer never sees
  * refs, services or plugin internals, so any layout/template surface
@@ -563,7 +560,7 @@ export interface ElementKindEditorProps {
 	readonly onChange: (value: unknown) => void;
 }
 
-/** Catalog grouping for an element kind (P-108): free-form lanes the
+/** Catalog grouping for an element kind: free-form lanes the
  * /platform/components catalog clusters by. Open string union — new
  * lanes are additive, never a breaking change. */
 export type ElementKindCategory =
@@ -574,7 +571,7 @@ export type ElementKindCategory =
 	| "domain"
 	| (string & {});
 
-/** One managed-content kind contributed via `elementKinds` (P-102):
+/** One managed-content kind contributed via `elementKinds`:
  * the client-consumed half of the kind contract — identity (`kind` is
  * the stable string consumers store alongside the ref, e.g.
  * `"rich-text"`), display `label`, optional `icon`, and the React
@@ -586,7 +583,7 @@ export type ElementKindCategory =
  * registry, never on another plugin's internals. `renderer`/`editor`
  * are optional — a kind may be render-only or editor-less.
  *
- * P-108 additions (all optional, editor-agnostic):
+ * additions (all optional, editor-agnostic):
  * - `description` — one-line catalog copy for the components browser.
  * - `category` — catalog grouping lane (see {@link ElementKindCategory}).
  * - `fields` — object-typed JSON Schema (@ktb/json-schema subset, same
@@ -605,7 +602,7 @@ export interface ElementKind {
 	readonly fields?: JsonSchemaObject;
 }
 
-/** Element-kind contribution (P-102): the managed-content kinds a
+/** Element-kind contribution: the managed-content kinds a
  * plugin ships. Carried on BOTH registries like `panel`/`pages` — the
  * client manifest supplies `renderer`/`editor` components, the server
  * manifest keeps parity; the server descriptor (resolve/hooks) lives
@@ -616,7 +613,7 @@ export interface ElementKindsPlugin extends PluginBase, ForbiddenContributions<"
 	readonly elementKinds: ReadonlyArray<ElementKind>;
 }
 
-/** Generic page contribution (P-059): plugin-declared pages at
+/** Generic page contribution: plugin-declared pages at
  * arbitrary absolute paths, dispatched by the host's splat routes —
  * the generalization of `panel.pages` beyond /platform. `context`
  * picks the shell (default derived from the path); paths must be
@@ -628,7 +625,7 @@ export interface PagesPlugin extends PluginBase, ForbiddenContributions<"pages">
 	readonly pages: ReadonlyArray<Page>;
 }
 
-/** Ordered request-middleware stages (PL-015 / P-110): handlers the
+/** Ordered request-middleware stages: handlers the
  * host edge runs per request, in `order`, before the matched page's
  * `guard`/`loader`. `scope` binds a stage to route keys, dispatch
  * contexts and/or path globs; see ./middleware.ts for the contract,

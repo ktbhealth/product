@@ -1,8 +1,8 @@
 import type { OrchestrationDef, OrchestrationNode } from "@ktb/orchestrator";
 
 /**
- * graph.ts — the def↔graph derivation for the pipelines admin editor
- * (P-120 phase 4). `OrchestrationDef` stores NO edges: routing emerges
+ * graph.ts — the def↔graph derivation for the pipelines admin editor.
+ * `OrchestrationDef` stores NO edges: routing emerges
  * from each node's `on` event-type subscriptions intersecting other
  * nodes' `emits`. This module is the pure, framework-free half — the
  * React Flow view maps its output onto flow nodes/edges and calls the

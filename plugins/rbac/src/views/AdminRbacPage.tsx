@@ -50,7 +50,7 @@ const KIND_ITEMS = [
 type CatalogEntry = AdminRbacPageData["catalog"][number];
 
 /**
- * /platform/roles console (P-054): role list + create/delete, a
+ * /platform/roles console: role list + create/delete, a
  * permission-matrix editor per role (cycle none → allow → deny → none),
  * and subject assignments (user/group × role, optional tenant scope and
  * expiry). Mutations go through the plugin's server fns; the loader
@@ -70,7 +70,7 @@ export function AdminRbacPage({
 }: {
 	data: AdminRbacPageData;
 	/** Active UI locale, injected by the host via the panel page ctx. */
-	/** DB catalog slice for this route's namespaces (PL-008). */
+	/** DB catalog slice for this route's namespaces. */
 	i18n?: PageI18nSlice;
 	locale?: string;
 }) {

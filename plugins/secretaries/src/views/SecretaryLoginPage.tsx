@@ -49,11 +49,11 @@ export function SecretaryLoginPage({
 	doctorLoginEnabled,
 	api,
 }: {
-	/** DB catalog slice for this route's namespaces (PL-008). */
+	/** DB catalog slice for this route's namespaces. */
 	i18n?: PageI18nSlice;
 	readonly locale: string;
 	readonly emailEnabled: boolean;
-	/** Whether /login/doctor's whole flow is live (P-058) — the /login
+	/** Whether /login/doctor's whole flow is live — the /login
 	 * picker's rule, resolved by the route loader. */
 	readonly doctorLoginEnabled: boolean;
 	readonly api: SecretaryLoginApi;

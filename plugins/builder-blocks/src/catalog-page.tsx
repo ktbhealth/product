@@ -16,15 +16,15 @@ import { defaultPropsFor } from "./schema-editor.tsx";
 import { builderBlocksMessages, I18N_NAMESPACE, type BuilderBlocksMessages } from "./i18n.ts";
 
 /**
- * `/platform/components` — the read-only element-kind catalog (P-108,
- * plan PL-013 phase 3). Collects every `elementKinds` manifest entry
+ * `/platform/components` — the read-only element-kind catalog.
+ * Collects every `elementKinds` manifest entry
  * from `ctx.plugins` (the same client registry chrome/pages read, in
  * topo order) and renders name, description, category, a live preview
  * through the kind's own `renderer` (fed its schema defaults) and the
  * prop schema (`fields`) as a property table.
  *
  * "Insert into page" wiring is intentionally absent — that lands with
- * the Puck editor (P-109/PL-014), which compiles this same registry.
+ * the Puck editor, which compiles this same registry.
  */
 
 /** Narrow an untyped manifest payload to the catalog's view of an

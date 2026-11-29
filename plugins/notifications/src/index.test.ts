@@ -230,7 +230,7 @@ describe("NotificationsLive", () => {
 		});
 	});
 
-	it("stores metadata-only rows for ZK tenants (T-149)", async () => {
+	it("stores metadata-only rows for ZK tenants", async () => {
 		await runtime.runPromise(
 			Effect.gen(function* () {
 				const bus = yield* EventBus;

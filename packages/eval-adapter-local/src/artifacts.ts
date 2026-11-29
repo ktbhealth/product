@@ -8,7 +8,7 @@ import { EvalArtifacts } from "@ktb/eval-consultation";
 import { PortError } from "@ktb/eval-core";
 
 /**
- * Driver providing `EvalArtifacts` (P-081, T-133): serves run audio
+ * Driver providing `EvalArtifacts`: serves run audio
  * for the in-app validator. Reads `file://` URIs under
  * `EVAL_RUNNER_DIR` only — any URI escaping the artifact root is
  * refused (path traversal guard: realpath must stay inside).

@@ -14,7 +14,7 @@
  * concurrency, retry schedule, per-attempt timeout, per-sample
  * failure isolation.
  *
- * Cross-suite inputs (P-077): manifest `inputs` refs resolve to
+ * Cross-suite inputs: manifest `inputs` refs resolve to
  * prior SampleResults before the run; a resolved `asrText` input
  * lets the selection omit "transcribe" (priorAsrText replaces it —
  * mutually exclusive with live transcription). The consultation
@@ -68,7 +68,7 @@ import {
 
 const optStr = Option.getOrUndefined;
 
-/** Engine/model identity observed on a RunRecord — the fields T-135
+/** Engine/model identity observed on a RunRecord — the fields
  * asks experiments to record (engine + optional model + optional
  * engineVersion drift signal). */
 type EngineIdentity = {
@@ -92,7 +92,7 @@ interface RunValue {
 	 * cleanup — there is no corrected text to score. */
 	readonly werCorrected?: number;
 	/** Distinct engine identities this sample's RunRecords carried —
-	 * aggregated into Experiment.summary.engines (T-135). */
+	 * aggregated into Experiment.summary.engines. */
 	readonly engines: readonly EngineIdentity[];
 }
 
@@ -117,12 +117,12 @@ export const makeRunCommand = (ctx: CmdContext) =>
 				const manifest = suite.manifest;
 				const profile = yield* selectProfile(cfg.profile, suite);
 				const { resolution } = resolveFor(suite, profile);
-				// Domain definition (P-079): resolves the manifest's
+				// Domain definition: resolves the manifest's
 				// `domain` id (extends chain + domainParams overrides).
 				// The merged `params` record is threaded into
 				// processSample as `domainParams` — the pack reads its
 				// own keys (e.g. entityCategories). Absent definition →
-				// pre-P-079 defaults; invalid domainParams is a manifest
+				// pre- defaults; invalid domainParams is a manifest
 				// bug → usage error.
 				const domains = yield* Effect.tryPromise({
 					try: () => loadDomains(ctx.evalsDir),
@@ -133,7 +133,7 @@ export const makeRunCommand = (ctx: CmdContext) =>
 					catch: (e) => new UsageError({ message: domainErrorMessage(e) }),
 				});
 				yield* assertCapabilities(suite, profile, resolution, ["asr", "llm", "eval"]);
-				// Contribution config validation (P-078): a manifest
+				// Contribution config validation: a manifest
 				// `config` that fails its contribution's declared
 				// validator is a manifest bug — fail before any work,
 				// same rule as malformed gate params.
@@ -164,7 +164,7 @@ export const makeRunCommand = (ctx: CmdContext) =>
 				};
 				const { store, report, evalStore } = storeReportLayers(workdir);
 
-				// Cross-suite inputs (P-077): resolve declared refs
+				// Cross-suite inputs: resolve declared refs
 				// against already-persisted results BEFORE stage
 				// validation — a resolved asrText input relaxes the
 				// must-include-transcribe rule. Unresolvable refs are
@@ -186,7 +186,7 @@ export const makeRunCommand = (ctx: CmdContext) =>
 				// of being silently skipped. An inconsistent
 				// selection is a manifest bug → usage error (exit 2),
 				// same rule as malformed gate params. Stage entries may
-				// be DAG nodes (P-077) — only their ids dispatch here;
+				// be DAG nodes — only their ids dispatch here;
 				// the consultation runner is linear-only, so non-linear
 				// graphs fail the order check below.
 				const stageIds = stageIdsOf(manifest.stages);
@@ -364,7 +364,7 @@ export const makeRunCommand = (ctx: CmdContext) =>
 							step,
 						});
 
-						// Experiment tracking (P-076): every completed run
+						// Experiment tracking: every completed run
 						// records its identity + summary metrics — mean
 						// WER per stage, ok/failed counts, latency — so
 						// `eval report --compare` can diff runs.
@@ -376,10 +376,10 @@ export const makeRunCommand = (ctx: CmdContext) =>
 						const meanWerAsr = mean((v) => v.werAsr);
 						const meanWerCorrected = mean((v) => v.werCorrected);
 						const sha = gitSha(ctx.repoRoot);
-						// Cross-suite lineage (P-077): the source runs this
+						// Cross-suite lineage: the source runs this
 						// experiment's inputs were materialized from.
 						const derivedFrom = [...new Set(inputBundles.map((b) => b.runId))];
-						// T-135: record the model/prompt-side identity the
+						// record the model/prompt-side identity the
 						// run honestly observed — resolved adapter keys per
 						// capability plus the distinct engine/model/
 						// engineVersion triples the stage RunRecords
@@ -396,7 +396,7 @@ export const makeRunCommand = (ctx: CmdContext) =>
 						for (const v of okValues) {
 							for (const e of v.engines) engines.set(engineKey(e), e);
 						}
-						// T-135: declared prompt identities for the stages
+						// declared prompt identities for the stages
 						// this run actually dispatched — the same refs
 						// processSample stamps onto the stage RunRecords.
 						// Stages without an LLM prompt (transcribe)

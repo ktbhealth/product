@@ -1,9 +1,9 @@
 import { defineStateMachine } from "@ktb/statemachine";
 
 /**
- * audio-status.ts — the `consultations.audio_status` lifecycle as a
- * `@ktb/statemachine` declaration, replacing the hand-synced status
- * vocabulary + retry set the audio pipeline used to carry as literals.
+ * `audio-status.ts` — the `consultations.audio_status` lifecycle as a
+ * `@ktb/statemachine` declaration — the single source of the status
+ * vocabulary + retry set.
  *
  * States (the `audio_status` column):
  *
@@ -25,7 +25,7 @@ import { defineStateMachine } from "@ktb/statemachine";
  * - `enqueue`  — markAudioQueued / owner "queued" mark after the job
  *   was enqueued. `stored` only: re-marking an already-queued row is
  *   a harmless no-op under the conditional write.
- * - `markZk`   — owner "zk" mark (T-147 ciphertext, no server
+ * - `markZk` — owner "zk" mark (ciphertext, no server
  *   pipeline). `stored` only, same reasoning.
  * - `begin`    — consumer picked the job up (processing). Sources
  *   include `stored` (enqueue marker write lost but the message

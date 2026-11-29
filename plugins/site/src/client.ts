@@ -7,9 +7,9 @@ import { SiteLocaleToggle } from "./chrome.tsx";
  * `@ktb/app-host/client` (import.meta.glob on
  * `plugins/<name>/src/client.ts`). Single contribution: the app-shell
  * chrome owned by @ktb/site — locale toggle and the footer disclaimer
- * note (P-060). The brand block moved to the theme plugin in PL-006
- * phase 7. No server-side contributions, so ./index.ts simply
- * re-exports this module. Keep in sync — parity is asserted by
+ * note; brand lives in theme data via the theme plugin. No
+ * server-side contributions, so ./index.ts simply re-exports this
+ * module. Keep in sync — parity is asserted by
  * apps/web/src/plugins.test.ts.
  */
 export const siteChromePlugin = definePlugin({

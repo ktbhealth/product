@@ -441,7 +441,7 @@ export const patientAccessTablesPlugin = definePlugin({
 });
 
 /**
- * `PatientAuditAccess` implementation (P-086): the patient portal's
+ * `PatientAuditAccess` implementation: the patient portal's
  * audit feed asks this port whether the bound principal holds an
  * *active* `patient_access` link to the record — the same grant that
  * opens the portal itself, so the log never widens what the portal
@@ -501,7 +501,7 @@ export const patientAccessRoutesPlugin = definePlugin({
 	id: "patient-access.routes",
 	meta: { keywords: ["patient-access", "routes", "patient"] },
 	routes: [physical("/patient-access", "../../../../plugins/patient-access/src/routes")],
-	// Route-registry def (PL-011) for the file-route subtree above —
+	// Route-registry def for the file-route subtree above —
 	// the per-patient access page self-registers under :patientId.
 	contributions: [
 		routeContribution("patient-access.detail", {
@@ -565,8 +565,8 @@ const accessLoader = (prefix: string) => (path: string) =>
 	});
 
 /** Portal pages under /portal/<doctor|secretary>/patient-access/<id> —
- * the access surface moved off its physical route into the portal
- * shell; the old route redirects here. */
+ * the access surface lives inside the portal shell; the
+ * /patient-access/$patientId route redirects here. */
 export const patientAccessPagesPlugin = definePlugin({
 	id: "patient-access.pages",
 	meta: { keywords: ["patient-access", "ui", "patient"] },
@@ -603,7 +603,7 @@ declare module "@ktb/kernel" {
 	}
 }
 
-// Route-registry key (PL-011): the path literal must match the
+// Route-registry key: the path literal must match the
 // `routeContribution` meta above — `Routes.route()` types params off it.
 declare module "@ktb/platform/routes" {
 	interface RouteRegistry {

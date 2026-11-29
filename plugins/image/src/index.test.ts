@@ -58,7 +58,7 @@ describe("image plugins", () => {
 		expect(item.group).toBe("Site");
 	});
 
-	it("declares the image element kind with renderer and editor (P-111)", () => {
+	it("declares the image element kind with renderer and editor", () => {
 		const kinds = imageElementsPlugin.elementKinds ?? [];
 		expect(kinds).toHaveLength(1);
 		const kind = kinds[0]!;

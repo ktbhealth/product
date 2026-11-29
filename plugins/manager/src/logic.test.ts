@@ -90,7 +90,7 @@ describe("contributionKinds", () => {
 		).toEqual(["landing"]);
 	});
 
-	it("surfaces generic contribution kinds under their kind id (P-070)", () => {
+	it("surfaces generic contribution kinds under their kind id", () => {
 		expect(
 			contributionKinds(
 				definePlugin({
@@ -240,7 +240,7 @@ describe("configFormFields", () => {
 	});
 });
 
-// ---------- plugins-map graph derivation (P-082) ----------
+// ---------- plugins-map graph derivation ----------
 
 const chromePub = (id: string, regions: readonly string[]) =>
 	definePlugin({

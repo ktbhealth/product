@@ -223,7 +223,7 @@ export default defineConfig(({ command, isPreview }) => {
 			// self-initializing WASM via sync XHR, which the real browser
 			// has; ssr (workerd) gets `bundler` — its .wasm is an ES module
 			// @cloudflare/vite-plugin serves as a WebAssembly.Module, while
-			// `browser`'s sync-XHR loader doesn't exist in workerd (PL-008).
+			// `browser`'s sync-XHR loader doesn't exist in workerd.
 			envAlias("client", "loro-crdt", "loro-crdt/browser"),
 			envAlias("ssr", "loro-crdt", "loro-crdt/bundler"),
 			devtools(),

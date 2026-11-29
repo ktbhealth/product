@@ -8,12 +8,11 @@ import { tenantIsZk } from "@ktb/vault";
 import { serializeAnamnesis, type SaveConsultationInput } from "./shared.ts";
 
 /**
- * P-101: mirror the retired permix ownership rule (`consultation.*` →
- * `user_id === principal.userId`) into `relation_tuples` as a global
- * (tenant_id NULL) `owner` grant — the subject pin to the recording
- * doctor's user id is the fence; row tenant visibility stays a
- * separate concern. `grantedBy` is the acting principal when the
- * caller has one (null for system/test writes).
+ * Write the consultation ownership grant into `relation_tuples` as a
+ * global (tenant_id NULL) `owner` tuple — `consultation.*` actions
+ * resolve to the recording doctor's user id, which is the fence; row
+ * tenant visibility stays a separate concern. `grantedBy` is the acting
+ * principal when the caller has one (null for system/test writes).
  */
 const writeOwnerTuple = (
 	db: DbClient,
@@ -64,7 +63,7 @@ export async function createConsultation(
 /**
  * Raw row delete — returns the stored audio key so callers can purge
  * the recording from R2. Used by `Consultations.adminDelete` and by
- * the save fn's rollback path when DEK-grant persistence fails (T-145).
+ * the save fn's rollback path when DEK-grant persistence fails.
  */
 export async function deleteConsultationRow(db: DbClient, id: number) {
 	const rows = await db
@@ -76,7 +75,7 @@ export async function deleteConsultationRow(db: DbClient, id: number) {
 	// audio key (null when the consultation has no recording).
 	if (rows.length === 0) return undefined;
 	await db.delete(consultations).where(eq(consultations.id, id));
-	// P-101: relation_tuples has no FK — drop the owner tuple with the row.
+	// relation_tuples has no FK — drop the owner tuple with the row.
 	await deleteRelationTuples(db, {
 		objectType: "consultation",
 		objectId: String(id),
@@ -86,7 +85,7 @@ export async function deleteConsultationRow(db: DbClient, id: number) {
 }
 
 /** The row's tenant is a ZK tenant — plaintext clinical content must
- * never be written there (fail closed, T-145). */
+ * never be written there (fail closed). */
 export async function rowTenantIsZk(db: DbClient, consultationId: number): Promise<boolean> {
 	const tenantId = await consultationTenantId(db, consultationId);
 	return tenantId !== null && (await tenantIsZk(db, tenantId));
@@ -95,7 +94,7 @@ export async function rowTenantIsZk(db: DbClient, consultationId: number): Promi
 /**
  * Append a transcript chunk (webhook sources — diarized or not).
  * ZK tenants have no server transcript path (the pipeline never runs
- * there — T-147): plaintext chunks would persist readable clinical
+ * there): plaintext chunks would persist readable clinical
  * content, so they are dropped instead of appended.
  */
 export async function appendTranscript(db: DbClient, consultationId: number, text: string) {
@@ -119,7 +118,7 @@ export async function finishConsultation(db: DbClient, consultationId: number) {
 		.where(eq(consultations.id, consultationId));
 }
 
-/** Tenant scope for system paths (bot webhook, P-053 phase D): the
+/** Tenant scope for system paths (bot webhook, phase D): the
  * row's `tenant_id` regardless of caller — null for personal rows AND
  * for missing rows (callers authorize existence separately, e.g. via
  * `ownedByBot` before any mutation). */
@@ -133,7 +132,7 @@ export async function consultationTenantId(db: DbClient, id: number) {
 }
 
 /** Tenant scope + patient link for audit rows written as the record is
- * deleted (P-086) — both are read while the row still exists; the
+ * deleted — both are read while the row still exists; the
  * patient feed joins deleted consultations on `detail.patientId`. */
 export async function consultationAuditScope(db: DbClient, id: number) {
 	const rows = await db

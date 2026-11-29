@@ -15,7 +15,7 @@ import {
 } from "./contract.ts";
 
 /**
- * i18n panel server functions (PL-008 Phase 3). All calls run through
+ * i18n panel server functions (Phase 3). All calls run through
  * `runAs` so the bound Principal feeds audit + rbac grant checks; the
  * I18nAdmin service enforces `i18n.messages.*` permissions (PlatformAdmin
  * allowlist as bootstrap). Denials surface as `{ ok: false }` — same
@@ -78,8 +78,8 @@ const withAdmin = <A>(
  * scope + scope id (tenant id / portal instance id). `scopeId` is an
  * exact match — global rows always carry "". */
 const NamespaceMessagesInput = Schema.Struct({
-	// Non-empty: `input ?? {}` used to decode to an unfiltered dump of
-	// every scope's rows — the namespace is the matrix's root filter.
+	// Non-empty: the namespace is the matrix's root filter — without it
+	// the decode would accept an unfiltered dump of every scope's rows.
 	namespace: Schema.NonEmptyString.check(Schema.isMaxLength(MAX_MESSAGE_FIELD_LENGTH)),
 	scope: Schema.optionalKey(Schema.Literals(["global", "tenant", "portal"])),
 	scopeId: Schema.optionalKey(MessageField),

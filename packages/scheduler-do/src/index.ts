@@ -1,6 +1,6 @@
 /**
  * `@ktb/scheduler-do` — Durable Object scheduler for precise one-off
- * `scheduled_jobs` run_at times (P-094).
+ * `scheduled_jobs` run_at times.
  *
  * The `* * * * *` heartbeat (scheduler-heartbeat cron) sweeps due rows
  * at minute granularity — cheap, but coarse. This DO is the precision

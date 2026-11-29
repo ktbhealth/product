@@ -16,7 +16,7 @@ import { flushTelemetry, runScheduledCron } from "#/lib/platform.ts";
 // F3b: re-export the AcpBridge Durable Object class — the Alchemy
 // `ACP_BRIDGE` binding points at this worker's `AcpBridge` export.
 export { AcpBridge } from "@ktb/ai-bridge";
-// P-094: the SchedulerDo Durable Object class — alarm-precision
+// the SchedulerDo Durable Object class — alarm-precision
 // backstop for one-off scheduled_jobs run_at times. Bound as
 // `SCHEDULER` in the Alchemy stack / wrangler.jsonc.
 export { SchedulerDo } from "@ktb/scheduler-do";
@@ -49,7 +49,7 @@ const THEME_JOB_KINDS: ReadonlySet<string> = new Set([THEME_ASSET_JOB_KIND, THEM
 /**
  * Custom worker entry (replaces TanStack's default server entry): same
  * fetch pipeline plus the Cloudflare Queue consumer for async audio
- * transcription (P-016). The default export object is the workerd
+ * transcription. The default export object is the workerd
  * entrypoint — `queue` rides alongside `fetch`.
  *
  * Telemetry: after each fetch and queue batch, `ctx.waitUntil` schedules

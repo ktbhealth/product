@@ -96,7 +96,7 @@ describe.skipIf(!RUN)("document-store find() benchmark", () => {
 				sort: [{ field: "title", dir: "asc" }],
 				limit: 50,
 			});
-			// $regex cannot push down — this is the pre-T-149 worst case:
+			// $regex cannot push down — this is the pre- worst case:
 			// every visible row is parsed, migrated and regex-matched.
 			const jsOnly = await timeFind(name, {
 				filter: { title: { $regex: "^doc-5" } },

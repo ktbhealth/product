@@ -1,13 +1,13 @@
 import { index, integer, sqliteTable, text } from "@ktb/db/table";
 
-// Plugin-owned table definitions (P-061): aggregated into the drizzle
+// Plugin-owned table definitions: aggregated into the drizzle
 // schema by the generated packages/db/src/schema.gen.ts — consumers
 // keep importing them from `@ktb/db/schema` (or `@ktb/rbac-plugin/schema`).
 
 /**
- * Role metadata registry (P-054): named, runtime-managed bundles of
+ * Role metadata registry: named, runtime-managed bundles of
  * (resource, action, effect) grants assignable to users and groups.
- * Grants and memberships live exclusively in `relation_tuples` (P-101)
+ * Grants and memberships live exclusively in `relation_tuples`
  * — this table carries only what tuples cannot: the role's
  * description and the `meta` JSON payload (app-defined role
  * templates/attributes). A role's grants are the tuples
@@ -26,10 +26,9 @@ export const roles = sqliteTable("roles", {
 });
 
 /**
- * Zanzibar-style relation tuples (P-101): the ONLY grant store — the
+ * Zanzibar-style relation tuples: the ONLY grant store — the
  * permission resolver and the RBAC admin repo fns both read/write
- * here (the legacy `role_permissions`/`subject_roles` tables were
- * dropped in migration 0063). Two encodings coexist:
+ * here. Two encodings coexist:
  *
  * - role grant: `objectType` = resource ("patient", "platform", …),
  *   `objectId` = "*" wildcard, `relation` = action ("read",

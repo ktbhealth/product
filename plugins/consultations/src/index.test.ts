@@ -80,7 +80,7 @@ const liveDeps = (
 	const infra = Layer.mergeAll(
 		Layer.succeed(Db, db),
 		Layer.succeed(PlatformAdmin, makePlatformAdminGate(parsePlatformAdminEmails("admin@x.com"))),
-		// T-182: record authz resolves owner tuples through the real
+		// record authz resolves owner tuples through the real
 		// Permissions port over the test db (relation_tuples +
 		// permission_epoch are in the DDL).
 		Layer.succeed(Permissions, buildPermissions(db)),
@@ -89,11 +89,11 @@ const liveDeps = (
 	return Layer.mergeAll(
 		infra,
 		// Provide the real audit service so admin mutations write
-		// admin_audit rows (T-037); fake-db tests degrade to a no-op
+		// admin_audit rows; fake-db tests degrade to a no-op
 		// insert and the absent-service path stays covered elsewhere.
 		AuditLive.pipe(Layer.provide(infra)),
 		// Real integrity service: save/attach mint record_versions rows
-		// (T-138); a runtime without it exercises the absent-plugin path.
+		//; a runtime without it exercises the absent-plugin path.
 		...(withIntegrity ? [IntegrityLive.pipe(Layer.provide(infra))] : []),
 		// ConsultationsLive dispatches `patients.ownerOf` / `patients.delete`
 		// — register the real handlers against the test db (same impls the
@@ -102,7 +102,7 @@ const liveDeps = (
 	);
 };
 
-/** T-182: raw patient inserts bypass createPatient's tuple write —
+/** raw patient inserts bypass createPatient's tuple write —
  * mirror the `patient:<id>#owner@user:<ownerId>` grant so record
  * authz (requireObject/canObject) sees the same ownership the
  * owner_id column claims. */
@@ -204,7 +204,7 @@ describe("consultations repo", () => {
 		expect(rows[0]?.id).toBeGreaterThanOrEqual(rows.at(-1)?.id ?? 0);
 	});
 
-	describe("relation tuples (P-101)", () => {
+	describe("relation tuples", () => {
 		const ownerTuples = (consultationId: number) =>
 			db
 				.select()
@@ -459,7 +459,7 @@ describe("ConsultationsLive", () => {
 			.from(consultationsTable)
 			.where(eq(consultationsTable.id, id!));
 		expect(rows[0]).toMatchObject({ userId: "u2", transcript: "admin note", source: "manual" });
-		// T-037: the audit row carries ids/source only — never the transcript.
+		// the audit row carries ids/source only — never the transcript.
 		const auditRows = await testDb.select().from(adminAudit);
 		const entry = auditRows.find(
 			(r) => r.action === "consultations.create" && r.targetId === String(id),
@@ -538,7 +538,7 @@ describe("ConsultationsLive", () => {
 			.from(consultationsTable)
 			.where(eq(consultationsTable.id, id!));
 		expect(rows).toEqual([]);
-		// T-037/P-086: delete is audited with hadAudio + patientId —
+		// delete is audited with hadAudio + patientId —
 		// never the audio key or record fields.
 		const auditRows = await testDb.select().from(adminAudit);
 		const entry = auditRows.find(
@@ -626,7 +626,7 @@ describe("ConsultationsLive", () => {
 			.update(consultationsTable)
 			.set({ userId: null })
 			.where(eq(consultationsTable.id, id!));
-		// T-182: ownership is the relation tuple, not the user_id column —
+		// ownership is the relation tuple, not the user_id column —
 		// revoke it so the row is genuinely unowned (a stale tuple would
 		// still admit u1, which is the intended ReBAC semantic).
 		await deleteRelationTuples(testDb, {
@@ -712,7 +712,7 @@ describe("ConsultationsLive", () => {
 		);
 	});
 
-	it("attachAnamnesis fills an empty shell's transcript only when one is sent (T-257)", async () => {
+	it("attachAnamnesis fills an empty shell's transcript only when one is sent", async () => {
 		const shell = await asUser(
 			"u1",
 			call((c) => c.create({ userId: "u1", transcript: "", source: "agenda", status: "live" })),
@@ -752,7 +752,7 @@ describe("ConsultationsLive", () => {
 		).toMatchObject({ transcript: "browser transcript", engine: "e2" });
 	});
 
-	it("audits owner mutations with ids/flags only (P-080)", async () => {
+	it("audits owner mutations with ids/flags only", async () => {
 		const id = await asUser(
 			"u1",
 			call((c) => c.create({ userId: "u1", transcript: "secret", source: "mic" })),
@@ -810,7 +810,7 @@ describe("ConsultationsLive", () => {
 		expect(find("consultations.consent.record", saved.id)).toMatchObject({
 			targetType: "consultation",
 		});
-		// P-087 D1 sanitizer drops `contentType` ("content" substring) by
+		// sanitizer drops `contentType` ("content" substring) by
 		// design — `size` survives as the remaining non-sensitive flag.
 		expect(find("consultations.audio.attach", saved.id)?.detail).toContain('"size":5');
 		expect(find("consultations.audio.status", saved.id)?.detail).toContain('"status":"queued"');
@@ -887,7 +887,7 @@ describe("ConsultationsLive", () => {
 	});
 });
 
-describe("anamnesis integrity versioning (T-138)", () => {
+describe("anamnesis integrity versioning", () => {
 	let runtime: ManagedRuntime.ManagedRuntime<Consultations | Integrity, never>;
 	let testDb: ReturnType<typeof makeDb>;
 
@@ -1136,7 +1136,7 @@ describe("anamnesis integrity versioning (T-138)", () => {
 	});
 });
 
-describe("verifyIntegrity (T-139)", () => {
+describe("verifyIntegrity", () => {
 	let runtime: ManagedRuntime.ManagedRuntime<Consultations | Integrity, never>;
 	let testDb: ReturnType<typeof makeDb>;
 
@@ -1490,7 +1490,7 @@ describe("audio pipeline", () => {
 			});
 			expect(full?.audioError).toBeNull();
 			expect(seen).toContainEqual({ consultationId: id, audioStatus: "queued", tenantId: null });
-			// T-037: the requeue is audited (this is the /platform/ops retry).
+			// the requeue is audited (this is the /platform/ops retry).
 			const auditRows = await testDb.select().from(adminAudit);
 			const entry = auditRows.find(
 				(r) => r.action === "consultations.audio.requeue" && r.targetId === String(id),
@@ -1728,9 +1728,9 @@ describe("Consultations.history", () => {
 		).toBeNull();
 	});
 
-	it("audits history reads on the patient target (P-086)", async () => {
+	it("audits history reads on the patient target", async () => {
 		// Two fresh patients: identical `.read` emissions coalesce inside
-		// Audit.record (P-087 D3), so each via gets its own target.
+		// Audit.record, so each via gets its own target.
 		const [p4] = await testDb
 			.insert(patientsTable)
 			.values({ ownerId: "u1", name: "Audit Hist", createdAt: new Date() })
@@ -2034,7 +2034,7 @@ describe("plugins", () => {
 
 	it("declares the /consultations route subtree", () => {
 		expect(consultationsRoutesPlugin.id).toBe("consultations.routes");
-		// P-033: the subtree is a physical() mount of this package's own
+		// the subtree is a physical() mount of this package's own
 		// src/routes directory — resolved against the host routes dir.
 		expect(JSON.stringify(consultationsRoutesPlugin.routes)).toContain(
 			"plugins/consultations/src/routes",
@@ -2094,7 +2094,7 @@ describe("plugins", () => {
 	});
 });
 
-describe("ConsultationsLive tenant scope (P-053)", () => {
+describe("ConsultationsLive tenant scope", () => {
 	let runtime: ManagedRuntime.ManagedRuntime<Consultations, never>;
 	let busRuntime: ManagedRuntime.ManagedRuntime<EventBus, never>;
 	let testDb: ReturnType<typeof makeDb>;
@@ -2377,7 +2377,7 @@ describe("ConsultationsLive tenant scope (P-053)", () => {
 		).rejects.toMatchObject({ _tag: "Forbidden" });
 	});
 
-	// ---------- T-145: ZK cipher gates ----------
+	// ---------- ZK cipher gates ----------
 
 	const ENV = "v1.aXYtLmN0";
 	const ENV2 = "v1.YW5hbS5jdA";
@@ -2600,7 +2600,7 @@ describe("ConsultationsLive tenant scope (P-053)", () => {
 	});
 });
 
-describe("ConsultationsLive portal reads (T-141)", () => {
+describe("ConsultationsLive portal reads", () => {
 	let runtime: ManagedRuntime.ManagedRuntime<Consultations, never>;
 	let testDb: ReturnType<typeof makeDb>;
 	const allowed = new Set<number>();
@@ -2745,7 +2745,7 @@ describe("ConsultationsLive portal reads (T-141)", () => {
 });
 
 describe("ConsultationsLive without the Permissions port", () => {
-	// T-182: record authz resolves owner tuples through @ktb/rbac's
+	// record authz resolves owner tuples through @ktb/rbac's
 	// Permissions service — when the rbac plugin isn't composed the
 	// checks must fail closed (Forbidden), never allow.
 	let runtime: ManagedRuntime.ManagedRuntime<Consultations, never>;

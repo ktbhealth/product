@@ -8,7 +8,7 @@ import { index, integer, sqliteTable, text } from "@ktb/db/table";
  * plugin doc picker); `updatedAt` drives list ordering and is indexed for
  * that.
  *
- * Plugin-owned table definition (P-061): aggregated into the drizzle
+ * Plugin-owned table definition: aggregated into the drizzle
  * schema by the generated packages/db/src/schema.gen.ts — consumers keep
  * importing it from `@ktb/db/schema` (or `@ktb/rich-text/schema`).
  */

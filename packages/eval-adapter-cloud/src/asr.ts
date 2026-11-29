@@ -1,5 +1,5 @@
 /**
- * asr.ts — AsrPort over the Workers AI REST API (M4).
+ * asr.ts — AsrPort over the Workers AI REST API.
  *
  * POST {endpoint}/client/v4/accounts/{accountId}/ai/run/{model} with
  * raw audio bytes; the response `result` is Schema-decoded so a

@@ -665,7 +665,7 @@ describe("scope resolution + fencing", () => {
 	});
 });
 
-describe("telemetry (T-131)", () => {
+describe("telemetry", () => {
 	/** In-memory tracer — same shape as packages/observability sampler tests. */
 	const makeTracer = () => {
 		const spans: Tracer.NativeSpan[] = [];

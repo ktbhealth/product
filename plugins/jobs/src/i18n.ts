@@ -11,7 +11,7 @@ import { paramMessage } from "@ktb/i18n";
 
 export const JOB_LOCALES = ["en", "pt-BR", "es"] as const;
 
-/** DB namespace this catalog imports into (PL-008 Phase 4). */
+/** DB namespace this catalog imports into (Phase 4). */
 export const I18N_NAMESPACE = "jobs";
 
 /** Locale→merged messages accessor the baseline importer discovers
@@ -83,7 +83,7 @@ export const jobMessages = (locale: string): JobMessages =>
 
 /* ------------------------- /platform/ops console ------------------------ */
 
-/** Copy for the ops console page (T-035) — same catalog rules as
+/** Copy for the ops console page — same catalog rules as
  * {@link JobMessages}: every locale implements the interface in full. */
 export interface OpsMessages {
 	readonly title: string;

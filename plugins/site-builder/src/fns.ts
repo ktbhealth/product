@@ -10,7 +10,7 @@ import { PlatformAdmin } from "@ktb/platform";
 import { pluginHandler, runAs, sessionHandler } from "@ktb/server-fns";
 import { migrateBuilderDoc, parseBuilderDoc, serializeBuilderDoc } from "@ktb/builder";
 
-// Site-builder server functions (PL-014 / P-109): admin-gated load +
+// Site-builder server functions: admin-gated load +
 // save of the versioned `builderJson` document on `pages`/`layouts`
 // rows. Handled domain failures (Forbidden / PageNotFound /
 // LayoutNotFound / InvalidBuilderDoc) collapse to null — the same

@@ -3,7 +3,7 @@ import type { KeyringService } from "@ktb/crypto/keyring";
 import { loadByokConfig, type ByokConfig } from "@ktb/vault/byok";
 
 /**
- * The ZK extraction port resolver (T-146): the clinic-configured BYOK
+ * The ZK extraction port resolver: the clinic-configured BYOK
  * extractor when this device holds a sealed provider key, null
  * otherwise — `extractAnamnesisZk` then stays on the deterministic
  * heuristic (the zero-config fallback). The config lives in the vault

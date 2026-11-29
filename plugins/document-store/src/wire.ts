@@ -19,7 +19,7 @@ export interface CollectionWire {
 	readonly contributed: boolean;
 	readonly registered: boolean;
 	readonly recordCount: number;
-	/** Def declares schema migrations (T-130). */
+	/** Def declares schema migrations. */
 	readonly hasMigrations: boolean;
 }
 
@@ -43,10 +43,10 @@ export interface DocumentWire {
 	 * typed `Json` so server-fn serialization checks accept the wire. */
 	readonly data: Record<string, Json>;
 	/** Stored `schema_version` — `data` is already migrated to the
-	 * current def version on read (T-130); this reports the row's
+	 * current def version on read; this reports the row's
 	 * persisted version so the console can spot unmigrated docs. */
 	readonly schemaVersion: number;
-	/** Row version for optimistic concurrency (T-127) — the
+	/** Row version for optimistic concurrency — the
 	 * If-Match token for `expectedVersion` on updates. */
 	readonly version: number;
 	readonly ownerId: string;

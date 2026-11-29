@@ -164,7 +164,7 @@ export const NotificationsLive = Layer.effect(
 		// all, so adding a projected event is a manifest entry on the
 		// OWNING plugin, not an edit here. The projection receives the
 		// tenant's resolved zk flag: under ZK the server cannot read
-		// record content, so drafts must be metadata-only (T-149) — no
+		// record content, so drafts must be metadata-only — no
 		// names, no record fields in title/body/payload. Rows are
 		// metadata-only BY CONSTRUCTION under ZK, not ciphered: there is
 		// no PHI left for an entity cipher to protect, and per-user

@@ -1,5 +1,5 @@
 /**
- * Theme token engine (P-082): pure functions turning admin-authored
+ * Theme token engine: pure functions turning admin-authored
  * seed colors into the full shadcn/Tailwind-v4 CSS custom-property
  * set that `@ktbhealth/ui`'s globals.css consumes.
  *

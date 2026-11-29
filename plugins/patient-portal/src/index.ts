@@ -78,8 +78,7 @@ export interface PortalConsultation {
  * `Forbidden` without a principal and under delegation (a secretary
  * acting for a doctor has no business in someone's portal).
  *
- * T-141: this service no longer reads other plugins' tables — every
- * row comes through the owning plugin's service: `PortalAccess`
+ * Every row comes through the owning plugin's service: `PortalAccess`
  * (patient-access) resolves the active `patient_access` link every
  * read gates on, `Consultations`/`Patients`/`Doctors` own the record,
  * owner and display-name reads, and `@ktb/vault`'s portal helpers own
@@ -103,7 +102,7 @@ export class PatientPortal extends Context.Service<
 		/** Invites addressed to the caller's email still waiting on email
 		 * verification — the count behind the "confirm your email" notice. */
 		readonly awaitingInvites: () => Effect.Effect<number, Forbidden>;
-		/** Register the caller's portal device pubkeys (T-148) — the
+		/** Register the caller's portal device pubkeys — the
 		 * non-extractable browser keypair's public halves, published so a
 		 * clinic device can wrap record DEKs to them. Idempotent. */
 		readonly registerDevice: (input: {
@@ -111,7 +110,7 @@ export class PatientPortal extends Context.Service<
 			readonly signPublicKey: string;
 		}) => Effect.Effect<PortalKey, Forbidden>;
 		/** The caller's wrapped DEKs for a batch of records, keyed by
-		 * entityId — records without a grant are absent (T-148). */
+		 * entityId — records without a grant are absent. */
 		readonly dekEnvelopes: (input: {
 			readonly entityType: "patient" | "consultation";
 			readonly entityIds: readonly (number | string)[];
@@ -152,7 +151,7 @@ export const PatientPortalLive = Layer.effect(
 				yield* self("portal.read");
 				const rows = yield* consultations.portalList(patientId);
 				return rows.flatMap(({ anamnesis, ...row }): PortalConsultationSummary[] => {
-					// T-148: a ZK row is opaque — list it with the raw envelope so the
+					// a ZK row is opaque — list it with the raw envelope so the
 					// client can decrypt; the complaint derives after decrypting.
 					if (isEnvelope(anamnesis)) return [{ ...row, chiefComplaint: null, anamnesis }];
 					const parsed = parseAnamnesis(anamnesis);
@@ -180,7 +179,7 @@ export const PatientPortalLive = Layer.effect(
 					doctorName,
 				};
 				let consultation: PortalConsultation;
-				// T-148: a ZK row ships its envelope untouched — the portal
+				// a ZK row ships its envelope untouched — the portal
 				// unwraps the record DEK for the caller's device and
 				// decrypts client-side.
 				if (isEnvelope(row.anamnesis)) {
@@ -192,7 +191,7 @@ export const PatientPortalLive = Layer.effect(
 					}
 					consultation = { ...base, sections: portalSections(parsed), anamnesis: null };
 				}
-				// Sensitive-read audit (P-086 feed): same `consultations.read`
+				// Sensitive-read audit (feed): same `consultations.read`
 				// action the clinician detail read emits, `via: "portal"`
 				// marks the patient-facing path; tenant_id is row-authoritative.
 				// ids only — the record content never leaves the audit log.
@@ -344,7 +343,7 @@ const consultationLoader = (path: string) =>
 		return consultation === null ? { view: "missing" } : { view: "detail", consultation };
 	});
 
-/** Page size the portal activity feed asks for (P-086). */
+/** Page size the portal activity feed asks for. */
 const PATIENT_ACTIVITY_LIMIT = 100;
 
 const ACTIVITY_EMPTY: AuditListResult = {
@@ -355,7 +354,7 @@ const ACTIVITY_EMPTY: AuditListResult = {
 };
 
 /**
- * The patient-facing access log (P-086) for the record currently open
+ * The patient-facing access log for the record currently open
  * in the portal: audit entries naming its `patientId`, across every
  * clinic that keeps it. Same fail-closed contract as
  * `patientActivityFn` — no open record, an absent audit plugin and a
@@ -376,7 +375,7 @@ const activityLoader = () =>
 	});
 
 /**
- * The patient portal instance (P-081): `/portal/patient` admits the
+ * The patient portal instance: `/portal/patient` admits the
  * `patient` audience — accounts holding an active patient link, and
  * patient-only accounts with no doctor profile. Pages run under the
  * session subject (the default): the portal shows what the person
@@ -442,7 +441,7 @@ export const patientPortalChromePlugin = definePlugin({
 				item: { to: "/portal/patient", label: "Home", icon: HouseIcon, exact: true },
 			},
 		},
-		// /login picker tile (P-099): the patient sign-in flow's gate is
+		// /login picker tile: the patient sign-in flow's gate is
 		// the "patient" PortalInstance's entryEnabled check — package-
 		// granular on pkg "patient-portal". No `requires` needed: this
 		// contribution only renders while patient-portal.chrome is
@@ -473,7 +472,7 @@ export const patientPortalRoutesPlugin = definePlugin({
 	id: "patient-portal.routes",
 	meta: { keywords: ["patient-portal", "routes", "patient"] },
 	routes: [physical("/portal", "../../../../plugins/patient-portal/src/routes")],
-	// Route-registry defs (PL-011) for the pre-instance file routes
+	// Route-registry defs for the pre-instance file routes
 	// above (kept as redirects) — the instance pages under
 	// /portal/patient* self-register from their descriptors.
 	contributions: [
@@ -508,7 +507,7 @@ declare module "@ktb/kernel" {
 	}
 }
 
-// Route-registry keys (PL-011): the path literal must match the
+// Route-registry keys: the path literal must match the
 // `routeContribution` meta above — `Routes.route()` types params off it.
 declare module "@ktb/platform/routes" {
 	interface RouteRegistry {

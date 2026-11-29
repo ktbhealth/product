@@ -10,7 +10,7 @@ import { paramMessage } from "@ktb/i18n";
 
 export const RICH_TEXT_LOCALES = ["en", "pt-BR", "es"] as const;
 
-/** DB namespace this catalog imports into (PL-008 Phase 4). */
+/** DB namespace this catalog imports into. */
 export const I18N_NAMESPACE = "rich-text";
 
 /** Locale→messages accessor the baseline importer discovers. */

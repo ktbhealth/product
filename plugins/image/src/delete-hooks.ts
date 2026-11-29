@@ -4,7 +4,7 @@ import * as Layer from "effect/Layer";
 import * as Ref from "effect/Ref";
 
 /**
- * Delete-time referencer hooks for media-library images (P-111) — the
+ * Delete-time referencer hooks for media-library images — the
  * same contract `RichTextDeleteHooks` established, keyed on the image
  * row id instead of a document id. Other plugins register an
  * `ImageDeleteHook` at layer build (via `Effect.serviceOption` — the

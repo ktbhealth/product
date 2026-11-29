@@ -22,11 +22,11 @@ import {
 } from "./status-machine.ts";
 
 /**
- * WS-E (PL-009): eval run execution on the generic jobs queue
+ * eval run execution on the generic jobs queue
  * (@ktb/jobs-port). `startRun` enqueues `{runId}` under this kind; the
  * shared queue consumer dispatches it to the handler registered here,
  * which runs `executeEvalRun` inside the app runtime — the same body
- * the legacy request-scoped forkDetach path uses, so queue and inline
+ * the request-scoped forkDetach path uses, so queue and inline
  * execution can't drift.
  */
 export const EVAL_RUN_JOB_KIND = "eval.run";
@@ -67,12 +67,12 @@ const toEvalRunnerItem = (item: EvalInstanceItem): EvalRunnerItem => ({
 				})(),
 });
 
-/** WS-F: mirror a finished sample's pipeline outputs onto the item's
+/** mirror a finished sample's pipeline outputs onto the item's
  * synthetic consultations row — the eval exercises the REAL record,
  * not a side channel: ASR text → serverTranscript, cleanup output →
  * correctedTranscript, extractor result → anamnesis/engine,
  * audioStatus → done. Only fields the runner actually produced are
- * written; items without a consultations row (pre-WS-F corpus) are a
+ * written; items without a consultations row are a
  * no-op update. */
 const consultationWriteBack = (db: DbClient, itemId: number, result: unknown): Promise<unknown> => {
 	const r = result as {
@@ -139,8 +139,8 @@ const LEASE_HEARTBEAT_MS = 30_000;
  *
  * Machine + lease layering: the status guards stay expressed as
  * `@ktb/statemachine` data (EVAL_RUN_*_SOURCES) — the claim's
- * start-source arm replaces main's `can(status,"start")` pre-check
- * with an atomic predicate, and finalize ANDs the finalize-source
+ * start-source arm expresses the start guard as an atomic
+ * predicate, and finalize ANDs the finalize-source
  * guard with the lease compare-and-swap, so a stale attempt can
  * neither start nor finish a run another consumer owns. `done` rows
  * re-claim like lapsed `running` ones: the machine's `finish`
@@ -270,7 +270,7 @@ export const executeEvalRun = Effect.fn("EvalValidator.executeEvalRun")(function
 								error: outcome.error ?? null,
 							})
 							.where(and(eq(evalRunSample.runId, run.id), eq(evalRunSample.itemId, Number(id))));
-						// Per-stage audit trail (WS-D): the runner's RunRecords
+						// Per-stage audit trail: the runner's RunRecords
 						// land as eval_run_record rows — itemId stays a soft ref
 						// (no FK) so records survive corpus edits like
 						// run.params does.
@@ -279,7 +279,7 @@ export const executeEvalRun = Effect.fn("EvalValidator.executeEvalRun")(function
 								.insert(evalRunRecord)
 								.values(runRecordRows(outcome.records, { runId: run.id, itemId: Number(id) }));
 						}
-						// WS-F: the sample's pipeline outputs land on the item's
+						// the sample's pipeline outputs land on the item's
 						// synthetic consultations row.
 						if (outcome.status === "ok" && outcome.result !== undefined) {
 							await consultationWriteBack(db, Number(id), outcome.result);
@@ -358,7 +358,7 @@ export const executeEvalRun = Effect.fn("EvalValidator.executeEvalRun")(function
 			.returning({ id: evalRun.id }),
 	);
 	if (finalized.length === 0) return;
-	// Experiment projection (WS-D): re-read the run row — the captured
+	// Experiment projection: re-read the run row — the captured
 	// `run` predates the running/startedAt flip, and the summary above
 	// must land inside the experiment's metrics bag. The dataset pin
 	// resolves from the instance's stored manifest (params.instanceId

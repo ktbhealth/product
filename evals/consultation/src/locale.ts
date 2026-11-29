@@ -1,7 +1,7 @@
 import type { PhiCategory } from "./anonymize.ts";
 
 /**
- * locale.ts — the locale/profile port (T-118).
+ * locale.ts — the locale/profile port.
  *
  * Everything in the eval core that is language- or region-specific
  * lives behind `LocaleProfile`: text normalization (number words,

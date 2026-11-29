@@ -18,7 +18,7 @@ export interface Session {
 export interface AuthShape {
 	getSession(headers: Headers): Promise<Session | null>;
 	/**
-	 * Platform suspension switch (T-034): `true` bans the user —
+	 * Platform suspension switch: `true` bans the user —
 	 * `getSession` must return null for them and their existing
 	 * sessions are revoked; `false` reactivates. Provider-agnostic:
 	 * adapters map it onto their own user/session storage.

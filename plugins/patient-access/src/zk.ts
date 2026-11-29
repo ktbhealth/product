@@ -9,7 +9,7 @@ import { vaultDekEnvelopesFn, vaultGrantAccessFn } from "@ktb/vault/fns";
 import { portalReadersFn, type PortalReader } from "./fns.ts";
 
 /**
- * Clinic-side portal grant pass (PL-007 F3, T-148): a consultation DEK
+ * Clinic-side portal grant pass: a consultation DEK
  * can only reach a portal device through someone who already holds it —
  * the server never sees key material, so an approved CLINIC device
  * unwraps its own envelopes and re-wraps each DEK to the registered

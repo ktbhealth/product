@@ -9,12 +9,12 @@ import { LayoutDashboardIcon } from "lucide-react";
 import { DashboardPlatformPage } from "./platform-page.tsx";
 
 /**
- * Loader for the /platform index page (P-050): the dashboard is a
+ * Loader for the /platform index page: the dashboard is a
  * generic shell — domain data (patients, consultations, notifications)
- * no longer flows through it; each domain plugin contributes its own
+ * does not flow through it; each domain plugin contributes its own
  * portal.dashboard.* chrome slots fed by contexts the /platform layout
- * provides (T-125). What remains here is the runtime enable-state per
- * plugin (P-058) that powers the registered-plugins card — optional:
+ * provides. This loader returns the runtime enable-state per
+ * plugin that powers the registered-plugins card — optional:
  * without the service every plugin renders as enabled, matching the
  * absence=enabled default.
  */
@@ -25,9 +25,9 @@ const dashboardLoader = () =>
 		return { pluginStates };
 	});
 
-// Chrome contribution (P-060): the console sidebar entry lives in the
+// Chrome contribution: the console sidebar entry lives in the
 // `portal.sidebar` chrome region; the dep edge orders it after the
-// platform shell like the retired panel entry.
+// platform shell.
 export const dashboardChromePlugin = definePlugin({
 	i18nKeys: {
 		labels: {
@@ -61,7 +61,7 @@ export const dashboardChromePlugin = definePlugin({
 // this plugin declares the page descriptor. Only the platform shell is
 // a hard dep — the dashboard renders as a generic shell and domain
 // plugins extend it via the portal.dashboard.* chrome regions instead
-// of being required by it (T-125).
+// of being required by it.
 export const dashboardPanelPlugin = definePlugin({
 	id: "dashboard.panel",
 	meta: { keywords: ["dashboard", "ui"] },

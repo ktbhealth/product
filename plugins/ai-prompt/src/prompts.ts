@@ -13,7 +13,7 @@ import { requireTenantRole, Tenant, TenantForbidden } from "@ktb/tenant";
 import { aiPrompt, type AiPrompt } from "./schema.ts";
 
 /**
- * AiPrompts — the versioned prompt registry (P-098 WS-C).
+ * AiPrompts — the versioned prompt registry.
  *
  * Owns prompt rows: `{name, version, locale, template, variables,
  * modelHint, isSystem}`. This service IS the PromptPort consumers

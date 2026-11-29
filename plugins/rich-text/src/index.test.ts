@@ -54,7 +54,7 @@ describe("rich-text plugins", () => {
 		expect(item.group).toBe("Site");
 	});
 
-	it("declares the rich-text element kind with renderer and editor (P-102)", () => {
+	it("declares the rich-text element kind with renderer and editor", () => {
 		const kinds = richTextElementsPlugin.elementKinds ?? [];
 		expect(kinds).toHaveLength(1);
 		const kind = kinds[0]!;

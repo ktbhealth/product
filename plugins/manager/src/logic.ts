@@ -1,7 +1,7 @@
 import type { Plugin, PluginConfigSchema } from "@ktb/kernel";
 
 /**
- * Pure plugin-manager logic (P-058) — dep-graph walks and row derivation
+ * Pure plugin-manager logic — dep-graph walks and row derivation
  * shared by the /platform/plugins view. Everything here is plain data in,
  * plain data out: unit-tested without React or the app runtime.
  */
@@ -19,7 +19,7 @@ export const contributionKinds = (plugin: Plugin): readonly string[] => {
 	if (plugin.landing !== undefined) kinds.push("landing");
 	if (plugin.chrome !== undefined) kinds.push("chrome");
 	if (plugin.panel !== undefined) kinds.push("panel");
-	// Generic contribution kinds (P-070): entries on the `contributions`
+	// Generic contribution kinds: entries on the `contributions`
 	// channel surface under their registered kind id (e.g. "eval.stage").
 	for (const entry of plugin.contributions ?? []) {
 		if (!kinds.includes(entry.kind)) kinds.push(entry.kind);
@@ -61,7 +61,7 @@ export const requiredClosure = (
 
 /**
  * Every plugin that transitively `requiredDep`s on `pluginId` — the
- * cascade set that must be disabled together with it (P-058). Excludes
+ * cascade set that must be disabled together with it. Excludes
  * `pluginId` itself; order follows registry (topo) order.
  */
 export const dependentClosure = (
@@ -156,7 +156,7 @@ export const configFormFields = (config: PluginConfigSchema): readonly ConfigFor
 	return fields;
 };
 
-// ---------- plugins-map graph derivation (P-082) ----------
+// ---------- plugins-map graph derivation ----------
 
 /**
  * Structural graph of the plugin registry for the map view — every

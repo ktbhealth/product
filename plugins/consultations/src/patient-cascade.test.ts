@@ -110,7 +110,7 @@ describe("patients.* CQRS surface", () => {
 			Layer.succeed(Permissions, buildPermissions(db)),
 			makeEventBus(),
 		);
-		// P-080: the `patients.delete` command handler owns the audit write
+		// the `patients.delete` command handler owns the audit write
 		// for every patient delete — the Audit service must be in the
 		// command handlers' context, not just the cascade's.
 		const auditLive = AuditLive.pipe(Layer.provide(infra));
@@ -211,7 +211,7 @@ describe("patients.* CQRS surface", () => {
 		it("fails Forbidden on ownerless consultation rows", async () => {
 			const patient = (await createPatient(db, "u1", fields("Cascade Ownerless")))!;
 			const orphan = await linkedConsultation(patient.id, null);
-			// T-182: ownership is the relation tuple — linkedConsultation
+			// ownership is the relation tuple — linkedConsultation
 			// writes one for u1 at create; revoke it so the row is
 			// genuinely unowned (user_id is attribution only now).
 			await deleteRelationTuples(db, {
@@ -227,7 +227,7 @@ describe("patients.* CQRS surface", () => {
 			await linkedConsultation(patient.id, "u1");
 
 			// Owner path — the patients.delete command handler audits
-			// every delete now (P-080), not just admin actions.
+			// every delete now, not just admin actions.
 			await deleteCascade(patient.id, "u1");
 			let rows = await db.select().from(adminAudit);
 			let entry = rows.find(
@@ -257,7 +257,7 @@ describe("patients.* CQRS surface", () => {
 		});
 	});
 
-	describe("tenant scope (P-053)", () => {
+	describe("tenant scope", () => {
 		/** Consultation row with an explicit tenant_id linked to a patient. */
 		const tenantConsultation = async (patientId: number, userId: string, tenantId: number) => {
 			const id = (await createConsultation(db, { userId, source: "browser" }, tenantId))!;

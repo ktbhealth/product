@@ -5,7 +5,7 @@ import type { PackagedPlugin } from "./enabled.ts";
 import { collectKindContributions, MIDDLEWARE_KIND } from "./kinds.ts";
 
 /**
- * Ordered request-middleware contract (PL-015 / P-110).
+ * Ordered request-middleware contract.
  *
  * Plugins contribute stages via the dedicated `middleware` field
  * (`MiddlewarePlugin` in ./contributions.ts); the host edge collects

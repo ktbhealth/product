@@ -77,14 +77,14 @@ export interface AudioJobRow {
 /**
  * `audioStatus` values that represent a queued transcription job — the
  * /platform jobs-feed vocabulary (stored → queued → processing → done |
- * failed). "none" (no recording) and "zk" (client-encrypted, T-147) are
+ * failed). "none" (no recording) and "zk" (client-encrypted) are
  * deliberately absent: neither is a server job.
  */
 export const AUDIO_JOB_STATUSES = ["stored", "queued", "processing", "done", "failed"] as const;
 export type AudioJobStatus = (typeof AUDIO_JOB_STATUSES)[number];
 
 /**
- * Audio statuses an admin retry may re-queue (T-035): "failed" is the
+ * Audio statuses an admin retry may re-queue: "failed" is the
  * terminal pipeline state and "stored" means the upload landed but the
  * enqueue failed. "queued"/"processing" may have a live delivery in
  * flight — re-enqueueing them risks duplicate transcription — and

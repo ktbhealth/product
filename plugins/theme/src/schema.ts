@@ -1,7 +1,7 @@
 import { integer, sqliteTable, text, uniqueIndex } from "@ktb/db/table";
 
 /**
- * Plugin-owned table definitions (P-061/P-082): aggregated into the
+ * Plugin-owned table definitions: aggregated into the
  * drizzle schema by the generated packages/db/src/schema.gen.ts —
  * consumers keep importing them from `@ktb/db/schema` (or
  * `@ktb/theme/schema`).
@@ -15,9 +15,9 @@ import { integer, sqliteTable, text, uniqueIndex } from "@ktb/db/table";
  * portal instance id for portal-instance. `is_main` marks the single
  * fallback row resolve() uses after the scope chain misses.
  *
- * `theme_assets` — Phase 4 stub: the async upload/derivative pipeline
- * (R2 + dedicated queue) fills this; v1 rows may reference external
- * URLs directly on `theme_definitions.brand` instead.
+ * `theme_assets` — the async upload/derivative pipeline
+ * (R2 + dedicated queue) fills this; rows may also reference external
+ * URLs directly on `theme_definitions.brand`.
  */
 export const themeDefinitions = sqliteTable(
 	"theme_definitions",
@@ -32,7 +32,7 @@ export const themeDefinitions = sqliteTable(
 		tokens: text().notNull(),
 		/** JSON ThemeFontConfig | null. */
 		fonts: text(),
-		/** JSON ThemeBrand | null — asset refs (URLs until Phase 4). */
+		/** JSON ThemeBrand | null — asset refs (URL strings). */
 		brand: text(),
 		enabled: integer({ mode: "boolean" }).notNull().default(true),
 		/** Exactly one row may carry is_main=1 — the resolve() fallback
@@ -53,7 +53,7 @@ export const themeAssets = sqliteTable("theme_assets", {
 	}),
 	/** "logo" | "favicon" | "wordmark" | "og-image" | "font". */
 	kind: text().notNull(),
-	/** R2 object key (Phase 4) — null while the row is a stub/external ref. */
+	/** R2 object key — null while the row is a stub/external ref. */
 	r2Key: text("r2_key"),
 	/** "pending" | "processing" | "ready" | "failed". */
 	status: text().notNull().default("pending"),

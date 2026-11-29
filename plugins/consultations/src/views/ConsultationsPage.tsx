@@ -103,7 +103,7 @@ export interface ConsultationListItem {
 	patientName: string | null;
 	chiefComplaint: string | null;
 	hasAnamnesis: boolean;
-	/** Raw stored `anamnesis` column (T-145): plaintext JSON for non-ZK
+	/** Raw stored `anamnesis` column: plaintext JSON for non-ZK
 	 * rows, a `v1.` envelope under ZK — decrypted client-side. */
 	anamnesis?: string | null;
 }
@@ -117,13 +117,13 @@ export function ConsultationsPage({
 	zk,
 }: {
 	consultations: ConsultationListItem[];
-	/** DB catalog slice for this route's namespaces (PL-008). */
+	/** DB catalog slice for this route's namespaces. */
 	i18n?: PageI18nSlice;
 	/** Active UI locale, injected by the host (route loader / panel ctx). */
 	locale?: string;
-	/** Portal instance base path — internal links stay under it (P-081). */
+	/** Portal instance base path — internal links stay under it. */
 	portalBase?: string;
-	/** ZK context (T-145): present only on ZK tenants — rows arrive as
+	/** ZK context: present only on ZK tenants — rows arrive as
 	 * `v1.` envelopes and are decrypted in the browser; rows without a
 	 * grant render a locked row. */
 	zk?: ConsultationZk;
@@ -142,7 +142,7 @@ export function ConsultationsPage({
 	const [sourceFilter, setSourceFilter] = useState("all");
 	const [anamnesisFilter, setAnamnesisFilter] = useState<"all" | "with" | "without">("all");
 
-	// Client-side decrypt under ZK (T-145): rows without a grant stay
+	// Client-side decrypt under ZK: rows without a grant stay
 	// ciphered and render a locked row; decrypted rows get their
 	// chiefComplaint re-derived here because the server could not parse
 	// the envelope to compute it.
@@ -220,7 +220,7 @@ export function ConsultationsPage({
 			header: t.list.colPatient,
 			render: (c) => {
 				if (isCipheredConsultation(c)) {
-					// Locked row (T-145): no DEK grant for this device — the
+					// Locked row: no DEK grant for this device — the
 					// envelope stays opaque and the row is not navigable.
 					return (
 						<span className="flex items-center gap-3 text-muted-foreground">
@@ -477,7 +477,7 @@ export function ConsultationsPage({
 										{t.list.open}
 									</Link>
 									{/* Server-side PDF reads plaintext columns — impossible
-									 * under ZK; T-146 adds the client-side renderer. */}
+									 * under ZK; adds the client-side renderer. */}
 									{c.hasAnamnesis && !zk ? (
 										<a
 											href={`/api/consultations/${c.id}/pdf`}

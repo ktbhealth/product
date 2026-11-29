@@ -24,7 +24,7 @@ import {
 } from "./types.ts";
 
 /**
- * Theme server functions (P-082). `themeScopeFn` is the per-shell
+ * Theme server functions. `themeScopeFn` is the per-shell
  * resolution seam route loaders call; the rest are the admin surface
  * behind /platform/theme and the header popover. The
  * `ktb-theme-preview` cookie is honored ONLY for PlatformAdmin

@@ -164,7 +164,7 @@ env.AUDIO_QUEUE = makeLocalQueue({
 	},
 });
 
-// Theme asset storage + dedicated queue stand-ins (PL-006 phase 4):
+// Theme asset storage + dedicated queue stand-ins:
 // same local-object-store and SQLite-queue shapes as audio, but separate
 // files so theme derivatives never mix with consultation recordings.
 // THEME_ASSETS_BUCKET_DIR / KTB_DEV_THEME_QUEUE_DB override the
@@ -184,7 +184,7 @@ env.THEME_ASSETS_QUEUE = makeLocalQueue({
 	},
 });
 
-// Media-library image storage stand-in (P-111): same local-object-store
+// Media-library image storage stand-in: same local-object-store
 // shape as audio/theme, separate directory so site images never mix
 // with recordings or brand assets. IMAGES_BUCKET_DIR overrides, same
 // convention as AUDIO_BUCKET_DIR / THEME_ASSETS_BUCKET_DIR.

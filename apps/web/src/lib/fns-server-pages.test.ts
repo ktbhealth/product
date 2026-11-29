@@ -44,7 +44,7 @@ vi.mock("#/lib/platform.ts", async () => {
 		run: (effect: any) => runEffect(effect),
 		runAs: (_user: unknown, effect: any) => runEffect(effect),
 		// Two server plugins claim the same page path — topo order wins.
-		// The portals entry lets the P-081 audience gate resolve the
+		// The portals entry lets the audience gate resolve the
 		// "platform" instance for /platform/* paths.
 		serverPlugins: [
 			{
@@ -53,7 +53,7 @@ vi.mock("#/lib/platform.ts", async () => {
 				panel: { pages: [page("first.page", "first")] },
 			},
 			{ id: "second.routes", panel: { pages: [page("second.page", "second")] } },
-			// PL-015: a plugin-contributed middleware stage scoped to the
+			// a plugin-contributed middleware stage scoped to the
 			// redirect probe path — proves pageData surfaces redirect
 			// verdicts. Scoped tight so the dup-path test stays unaffected.
 			{

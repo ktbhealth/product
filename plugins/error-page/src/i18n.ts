@@ -4,12 +4,12 @@
  * Paraglide output, so the boundary resolves strings here from the
  * active locale (BoundaryContext.locale). A locale catalog must
  * implement `ErrorPageMessages` in full. The surface is documentation-
- * only: friendly localized copy, never a stack trace (T-021).
+ * only: friendly localized copy, never a stack trace.
  */
 
 export const ERROR_PAGE_LOCALES = ["en", "pt-BR", "es"] as const;
 
-/** DB namespace this catalog imports into (PL-008 Phase 4). Derived
+/** DB namespace this catalog imports into (Phase 4). Derived
  * from the plugin id `error-page.boundary` → `error-page`. */
 export const I18N_NAMESPACE = "error-page";
 

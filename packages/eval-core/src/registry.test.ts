@@ -111,7 +111,7 @@ describe("ContributionRegistry", () => {
 		expect(r.list("eval.gate")).toEqual([]);
 	});
 
-	it("configValidator returns the declared validator or undefined (P-078)", () => {
+	it("configValidator returns the declared validator or undefined", () => {
 		const r = new ContributionRegistry();
 		const validate = () => ({ ok: true as const, config: {} });
 		r.register({ ...stage("asr"), validateConfig: validate });

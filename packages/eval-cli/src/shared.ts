@@ -1,7 +1,6 @@
 /**
  * helpers shared by the suite commands: profile selection, manifest
- * resolution, flag decoding and the workdir scratch-path guard
- * (ported from the retired eval-adapter-local scripts).
+ * resolution, flag decoding and the workdir scratch-path guard.
  */
 
 import { execSync } from "node:child_process";
@@ -85,7 +84,7 @@ export const localeFlag = Effect.fnUntraced(function* (
 	return profile;
 });
 
-/** The locale a suite resolves to (P-079): `--locale` wins outright;
+/** The locale a suite resolves to: `--locale` wins outright;
  * absent the flag, the domain definition's `locale.tag`/`profile`
  * select it (profile id match first — it is the persisted
  * normalization identity — then tag). `tag` is the template-dir key;
@@ -163,7 +162,7 @@ export const resolveFor = (suite: LoadedSuite, profile: string): ResolvedCommand
  * error names the profile and every missing cap id WITH its
  * providing plugin id (`manifest.caps`), so a partial profile like
  * `cloud` reports exactly which capabilities it cannot satisfy
- * (T-120) instead of a generic resolution failure. */
+ * instead of a generic resolution failure. */
 export const assertCapabilities = Effect.fnUntraced(function* (
 	suite: LoadedSuite,
 	profile: string,
@@ -209,9 +208,9 @@ export const intFlag = Effect.fnUntraced(function* (
 	return Option.getOrElse(value, () => def);
 });
 
-/** `--workdir` flag → resolved scratch path. Same guard as the
- * retired scripts: must live under os.tmpdir() or <cwd>/tmp so a bad
- * argv cannot write into a real directory. */
+/** `--workdir` flag → resolved scratch path. Must live under
+ * os.tmpdir() or <cwd>/tmp so a bad argv cannot write into a real
+ * directory. */
 export const workdirFlag = Effect.fnUntraced(function* (
 	workdir: Option.Option<string>,
 ): Effect.fn.Return<string, UsageError> {
@@ -241,7 +240,7 @@ export const workdirFlag = Effect.fnUntraced(function* (
 
 /** Prompt identity of the `.eta` script template a generate run used
  * — on the deterministic path the template IS the generation prompt
- * (T-135). `hash` is the pack's fnv1a content hash, the same
+ *. `hash` is the pack's fnv1a content hash, the same
  * convention RunRecord.prompt.hash uses for code-owned prompts —
  * eval prompts live in the domain pack; the platform `ai_prompt`
  * table is the canonical store for PROD prompts only. */

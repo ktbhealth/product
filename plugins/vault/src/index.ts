@@ -236,7 +236,7 @@ export async function grantEntityDeks(
 				createdAt: new Date(),
 			})
 			// Re-granting to the same reader replaces the envelope —
-			// DEK rotation (T-150 re-wrap) depends on this.
+			// DEK rotation (re-wrap) depends on this.
 			.onConflictDoUpdate({
 				target: [
 					entityDeks.tenantId,
@@ -383,7 +383,7 @@ export async function entityDekHeldBy(
 	return rows.length > 0;
 }
 
-// ── Portal device keys (T-148) ──────────────────────────────────
+// ── Portal device keys ──────────────────────────────────
 // Portal users are NOT tenant members, so these repo functions take no
 // tenantId and no Vault-service authz: registration is self-service
 // (the caller's own user id) and reader discovery is exercised through
@@ -450,7 +450,7 @@ export async function portalDeviceOf(
 }
 
 /** Plain read of the tenant's zk flag — `groups.zk` set by onboarding
- * or per-tenant rollout (T-143); absent group → non-ZK. */
+ * or per-tenant rollout; absent group → non-ZK. */
 export async function tenantIsZk(db: DbClient, tenantId: number): Promise<boolean> {
 	const rows = await db
 		.select({ zk: groups.zk })
@@ -460,7 +460,7 @@ export async function tenantIsZk(db: DbClient, tenantId: number): Promise<boolea
 	return rows[0]?.zk ?? false;
 }
 
-/** One-way enable of the tenant's zk flag (T-143): there is no disable
+/** One-way enable of the tenant's zk flag: there is no disable
  * path — once records exist as ciphertext the clinic cannot return to
  * server-readable plaintext, so onboarding only ever sets the flag. */
 export async function setTenantZk(db: DbClient, tenantId: number): Promise<void> {
@@ -483,7 +483,7 @@ const allCiphered = (values: readonly (string | null | undefined)[]) =>
 	);
 
 /**
- * ZK write gate (PL-007 F3) — shared by every plugin persisting
+ * ZK write gate — shared by every plugin persisting
  * client-side-ciphered fields (patients record text, consultation
  * transcript/anamnesis). Fails closed both ways: under a ZK tenant
  * (`groups.zk`, see {@link tenantIsZk}) every populated value the write
@@ -508,7 +508,7 @@ export const requireCipheredWhenZk = Effect.fn("Vault.requireCipheredWhenZk")(fu
 
 /**
  * Fail-closed read of the tenant zk flag for server-composed text
- * producers (T-149): notification bodies, emails and any other copy
+ * producers: notification bodies, emails and any other copy
  * derived from record data must never embed content a ZK tenant made
  * unreadable. Unlike {@link tenantIsZk} — where an absent group means
  * "no clinic, non-ZK" — here an unresolvable tenantId (missing group
@@ -531,7 +531,7 @@ export async function tenantZkOrClosed(db: DbClient, tenantId: number | null): P
 }
 
 /**
- * Clinic vault port (T-142, PL-007 F2): member-device enrollment +
+ * Clinic vault port: member-device enrollment +
  * approval, generic record-DEK grants, and the tenant ZK flag. The
  * service never sees key material — pubkeys and `w1.` envelopes only;
  * all wrapping/unwrapping happens in the browser via `@ktb/crypto/keyring`.
@@ -839,7 +839,7 @@ export const vaultServicesPlugin = definePlugin({
 });
 
 /**
- * Server-side secrets domain (P-098 C1): `Secrets` service over
+ * Server-side secrets domain: `Secrets` service over
  * `vault_secret` + the `SecretKeyring` port (env driver — absent key
  * fails closed at call time, never at boot). Audit resolves via
  * serviceOption — absence is legal.
@@ -870,7 +870,7 @@ const vaultAdminGuard = () =>
 	Effect.map(Tenant, (tenant) => tenant !== null && tenantRoleAtLeast(tenant.role, "admin"));
 
 /**
- * Clinic vault page (T-143): /portal/<doctor|secretary>/vault — key
+ * Clinic vault page: /portal/<doctor|secretary>/vault — key
  * onboarding (zk enable + recovery phrase) and the admin
  * device-approval surface. Dispatched inside the clinical portal
  * instances (audience + subject gates are the portal's); the loader

@@ -61,7 +61,7 @@ export interface KvAdminPageData {
 
 export interface KvAdminPageProps {
 	readonly data: KvAdminPageData;
-	/** DB catalog slice for this route's namespaces (PL-008). */
+	/** DB catalog slice for this route's namespaces. */
 	i18n?: PageI18nSlice;
 	readonly locale?: string;
 }
@@ -133,7 +133,7 @@ const emptyForm = (namespace: string): FormState => ({
 });
 
 /**
- * /platform/kv console view (P-090): browse, create, edit and delete
+ * /platform/kv console view: browse, create, edit and delete
  * entries across every namespace and scope slice. Mutations go through
  * the plugin's admin-gated server fns; `expectedVersion` rides along
  * on edits so concurrent writes surface as conflicts instead of silent

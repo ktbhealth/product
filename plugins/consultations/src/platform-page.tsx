@@ -18,7 +18,7 @@ interface AdminConsultationsData {
 }
 
 /**
- * `panel.pages` component for /platform/consultations (P-050): the
+ * `panel.pages` component for /platform/consultations: the
  * host dispatcher hands the loader Effect's result as `data`; this
  * wrapper narrows it back into the view's props (the admin gate
  * already ran in the layout's beforeLoad and inside

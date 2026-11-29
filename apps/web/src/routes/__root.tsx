@@ -50,14 +50,14 @@ import type {
 } from "@ktb/kernel";
 import appCss from "../styles.css?url";
 
-// Chrome regions (P-060): this shell declares the app.* slots; plugins
+// Chrome regions: this shell declares the app.* slots; plugins
 // fill them via `chrome` contributions. The dev warning uses the union
 // of all shell regions so console.* contributions aren't false positives.
 if (import.meta.env.DEV) warnUnknownChromeRegions(plugins, KNOWN_CHROME_REGIONS);
 
 /** Console surfaces own the whole viewport and resolve their OWN theme
  * (portal-instance → tenant → platform) in their route loaders — the
- * app shell must not double-inject branding there (P-082). */
+ * app shell must not double-inject branding there. */
 const isConsolePathname = (pathname: string): boolean => {
 	if (pathname === "/platform" || pathname.startsWith("/platform/")) return true;
 	if (!pathname.startsWith("/portal/")) return false;
@@ -70,22 +70,22 @@ const isConsolePathname = (pathname: string): boolean => {
 };
 
 export const Route = createRootRoute({
-	// Session user + enabled plugin ids (P-058) — chrome/landing/panel
+	// Session user + enabled plugin ids — chrome/landing/panel
 	// contributions are filtered by the enabled set before render. The
-	// theme resolves session → tenant → platform (P-082); console paths
+	// theme resolves session → tenant → platform; console paths
 	// ignore it (their shells resolve per-instance themes).
 	loader: async (ctx) => {
 		// `ctx` is typed non-optional but bare unit tests invoke the
 		// loader without arguments — tolerate that.
 		const pathname = ctx?.location?.pathname ?? "/";
 		// searchStr carries `?locale=` through client-side navigations —
-		// the server-fn RPC request URL would not (PL-008).
+		// the server-fn RPC request URL would not.
 		const search = ctx?.location?.searchStr ?? "";
 		return {
 			user: await sessionFn(),
 			pluginStates: await pluginStatesFn(),
 			theme: await themeScopeFn({ data: { scope: "session" } }),
-			// DB-backed i18n slice for this path (PL-008): namespaces derived
+			// DB-backed i18n slice for this path: namespaces derived
 			// from the registry + resolved catalog for the request locale.
 			i18n: await i18nRouteFn({ data: { pathname, search } }),
 		};
@@ -115,7 +115,7 @@ export const Route = createRootRoute({
 				{ name: "twitter:card", content: "summary" },
 				{ name: "twitter:title", content: title ?? metaTitle },
 				{ name: "twitter:description", content: metaDescription },
-				// Theme og:image only (P-082) — the rest of the theme head
+				// Theme og:image only — the rest of the theme head
 				// (favicon/font links) rides `links` below.
 				...(themed?.meta ?? []),
 			],
@@ -328,7 +328,7 @@ const NAV_LINK =
 const NAV_ACTIVE = "bg-muted text-foreground";
 
 /**
- * Browser telemetry bootstrap (P-099): instruments fetch (injects
+ * Browser telemetry bootstrap: instruments fetch (injects
  * traceparent/request-id, records request timings), window errors and
  * router navigations, and batches events to /api/telemetry. Runs once
  * per document; `initClientTelemetry` is idempotent across HMR.
@@ -354,13 +354,13 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 	const patientOnly = user?.patientOnly === true;
 	const pathname = useLocation({ select: (l) => l.pathname });
 	// Portal surfaces are system chrome, not app pages — /platform* and
-	// /portal/<instanceId>/* (P-081) own the whole viewport (their route
+	// /portal/<instanceId>/* own the whole viewport (their route
 	// renders PortalShell) so the marketing header/footer and the
 	// max-w-6xl column don't wrap them. /portal itself and the patient
 	// portal's physical routes keep the marketing chrome: their first
 	// segment is not a contributed instance id.
 	const isConsole = isConsolePathname(pathname);
-	// Theme style block (P-082): exactly one `<style>` per app-shell page,
+	// Theme style block: exactly one `<style>` per app-shell page,
 	// emitted only off-console — portal shells resolve and inject their
 	// own instance theme. `.dark` inside the block stays user-preference
 	// driven; the override only redefines custom properties.
@@ -368,13 +368,13 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 		!isConsole && theme !== null && theme !== undefined
 			? `${theme.styleCss}\n${theme.fontFaceCss}`.trim()
 			: "";
-	// Enabled-state filter (P-058): disabled plugins contribute nothing
+	// Enabled-state filter: disabled plugins contribute nothing
 	// to any chrome region — chromeProps.plugins is already filtered.
 	const visiblePlugins = chromeProps.plugins;
 	// Plugin-declared chrome i18n keys (E.19): merged from the enabled
 	// registry — no host-side path→key maps.
 	const i18nKeys = collectI18nKeys(visiblePlugins);
-	// Chrome regions (P-060): the shell owns the slots; plugins fill
+	// Chrome regions: the shell owns the slots; plugins fill
 	// them via `chrome` contributions filtered by `when` + pathname.
 	const slice = chromeProps.i18n;
 	const activeLocale = chromeProps.locale;

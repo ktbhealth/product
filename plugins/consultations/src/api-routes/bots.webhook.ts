@@ -12,8 +12,7 @@ import { runAsTenantId } from "@ktb/tenant";
  * the channel separation IS the diarization. We persist
  * "Speaker: text" lines; AnamnesisExtractor unchanged.
  *
- * Moved from apps/web/src/routes/api/bots.webhook.ts — services and
- * the runtime boundary resolve through @ktb/server-fns.
+ * Services and the runtime boundary resolve through @ktb/server-fns.
  */
 export const Route = createPluginApiRoute("consultations.routes")("/api/bots/webhook")({
 	server: {
@@ -39,7 +38,7 @@ export const Route = createPluginApiRoute("consultations.routes")("/api/bots/web
 							return Response.json({ error: "forbidden" }, { status: 403 });
 						}
 						// System path: re-bind tenant scope from the row's
-						// tenant_id (P-053 phase D) — the webhook payload
+						// tenant_id — the webhook payload
 						// carries no tenant and ambient context is never
 						// inherited. null = personal scope.
 						const tenantId = yield* Effect.promise(() => consultationTenantId(db, consultationId));

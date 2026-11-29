@@ -17,7 +17,7 @@ describe("eval.consultation domain pack", () => {
 		]);
 	});
 
-	it("every runnable contribution declares a config validator (P-078)", () => {
+	it("every runnable contribution declares a config validator", () => {
 		for (const c of consultContributions) {
 			if (c.kind === "eval.gatepreset") continue; // presets are data, not runnable
 			expect(c.validateConfig, `${c.kind}:${c.id}`).toBeTypeOf("function");

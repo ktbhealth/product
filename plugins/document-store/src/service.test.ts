@@ -114,7 +114,7 @@ const rawRef = defineCollection({
 	fields: { t: { kind: "ref", collection: "test.targets" } as never },
 });
 
-/** Entity refs (T-149): `patients`/`wards` resolve through the
+/** Entity refs: `patients`/`wards` resolve through the
  * DocumentRefTargets registry; `ghosts` is deliberately unregistered. */
 const entityRefs = defineCollection({
 	name: "test.entityrefs",
@@ -889,7 +889,7 @@ describe("DocumentStoreLive", () => {
 	});
 });
 
-// ---------- T-128: collection permissions + query guards ----------
+// ---------- collection permissions + query guards ----------
 
 /** Collection gated on every operation plus a field-level pair. */
 const permThings = defineCollection({
@@ -949,7 +949,7 @@ const ALL_GRANTS = [
 	"docs.writeonly.write",
 ];
 
-describe("DocumentStoreLive permissions + guards (T-128)", () => {
+describe("DocumentStoreLive permissions + guards", () => {
 	let db: ReturnType<typeof makeDb>;
 	let runtime: ManagedRuntime.ManagedRuntime<DocumentStore, never>;
 	let runtimeNoPerms: ManagedRuntime.ManagedRuntime<DocumentStore, never>;
@@ -1304,7 +1304,7 @@ describe("DocumentStoreLive permissions + guards (T-128)", () => {
 		expect(plain.data.title).toBe("noauthz-needed");
 	});
 
-	it("passes the ambient tenant id to grant lookups (P-084)", async () => {
+	it("passes the ambient tenant id to grant lookups", async () => {
 		for (const g of ALL_GRANTS) grants.add(g);
 		await as(
 			"u1",
@@ -1418,7 +1418,7 @@ describe("DocumentStoreLive permissions + guards (T-128)", () => {
 	});
 });
 
-// ---------- T-126: multi-document batch ----------
+// ---------- multi-document batch ----------
 
 const bTargets = defineCollection({
 	name: "batch.targets",
@@ -1467,7 +1467,7 @@ const bReqNull = defineCollection({
 
 const BATCH_DEFS = [bTargets, bThings, bCascade, bNullify, bReqNull];
 
-describe("DocumentStoreLive batch (T-126)", () => {
+describe("DocumentStoreLive batch", () => {
 	let runtime: ManagedRuntime.ManagedRuntime<DocumentStore, never>;
 	let db: ReturnType<typeof makeDb>;
 
@@ -2292,7 +2292,7 @@ describe("DocumentStoreLive batch (T-126)", () => {
 	});
 });
 
-// ---------- T-130: schema versioning + migration hooks ----------
+// ---------- schema versioning + migration hooks ----------
 
 /** Version-3 def with a two-step chain: v1 docs gain `b`, then `b`
  * is bumped — exercises chained lazy migration end to end. */
@@ -2382,7 +2382,7 @@ const migLazy = defineCollection({
 
 const MIG_DEFS = [migGood, migGap, migThrow, migBadRet, migInvalid, migNone, migEmpty, migLazy];
 
-describe("DocumentStoreLive migrations (T-130)", () => {
+describe("DocumentStoreLive migrations", () => {
 	let runtime: ManagedRuntime.ManagedRuntime<DocumentStore, never>;
 	let db: ReturnType<typeof makeDb>;
 
@@ -2414,7 +2414,7 @@ describe("DocumentStoreLive migrations (T-130)", () => {
 	};
 
 	/** Insert a raw stored row — `schema_version` omitted so the
-	 * column DEFAULT 1 models a pre-T-130 unversioned document. */
+	 * column DEFAULT 1 models a pre- unversioned document. */
 	const seedV1 = async (
 		collection: string,
 		data: unknown,
@@ -2692,7 +2692,7 @@ const tagOf2 = (p: Promise<unknown>) =>
 		(e: unknown) => (e as { _tag?: string })._tag,
 	);
 
-describe("DocumentStoreLive telemetry (T-131)", () => {
+describe("DocumentStoreLive telemetry", () => {
 	let runtime: ManagedRuntime.ManagedRuntime<DocumentStore, never>;
 
 	beforeAll(() => {
@@ -2866,7 +2866,7 @@ describe("DocumentStoreLive telemetry (T-131)", () => {
 	});
 });
 
-describe("DocumentStoreLive entity refs (T-149)", () => {
+describe("DocumentStoreLive entity refs", () => {
 	let runtime: ManagedRuntime.ManagedRuntime<DocumentStore, never>;
 	let bareRuntime: ManagedRuntime.ManagedRuntime<DocumentStore, never>;
 	let db: ReturnType<typeof makeDb>;

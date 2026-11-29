@@ -36,7 +36,7 @@ export const API_BASE_PATH = "/api/documents";
 
 /** URL key charset — the `<key>` segment of `/api/documents/<key>`.
  * Slug-safe so keys round-trip through paths and query strings.
- * Re-exported from @ktb/dsl (the shared grammar). */
+ * Shared grammar — the canonical definition lives in @ktb/dsl. */
 export { API_KEY_PATTERN };
 
 /** The CRUD verbs an exposure can publish. `list`/`get` are reads;

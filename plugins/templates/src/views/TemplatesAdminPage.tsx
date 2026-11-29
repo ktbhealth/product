@@ -51,7 +51,7 @@ export interface TemplateKindInfo {
 export interface TemplatesAdminPageProps {
 	readonly rows: readonly TemplateRow[];
 	readonly kinds: readonly TemplateKindInfo[];
-	/** DB catalog slice for this route's namespaces (PL-008). */
+	/** DB catalog slice for this route's namespaces. */
 	i18n?: PageI18nSlice;
 	readonly locale?: string;
 }

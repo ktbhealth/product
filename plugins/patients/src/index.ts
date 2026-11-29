@@ -152,7 +152,7 @@ export interface AdminPatientRow extends Patient {
 }
 
 /**
- * Tenant visibility fence (P-053-B). A patient row is visible to the
+ * Tenant visibility fence. A patient row is visible to the
  * caller when the `tenantScopeCondition` fence admits it (its
  * `tenant_id` is NULL or in the caller's accessible tenant set —
  * `Tenant`/`TenantAccess`) AND it is either a personal row they own
@@ -223,7 +223,7 @@ export async function listOwnerOptions(db: DbClient): Promise<OwnerOption[]> {
 }
 
 /** Owner lookup exposed to other plugins via the `patients.ownerOf`
- * query. `tenantId` lets callers apply tenant visibility (P-053). */
+ * query. `tenantId` lets callers apply tenant visibility. */
 export async function getPatientOwnerId(db: DbClient, id: number) {
 	const rows = await db
 		.select({ ownerId: patients.ownerId, tenantId: patients.tenantId })
@@ -241,7 +241,7 @@ export async function deletePatientRow(db: DbClient, id: number) {
 		db.delete(patientDocuments).where(eq(patientDocuments.patientId, id)),
 		db.delete(patients).where(eq(patients.id, id)),
 	]);
-	// P-101: the owner tuple mirrors `patients.owner_id` — it has no FK,
+	// the owner tuple mirrors `patients.owner_id` — it has no FK,
 	// so the row delete must drop it explicitly.
 	await deleteRelationTuples(db, {
 		objectType: "patient",
@@ -272,7 +272,7 @@ export async function createPatient(
 			})),
 		);
 	}
-	// P-101: mirror the retired permix ownership rule
+	// Mirror the patient ownership rule
 	// (`patient.*` → `owner_id === principal.userId`) into
 	// relation_tuples so the ReBAC layer can answer record-level
 	// checks. The tuple is global (tenant_id NULL) — the subject pin
@@ -340,18 +340,18 @@ const orPlatformAdmin = (
 	);
 
 /**
- * Row-level authz (P-053-B). Tenant-owned rows (`tenant_id` set) are
+ * Row-level authz. Tenant-owned rows (`tenant_id` set) are
  * governed by tenant membership: any member of the row's tenant may
  * read/operate it — `ownerId` stays creator attribution and is NOT an
  * access grant outside the tenant (the creator reaches the row by
  * acting inside the tenant, not from personal scope). Everyone else
  * needs the platform-admin override, which works cross-tenant.
- * Personal rows (`tenant_id` NULL) keep the owner-scoped check — now a
- * relation-tuple lookup (T-182): `patient:<id>#owner@user:<caller>`,
- * the same fence the retired permix `ownerId === userId` rule enforced, now
- * also admitting group/role/wildcard `owner` grants. A missing
- * `Permissions` port (rbac plugin not composed) fails closed with the
- * same `rbac.<type>.<id>.<relation>` path `requireObject` reports.
+ * Personal rows (`tenant_id` NULL) keep the owner-scoped check as a
+ * relation-tuple lookup — `patient:<id>#owner@user:<caller>` — the
+ * owner fence, also admitting group/role/wildcard `owner` grants.
+ * A missing `Permissions` port (rbac plugin not composed) fails
+ * closed with the same `rbac.<type>.<id>.<relation>` path
+ * `requireObject` reports.
  */
 const authorizePatientRow = (
 	platformAdmin: PlatformAdminShape,
@@ -375,7 +375,7 @@ const authorizePatientRow = (
 	});
 
 /**
- * ZK write gate (PL-007 F3, T-144) — delegates to the shared
+ * ZK write gate — delegates to the shared
  * `@ktb/vault` check over the record's text fields: under a ZK tenant
  * every populated PII field must already be a `v1.` AEAD envelope (the
  * server never stores plaintext PII there); outside ZK an envelope
@@ -473,7 +473,7 @@ export const PatientsLive = Layer.effect(
 				// owner-scoped and platform admins read cross-owner either
 				// way (admin detail/edit pages).
 				yield* authorizePatientRow(platformAdmin, permissions, row, "patient.read");
-				// Sensitive-read audit (P-086 feed): the ROW's tenant_id is
+				// Sensitive-read audit (feed): the ROW's tenant_id is
 				// authoritative — a cross-owner admin read must scope to the
 				// record's tenant, not the ambient one. ids only, never fields.
 				yield* audit({
@@ -486,9 +486,9 @@ export const PatientsLive = Layer.effect(
 			}),
 			create: Effect.fn("Patients.create")(function* (ownerId: string, fields: PatientFields) {
 				yield* requirePrincipalUser(ownerId, "patient.create");
-				// No separate create check: the retired permix `create:
-				// true` rule only asserted a bound principal, which
-				// requirePrincipalUser already guarantees.
+				// No separate create check — create requires only a
+				// bound principal, which requirePrincipalUser already
+				// guarantees.
 				const tenant = yield* Tenant;
 				yield* requireCipheredFields(db, tenantScopeId(tenant), fields, "patient.create");
 				yield* Effect.annotateCurrentSpan({ ownerId });
@@ -595,7 +595,7 @@ export const PatientsLive = Layer.effect(
 							tenantId: tenantScopeId(tenant),
 						}),
 					]);
-					// T-037: admin-created patient — ids only, never the
+					// admin-created patient — ids only, never the
 					// record fields (PHI stays out of the audit log).
 					yield* audit({
 						action: "patients.create",
@@ -659,7 +659,7 @@ export const PatientsCommandsLive = Command.handlersOf(PatientsCommands, {
 					tenantId: row.tenantId,
 				}),
 			]);
-			// P-080: every patient delete is audited here — owner and
+			// every patient delete is audited here — owner and
 			// platform-admin paths alike (the consultations cascade no
 			// longer writes its own row). ids only, never record fields.
 			yield* audit({
@@ -728,7 +728,7 @@ export const patientsCqrsPlugin = definePlugin({
 	},
 });
 
-// Route subtree composed into the host's virtualRouteConfig (P-033):
+// Route subtree composed into the host's virtualRouteConfig:
 // the route modules live in THIS package (src/routes/**) and are
 // discovered by a physical() directory scan. The directory path is
 // resolved relative to the host's routes directory
@@ -739,7 +739,7 @@ export const patientsRoutesPlugin = definePlugin({
 	id: "patients.routes",
 	meta: { keywords: ["patients", "routes"] },
 	routes: [physical("/patients", "../../../../plugins/patients/src/routes")],
-	// Route-registry defs (PL-011) for the file-route subtree above —
+	// Route-registry defs for the file-route subtree above —
 	// page descriptors (e.g. /platform/patients) self-register.
 	contributions: [
 		routeContribution("patients.list", { path: "/patients" }),
@@ -749,9 +749,8 @@ export const patientsRoutesPlugin = definePlugin({
 	],
 });
 
-// Chrome contributions (P-060): the console sidebar entry lives in a
-// `chrome` region; the dep edge orders it after the platform shell
-// like the retired panel entry.
+// Chrome contributions: the console sidebar entry lives in a
+// `chrome` region; the dep edge orders it after the platform shell.
 export const patientsChromePlugin = definePlugin({
 	i18nKeys: {
 		labels: {
@@ -777,7 +776,7 @@ export const patientsChromePlugin = definePlugin({
 				},
 			},
 		},
-		// /platform dashboard slot (T-125): the console landing page is a
+		// /platform dashboard slot: the console landing page is a
 		// generic shell — this plugin contributes its patients-count stat
 		// cell through the portal.dashboard.stats region. Rows arrive via
 		// PatientsDashboardContext, which the /platform layout provides
@@ -889,7 +888,7 @@ export const PatientsIntakeHooksLive = Layer.effectDiscard(
  * Dynamic-runtime defs citizen: the `patients.intake` document
  * collection, the `patient-intake` wizard, the `patients-intake`
  * browse view and the read-only API exposure — all JSON data on the
- * generic contributions channel (P-070). The services layer only
+ * generic contributions channel. The services layer only
  * exists to register the completion hook; the defs themselves are
  * inert data collected statically at composition time.
  */
@@ -935,7 +934,7 @@ declare module "@ktb/kernel" {
 	}
 }
 
-// Route-registry keys (PL-011): the path literal must match the
+// Route-registry keys: the path literal must match the
 // `routeContribution` meta above — `Routes.route()` types params off it.
 declare module "@ktb/platform/routes" {
 	interface RouteRegistry {

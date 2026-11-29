@@ -279,7 +279,7 @@ describe("AppointmentsLive", () => {
 
 	const input = (startsAt: Date, patientId = 1) => ({ patientId, startsAt });
 
-	// The overlap guard (P-119-A) rejects double-bookings, and these cases
+	// The overlap guard rejects double-bookings, and these cases
 	// share one DB — every slot() is a fresh hour, tomorrow onwards.
 	let slotSeq = 0;
 	const slot = (offset = 0) => new Date(Date.now() + day + offset + slotSeq++ * 60 * 60 * 1000);
@@ -875,7 +875,7 @@ describe("AppointmentsLive", () => {
 // ---------- service without the Permissions port ----------
 
 describe("AppointmentsLive without the Permissions port", () => {
-	// T-182: the patient-link guard resolves owner tuples through
+	// the patient-link guard resolves owner tuples through
 	// @ktb/rbac's Permissions service — when the rbac plugin isn't
 	// composed the check must fail closed (Forbidden), never allow.
 	let runtime: ManagedRuntime.ManagedRuntime<Appointments, never>;

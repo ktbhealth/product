@@ -50,7 +50,7 @@ vi.mock("#/lib/registry.ts", async (importOriginal) => {
 	return {
 		...actual,
 		// A locale-pinned instance no real plugin declares — appended so
-		// the pinned-locale chrome branch (PL-008) is reachable in tests.
+		// the pinned-locale chrome branch is reachable in tests.
 		portalInstances: [
 			...actual.portalInstances,
 			{
@@ -218,7 +218,7 @@ describe("portalLoader", () => {
 	it("404s when the page's or the instance's package is fully disabled", async () => {
 		const unregister = registerPage();
 		try {
-			// Package granularity (P-058): the gate is live while ANY
+			// Package granularity: the gate is live while ANY
 			// member id of `plugins/<pkg>` is enabled — disabling every
 			// clinician member kills both the page gate and the portal
 			// instance gate.

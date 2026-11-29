@@ -1,5 +1,5 @@
 /**
- * negation.ts — clinical severity model for entity errors (M2).
+ * negation.ts — clinical severity model for entity errors.
  *
  * Not all drops are equal: losing "não tenho alergia" (negation) or a
  * dosage changes meaning dangerously; losing a filler word is noise.

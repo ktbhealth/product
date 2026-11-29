@@ -1,6 +1,5 @@
 /**
- * Font metric extraction + metric-matched fallback computation
- * (P-082/PL-006 phase 4).
+ * Font metric extraction + metric-matched fallback computation.
  *
  * `parseFontMetrics` reads the sfnt tables every browser font needs
  * (head.unitsPerEm, hhea ascent/descent/lineGap, OS/2.xAvgCharWidth)

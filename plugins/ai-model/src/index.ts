@@ -20,7 +20,7 @@ export const aiModelTablesPlugin = definePlugin({
 });
 
 /**
- * AI model catalog service (P-098 WS-B): CRUD + ungated `resolve`/
+ * AI model catalog service: CRUD + ungated `resolve`/
  * `resolveDefault` capability reads over the `ai_model` table.
  * `endpointId` is a soft ref into plugins/ai-provider — no cross-plugin
  * FK. Audit resolves via serviceOption — absence is legal.

@@ -167,7 +167,7 @@ export function ConsultationsDashboardStats({ locale = "en", i18n }: DashboardSl
 /**
  * `portal.dashboard.sections` contribution: by-status/by-source
  * breakdowns plus the most recent consultations table — the domain
- * slice of the console overview the dashboard shell used to own.
+ * slice of the console overview.
  */
 export function ConsultationsDashboardSections({ locale = "en", i18n }: DashboardSlotProps) {
 	const t = sliceMessages(i18n, I18N_NAMESPACE, consultationMessages(locale));

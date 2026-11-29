@@ -7,8 +7,7 @@ import { plugins as clientPlugins } from "./client.ts";
 describe("legacy /portal/login redirect descriptor", () => {
 	it("sends visitors to the patient sign-in via the page beforeLoad hook", () => {
 		// The hook returns a redirect outcome — appBeforeLoad translates
-		// `redirectTo` into a router redirect (was a thrown redirect()
-		// when this was a host file route).
+		// `redirectTo` into a router redirect.
 		expect(legacyPortalLoginBeforeLoad()).toEqual({ redirectTo: "/login/patient" });
 	});
 

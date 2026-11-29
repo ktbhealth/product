@@ -26,7 +26,7 @@ export type { TemplateKind, TemplateKindsShape } from "./kinds.ts";
  * panel guard and the server fns gate too); `getById` is a public read
  * other plugins may use — it needs no principal.
  *
- * Templates are SNAPSHOTS, not live references (P-107): `instantiate`
+ * Templates are SNAPSHOTS, not live references: `instantiate`
  * only deserializes the payload back into the kind's source form —
  * the caller (an admin surface in the owning plugin) feeds it through
  * that plugin's own create path, so template rows never dangle when

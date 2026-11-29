@@ -4,7 +4,7 @@ import { ConsultationsPage, type ConsultationListItem } from "@ktb/consultations
 import { usePortalBase } from "./portal-base.ts";
 
 /** The instance's consultations list — the consultations domain's list
- * view mounted as a portal page (P-081). */
+ * view mounted as a portal page. */
 export function ClinicianConsultationsPage({ data, ctx }: { data: unknown; ctx: PageContext }) {
 	const portalBase = usePortalBase();
 	return (

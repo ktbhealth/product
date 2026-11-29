@@ -722,7 +722,7 @@ export interface PluginsMapPageProps {
 }
 
 /**
- * Interactive plugin-graph map (P-082): the registry rendered as a
+ * Interactive plugin-graph map: the registry rendered as a
  * React Flow canvas. Three views — Dependencies (dep edges by topo
  * layer), Channels (region/kind flow), Domains (keyword swimlanes with
  * cross-domain edges only). Nodes are interactive: hover highlights

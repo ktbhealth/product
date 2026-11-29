@@ -5,7 +5,7 @@ import { richTextElement } from "./kind.tsx";
 import { RichTexts } from "./service.ts";
 
 /**
- * Server-side half of the `"rich-text"` element kind (P-102): the
+ * Server-side half of the `"rich-text"` element kind: the
  * registration layer that resolves the kind's services and derives the
  * `ElementKindDescriptor` from the shared declaration in ./kind.tsx —
  * `kind`/`label` come from `richTextElement.manifest`, so they cannot

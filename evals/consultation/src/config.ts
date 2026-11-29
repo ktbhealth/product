@@ -8,7 +8,7 @@ import { ptBR } from "./locales/pt-BR.ts";
 
 /**
  * config.ts — contribution-declared config schemas + validators
- * (P-078).
+ *.
  *
  * Manifests stay pure data; the config SHAPES live here with the
  * domain code that consumes them. Each `consultContributions` entry
@@ -79,7 +79,7 @@ export type ConfidenceCalibrationConfig = typeof ConfidenceCalibrationConfig.Typ
  * record whose values must be `never`. */
 export const RiskScoreConfig = Schema.Record(Schema.String, Schema.Never);
 
-/** `wer-above` condition params (P-078): `threshold` is required —
+/** `wer-above` condition params: `threshold` is required —
  * a WER guard without a cutoff is meaningless. `key` names the prior
  * stage output to read (same convention as builtin `nonempty`);
  * absent, the first output carrying a WER wins. */
@@ -160,7 +160,7 @@ const rangedField = (
 
 /**
  * Decode an `auto-accept` gate `config` into an AcceptPolicy — the
- * contribution-owned config decoder (P-078). Unknown keys are
+ * contribution-owned config decoder. Unknown keys are
  * rejected — a typo'd config must not silently no-op. Explicit JSON
  * `null` is NOT "absent" — `?? default` would silently substitute
  * the default and weaken the gate; null is malformed data.
@@ -223,7 +223,7 @@ export const validateAutoAcceptConfig: ConfigValidator = (config) => {
 	return Result.isSuccess(r) ? { ok: true, config: r.success } : { ok: false, error: r.failure };
 };
 
-// ---------- contributed conditions (P-078) ----------
+// ---------- contributed conditions ----------
 
 /** First numeric `wer` found on a stage output — tolerates
  * `{wer}`, `{asrMetrics|correctedMetrics: {wer}}`, and nested metric

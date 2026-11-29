@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 /**
  * coverage:report — turn vitest's `json-summary` coverage output into CI
- * artifacts (T-060). Runs in the coverage-gate job after
+ * artifacts. Runs in the coverage-gate job after
  * `vitest --mergeReports` has produced coverage/coverage-summary.json.
  *
  * Always:

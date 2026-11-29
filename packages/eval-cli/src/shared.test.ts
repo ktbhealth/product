@@ -51,7 +51,7 @@ const suite = (over: Record<string, unknown> = {}): LoadedSuite => ({
 const run = <A, E>(effect: Effect.Effect<A, E>) => Effect.runPromise(effect);
 const runErr = <A, E>(effect: Effect.Effect<A, E>) => Effect.runPromise(Effect.flip(effect));
 
-describe("sha256Hex/manifestHashOf/gitSha (P-076)", () => {
+describe("sha256Hex/manifestHashOf/gitSha", () => {
 	test("sha256Hex matches the known vector", () => {
 		expect(sha256Hex("abc")).toBe(
 			"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
@@ -126,7 +126,7 @@ describe("assertCapabilities", () => {
 		expect(err.message).toMatch(/ghost→x \(no registered contribution\)/);
 	});
 
-	test("names the profile and each missing cap's provider id (T-120)", async () => {
+	test("names the profile and each missing cap's provider id", async () => {
 		const s = suite({
 			caps: {
 				asr: "transcription.asr",
@@ -252,7 +252,7 @@ describe("workdirFlag", () => {
 	});
 });
 
-describe("prompt bindings (T-135)", () => {
+describe("prompt bindings", () => {
 	test("scriptTemplatePrompt pins name+version+fnv1a content hash", () => {
 		const a = scriptTemplatePrompt("template-a");
 		expect(a).toEqual({

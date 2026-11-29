@@ -130,7 +130,7 @@ describe("resolveSuite", () => {
 		});
 	});
 
-	test("DAG node entries resolve stage ids and when-conditions (P-077)", () => {
+	test("DAG node entries resolve stage ids and when-conditions", () => {
 		const res = resolveSuite(
 			registry,
 			manifest({
@@ -150,7 +150,7 @@ describe("resolveSuite", () => {
 		expect(ids).toContain("eval.stage:transcribe");
 		expect(ids).toContain("eval.stage:cleanup");
 		expect(ids).toContain("eval.stage:judge");
-		// "nonempty" is a builtin eval.condition contribution (P-078);
+		// "nonempty" is a builtin eval.condition contribution;
 		// "ghost-cond" is not registered.
 		expect(ids).toContain("eval.condition:nonempty");
 		expect(res.unresolved).toContainEqual({
@@ -161,7 +161,7 @@ describe("resolveSuite", () => {
 		expect(res.dagError).toBeUndefined();
 	});
 
-	test("condition params validate against the contributed validator (P-078)", () => {
+	test("condition params validate against the contributed validator", () => {
 		// nonempty requires params.key — absent params is a config error.
 		const res = resolveSuite(
 			registry,
@@ -224,7 +224,7 @@ describe("resolveSuite", () => {
 		}
 	});
 
-	test("metric entries accept {id, config} validated by the contribution (P-078)", () => {
+	test("metric entries accept {id, config} validated by the contribution", () => {
 		const ok = resolveSuite(
 			registry,
 			manifest({ metrics: ["wer", { id: "cer", config: { profile: "ptbr-v1" } }] }),
@@ -253,7 +253,7 @@ describe("resolveSuite", () => {
 		]);
 	});
 
-	test("gate config validates through the domain decoder; legacy params too (P-078)", () => {
+	test("gate config validates through the domain decoder; legacy params too", () => {
 		const ok = resolveSuite(
 			registry,
 			manifest({ gates: [{ id: "auto-accept", config: { target: 0.95, minN: 80 } }] }),
@@ -279,7 +279,7 @@ describe("resolveSuite", () => {
 		}
 	});
 
-	test("gate presets expand to concrete gates; overrides merge per gate id (P-078)", () => {
+	test("gate presets expand to concrete gates; overrides merge per gate id", () => {
 		const res = resolveSuite(
 			registry,
 			manifest({

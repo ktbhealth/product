@@ -6,7 +6,7 @@ import { BYOK_SECRET_NAME, clearByokConfig, loadByokConfig, saveByokConfig } fro
 
 const keyring = () => makeKeyring({ store: memoryStore(), secrets: memorySecretStore() });
 
-describe("byok config store (T-146)", () => {
+describe("byok config store", () => {
 	it("round-trips a sealed provider key on this device", async () => {
 		const k = keyring();
 		expect(await loadByokConfig(k)).toBeNull();

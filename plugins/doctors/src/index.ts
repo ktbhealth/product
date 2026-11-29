@@ -146,7 +146,7 @@ export const doctorsRoutesPlugin = definePlugin({
 	id: "doctors.routes",
 	meta: { keywords: ["doctors", "routes"] },
 	routes: [physical("/doctors", "../../../../plugins/doctors/src/routes")],
-	// Route-registry def (PL-011) for the file-route subtree above —
+	// Route-registry def for the file-route subtree above —
 	// the portal chooser pages self-register from their descriptors.
 	contributions: [routeContribution("doctors.select", { path: "/doctors/select" })],
 });
@@ -181,7 +181,7 @@ const selectDoctorLoader = (_path: string) =>
 		};
 	});
 
-// Portal page (P-081): the chooser itself lives inside each clinical
+// Portal page: the chooser itself lives inside each clinical
 // portal — the app route /doctors/select stays for the sign-in flow.
 export const doctorsPagesPlugin = definePlugin({
 	id: "doctors.pages",
@@ -213,7 +213,7 @@ const switchDoctorChrome = (portal: (typeof CLINICAL_PORTALS)[number]): ChromeCo
 	},
 });
 
-// Chrome contribution (P-060): the sidebar entries point at the
+// Chrome contribution: the sidebar entries point at the
 // in-portal chooser above. The dep edge orders them after the portal
 // shell anchor.
 export const doctorsChromePlugin = definePlugin({
@@ -252,7 +252,7 @@ declare module "@ktb/kernel" {
 	}
 }
 
-// Route-registry key (PL-011): the path literal must match the
+// Route-registry key: the path literal must match the
 // `routeContribution` meta above — `Routes.route()` types params off it.
 declare module "@ktb/platform/routes" {
 	interface RouteRegistry {

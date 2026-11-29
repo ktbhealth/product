@@ -13,7 +13,7 @@ import {
 
 const encoder = new TextEncoder();
 
-describe("ECDSA P-256 signatures", () => {
+describe("ECDSA signatures", () => {
 	it("signs and verifies a string", async () => {
 		const pair = await generateSignKeyPair();
 		const signature = await sign(pair.privateKey, "content-hash:abc123");

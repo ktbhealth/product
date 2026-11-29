@@ -5,7 +5,7 @@ import { imageElement } from "./kind.tsx";
 import { Images } from "./service.ts";
 
 /**
- * Server-side half of the `"image"` element kind (P-111): the
+ * Server-side half of the `"image"` element kind: the
  * registration layer that resolves the kind's services and derives the
  * `ElementKindDescriptor` from the shared declaration in ./kind.tsx —
  * `kind`/`label` come from `imageElement.manifest`, so they cannot

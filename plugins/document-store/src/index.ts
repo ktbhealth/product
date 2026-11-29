@@ -169,7 +169,7 @@ export {
 	type InferRecord,
 	type RefDeletePolicy,
 	type RefTarget,
-	// external ref targets (entity refs, T-149)
+	// external ref targets (entity refs)
 	DocumentRefTargets,
 	DocumentRefTargetsLive,
 	makeDocumentRefTargets,
@@ -240,7 +240,7 @@ export {
 	validateDocumentData,
 };
 
-/** Document-store tables citizen (P-089). */
+/** Document-store tables citizen. */
 export const documentStoreTablesPlugin = definePlugin({
 	id: "document-store.tables",
 	meta: { keywords: ["documents", "tables"] },
@@ -250,7 +250,7 @@ export const documentStoreTablesPlugin = definePlugin({
 	},
 });
 
-/** Document-store service citizen (P-089): the runtime-validated
+/** Document-store service citizen: the runtime-validated
  * store. Requires `Db` + `DocumentCollections` — the latter is
  * provided by the composition root (@ktb/app-host builds it from the
  * ordered plugin registry, mirroring makePluginStatesLive). */
@@ -266,7 +266,7 @@ export const documentStoreServicesPlugin = definePlugin({
 	services: DocumentStoreLive,
 });
 
-/** Platform-admin console surface (P-089): DocumentStoreAdmin gates
+/** Platform-admin console surface: DocumentStoreAdmin gates
  * every method on PlatformAdmin and reads/writes through DocumentStore
  * with `ctx.unscoped` — the console is deployment-global. The dep edge
  * on document-store.services keeps the store layer ordered first. */

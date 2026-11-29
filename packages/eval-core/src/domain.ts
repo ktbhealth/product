@@ -11,7 +11,7 @@ import {
 } from "./suite.ts";
 
 /**
- * domain.ts — the domain-pack DEFINITION contract (P-079).
+ * domain.ts — the domain-pack DEFINITION contract.
  *
  * A domain pack (`evals/<domain>/`) is mostly data: this module
  * describes WHICH registered contributions assemble the eval, which

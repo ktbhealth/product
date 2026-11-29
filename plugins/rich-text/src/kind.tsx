@@ -9,7 +9,7 @@ import { RichTextElementEditor } from "./views/RichTextElementEditor.tsx";
 import { RichTextView } from "./views/RichTextView.tsx";
 
 /**
- * The `"rich-text"` element kind (P-102), declared ONCE via
+ * The `"rich-text"` element kind, declared ONCE via
  * `defineElementKind` (@ktb/platform): `manifest` feeds the
  * `elementKinds` contribution in BOTH ./index.ts and ./client.ts (the
  * same object, so client/server parity is structural), and `live`

@@ -15,7 +15,7 @@ const asValue = (value: unknown): unknown =>
 	value === null || value === undefined ? EMPTY_DOC : value;
 
 /**
- * `elementKinds` editor for kind `"rich-text"` (P-102): adapts the
+ * `elementKinds` editor for kind `"rich-text"`: adapts the
  * platejs-backed `RichTextEditor` — which exchanges sanitized HTML —
  * to the kind's `{ value, onChange }` contract. `value` is the stored
  * Plate value array (what `RichTexts.getById` returns as `content`);

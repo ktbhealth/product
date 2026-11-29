@@ -126,7 +126,7 @@ export const toSession = (s: {
 
 /**
  * Auth port implementation over a better-auth instance + its drizzle
- * database (T-034). The `user.banned` flag is enforced here — not in
+ * database. The `user.banned` flag is enforced here — not in
  * better-auth — so `getSession` returns null for suspended users and
  * `setUserBanned` revokes their session rows on ban.
  */

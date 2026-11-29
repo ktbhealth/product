@@ -52,11 +52,10 @@ import { plugins } from "#/plugins.ts";
 
 const rootApi = getRouteApi("__root__");
 
-// /platform console dispatch (was routes/platform.tsx layout +
-// platform/index.tsx + platform/$.tsx): the platform admin console is
+// /platform console dispatch: the platform admin console is
 // the default portal instance. The gate is server-side — non-admins
 // get a hard 404, never just hidden nav. Header widgets, dashboard
-// feeds and sidebar chrome behave exactly as the layout route did.
+// feeds and sidebar chrome behave the same.
 const headerEnabled = plugins.some((p) => p.id === platformHeaderPlugin.id);
 const hasJobsPlugin = plugins.some((p) => p.id === "jobs.header");
 const hasNotificationsPlugin = plugins.some((p) => p.id === "notifications.services");
@@ -108,7 +107,7 @@ const PLATFORM_SIDEBAR_ORDER: readonly string[] = [
 ];
 const sidebarRank = new Map(PLATFORM_SIDEBAR_ORDER.map((to, index) => [to, index]));
 
-// This shell declares the portal.* chrome regions (P-060/P-081);
+// This shell declares the portal.* chrome regions;
 // plugins fill them via `chrome` contributions. The dev warning uses
 // the union of all shell regions so app.* contributions aren't false
 // positives.
@@ -134,19 +133,19 @@ export const platformLoader = async ({ params }: { params: { _splat?: string } }
 	const [pluginStates, audiences, theme, deniedPaths] = await Promise.all([
 		pluginStatesFn(),
 		portalAudiencesFn(),
-		// Instance → tenant → platform fallback (P-082).
+		// Instance → tenant → platform fallback.
 		themeScopeFn({ data: { scope: "portal-instance", id: "platform" } }),
 		consoleDeniedFn(),
 	]);
 	const enabled = enabledIdSet(pluginStates);
-	// Package-granular gates (P-058): the page's package must be live —
+	// Package-granular gates: the page's package must be live —
 	// same contract as the server-side pageData/CQRS gates.
 	if (!entryEnabled(plugins, enabled, pageEntry)) throw notFound();
 	const pageResult = await portalPageDataFn({ data: path });
 	if (pageResult.status === "notfound") throw notFound();
-	// Middleware `redirect` verdicts (PL-015) surface as router redirects.
+	// Middleware `redirect` verdicts surface as router redirects.
 	if (pageResult.status === "redirect") throw redirect({ href: pageResult.to });
-	// Enabled-state gate (P-058): skip feeds whose plugin package is
+	// Enabled-state gate: skip feeds whose plugin package is
 	// fully disabled — the CQRS/service calls would fail or return
 	// data for a plugin the admin turned off.
 	const [audioJobs, notifications, consultations, patients, unreadCount] = await Promise.all([

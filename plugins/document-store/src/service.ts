@@ -54,7 +54,7 @@ import { validateDocumentData } from "./validate.ts";
 import { DocumentRefTargets } from "./ref-targets.ts";
 
 /**
- * DocumentStore (P-089) — runtime-validated document store for
+ * DocumentStore — runtime-validated document store for
  * plugin-contributed data collections. Collections are declared as
  * data (`defineCollection` + a `document.collection` contribution);
  * records live in `document_records` with the validated payload in a
@@ -70,7 +70,7 @@ import { DocumentRefTargets } from "./ref-targets.ts";
  * overrides the bound `Principal` (system flows pass it explicitly);
  * a null principal resolves to `""` — system-owned personal rows are
  * invisible to user callers (fail closed). This is row-level fencing;
- * collections may additionally declare a `permissions` block (T-128)
+ * collections may additionally declare a `permissions` block
  * that gates every operation through the rbac `Permissions` service —
  * see {@link CollectionPermissions} in collection.ts. Callers without
  * declared permissions keep the fencing-only contract: plugins still
@@ -78,8 +78,8 @@ import { DocumentRefTargets } from "./ref-targets.ts";
  * every other service.
  *
  * Query evaluation is JS-side over parsed JSON (see query.ts) with a
- * safe subset pushed into SQL as a `json_extract` prefilter (T-149,
- * see sqlfilter.ts): `find` fetches only rows passing the compiled
+ * safe subset pushed into SQL as a `json_extract` prefilter (see
+ * sqlfilter.ts): `find` fetches only rows passing the compiled
  * fragment, then `matchFilter` re-verifies every one — results are
  * identical, but parse/migrate/match work shrinks to the
  * SQL-selective slice. Sort/pagination stay JS-side (the missing-
@@ -89,7 +89,7 @@ import { DocumentRefTargets } from "./ref-targets.ts";
  * matcher sees lazily migrated data. Unique checks and `ref`
  * onDelete policies still scan in JS — fine at specialty-pack/
  * intake-form volumes; a hot collection graduates to a dedicated
- * table. SCALE CEILING (T-129, measured by src/benchmark.test.ts on
+ * table. SCALE CEILING (, measured by src/benchmark.test.ts on
  * better-sqlite3): an UNFILTERABLE find ($regex, object literals, or
  * no filter) scans the whole visible slice in JS — ~17ms at 1k docs,
  * ~22–45ms at the 10k FIND_SCAN_MAX_ROWS ceiling (past that it fails
@@ -114,7 +114,7 @@ import { DocumentRefTargets } from "./ref-targets.ts";
  * rule as kv vs documents vs tables: kv = single-key state/TTL,
  * documents = structured queryable collections, tables = hot paths.
  *
- * Concurrency + idempotency (T-127): every record carries a `version`
+ * Concurrency + idempotency: every record carries a `version`
  * (returned on DocumentRecord) bumped by each committed write;
  * `update(..., { expectedVersion })` is the If-Match guard — a stale
  * expectation fails `DocumentVersionConflict` carrying the actual
@@ -132,7 +132,7 @@ export class UnknownCollection extends Data.TaggedError("UnknownCollection")<{
 }> {}
 
 /** A `document_collections` row's `schema_json` failed to decode
- * (T-147): invalid JSON, a shape `assertCollectionDef` rejects, or a
+ * invalid JSON, a shape `assertCollectionDef` rejects, or a
  * def whose embedded name doesn't match the registry row. The
  * collection is UNAVAILABLE — every op that resolves it fails this
  * typed error while other collections keep working; delete/entity-
@@ -200,7 +200,7 @@ export class RecordIdConflict extends Data.TaggedError("RecordIdConflict")<{
 	readonly id: number;
 }> {}
 
-/** An `update` `expectedVersion` guard missed (T-127): the stored
+/** An `update` `expectedVersion` guard missed: the stored
  * row's `version` differs from the caller's expectation — someone
  * wrote since the caller last read. `actualVersion` carries the
  * current version so the caller can re-read and retry (mirrors kv's
@@ -214,7 +214,7 @@ export class DocumentVersionConflict extends Data.TaggedError("DocumentVersionCo
 }> {}
 
 /** An `insert` `idempotencyKey` is already held by a record the caller
- * cannot see (T-127). Keys are unique per COLLECTION across every
+ * cannot see. Keys are unique per COLLECTION across every
  * owner/tenant scope — a same-scope hit replays the existing record;
  * a cross-scope hit fails here rather than leaking the stored
  * document. Callers that share key namespaces across scopes should
@@ -226,7 +226,7 @@ export class DocumentIdempotencyConflict extends Data.TaggedError("DocumentIdemp
 	readonly idempotencyKey: string;
 }> {}
 
-/** Schema migration (T-130) failed: no migration path covers the
+/** Schema migration failed: no migration path covers the
  * document's stored `schema_version`, a `migrate` step threw or
  * returned a non-object, or the migrated document failed validation
  * against the current field DSL. The stored row is left untouched —
@@ -287,7 +287,7 @@ export interface DocumentStoreContext {
  * field map (`InferRecord`). `data` is ALWAYS presented at the current
  * def version — rows stored under an older `schema_version` are
  * migrated in-memory on read when the def declares `migrations`
- * (T-130); `schemaVersion` reports the STORED row version so callers
+ *; `schemaVersion` reports the STORED row version so callers
  * (and the admin console) can see which documents a sweep would
  * still rewrite. */
 export interface DocumentRecord<F extends Fields = Fields> {
@@ -296,7 +296,7 @@ export interface DocumentRecord<F extends Fields = Fields> {
 	readonly collection: string;
 	readonly data: InferRecord<F>;
 	readonly schemaVersion: number;
-	/** Row version for optimistic concurrency (T-127) — pass back as
+	/** Row version for optimistic concurrency — pass back as
 	 * `expectedVersion` on `update` for If-Match semantics. Bumps on
 	 * every committed write; schema-migration sweeps do not bump it. */
 	readonly version: number;
@@ -318,7 +318,7 @@ export interface FindResult<F extends Fields = Fields> {
  * def itself — typed defs keep `InferInsert`/`InferRecord` precise. */
 export type CollectionRef<F extends Fields = Fields> = string | DocumentCollection<F>;
 
-/** One op inside {@link DocumentStoreShape.batch} (T-126). `insert`
+/** One op inside {@link DocumentStoreShape.batch}. `insert`
  * accepts an optional explicit `id` — the ONLY way a later op in the
  * same batch can `ref` it (autoincrement ids don't exist until the
  * transaction commits). Ops apply IN ORDER: each op's validation,
@@ -330,7 +330,7 @@ export type DocumentBatchOp =
 			readonly collection: CollectionRef;
 			readonly data: Record<string, unknown>;
 			readonly id?: number;
-			/** Caller-supplied idempotency key (T-127) — same contract as
+			/** Caller-supplied idempotency key — same contract as
 			 * `DocumentWriteOptions.idempotencyKey`. A key matching an
 			 * existing in-scope record replays it (no write lands); a
 			 * key held outside the caller's scope or by another pending
@@ -343,7 +343,7 @@ export type DocumentBatchOp =
 			readonly collection: CollectionRef;
 			readonly id: number;
 			readonly data: Record<string, unknown>;
-			/** Optimistic-concurrency guard (T-127) — same contract as
+			/** Optimistic-concurrency guard — same contract as
 			 * `DocumentWriteOptions.expectedVersion`. Compared against
 			 * the version the row will have after earlier ops in the
 			 * batch (a pending insert reads as version 1). */
@@ -355,7 +355,7 @@ export type DocumentBatchOp =
 			readonly id: number;
 	  };
 
-/** Optional write modifiers for `insert`/`update` (T-127). Each field
+/** Optional write modifiers for `insert`/`update`. Each field
  * applies to one direction only — `idempotencyKey` on inserts,
  * `expectedVersion` on updates; passing the other is ignored. */
 export interface DocumentWriteOptions {
@@ -368,7 +368,7 @@ export interface DocumentWriteOptions {
 	/** If-Match guard (update only): the write lands only when the
 	 * stored row's `version` equals this positive integer — mismatch
 	 * fails `DocumentVersionConflict` with the actual version. Absent
-	 * = last-write-wins (pre-T-127 behavior). */
+	 * = last-write-wins. */
 	readonly expectedVersion?: number;
 }
 
@@ -380,7 +380,7 @@ export type DocumentBatchResult =
 	| { readonly op: "insert" | "update"; readonly record: DocumentRecord | null }
 	| { readonly op: "delete" };
 
-/** Outcome of {@link DocumentStoreShape.migrateCollection} (T-130) —
+/** Outcome of {@link DocumentStoreShape.migrateCollection} —
  * the eager sweep counterpart of lazy read-time migration. Per-document
  * failures are collected, never fatal: a bad row stays untouched and
  * is retried on the next sweep (or surfaces as a typed error on read). */
@@ -406,7 +406,7 @@ export interface DocumentStoreShape {
 	/** Validate + insert a record. Applies defaults, enforces required
 	 * fields, field constraints and `unique` fields, checks `ref`
 	 * targets exist in the caller's visible scope, and auto-registers
-	 * the collection row when needed. `options.idempotencyKey` (T-127)
+	 * the collection row when needed. `options.idempotencyKey`
 	 * makes the insert replayable: a key that already produced a
 	 * visible record returns THAT record instead of writing a second
 	 * one; a key held outside the caller's scope fails
@@ -429,8 +429,8 @@ export interface DocumentStoreShape {
 	 * dotted paths with `$eq/$ne/$gt/$gte/$lt/$lte/$in/$nin/$exists/
 	 * $regex` operators plus `$and`/`$or`; evaluation is JS-side over
 	 * parsed JSON (see query.ts for the v1 tradeoff), with a safe
-	 * subset pushed into SQL as a `json_extract` prefilter (T-149,
-	 * see sqlfilter.ts — results are identical either way).
+	 * subset pushed into SQL as a `json_extract` prefilter (see
+	 * sqlfilter.ts — results are identical either way).
 	 * `limit` clamps to
 	 * [1, 500] (default 100), `offset` to ≥ 0; filters are structurally
 	 * bounded (depth/nodes — see query.ts) and the visible slice is
@@ -446,7 +446,7 @@ export interface DocumentStoreShape {
 	 * merged over the stored document — stored values are re-validated
 	 * too, so a schema-tightening deploy fails loudly on old rows.
 	 * `unique`/`ref` rules apply to the resulting document.
-	 * `options.expectedVersion` adds the If-Match guard (T-127): the
+	 * `options.expectedVersion` adds the If-Match guard: the
 	 * patch lands only when the stored `version` matches, else
 	 * `DocumentVersionConflict` carries the actual version; absent it,
 	 * updates are last-write-wins. */
@@ -462,7 +462,7 @@ export interface DocumentStoreShape {
 	 * fails `DocumentInUse`, `cascade` deletes the referencing records,
 	 * `nullify` rewrites the field to `null`). All writes — nullify
 	 * patches, cascade deletes and the target delete — run in ONE
-	 * transaction, so a delete can never half-apply (T-126). Still
+	 * transaction, so a delete can never half-apply. Still
 	 * scope-bound: only references inside the caller's visible scope of
 	 * the referencing collection are seen — cross-scope references are
 	 * ignored (documented v1 limitation). Cascade is one level deep (no
@@ -472,8 +472,8 @@ export interface DocumentStoreShape {
 		id: number,
 		ctx?: DocumentStoreContext,
 	) => Effect.Effect<void, DocumentStoreError>;
-	/** Atomic multi-document write (T-126): every op is validated,
-	 * permission-checked (`permissions` blocks apply per op, T-128) and
+	/** Atomic multi-document write: every op is validated,
+	 * permission-checked (`permissions` blocks apply per op) and
 	 * planned against the committed state overlaid with earlier ops'
 	 * effects; ALL writes then land in a single `tx()` — any failure
 	 * (validation, permissions, refs, unique, id conflicts, a database
@@ -490,7 +490,7 @@ export interface DocumentStoreShape {
 		ops: readonly DocumentBatchOp[],
 		ctx?: DocumentStoreContext,
 	) => Effect.Effect<readonly DocumentBatchResult[], DocumentStoreError>;
-	/** Eager schema-migration sweep (T-130): rewrites every in-scope
+	/** Eager schema-migration sweep: rewrites every in-scope
 	 * stored document of `collection` whose `schema_version` is below
 	 * the current def version through the def's `migrations` chain and
 	 * stamps the new version — the persistent counterpart of lazy
@@ -503,7 +503,7 @@ export interface DocumentStoreShape {
 		collection: CollectionRef,
 		ctx?: DocumentStoreContext,
 	) => Effect.Effect<CollectionMigrationReport, DocumentStoreError>;
-	/** Entity-side `onDelete` enforcement (T-149): the entity's owning
+	/** Entity-side `onDelete` enforcement: the entity's owning
 	 * plugin calls this when its typed-table row is deleted (entity
 	 * refs can't cascade — document-store never deletes rows of a
 	 * table it does not own). Scans EVERY collection for `ref` fields
@@ -579,12 +579,12 @@ const canonicalJson = (value: unknown): string => {
 };
 
 /** Serialized-`data` size cap in UTF-8 bytes, enforced on insert and
- * update (T-128). 64KB keeps one document small against the JS-side
+ * update. 64KB keeps one document small against the JS-side
  * query scan and worker memory; bigger payloads belong in dedicated
  * storage, not the document store. */
 export const MAX_DOCUMENT_BYTES = 64 * 1024;
 
-/** Per-isolate collection-registry cache bounds (T-129), mirroring the
+/** Per-isolate collection-registry cache bounds, mirroring the
  * i18n runtime stamp pattern: `document_collections` rows are re-read
  * at most every {@link COLLECTION_CACHE_TTL_MS} — `ensureCollection`
  * writes refresh the entry immediately, and expiry picks up registry
@@ -619,12 +619,12 @@ export const DocumentStoreLive = Layer.effect(
 		// app-wide core in production, but tests/embedded uses may run
 		// the store without it — writes then simply publish nothing.
 		const eventBus = yield* Effect.serviceOption(EventBus);
-		// Optional external-ref registry (T-149): entity `ref` targets
+		// Optional external-ref registry: entity `ref` targets
 		// resolve existence through owner-registered checkers; absent →
 		// document refs only and entity refs fail BrokenReference.
 		const refTargetsOpt = yield* Effect.serviceOption(DocumentRefTargets);
 
-		// Def caches (T-129): contributed defs are static per runtime.
+		// Def caches: contributed defs are static per runtime.
 		// DB collection ROWS are cached with a TTL stamp (cross-isolate
 		// freshness) and bounded; parsed defs are cached against the
 		// schema_json they were decoded from — content-keyed invalidation
@@ -660,7 +660,7 @@ export const DocumentStoreLive = Layer.effect(
 				return row;
 			});
 
-		/** Decode a registry row's `schema_json` into its def. T-147:
+		/** Decode a registry row's `schema_json` into its def.
 		 * corruption is a TYPED failure (`CorruptCollection`), never a
 		 * SyntaxError defect — one malformed row must not take down
 		 * unrelated collections' operations. `assertCollectionDef`
@@ -763,7 +763,7 @@ export const DocumentStoreLive = Layer.effect(
 
 		/** Ids of `ids` that exist inside the caller's visible scope of
 		 * one collection — the batched counterpart of `scopedRow` used
-		 * by `checkRefs` (T-129): one `IN` query per target collection
+		 * by `checkRefs`: one `IN` query per target collection
 		 * instead of one point lookup per ref field. Only `id` is
 		 * selected — callers need existence, not payloads. `ids` is
 		 * always non-empty (checkRefs only queries collected id sets). */
@@ -784,9 +784,9 @@ export const DocumentStoreLive = Layer.effect(
 				return new Set(rows.map((r) => r.id));
 			});
 
-		// ---------- collection permissions (T-128) ----------
+		// ---------- collection permissions ----------
 
-		/** Ambient tenant id for tenant-scoped grant lookups (P-084):
+		/** Ambient tenant id for tenant-scoped grant lookups:
 		 * the record's own tenant isn't known before the fetch, so every
 		 * check binds the ambient `Tenant`. `tenantPolicy: "strict"` —
 		 * collection permissions guard tenant clinical data, so global
@@ -920,7 +920,7 @@ export const DocumentStoreLive = Layer.effect(
 			updatedAt: row.updatedAt,
 		});
 
-		/** Lazy schema migration (T-130): bring `data` from the row's
+		/** Lazy schema migration: bring `data` from the row's
 		 * stored `schema_version` up to `def.version` through the def's
 		 * declared `migrations` chain, then re-validate the result
 		 * against the CURRENT field DSL (full validation — required
@@ -929,8 +929,8 @@ export const DocumentStoreLive = Layer.effect(
 		 * `applied` reports whether at least one migration step ran —
 		 * sweeps stamp `schema_version` only then. When the def declares
 		 * NO migrations the version stays advisory and data passes
-		 * through untouched (pre-T-130 semantics: a bare version bump
-		 * never broke reads). A stored version AHEAD of the def also
+		 * through untouched (a bare version bump
+		 * never breaks reads). A stored version AHEAD of the def also
 		 * passes through — highest-version-wins means the def should be
 		 * current, but reads must not fail on a stale def.
 		 *
@@ -1014,7 +1014,7 @@ export const DocumentStoreLive = Layer.effect(
 		/** Every def the service knows: contributed defs plus
 		 * DB-registered rows (parsed lazily). The delete path scans
 		 * these for `ref` fields pointing at the deleted collection.
-		 * T-147: a row whose `schema_json` won't decode is SKIPPED —
+		 * a row whose `schema_json` won't decode is SKIPPED —
 		 * its ref fields are unknowable, so its policies can't be
 		 * enforced, but one corrupt registry row must not take down
 		 * delete/entity-delete for every other collection. The skip is
@@ -1104,7 +1104,7 @@ export const DocumentStoreLive = Layer.effect(
 		const ensureDefRow = (def: DocumentCollection, row: DocumentCollectionRow | null) =>
 			row === null ? ensureRow(def) : Effect.succeed(row);
 
-		// ---------- batch planning state (T-126) ----------
+		// ---------- batch planning state ----------
 
 		/** A pending document write inside {@link runBatch}: validated
 		 * `data` is MUTABLE until materialization — a later update merges
@@ -1122,7 +1122,7 @@ export const DocumentStoreLive = Layer.effect(
 			 * pending writes join unique buckets exactly like stored rows. */
 			readonly ownerId: string;
 			readonly tenantId: number | null;
-			/** The row `version` after this write materializes (T-127):
+			/** The row `version` after this write materializes:
 			 * inserts are born at 1, an update plans committed+1 (the
 			 * materialized UPDATE bumps `version + 1` in SQL, so a
 			 * concurrent writer can't be overwritten backwards). Later
@@ -1162,7 +1162,7 @@ export const DocumentStoreLive = Layer.effect(
 					readonly write: PendingWrite;
 			  }
 			| {
-					/** Idempotent-insert replay (T-127): the op's key matched
+					/** Idempotent-insert replay: the op's key matched
 					 * an already-committed record — no write lands and the
 					 * result projects the STORED row (migrated + read-field
 					 * stripping applied at materialization, like `get`). */
@@ -1176,7 +1176,7 @@ export const DocumentStoreLive = Layer.effect(
 					/** The committed row being removed — set only when the
 					 * delete targets a stored row (pending-insert drops and
 					 * ref-policy cascade side-deletes carry none and publish
-					 * no event, matching the pre-batch contract). */
+					 * no event, same as single-op deletes). */
 					readonly row?: DocumentRecordRow;
 					readonly def?: DocumentCollection;
 			  };
@@ -1202,7 +1202,7 @@ export const DocumentStoreLive = Layer.effect(
 				number,
 				{ def: DocumentCollection; data: Record<string, unknown>; opIndex: number }
 			>;
-			/** Batched ref-existence lookups (T-129): committed state
+			/** Batched ref-existence lookups: committed state
 			 * doesn't change during planning, so `scopedExistingIds`
 			 * results are reusable across ops — key is
 			 * `collectionId:sortedIds`. */
@@ -1268,7 +1268,7 @@ export const DocumentStoreLive = Layer.effect(
 					if (descriptor.kind !== "ref") continue;
 					const targetId = data[field];
 					if (typeof targetId !== "number") continue;
-					// Entity targets (T-149) resolve through the
+					// Entity targets resolve through the
 					// DocumentRefTargets registry, not document_records —
 					// batch plan state (rowDeletes/byId) never applies: an
 					// entity row is not a document record.
@@ -1318,7 +1318,7 @@ export const DocumentStoreLive = Layer.effect(
 					pending.push({ kind: "db", check: { field, targetName, targetId } });
 				}
 				// Phase 2 — ONE existence query per target collection for
-				// ALL referenced ids (T-129), cached per batch plan.
+				// ALL referenced ids, cached per batch plan.
 				// Target-resolution failures (UnknownCollection) are
 				// captured per collection and re-thrown in field order
 				// during phase 3.
@@ -1352,7 +1352,7 @@ export const DocumentStoreLive = Layer.effect(
 						Result.isFailure(outcome) ? { error: outcome.failure } : outcome.success,
 					);
 				}
-				// Entity targets (T-149): ONE batched checker call per
+				// Entity targets: ONE batched checker call per
 				// entity for ALL referenced ids, cached per batch plan
 				// under an `entity:` key (document-target keys are
 				// collection-row ids — no collision). An absent port or
@@ -1491,7 +1491,7 @@ export const DocumentStoreLive = Layer.effect(
 				}
 			});
 
-		// ---------- batch op planners (T-126) ----------
+		// ---------- batch op planners ----------
 
 		/** Apply one `ref` onDelete policy toward a delete target —
 		 * `hit` is either a committed row or a pending batch INSERT
@@ -1597,7 +1597,7 @@ export const DocumentStoreLive = Layer.effect(
 				yield* requireOp(def, "write", plan.unscoped);
 				yield* assertWritableData(def, op.data, plan.unscoped);
 				const targetRow = yield* ensureDefRow(def, row);
-				// Idempotent insert (T-127): the key is collection-global
+				// Idempotent insert: the key is collection-global
 				// across scopes — dedupe BEFORE payload validation so a
 				// retry replays the stored record even if the resubmitted
 				// payload would now fail (e.g. schema tightened since).
@@ -1744,7 +1744,7 @@ export const DocumentStoreLive = Layer.effect(
 		/** Plan an `update` op: the patch merges over the EFFECTIVE
 		 * document — a pending batch write's data when the id resolves
 		 * inside the plan, else the committed row migrated to the current
-		 * def version first (T-130). */
+		 * def version first. */
 		const planUpdate = (
 			opIndex: number,
 			op: Extract<DocumentBatchOp, { op: "update" }>,
@@ -1754,7 +1754,7 @@ export const DocumentStoreLive = Layer.effect(
 				const { def, row } = yield* resolveDef(op.collection);
 				yield* requireOp(def, "write", plan.unscoped);
 				yield* assertWritableData(def, op.data, plan.unscoped);
-				// If-Match guard (T-127): positive-integer expectation or
+				// If-Match guard: positive-integer expectation or
 				// a typed validation failure — checked before any row
 				// lookup so a malformed guard can't mask RecordNotFound.
 				const expectedVersion = op.expectedVersion;
@@ -2087,7 +2087,7 @@ export const DocumentStoreLive = Layer.effect(
 											// Bump in SQL, not from the plan-time
 											// read — a concurrent writer between
 											// plan and commit still advances the
-											// version (T-127).
+											// version.
 											version: sql`${documentRecords.version} + 1`,
 											updatedAt: now,
 										})
@@ -2111,7 +2111,7 @@ export const DocumentStoreLive = Layer.effect(
 							.set({
 								data: JSON.stringify(n.data),
 								// A nullify rewrites the document — bump the
-								// row version like any other write (T-127).
+								// row version like any other write.
 								version: sql`${documentRecords.version} + 1`,
 								updatedAt: now,
 							})
@@ -2209,7 +2209,7 @@ export const DocumentStoreLive = Layer.effect(
 			});
 
 		/** Apply an entity row's `onDelete` policies toward a delete
-		 * (T-149) — the standalone counterpart of the ref-policy scan
+		 * — the standalone counterpart of the ref-policy scan
 		 * inside `planDelete`, run by the entity owner when ITS row is
 		 * deleted. Committed rows only (there is no batch to overlay);
 		 * restrict hits are collected across ALL collections before
@@ -2273,7 +2273,7 @@ export const DocumentStoreLive = Layer.effect(
 						.set({
 							data: JSON.stringify(n.data),
 							// A nullify rewrites the document — bump the row
-							// version like any other write (T-127).
+							// version like any other write.
 							version: sql`${documentRecords.version} + 1`,
 							updatedAt: now,
 						})
@@ -2282,7 +2282,7 @@ export const DocumentStoreLive = Layer.effect(
 				yield* Effect.promise(() => tx(db, ops as [TxOp, ...TxOp[]]));
 			});
 
-		// ---------- telemetry (T-131) ----------
+		// ---------- telemetry ----------
 
 		/** Collection name for span attributes — plugin-defined and
 		 * therefore bounded; record ids and payloads never leave the
@@ -2367,7 +2367,7 @@ export const DocumentStoreLive = Layer.effect(
 						if (row === null) return null;
 						const record = yield* scopedRow(row.id, id, ownerId, unscoped);
 						if (record === null) return null;
-						// Lazy migration (T-130): data is always presented at the
+						// Lazy migration: data is always presented at the
 						// current def version; schemaVersion still reports the
 						// stored row version.
 						const migrated = yield* migrateData(
@@ -2408,7 +2408,7 @@ export const DocumentStoreLive = Layer.effect(
 								new InvalidDocumentQuery({ collection: def.name, issues: queryIssues }),
 							);
 						}
-						// SQL pushdown (T-149): the safe subset of the
+						// SQL pushdown: the safe subset of the
 						// filter compiles to a json_extract WHERE fragment
 						// so SQLite pre-filters the visible slice. It is
 						// ONLY a superset prefilter — matchFilter below
@@ -2436,7 +2436,7 @@ export const DocumentStoreLive = Layer.effect(
 								? undefined
 								: sql`CASE WHEN json_valid(${documentRecords.data}) THEN ((${prefilter})) ELSE 1 END`,
 						);
-						// Scan-cost signal (T-131): the visible slice size find
+						// Scan-cost signal: the visible slice size find
 						// pays for — recorded before the cap check so capped
 						// scans still count. With pushdown this is the
 						// SQL-prefiltered count, not the raw visible slice.
@@ -2444,7 +2444,7 @@ export const DocumentStoreLive = Layer.effect(
 							tagged(documentStoreRows, { op: "find", kind: "scanned" }),
 							rows.length,
 						);
-						// Total-scan cap (T-128): find still evaluates
+						// Total-scan cap: find still evaluates
 						// filter/sort in JS — now over the SQL-prefiltered
 						// slice; past FIND_SCAN_MAX_ROWS the typed error
 						// beats a multi-second scan.
@@ -2530,7 +2530,7 @@ export const DocumentStoreLive = Layer.effect(
 					"batch",
 					{ "documents.ops": ops.length },
 					Effect.gen(function* () {
-						// Batch-size signal (T-131) — counted up front: the
+						// Batch-size signal — counted up front: the
 						// ops were submitted regardless of the outcome.
 						yield* recordSafe(tagged(documentStoreRows, { op: "batch", kind: "ops" }), ops.length);
 						return yield* runBatch(ops, ctx);
@@ -2587,7 +2587,7 @@ export const DocumentStoreLive = Layer.effect(
 								migrated += 1;
 							}
 						}
-						// Sweep telemetry (T-131): rows examined, rewritten and
+						// Sweep telemetry: rows examined, rewritten and
 						// failed — the same counts the report returns.
 						yield* recordSafe(
 							tagged(documentStoreRows, { op: "migrateCollection", kind: "scanned" }),

@@ -3,7 +3,7 @@
  * pipeline (theme brand assets, catalog fonts, media-library images,
  * consultation audio). The deployment binds one bucket per asset
  * class through the @ktb/server-fns runtime registry; plugins never
- * touch the binding directly (P-033) — they resolve the bucket from
+ * touch the binding directly — they resolve the bucket from
  * `getServerRuntime()` and pass it here as a {@link MediaBucket}.
  *
  * Serving contract: buckets stay private — objects are streamed back

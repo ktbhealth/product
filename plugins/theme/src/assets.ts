@@ -1,9 +1,9 @@
 /**
- * Theme asset pipeline domain (P-082/PL-006 phase 4): asset kinds,
+ * Theme asset pipeline domain: asset kinds,
  * image variant planning, job payload contracts, `theme_assets` /
  * `theme_definitions` repo helpers and Google Fonts CSS parsing.
  *
- * Transport stays at the edge per ADR-0001: the api-route stores bytes
+ * Transport stays at the edge per the api-route stores bytes
  * in R2 and enqueues via the jobs port; the queue consumer (./jobs.ts)
  * decodes images with the WASM
  * processor, writes derivatives back to R2 and calls the repo helpers
@@ -37,8 +37,8 @@ import type {
 import type { FontVariationAxis, FontWeightAxis } from "./font-variations.ts";
 
 // Object-key/content-type helpers and the catalog-font variants
-// contract moved to @ktb/media — re-exported so existing import sites
-// (jobs.ts, api-routes, tests) keep working.
+// contract live in @ktb/media — re-exported so import sites
+// (jobs.ts, api-routes, tests) resolve through this module.
 export {
 	catalogFontAssetOf,
 	catalogFontFamilyOf,

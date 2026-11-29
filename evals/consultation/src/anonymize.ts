@@ -2,7 +2,7 @@ import type { LocaleProfile } from "./locale.ts";
 import { ptBR } from "./locales/pt-BR.ts";
 
 /**
- * PHI scrubber for real partner transcripts (M4 governance gate).
+ * PHI scrubber for real partner transcripts.
  *
  * anonymize() strips identifying patterns BEFORE a transcript can be
  * persisted as eval material. It is deliberately IRREVERSIBLE — the

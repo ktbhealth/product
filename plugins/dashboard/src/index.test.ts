@@ -34,7 +34,7 @@ describe("dashboard plugins", () => {
 	it("declares the /platform page descriptor", () => {
 		expect(dashboardPanelPlugin.id).toBe("dashboard.panel");
 		expect(dashboardPanelPlugin.requiredDeps).toEqual([platformPanelPlugin.id]);
-		// T-125: the dashboard is a generic shell — no domain-service dep
+		// the dashboard is a generic shell — no domain-service dep
 		// edges; domain plugins extend it via portal.dashboard.* chrome.
 		expect(dashboardPanelPlugin).not.toHaveProperty("optionalDeps");
 		expect(dashboardPanelPlugin.panel?.pages?.[0]?.path).toBe("/platform");
@@ -68,7 +68,7 @@ const runLoader = (opts: { pluginStates?: boolean }) => {
 };
 
 describe("dashboard loader", () => {
-	it("returns only plugin states — domain feeds moved to chrome slots (T-125)", async () => {
+	it("returns only plugin states — domain feeds moved to chrome slots", async () => {
 		await expect(runLoader({})).resolves.toEqual({
 			pluginStates: [{ pluginId: "a.b", enabled: true, system: false, config: null }],
 		});

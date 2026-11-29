@@ -1,7 +1,7 @@
 import type { Plugin } from "./contributions.ts";
 
 /**
- * Contribution-kind registry (P-070).
+ * Contribution-kind registry.
  *
  * Contribution kinds are DECLARATIVE: each kind is described by a
  * `ContributionKindDescriptor` — its slot on the plugin object, the
@@ -53,7 +53,7 @@ const fieldKind = (
 	ordering: "topo" | "declared" = "topo",
 ): ContributionKindDescriptor => ({ id, slot: id, consumers, ordering });
 
-/** Element-kind manifest entries (P-102): the client-consumed
+/** Element-kind manifest entries: the client-consumed
  * `kind`/`label`/`icon`/`renderer`/`editor` payloads layouts and future
  * templates mount. Server-side resolution/lifecycle lives in the
  * `ElementKinds` service registry (@ktb/platform `element-kinds`),
@@ -74,7 +74,7 @@ export const CQRS_KIND: ContributionKindDescriptor = fieldKind("cqrs", [
 	"plugin-manager",
 ]);
 
-/** Request-middleware stages (PL-015/P-110): the dedicated `middleware`
+/** Request-middleware stages: the dedicated `middleware`
  * Plugin field. Server-only — stage handlers are Effects and never
  * reach the client registry, so the only consumers are the app-host
  * request pipeline and the plugin-manager kinds column. */
@@ -108,24 +108,24 @@ export const FIELD_CONTRIBUTION_KINDS: readonly ContributionKindDescriptor[] = [
 	// Console pages under /platform — collected server-side (loaders)
 	// and mirrored client-side (id/path/component).
 	fieldKind("panel", ["app-host.server", "app-host.client", "plugin-manager"]),
-	// Generic pages at arbitrary paths (P-059) — same dual collection.
+	// Generic pages at arbitrary paths — same dual collection.
 	fieldKind("pages", ["app-host.server", "app-host.client", "app.routes"]),
-	// Portal instance descriptors (P-081) — collected client-side for
+	// Portal instance descriptors — collected client-side for
 	// shell/switcher rendering; the server fn re-derives the gate.
 	fieldKind("portals", ["app-host.server", "app-host.client", "plugin-manager"]),
 	// Replaceable router boundaries (404/error) — collected client-side
 	// for rendering; priority+topo select one per kind.
 	fieldKind("boundaries", ["app-host.client", "app-host.server", "plugin-manager"]),
-	// Managed-content element kinds (P-102) — client-consumed renderer/
+	// Managed-content element kinds — client-consumed renderer/
 	// editor manifests; server behavior registers via ElementKinds.
 	ELEMENT_KINDS_KIND,
-	// Ordered request-middleware stages (PL-015/P-110) — server-only:
+	// Ordered request-middleware stages — server-only:
 	// handlers are Effects, so no client consumer exists.
 	MIDDLEWARE_KIND,
 ];
 
 /**
- * Theme contribution kinds (P-082 / PL-006): generic-channel kinds a
+ * Theme contribution kinds: generic-channel kinds a
  * plugin may emit via `contributions[]` to ship white-label data
  * alongside (or instead of) DB-backed theme rows.
  *

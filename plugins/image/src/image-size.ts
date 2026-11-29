@@ -1,5 +1,5 @@
 /**
- * Upload-time image dimension sniffing (P-111): reads width/height out of
+ * Upload-time image dimension sniffing: reads width/height out of
  * the stored bytes for the formats the upload gate accepts (PNG, JPEG,
  * GIF, WebP, SVG). Returns null when the payload is truncated, unknown
  * or carries no parseable dimensions — callers store NULL and the

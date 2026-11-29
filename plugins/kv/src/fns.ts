@@ -21,7 +21,7 @@ import {
 	type KvAdminTarget,
 } from "./admin.ts";
 
-// KV admin server functions (P-090 console): every call runs through
+// KV admin server functions (console): every call runs through
 // `runAs` so the bound Principal feeds audit, and the KvAdmin service
 // re-checks PlatformAdmin inside the effect (defense in depth — same
 // pattern as the pages/i18n admin fns). Handled domain failures

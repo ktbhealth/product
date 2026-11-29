@@ -133,7 +133,7 @@ const telemetryMiddleware = createMiddleware().server(
 		//   - 101 upgrade responses (the ACP bridge's DO handoff) —
 		//     workerd marks their headers immutable; touching them throws
 		//     "Can't modify immutable headers" AFTER the 101 is already
-		//     logged, which used to kill the socket pre-handshake.
+		//     logged, which would kill the socket pre-handshake.
 		//   - any other runtime-owned passthrough (a subrequest Response
 		//     returned unwrapped) — same immutability guard.
 		if (response && response.status !== 101) {

@@ -7,7 +7,7 @@ import { AuditPage } from "./views/AuditPage.tsx";
 const EMPTY: AuditListResult = { entries: [], total: 0, limit: 200, offset: 0 };
 
 /**
- * `panel.pages` component for /platform/audit (T-037): the host
+ * `panel.pages` component for /platform/audit: the host
  * dispatcher hands the loader Effect's result as `data`; this wrapper
  * narrows it back into the view's props (the admin gate already ran in
  * the page `guard` and inside `Audit.adminList`). `ctx.locale` feeds

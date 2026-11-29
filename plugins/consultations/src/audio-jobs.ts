@@ -19,14 +19,14 @@ export interface AudioJobFields {
 }
 
 /** Status the owner-facing routes may set after enqueue; terminal states are consumer-only.
- * "zk" (T-147): ciphertext stored for approved-device retrieval — the server
+ * "zk": ciphertext stored for approved-device retrieval — the server
  * transcription pipeline never runs for it. */
 export const AUDIO_ROUTE_STATUSES = ["queued", "zk"] as const;
 export type AudioRouteStatus = (typeof AUDIO_ROUTE_STATUSES)[number];
 
 /**
  * Job kind for the async transcription pipeline on the shared jobs
- * queue (PL-007). Producers (upload route, admin retry) and the
+ * queue. Producers (upload route, admin retry) and the
  * apps/web consumer registration all dispatch on this literal.
  */
 export const AUDIO_TRANSCRIPTION_JOB_KIND = "transcription.audio";
@@ -75,7 +75,7 @@ export interface AudioJobRecord {
 
 /** Consumer lookup: fetch the audio linkage regardless of caller. The
  * row's `tenant_id` is the authoritative tenant scope for the job —
- * queue payloads only hint at it (P-053 phase D). */
+ * queue payloads only hint at it. */
 export async function audioJobRecord(
 	db: DbClient,
 	consultationId: number,
@@ -101,7 +101,7 @@ export async function beginAudioJob(db: DbClient, consultationId: number) {
 }
 
 /** Server transcript persisted — the raw ASR evidence. No-op under
- * ZK: the Whisper pipeline never runs there (T-147), and a plaintext
+ * ZK: the Whisper pipeline never runs there, and a plaintext
  * server transcript would defeat the cipher spec. */
 export async function completeAudioJob(db: DbClient, consultationId: number, transcript: string) {
 	if (await rowTenantIsZk(db, consultationId)) return;

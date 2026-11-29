@@ -48,9 +48,8 @@ export const notificationsHeaderPlugin = definePlugin({
 });
 
 /**
- * /platform dashboard slot (T-125): the console-activity card the
- * dashboard shell used to own, contributed via the
- * portal.dashboard.sections region. Rows arrive through
+ * /platform dashboard slot: the console-activity card, contributed
+ * via the portal.dashboard.sections region. Rows arrive through
  * NotificationsDataContext and the exact unread count through
  * NotificationsUnreadContext — both provided by the /platform layout.
  */
@@ -137,7 +136,7 @@ export const notificationsCqrsPlugin = definePlugin({
 	cqrs: { queries: [NotificationsQueries], commands: [NotificationsCommands] },
 });
 
-// Route subtree composed into the host's virtualRouteConfig (P-033):
+// Route subtree composed into the host's virtualRouteConfig:
 // the SSE route module lives in THIS package (src/api-routes/**) and is
 // discovered by a physical() directory scan mounted under the shared
 // "/api" prefix, alongside the host's own api directory. The directory

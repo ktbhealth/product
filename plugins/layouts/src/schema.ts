@@ -9,7 +9,7 @@ import { index, integer, sqliteTable, text } from "@ktb/db/table";
  * layout per page (null = the page renders its single bound document);
  * layouts compose the page BODY only, never app chrome.
  *
- * Plugin-owned table definition (P-061): aggregated into the drizzle
+ * Plugin-owned table definition: aggregated into the drizzle
  * schema by the generated packages/db/src/schema.gen.ts — consumers keep
  * importing it from `@ktb/db/schema` (or `@ktb/layouts/schema`).
  */
@@ -20,7 +20,7 @@ export const layouts = sqliteTable(
 		name: text().notNull().unique(),
 		description: text(),
 		config: text().notNull(),
-		// Versioned Puck document (PL-014 / P-109): JSON text
+		// Versioned Puck document: JSON text
 		// `{version, data}` written by the site-builder editor. Null =
 		// the layout renders the legacy `config` section slots.
 		builderJson: text("builder_json"),

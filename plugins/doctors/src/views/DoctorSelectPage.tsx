@@ -41,7 +41,7 @@ export function DoctorSelectPage({
 	activeDoctorId: number | null;
 	/** Active UI locale, injected by the host. */
 	locale: string;
-	/** DB catalog slice for this route's namespaces (PL-008). */
+	/** DB catalog slice for this route's namespaces. */
 	i18n?: PageI18nSlice;
 	api: DoctorSelectApi;
 	/** Called once a profile is in effect — the host leaves the chooser

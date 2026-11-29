@@ -1,7 +1,7 @@
 import { index, integer, sqliteTable, text } from "@ktb/db/table";
 
 /**
- * Job runs (PL-007): status projection for the generic jobs backbone
+ * Job runs: status projection for the generic jobs backbone
  * (@ktb/jobs-port). One row per enqueued job — `id` is the
  * message-envelope id, `kind` the consumer dispatch key,
  * `payload_ref` an optional pointer to where the payload lives (never

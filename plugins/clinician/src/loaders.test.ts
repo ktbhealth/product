@@ -391,7 +391,7 @@ describe("clinician.consultations.record loader", () => {
 		).resolves.toEqual({ view: "detail", c: consultation, history: null });
 	});
 
-	it("opens the recording flow on an agenda shell via /record (T-257)", async () => {
+	it("opens the recording flow on an agenda shell via /record", async () => {
 		const shell = { id: 5, patientId: 7, status: "live", source: "agenda", anamnesis: null };
 		const patients = [{ id: 7, name: "Ana" }];
 		await expect(

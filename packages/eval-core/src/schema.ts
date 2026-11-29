@@ -43,7 +43,7 @@ export const EvalAnswer = Schema.Struct({
 export type EvalAnswer = typeof EvalAnswer.Type;
 
 /** Prompt/template identity a generative stage declared or observed
- * (T-135) — `name` + optional `version` + optional content `hash`.
+ * — `name` + optional `version` + optional content `hash`.
  * Domain-blind on purpose: the domain pack owns what a prompt IS
  * (registry name, version scheme, hash algorithm); eval-core only
  * carries the triple so Experiment summaries and RunRecords can pin
@@ -63,7 +63,7 @@ export const RunRecord = Schema.Struct({
 	stage: Schema.String,
 	engine: Schema.String,
 	model: Schema.optionalKey(Schema.String),
-	/** Engine/build identity for drift detection (P-076): adapters
+	/** Engine/build identity for drift detection: adapters
 	 * record an opaque version or endpoint hash when they have one —
 	 * e.g. the ACP endpoint hash, a service build id. Absent = the
 	 * adapter has no version signal, never guessed. */
@@ -79,7 +79,7 @@ export const RunRecord = Schema.Struct({
 	/** Estimated cost of the recorded call — rendered by
 	 * `renderRunMarkdown`. Absent = unmetered, never guessed. */
 	estCostUsd: Schema.optionalKey(Schema.Number),
-	/** DAG provenance (P-077): ids of the stage-graph nodes this
+	/** DAG provenance: ids of the stage-graph nodes this
 	 * record's stage declared as `needs` — empty/absent for linear
 	 * pipelines. `branch` is the single root ancestor the node
 	 * descends from (absent on multi-root merges). Stamped by
@@ -88,7 +88,7 @@ export const RunRecord = Schema.Struct({
 	parents: Schema.optionalKey(Schema.Array(Schema.String)),
 	branch: Schema.optionalKey(Schema.String),
 	/** Prompt identity for stages that consumed an LLM prompt or
-	 * template (T-135) — declared by the domain pack or stamped by the
+	 * template — declared by the domain pack or stamped by the
 	 * adapter, whichever is richer. Absent = the stage used no prompt
 	 * (e.g. ASR over audio) or no identity was available — never
 	 * guessed. */
@@ -120,7 +120,7 @@ export const ConfSegment = Schema.Struct({
 });
 export type ConfSegment = typeof ConfSegment.Type;
 
-// ---------- market-parity artifacts (P-076) ----------
+// ---------- market-parity artifacts ----------
 // Framework-level records: every suite run/generate is an Experiment,
 // every generated cohort registers a DatasetManifest, and judge
 // calibration emits CalibrationReports. Domain-blind — `summary` and
@@ -165,7 +165,7 @@ export const Experiment = Schema.Struct({
 	finishedAt: Schema.optionalKey(Schema.Number),
 	summary: Schema.JsonObject,
 	gates: Schema.optionalKey(Schema.Array(ExperimentGate)),
-	/** Cross-suite lineage (P-077): Experiment ids (run ids) this
+	/** Cross-suite lineage: Experiment ids (run ids) this
 	 * run's declared `inputs` were materialized from — empty/absent
 	 * for standalone runs. */
 	derivedFrom: Schema.optionalKey(Schema.Array(Schema.String)),
@@ -223,7 +223,7 @@ export type CalibrationJudge = typeof CalibrationJudge.Type;
 /** Judge-vs-gold calibration report (`eval calibrate`) — agreement
  * stats per question kind, probability buckets, and the Wilson
  * lower bound on pooled agreement. `lowerBound` is the guaranteed
- * floor the gate-policy vision (M2) consumes for threshold
+ * floor the gate-policy vision consumes for threshold
  * recommendations. */
 export const CalibrationReport = Schema.Struct({
 	id: Schema.String,

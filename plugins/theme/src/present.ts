@@ -1,5 +1,5 @@
 /**
- * Row → wire presentation (P-082): turns a `theme_definitions` row
+ * Row → wire presentation: turns a `theme_definitions` row
  * into the serializable `ResolvedTheme` shells consume — derived
  * tokens, the `:root`/`.dark` style block, font delivery links and
  * `@font-face` rules. Pure and client-safe (palette math only), so
@@ -69,7 +69,7 @@ const FONT_FALLBACKS = {
 
 /** Metric-matched fallback face name recorded on a font asset —
  * inserted into the family stack right after the webfont so the
- * adjusted local() face absorbs the swap (Phase 4). */
+ * adjusted local() face absorbs the swap. */
 const metricFallbackName = (
 	fonts: ThemeFontConfig,
 	family: string | null | undefined,
@@ -536,10 +536,10 @@ const assetFaces = (value: ThemeFontAssetValue): readonly ThemeFontFace[] => {
 };
 
 /**
- * `@font-face` rules for self-hosted delivery. Phase 4 fills
+ * `@font-face` rules for self-hosted delivery. The asset pipeline fills
  * `fonts.assets` (family → URL string, or a {@link ThemeFontAsset}
  * with per-weight faces + metric-matched fallback) via the async asset
- * pipeline; bare strings keep the Phase-3 single-face shape. Until
+ * pipeline; bare strings keep the single-face shape. Until
  * files exist this returns "" and the shell emits nothing — graceful
  * by construction.
  */

@@ -256,7 +256,7 @@ describe("recordVersion helper", () => {
 	});
 });
 
-describe("verifyRecordVersions (T-139)", () => {
+describe("verifyRecordVersions", () => {
 	let db: ReturnType<typeof makeDb>;
 	const entity = "consultation.anamnesis";
 

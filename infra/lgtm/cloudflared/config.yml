@@ -1,6 +1,6 @@
 # cloudflared ingress for the LGTM stack (locally-managed tunnel mode).
 #
-# Hostnames are real (P-067): luisfuturist.com is on Cloudflare.
+# Hostnames are real: luisfuturist.com is on Cloudflare.
 # Copy to the cloudflared config directory on the host (typically
 # /etc/cloudflared/config.yml or ~/.cloudflared/) and replace
 # TUNNEL_UUID + the credentials-file path. See README.md "Tunnel setup".

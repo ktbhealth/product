@@ -51,7 +51,7 @@ export interface PlatformAdminSubject {
 }
 
 /**
- * Platform admin gate (P-026 env-allowlist approach). Provided by the
+ * Platform admin gate (env-allowlist approach). Provided by the
  * composition root (`createApp` in @ktb/app-host) from
  * `PLATFORM_ADMIN_EMAILS` — it is host-composed config, not a plugin
  * layer, so `platform.admin` below is a marker plugin that exists for
@@ -69,7 +69,7 @@ const normalizeSubject = (
  * optional dynamic-grant hook (RBAC `platform.admin` allow): the
  * composition root wires it to the permissions resolver so role-based
  * superadmins pass the same gate as allowlisted emails. Absent →
- * email allowlist only, exactly the P-026 behaviour. */
+ * email allowlist only, exactly the behaviour. */
 export const makePlatformAdminGate = (
 	emails: ReadonlySet<string>,
 	opts?: {
@@ -150,10 +150,8 @@ export const platformAdminPlugin = definePlugin({
 	system: true,
 });
 
-// Dep anchor for the console route surface. The /platform* subtree used
-// to be a physical mount (platform.tsx layout + routes/platform/
-// dispatchers); the route collapse moved console dispatch into the
-// host's root `/$` splat, so this plugin now only orders dependents —
+// Dep anchor for the console route surface. Console dispatch lives in
+// the host's root `/$` splat; this plugin only orders dependents —
 // feature plugins still contribute console pages via `panel.pages`
 // descriptors plus `portal.sidebar` chrome entries.
 export const platformRoutesPlugin = definePlugin({
@@ -172,7 +170,7 @@ export const platformPanelPlugin = definePlugin({
 	// panel plugins order after.
 });
 
-/** The platform admin console as a portal instance (P-081): /platform
+/** The platform admin console as a portal instance: /platform
  * is the default portal — `portal`-less chrome contributions render
  * here. System plugin: the console is host infrastructure. */
 export const platformPortalPlugin = definePlugin({
@@ -191,7 +189,7 @@ export const platformPortalPlugin = definePlugin({
 });
 
 /** Marker plugin anchoring the host-owned work-orchestration kinds
- * (P-094): `jobs.ping` is registered by the composition root, and
+ * `jobs.ping` is registered by the composition root, and
  * `cron.fires` is published by the cron run projection — both are
  * host infrastructure, so their capability declarations live here.
  * `jobs.ping.smoke` is the reference `jobs.schedulable` entry: it

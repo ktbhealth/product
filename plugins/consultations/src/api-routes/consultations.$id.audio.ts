@@ -10,7 +10,7 @@ import { MAX_AUDIO_BYTES } from "../audio-consumer.ts";
 
 /**
  * POST /api/consultations/:id/audio — store the session recording in R2
- * and enqueue the async transcription job (P-015/P-016).
+ * and enqueue the async transcription job.
  *
  * Body: raw audio bytes (audio/webm | audio/ogg | audio/mp4 | …) or a
  * multipart form with an "audio" file. Owner-only; the consultation must
@@ -23,7 +23,7 @@ import { MAX_AUDIO_BYTES } from "../audio-consumer.ts";
  * virtual route tree by `consultationsRoutesPlugin`
  * (physical("/api", "src/api-routes")); the session/runtime boundary is
  * @ktb/server-fns — the R2 bucket and queue arrive through the runtime
- * registry, so no host imports or env reads are needed (P-033).
+ * registry, so no host imports or env reads are needed.
  */
 
 /**
@@ -125,7 +125,7 @@ export const Route = createPluginApiRoute("consultations.routes")("/api/consulta
 					}),
 				);
 
-				// T-147: a ZK tenant uploads ciphertext (client-side framed
+				// a ZK tenant uploads ciphertext (client-side framed
 				// AES-GCM). It is stored for approved-device retrieval, but
 				// must never reach the Whisper queue — the tenant's own row
 				// metadata is the gate, not anything the client sent.
@@ -150,11 +150,11 @@ export const Route = createPluginApiRoute("consultations.routes")("/api/consulta
 				}
 
 				try {
-					// Enqueue via the jobs port (PL-007): the host adapter
+					// Enqueue via the jobs port: the host adapter
 					// writes the job_runs row and sends the kind-dispatched
 					// envelope. tenantId travels on both the envelope and the
 					// payload so the consumer can re-bind tenant scope
-					// (P-053 phase D); the fetched row's tenant_id is
+					//; the fetched row's tenant_id is
 					// authoritative — it matches what attachAudio stamped
 					// under the bound Tenant.
 					await jobs.enqueue(

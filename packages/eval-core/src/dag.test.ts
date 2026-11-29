@@ -380,7 +380,7 @@ describe("builtinConditions", () => {
 	});
 });
 
-describe("builtinConditionContributions (P-078)", () => {
+describe("builtinConditionContributions", () => {
 	const validator = (id: string) =>
 		builtinConditionContributions.find((c) => c.id === id)!.validateConfig!;
 

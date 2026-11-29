@@ -78,7 +78,7 @@ const job = (consultationId: number, over: Partial<AudioJobMessage> = {}): Audio
 const row = async (db: DbClient, id: number) =>
 	(await db.select().from(consultations).where(eq(consultations.id, id)))[0];
 
-/** Canonical PL-007 wire envelope around an audio payload. */
+/** Canonical wire envelope around an audio payload. */
 const envelope = (j: AudioJobMessage, id = "env-1"): unknown => ({
 	id,
 	kind: AUDIO_TRANSCRIPTION_JOB_KIND,
@@ -237,7 +237,7 @@ describe("processAudioJob", () => {
 		]);
 	});
 
-	it("refuses to send zero-knowledge audio to Whisper (T-147)", async () => {
+	it("refuses to send zero-knowledge audio to Whisper", async () => {
 		let aiCalled = false;
 		const { db, deps } = makeDeps({
 			ai: {
@@ -471,7 +471,7 @@ describe("processAudioJob", () => {
 	});
 });
 
-describe("transcription audit trail (P-080)", () => {
+describe("transcription audit trail", () => {
 	type AuditEntry = Parameters<NonNullable<AudioJobDeps["recordAudit"]>>[0];
 
 	it("records a completed event on success", async () => {
