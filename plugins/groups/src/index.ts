@@ -292,9 +292,11 @@ export async function listMembers(db: DbClient, groupId: number) {
  * `addMember`, `removeMember`, `members`) enforce the `PlatformAdmin` env-allowlist
  * gate against the bound `Principal` — defense in depth on top of the
  * /platform layout guard. `requireMember` is the member-scoped check for
- * future non-admin paths: for `memberKind === "user"` the bound
- * principal's userId must equal `memberId` and a membership row must
- * exist; other member kinds only require the membership row.
+ * future non-admin paths: only `memberKind === "user"` is supported —
+ * the bound principal's userId must equal `memberId` and a membership
+ * row must exist. Other member kinds fail closed until a per-kind
+ * caller-identity mapping exists (a bare membership-row check would let
+ * any caller name any existing member).
  */
 export class Groups extends Context.Service<
 	Groups,
@@ -453,11 +455,17 @@ export const GroupsLive = Layer.effect(
 				memberKind: string,
 				memberId: string,
 			) {
-				if (memberKind === "user") {
-					const principal = yield* Principal;
-					if (principal === null || principal.userId !== memberId) {
-						return yield* Effect.fail(new Forbidden({ path: "groups.member" }));
-					}
+				// Only 'user' members can be bound to the caller: the bound
+				// principal's userId must equal memberId. Every other kind
+				// ('patient', 'group', …) has no principal-derived identity
+				// to check against yet, so it fails closed rather than
+				// accepting any caller-named member id.
+				if (memberKind !== "user") {
+					return yield* Effect.fail(new Forbidden({ path: "groups.member" }));
+				}
+				const principal = yield* Principal;
+				if (principal === null || principal.userId !== memberId) {
+					return yield* Effect.fail(new Forbidden({ path: "groups.member" }));
 				}
 				const member = yield* Effect.promise(() =>
 					findMembership(db, groupId, memberKind, memberId),

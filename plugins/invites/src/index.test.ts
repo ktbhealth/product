@@ -148,6 +148,25 @@ describe("invites repo", () => {
 		expect(consumed).toMatchObject({ tokenHash: await hashInviteToken(used), consumedAt: NOW });
 	});
 
+	it("concurrent issues leave exactly one live token", async () => {
+		const db = freshDb();
+		// The delete+insert runs as one tx() batch, so racing issuers
+		// cannot interleave into two live links — the last batch wins.
+		const [a, b] = await Promise.all([
+			issueInvite(db, secretaryInvite, NOW),
+			issueInvite(db, { ...secretaryInvite, inviterName: "Dr. B" }, new Date(NOW.getTime() + 1)),
+		]);
+		const live = await db.select().from(inviteTokens).where(eq(inviteTokens.email, "sec@ktb.test"));
+		expect(live).toHaveLength(1);
+		expect(live[0]!.consumedAt).toBeNull();
+		// Exactly one of the two minted tokens resolves.
+		const winners = [
+			(await findInvite(db, a, NOW)) !== null,
+			(await findInvite(db, b, NOW)) !== null,
+		];
+		expect(winners.filter(Boolean)).toHaveLength(1);
+	});
+
 	it("finds a live link and nothing for unknown, used or expired ones", async () => {
 		const db = freshDb();
 		const token = await issueInvite(db, secretaryInvite, NOW);

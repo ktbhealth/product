@@ -480,11 +480,24 @@ describe("GroupsLive", () => {
 			call((p) => p.requireMember(1, "user", "u1")),
 		);
 		expect(member.memberId).toBe("u1");
-		const patient = await asUser(
-			"u2",
-			call((p) => p.requireMember(2, "patient", "p1")),
-		);
-		expect(patient.memberId).toBe("p1");
+	});
+
+	it("requireMember fails closed for non-'user' member kinds", async () => {
+		// 'patient' members exist in group 2, but there is no
+		// principal-derived patient identity to bind the caller to —
+		// naming an existing member id must not pass.
+		await expect(
+			asUser(
+				"u2",
+				call((p) => p.requireMember(2, "patient", "p1")),
+			),
+		).rejects.toMatchObject({ _tag: "Forbidden", path: "groups.member" });
+		await expect(
+			asUser(
+				"u1",
+				call((p) => p.requireMember(2, "group", "g1")),
+			),
+		).rejects.toMatchObject({ _tag: "Forbidden", path: "groups.member" });
 	});
 
 	it("requireMember fails Forbidden for non-members, principal mismatch and null principal", async () => {
@@ -591,7 +604,7 @@ describe("GroupsLive", () => {
 				call((p) => p.requireMember(2, "user", "u1")),
 			),
 		).rejects.toMatchObject({ _tag: "Forbidden", path: "groups.member" });
-		// Non-user kinds skip the principal check and still need the row.
+		// Non-'user' kinds fail closed before any row lookup.
 		await expect(
 			asUser(
 				"u1",

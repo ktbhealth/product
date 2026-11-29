@@ -932,6 +932,25 @@ export const WizardsLive = Layer.effect(
 						}),
 					);
 				}
+				// Form steps MUST submit a value: skipping it would bypass
+				// the step's JSON-schema validation entirely and leave
+				// $answers.<step>.* unresolved in completion templates.
+				// Info steps stay exempt (they collect nothing).
+				if (current.step.kind === "form" && input.value === undefined) {
+					return yield* Effect.fail(
+						new InvalidStepValue({
+							runId,
+							stepId: current.step.id,
+							issues: [
+								{
+									path: "$",
+									keyword: "required",
+									message: "form steps require a submitted value",
+								},
+							],
+						}),
+					);
+				}
 				if (input.value !== undefined) {
 					// Bound the payload BEFORE it touches the store: the
 					// serialized value must fit the step-value cap and —
