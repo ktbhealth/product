@@ -99,7 +99,7 @@ const normalize = (value: unknown): unknown => {
 
 const compareValues = (a: unknown, b: string | number): number => {
 	const left = normalize(a);
-	const right = normalize(b) ?? b;
+	const right = normalize(b);
 	if (typeof left === "number" && typeof right === "number") return left - right;
 	return String(left).localeCompare(String(right));
 };
@@ -160,7 +160,7 @@ export interface FilterPartition {
 
 const andOf = (args: readonly FilterExpr[]): FilterExpr | null => {
 	if (args.length === 0) return null;
-	if (args.length === 1) return args[0] ?? null;
+	if (args.length === 1) return args[0]!;
 	return { op: "and", args };
 };
 

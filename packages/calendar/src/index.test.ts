@@ -172,6 +172,49 @@ describe("memory calendar", () => {
 		expect(evaluateEventFilter({ op: "exists", field: "property.missing" }, event)).toBe(false);
 	});
 
+	it("evaluateEventFilter reads every scalar field through the accessors", () => {
+		const event = {
+			id: "e2",
+			calendarId: "primary",
+			title: "Consulta",
+			startsAt: new Date(),
+			endsAt: new Date(),
+			description: "apt-42",
+			location: "Clínica Central",
+			organizer: "Dra. Ana",
+			eventType: "default",
+			transparency: "opaque",
+			attendees: ["maria@example.com"],
+		};
+		expect(evaluateEventFilter({ op: "contains", field: "description", value: "apt" }, event)).toBe(
+			true,
+		);
+		expect(evaluateEventFilter({ op: "eq", field: "organizer", value: "Dra. Ana" }, event)).toBe(
+			true,
+		);
+		expect(evaluateEventFilter({ op: "eq", field: "eventType", value: "default" }, event)).toBe(
+			true,
+		);
+		expect(evaluateEventFilter({ op: "eq", field: "transparency", value: "opaque" }, event)).toBe(
+			true,
+		);
+		// Events without a properties bag read property.* as absent.
+		expect(evaluateEventFilter({ op: "exists", field: "property.ws" }, event)).toBe(false);
+		// Events without attendees hit the ?? [] fallbacks on the
+		// attendee/text accessors and filter non-string text parts out.
+		const bare = {
+			id: "e3",
+			calendarId: "primary",
+			title: "Solo",
+			startsAt: new Date(),
+			endsAt: new Date(),
+		};
+		expect(evaluateEventFilter({ op: "contains", field: "attendee", value: "x" }, bare)).toBe(
+			false,
+		);
+		expect(evaluateEventFilter({ op: "contains", field: "text", value: "x" }, bare)).toBe(false);
+	});
+
 	it("isolates connections like separate accounts", async () => {
 		const provider = makeMemoryCalendarProvider();
 		const a = await provider.connect({});

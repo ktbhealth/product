@@ -81,6 +81,32 @@ describe("evaluateFilter", () => {
 		expect(evaluateFilter({ op: "lt", field: "priority", value: 5 }, row, accessors)).toBe(true);
 	});
 
+	it("ordering operators cover every boundary and reject absent values", () => {
+		const at = "2025-06-10T14:00:00.000Z";
+		expect(
+			evaluateFilter({ op: "gt", field: "startsAt", value: "2025-06-01" }, row, accessors),
+		).toBe(true);
+		expect(evaluateFilter({ op: "gt", field: "startsAt", value: at }, row, accessors)).toBe(false);
+		expect(evaluateFilter({ op: "gte", field: "startsAt", value: at }, row, accessors)).toBe(true);
+		expect(
+			evaluateFilter({ op: "gte", field: "startsAt", value: "2025-07-01" }, row, accessors),
+		).toBe(false);
+		expect(
+			evaluateFilter({ op: "lt", field: "startsAt", value: "2025-07-01" }, row, accessors),
+		).toBe(true);
+		expect(evaluateFilter({ op: "lt", field: "startsAt", value: at }, row, accessors)).toBe(false);
+		expect(evaluateFilter({ op: "lte", field: "startsAt", value: at }, row, accessors)).toBe(true);
+		expect(
+			evaluateFilter({ op: "lte", field: "startsAt", value: "2025-06-01" }, row, accessors),
+		).toBe(false);
+		// Null and missing field values never satisfy an ordering comparison.
+		const nulled = { ...row, location: null };
+		for (const op of ["gt", "gte", "lt", "lte"] as const) {
+			expect(evaluateFilter({ op, field: "location", value: "a" }, nulled, accessors)).toBe(false);
+			expect(evaluateFilter({ op, field: "unknown-field", value: 1 }, row, accessors)).toBe(false);
+		}
+	});
+
 	it("exists treats null and empty as absent", () => {
 		expect(evaluateFilter({ op: "exists", field: "location" }, row, accessors)).toBe(true);
 		expect(
@@ -153,6 +179,13 @@ describe("partitionFilter", () => {
 		const partition = partitionFilter(expr, canPush);
 		expect(partition.push).toEqual(expr);
 		expect(partition.residual).toBeNull();
+	});
+
+	it("applyResidual returns rows untouched when the residual is empty", () => {
+		const expr: FilterExpr = { op: "gte", field: "startsAt", value: "2025-06-01" };
+		const partition = partitionFilter(expr, canPush);
+		expect(partition.residual).toBeNull();
+		expect(applyResidual(partition, [row], accessors)).toEqual([row]);
 	});
 
 	it("applyResidual filters rows with the residual side only", () => {

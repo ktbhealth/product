@@ -6,6 +6,7 @@ import type * as Layer from "effect/Layer";
 import { Calendars, type ExternalEventDraft } from "@ktb/calendar";
 
 import {
+	compileGooglePushdown,
 	exchangeGoogleOAuthCode,
 	GOOGLE_CALENDAR_EVENTS_READONLY_SCOPE,
 	GOOGLE_CALENDARLIST_READONLY_SCOPE,
@@ -231,6 +232,7 @@ describe("google external calendar", () => {
 					{ op: "lt", field: "startsAt", value: "2026-12-01T00:00:00.000Z" },
 					{ op: "contains", field: "text", value: "consulta" },
 					{ op: "in", field: "eventType", values: ["default", "outOfOffice"] },
+					{ op: "eq", field: "eventType", value: "focusTime" },
 					{ op: "eq", field: "property.workspace", value: "ktb" },
 				],
 			},
@@ -240,8 +242,83 @@ describe("google external calendar", () => {
 		expect(url.searchParams.get("timeMin")).toBe("2026-11-01T00:00:00.000Z");
 		expect(url.searchParams.get("timeMax")).toBe("2026-12-01T00:00:00.000Z");
 		expect(url.searchParams.get("q")).toBe("consulta");
-		expect(url.searchParams.getAll("eventTypes")).toEqual(["default", "outOfOffice"]);
+		expect(url.searchParams.getAll("eventTypes")).toEqual(["default", "outOfOffice", "focusTime"]);
 		expect(url.searchParams.get("privateExtendedProperty")).toBe("workspace=ktb");
+	});
+
+	it("maps transparency, organizer and extended properties onto events", async () => {
+		const fetchFn = fetcher(() =>
+			json({
+				items: [
+					{
+						...event,
+						id: "evt-rich",
+						transparency: "transparent",
+						organizer: { email: "doc@example.com" },
+						extendedProperties: { private: { ws: "ktb" } },
+					},
+					{
+						...event,
+						id: "evt-shared",
+						organizer: { displayName: "Dra. Ana" },
+						extendedProperties: { shared: { team: "cardio" } },
+					},
+				],
+			}),
+		);
+		const cal = await connect(fetchFn);
+		const events = await cal.listEvents("primary", {});
+		expect(events[0]).toMatchObject({
+			transparency: "transparent",
+			organizer: "doc@example.com",
+			properties: { ws: "ktb" },
+		});
+		expect(events[1]).toMatchObject({
+			organizer: "Dra. Ana",
+			properties: { team: "cardio" },
+		});
+	});
+
+	it("compileGooglePushdown tightens contradictory window bounds", () => {
+		const params = new URLSearchParams();
+		compileGooglePushdown(
+			{
+				op: "and",
+				args: [
+					{ op: "gt", field: "endsAt", value: "2026-11-10T00:00:00.000Z" },
+					{ op: "gt", field: "endsAt", value: "2026-11-20T00:00:00.000Z" },
+					{ op: "gt", field: "endsAt", value: "2026-11-05T00:00:00.000Z" },
+					{ op: "lt", field: "startsAt", value: "2026-12-10T00:00:00.000Z" },
+					{ op: "lt", field: "startsAt", value: "2026-12-20T00:00:00.000Z" },
+					{ op: "lt", field: "startsAt", value: "2026-12-01T00:00:00.000Z" },
+				],
+			},
+			params,
+		);
+		// Multiple lower bounds keep the tightest (max); upper the earliest (min).
+		expect(params.get("timeMin")).toBe("2026-11-20T00:00:00.000Z");
+		expect(params.get("timeMax")).toBe("2026-12-01T00:00:00.000Z");
+	});
+
+	it("compileGooglePushdown drops non-string leaf values honestly", () => {
+		const params = new URLSearchParams();
+		compileGooglePushdown(
+			{
+				op: "and",
+				args: [
+					{ op: "eq", field: "eventType", value: 42 },
+					{ op: "in", field: "eventType", values: ["default", 7, true] },
+					{ op: "eq", field: "property.flag", value: 42 },
+					{ op: "eq", field: "property.ws", value: "ktb" },
+				],
+			},
+			params,
+		);
+		expect(params.getAll("eventTypes")).toEqual(["default"]);
+		expect(params.get("privateExtendedProperty")).toBe("ws=ktb");
+		expect(params.get("q")).toBeNull();
+		expect(params.get("timeMin")).toBeNull();
+		expect(params.get("timeMax")).toBeNull();
 	});
 
 	it("evaluates non-pushable conditions locally over rich event fields", async () => {

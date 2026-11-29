@@ -147,7 +147,9 @@ export const overlapWindowFilter = (from: Date, to: Date): FilterAnd => ({
 const dynamicEventAccessors: FilterAccessors<ExternalCalendarEvent> = new Proxy(
 	{} as FilterAccessors<ExternalCalendarEvent>,
 	{
-		get: (_target, prop) => (typeof prop === "string" ? calendarEventAccessorFor(prop) : undefined),
+		// String() normalizes symbol/number keys to a lookup that misses —
+		// only string field names can resolve an accessor.
+		get: (_target, prop) => calendarEventAccessorFor(String(prop)),
 	},
 );
 
