@@ -617,9 +617,9 @@ describe("validateAgainstSignature", () => {
 		const kindIssues = validateAgainstSignature("{n, select, a{x} other{y}}", [
 			{ name: "n", plural: true, cases: ["one", "other"] },
 		]);
-		expect(
-			kindIssues.some((i) => i.code === "param_mismatch" && i.detail.includes("select")),
-		).toBe(true);
+		expect(kindIssues.some((i) => i.code === "param_mismatch" && i.detail.includes("select"))).toBe(
+			true,
+		);
 		const caseIssues = validateAgainstSignature("{n, plural, one{x} other{y}}", [
 			{ name: "n", plural: true, cases: ["one", "few", "other"] },
 		]);
@@ -630,9 +630,7 @@ describe("validateAgainstSignature", () => {
 		const issues = validateAgainstSignature("{n, plural, one{x} other{y} few{z}}", [
 			{ name: "n", plural: true, cases: ["one", "other"] },
 		]);
-		expect(issues.some((i) => i.code === "param_mismatch" && i.detail.includes("few"))).toBe(
-			true,
-		);
+		expect(issues.some((i) => i.code === "param_mismatch" && i.detail.includes("few"))).toBe(true);
 	});
 
 	it("accepts matching case-key sets without drift issues", () => {

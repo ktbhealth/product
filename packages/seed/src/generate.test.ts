@@ -2082,6 +2082,17 @@ describe("generate — pattern length boundaries", () => {
 		expect(v.length).toBeLessThanOrEqual(2000);
 	});
 
+	it("fills an empty pattern candidate to reach minLength", () => {
+		// `a*` expanded zero times (rng()=0) yields "" — the repetition
+		// fallback must substitute a neutral unit, and the unanchored
+		// pattern still verifies against it.
+		const v = generate({ type: "string", pattern: "a*", minLength: 5 } as JsonSchema, {
+			rng: () => 0,
+		}) as string;
+		expect(v.length).toBeGreaterThanOrEqual(5);
+		expect(/a*/.test(v)).toBe(true);
+	});
+
 	it("stops after PATTERN_ATTEMPTS failed candidates", () => {
 		// Each attempt consumes 6 rng draws. Attempts 1-25 pick the
 		// a{70} alternation branch — {70} is capped at 64 reps, so the

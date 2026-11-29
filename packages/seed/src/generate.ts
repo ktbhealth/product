@@ -631,8 +631,7 @@ const genString = (s: JsonSchemaObject, ctx: Ctx): string => {
 		// `limit` internally). maxLength caps it as before; with no
 		// maxLength, a minLength above the default ceiling raises it to
 		// the generator's hard cap so long-enough candidates can exist.
-		const limit =
-			max ?? (min > MAX_PATTERN_OUTPUT ? MAX_PATTERN_OUTPUT * 4 : MAX_PATTERN_OUTPUT);
+		const limit = max ?? (min > MAX_PATTERN_OUTPUT ? MAX_PATTERN_OUTPUT * 4 : MAX_PATTERN_OUTPUT);
 		let lastErr: unknown;
 		for (let i = 0; i < PATTERN_ATTEMPTS; i++) {
 			let cand: string;

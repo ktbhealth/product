@@ -175,16 +175,10 @@ export const evaluateCondition = (cond: Condition, scope: unknown, depth = 0): b
 	// TypeError on primitives/null (defect, not a typed failure).
 	if (!isRecord(cond)) return false;
 	if ("all" in cond) {
-		return (
-			Array.isArray(cond.all) &&
-			cond.all.every((c) => evaluateCondition(c, scope, depth + 1))
-		);
+		return Array.isArray(cond.all) && cond.all.every((c) => evaluateCondition(c, scope, depth + 1));
 	}
 	if ("any" in cond) {
-		return (
-			Array.isArray(cond.any) &&
-			cond.any.some((c) => evaluateCondition(c, scope, depth + 1))
-		);
+		return Array.isArray(cond.any) && cond.any.some((c) => evaluateCondition(c, scope, depth + 1));
 	}
 	if ("not" in cond) {
 		// A non-record `not` operand is malformed — evaluate false rather
