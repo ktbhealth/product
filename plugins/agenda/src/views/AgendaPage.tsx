@@ -275,6 +275,7 @@ export function AgendaPage({
 	};
 
 	const runImport = async (filter: FilterExpr) => {
+		/* v8 ignore next -- the dialog only opens when the fn exists and its busy prop blocks resubmits, so this guard is unreachable */
 		if (api.importGoogleCalendar === undefined || calendarBusy) return;
 		setCalendarBusy(true);
 		setCalendarMessage(null);

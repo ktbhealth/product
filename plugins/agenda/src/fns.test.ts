@@ -333,6 +333,19 @@ describe("calendar import fns", () => {
 		expect("filter" in (seen as object)).toBe(false);
 	});
 
+	it("treats a missing payload as the empty filter input", async () => {
+		let seen: unknown;
+		const result = { imported: 0, existing: 0, skipped: 0, review: [], conflicts: [] };
+		runCalendarEffects({
+			importEvents: (_owner: string, input: unknown) => {
+				seen = input;
+				return Effect.succeed(result);
+			},
+		});
+		expect(await importGoogleCalendarFn()).toEqual({ ok: true, result });
+		expect("filter" in (seen as object)).toBe(false);
+	});
+
 	it("rejects a malformed filter at the wire boundary", async () => {
 		mocks.runAs.mockClear();
 		await expect(

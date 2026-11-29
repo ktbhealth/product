@@ -456,6 +456,16 @@ describe("AgendaPage", () => {
 		expect(await screen.findByText("Couldn't schedule this event.")).toBeTruthy();
 	});
 
+	it("closes the import dialog from its cancel action without importing", async () => {
+		const a = calendarApi();
+		render(<AgendaPage appointments={[]} patients={[]} api={a} />);
+		fireEvent.click(await screen.findByText("Import from Google"));
+		const dialog = await screen.findByRole("dialog");
+		fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+		expect(a.importGoogleCalendar).not.toHaveBeenCalled();
+	});
+
 	it("surfaces the error copy when an op is denied", async () => {
 		const a = {
 			...api(),

@@ -134,6 +134,7 @@ export function CalendarImportDialog({
 		<Dialog
 			open={open}
 			onOpenChange={(next) => {
+				/* v8 ignore next -- this dialog only reports closes; the open transition never reaches the handler */
 				if (!next) onClose();
 			}}
 		>
