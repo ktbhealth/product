@@ -396,6 +396,27 @@ describe("defineAdminStore custom writes", () => {
 	});
 });
 
+describe("defineAdminStore generated-write guard", () => {
+	it("dies at build when payloadField/defaultPayload are missing", async () => {
+		const broken = defineAdminStore({
+			serviceName: "Broken",
+			table: widgets,
+			columns: { id: widgets.id, name: widgets.name, updatedAt: widgets.updatedAt },
+			errors: {
+				notFound: "BrokenNotFound",
+				invalidName: "BrokenInvalidName",
+				nameTaken: "BrokenNameTaken",
+				invalidPayload: "BrokenInvalid",
+			},
+			toMeta,
+			toDoc,
+		});
+		await expect(
+			Effect.runPromise(broken.build.pipe(Effect.provide(deps))),
+		).rejects.toThrow("payloadField and defaultPayload are required");
+	});
+});
+
 describe("orHandled / isHandledError", () => {
 	const tags = ["Forbidden", "WidgetNotFound"] as const;
 
