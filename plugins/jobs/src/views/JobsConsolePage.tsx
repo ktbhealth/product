@@ -1,10 +1,10 @@
-import { sliceMessages } from "@ktb/i18n";
-import type { PageI18nSlice } from "@ktb/kernel";
-import type { JobRecord } from "@ktb/jobs-port";
-import type { QueueInfo, AudioStorageStats, QueueDepth } from "@ktb/server-fns";
-import { PageContainer } from "@ktbhealth/ui/components/page-container";
-import { PageHeader } from "@ktbhealth/ui/components/page-header";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@ktbhealth/ui/components/tabs";
+import { sliceMessages } from "@physal/framework/i18n";
+import type { PageI18nSlice } from "@physal/framework/kernel";
+import type { JobRecord } from "@physal/framework/jobs-port";
+import type { QueueInfo, AudioStorageStats, QueueDepth } from "@physal/framework/server-fns";
+import { PageContainer } from "@physal/framework/ui/components/page-container";
+import { PageHeader } from "@physal/framework/ui/components/page-header";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@physal/framework/ui/components/tabs";
 
 import type { AudioJobRow } from "../jobs.ts";
 import { I18N_NAMESPACE, opsMessages, queueMessages } from "../i18n.ts";

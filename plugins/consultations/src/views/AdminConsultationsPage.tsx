@@ -2,10 +2,10 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { PlusIcon, Trash2Icon } from "lucide-react";
 
-import { sliceMessages } from "@ktb/i18n";
-import type { PageI18nSlice } from "@ktb/kernel";
+import { sliceMessages } from "@physal/framework/i18n";
+import type { PageI18nSlice } from "@physal/framework/kernel";
 import type { OwnerOption } from "@ktb/patients";
-import { viewsMessages } from "@ktb/views";
+import { viewsMessages } from "@physal/framework/views";
 import {
 	ConfirmAction,
 	SearchInput,
@@ -13,10 +13,10 @@ import {
 	useServerMutation,
 	useTableQuery,
 	type Column,
-} from "@ktb/views/table";
-import { LocalDateTime } from "@ktb/views/views";
+} from "@physal/framework/views/table";
+import { LocalDateTime } from "@physal/framework/views/views";
 
-import { Button } from "@ktbhealth/ui/components/button";
+import { Button } from "@physal/framework/ui/components/button";
 
 import { adminDeleteConsultationFn } from "../fns.ts";
 import type { AdminConsultationRow } from "../index.ts";
@@ -33,7 +33,7 @@ const rowLabel = (c: AdminConsultationRow) =>
  * there is no edit (a consultation is a signed record); delete runs
  * through the destructive ConfirmAction and purges the recording.
  *
- * Built on the shared table kit (`@ktb/views/table`): `TablePage`
+ * Built on the shared table kit (`@physal/views/table`): `TablePage`
  * shell, `useTableQuery` client-side search and `useServerMutation`
  * for the delete envelope. The create dialog stays plugin-local —
  * its owner/patient pickers do not fit the kit's `FormDialog`.

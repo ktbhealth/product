@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { reactStartMock } from "@ktb/server-fns/testing";
+import { reactStartMock } from "@physal/framework/server-fns/testing";
 
 import * as Effect from "effect/Effect";
 
@@ -18,20 +18,21 @@ vi.mock("@tanstack/react-start", () => reactStartMock());
 vi.mock("@tanstack/react-start/server", () => ({
 	getRequestUrl: () => new URL("https://app.ktb.test/consultations/new"),
 }));
-vi.mock("@ktb/server-fns", async (importOriginal) => {
-	const actual = await importOriginal<typeof import("@ktb/server-fns")>();
+vi.mock("@physal/framework/server-fns", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@physal/framework/server-fns")>();
 	return Object.assign({}, actual, mocks, actual.serverFnHandlerMocks(), {
 		forbiddenTo: actual.forbiddenTo,
 	});
 });
 
-import { Forbidden } from "@ktb/authz";
-import { Db, makeDb } from "@ktb/db";
-import { makeTestD1 } from "@ktb/db-testing";
+import { Forbidden } from "@physal/framework/authz";
+import { Db } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
+import { makeTestD1 } from "@ktb/app-db/testing";
 
-import { Email, type EmailSender } from "@ktb/email";
-import { Invites } from "@ktb/invites";
-import { Outbox } from "@ktb/outbox";
+import { Email, type EmailSender } from "@physal/framework/email";
+import { Invites } from "@physal/framework/invites";
+import { Outbox } from "@physal/framework/outbox";
 
 import { PatientInviteRejected, PatientLinks } from "./index.ts";
 import {

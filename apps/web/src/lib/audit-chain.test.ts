@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { AuditVerifyResult } from "@ktb/audit";
-import type { DbClient } from "@ktb/db";
+import type { AuditVerifyResult } from "@physal/framework/audit";
+import type { DbClient } from "@physal/framework/db";
 
 // audit-chain.ts resolves its defaults from the composed platform db;
 // stub it so the no-deps path runs verifyAuditChain against an empty log.

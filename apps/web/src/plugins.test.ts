@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { Plugin } from "@ktb/kernel";
-import { PLUGIN_KEYWORD_SET } from "@ktb/platform/keywords";
+import type { Plugin } from "@physal/framework/kernel";
+import { PLUGIN_KEYWORD_SET } from "@physal/framework/platform/keywords";
 
 import { plugins as serverPlugins } from "@ktb/app-host";
 import { plugins as clientPlugins } from "./plugins.ts";
@@ -158,7 +158,7 @@ describe("client plugin registry", () => {
 
 	it("declares manifest keywords on every plugin", () => {
 		// meta.keywords is open strings in the kernel contract — the
-		// controlled vocabulary is product data (@ktb/platform/keywords)
+		// controlled vocabulary is product data (@physal/platform/keywords)
 		// enforced here at runtime: an unknown word fails this test.
 		// The first keyword is the plugin's domain lane in the plugins
 		// map.

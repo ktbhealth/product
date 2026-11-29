@@ -3,16 +3,21 @@ import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import { Query } from "@effect-server-utils/cqrs";
 
-import { Audit, auditServicesPlugin, type AuditListResult } from "@ktb/audit";
-import { AuditActivityPage } from "@ktb/audit/activity-page";
-import { Principal } from "@ktb/authz";
+import { Audit, auditServicesPlugin, type AuditListResult } from "@physal/framework/audit";
+import { AuditActivityPage } from "@physal/framework/audit/activity-page";
+import { Principal } from "@physal/framework/authz";
 import { Consultations } from "@ktb/consultations";
 import { consultationsServicesPlugin } from "@ktb/consultations";
-import { definePlugin, type ChromeContribution, type Page, type Plugin } from "@ktb/kernel";
+import {
+	definePlugin,
+	type ChromeContribution,
+	type Page,
+	type Plugin,
+} from "@physal/framework/kernel";
 import { Patients } from "@ktb/patients";
 import { PatientRecordConsultationsQueries } from "@ktb/patients/api";
 import { patientsServicesPlugin } from "@ktb/patients";
-import { portalShellPlugin } from "@ktb/portal";
+import { portalShellPlugin } from "@physal/framework/portal";
 
 import {
 	ClinicianConsultationRecordPage,
@@ -362,7 +367,7 @@ export const plugins: readonly Plugin[] = [
 
 // Compile-time dep registry: ids declared here are referenceable in
 // requiredDeps/optionalDeps of any plugin that imports this module.
-declare module "@ktb/kernel" {
+declare module "@physal/framework/kernel" {
 	interface PluginRegistry {
 		"clinician.portal": true;
 		"clinician.pages": true;

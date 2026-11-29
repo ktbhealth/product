@@ -13,7 +13,7 @@ import {
 	type ExternalCalendarInfo,
 	type ExternalEventDraft,
 } from "@ktb/calendar";
-import type { Driver } from "@ktb/driver-framework";
+import type { Driver } from "@physal/framework/driver-framework";
 import { partitionFilter, type FilterExpr } from "@ktb/filters";
 
 export const GOOGLE_PROVIDER_ID = "google";

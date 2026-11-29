@@ -1,6 +1,6 @@
 import { createElement } from "react";
 import { getRouteApi, Link } from "@tanstack/react-router";
-import { buttonVariants } from "@ktbhealth/ui/components/button";
+import { buttonVariants } from "@physal/framework/ui/components/button";
 import { plugins } from "#/plugins.ts";
 import { enabledIdSet, enabledPlugins } from "#/lib/registry.ts";
 
@@ -32,7 +32,7 @@ export function Landing() {
 		(p) => p.landing !== undefined,
 	)?.landing?.page;
 	// `locale`/`i18n` are injected by the host — plugins cannot import
-	// the host's i18n runtime (see LandingPageProps in @ktb/kernel).
+	// the host's i18n runtime (see LandingPageProps in @physal/kernel).
 	return Page === undefined ? (
 		<MissingLanding />
 	) : (

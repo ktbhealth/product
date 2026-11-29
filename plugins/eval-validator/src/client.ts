@@ -1,6 +1,6 @@
 import { ClipboardCheckIcon } from "lucide-react";
 
-import { definePlugin, type Plugin } from "@ktb/kernel";
+import { definePlugin, type Plugin } from "@physal/framework/kernel";
 
 import { EvalValidatorPage } from "./platform-page.tsx";
 

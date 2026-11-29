@@ -36,8 +36,9 @@
 
 import { eq } from "drizzle-orm";
 
-import { makeDb, type DbClient, type SqlDatabase } from "@ktb/db";
-import { aiEndpoint } from "@ktb/db/schema";
+import { type DbClient, type SqlDatabase } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
+import { aiEndpoint } from "@ktb/app-db/schema";
 
 const RPC_TIMEOUT_MS = 60_000;
 /** Cap on agent→client notifications buffered between RPC responses —

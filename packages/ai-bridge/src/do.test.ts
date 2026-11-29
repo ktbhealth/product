@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import type { SqlDatabase, SqlStatement } from "@ktb/db";
+import type { SqlDatabase, SqlStatement } from "@physal/framework/db";
 
 import { AcpBridge, type BridgeSocket, type BridgeDoState } from "./do.ts";
 

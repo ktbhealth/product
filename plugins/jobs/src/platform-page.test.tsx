@@ -2,7 +2,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { PanelPageContext } from "@ktb/kernel";
+import type { PanelPageContext } from "@physal/framework/kernel";
 
 import { JobsPlatformPage } from "./platform-page.tsx";
 

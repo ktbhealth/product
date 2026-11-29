@@ -2,7 +2,7 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import { describe, expect, it, vi } from "vitest";
 
-import { PortError } from "@ktb/eval-core";
+import { PortError } from "@physal/framework/eval-core";
 import { ACP_VERSION, fnvHex, LlmPort, type AcpRequest } from "@ktb/eval-consultation";
 
 import { evalLlmAcpDriver, makeAcpLlm, type AcpTransport } from "./llm.ts";

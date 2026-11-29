@@ -18,7 +18,7 @@ import * as Effect from "effect/Effect";
 import type * as Scope from "effect/Scope";
 
 import { makeFrameExtractor, decodeFrame, type AcpRpc } from "@ktb/ai-adapter-acp";
-import { PortError } from "@ktb/eval-core";
+import { PortError } from "@physal/framework/eval-core";
 
 const causeMessage = (cause: unknown): string =>
 	cause instanceof Error ? cause.message : String(cause);

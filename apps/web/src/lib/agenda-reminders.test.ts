@@ -8,12 +8,12 @@ const hoisted = vi.hoisted(() => ({
 	appointments: undefined as Record<string, unknown> | undefined,
 }));
 
-// The default sweep path composes through @ktb/server-fns `run`, which
+// The default sweep path composes through @physal/server-fns `run`, which
 // needs the app runtime — outside the composition root it throws before
 // the Effect body executes. Mock `run` to execute the effect against a
 // stubbed Appointments service instead.
-vi.mock("@ktb/server-fns", async (importOriginal) => {
-	const actual = await importOriginal<typeof import("@ktb/server-fns")>();
+vi.mock("@physal/framework/server-fns", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@physal/framework/server-fns")>();
 	return {
 		...actual,
 		run: async (effect: Effect.Effect<unknown, unknown, unknown>) => {

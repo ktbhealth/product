@@ -6,9 +6,9 @@ import { physical } from "@tanstack/virtual-file-routes";
 import { and, count, desc, eq, inArray } from "drizzle-orm";
 import { ClipboardCheckIcon } from "lucide-react";
 
-import { Forbidden, Principal } from "@ktb/authz";
-import { Db, tx } from "@ktb/db";
-import { consultations, doctors, patients, user as userTable } from "@ktb/db/schema";
+import { Forbidden, Principal } from "@physal/framework/authz";
+import { Db, tx } from "@physal/framework/db";
+import { consultations, doctors, patients, user as userTable } from "@ktb/app-db/schema";
 import { EvalArtifacts, EvalRunner, type Persona } from "@ktb/eval-consultation";
 import {
 	EVAL_ACTION,
@@ -17,11 +17,11 @@ import {
 	evalInstanceItem,
 	type EvalInstanceItem,
 } from "@ktb/eval-persona";
-import { Jobs } from "@ktb/jobs-port";
-import { definePlugin, type Plugin } from "@ktb/kernel";
-import { platformPanelPlugin } from "@ktb/platform";
-import { jobKindContribution } from "@ktb/platform/capabilities";
-import { Permissions } from "@ktb/rbac";
+import { Jobs } from "@physal/framework/jobs-port";
+import { definePlugin, type Plugin } from "@physal/framework/kernel";
+import { platformPanelPlugin } from "@physal/framework/platform";
+import { jobKindContribution } from "@physal/framework/platform/capabilities";
+import { Permissions } from "@physal/framework/rbac";
 
 import { parseJson } from "./core-map.ts";
 import { EvalValidatorPage } from "./platform-page.tsx";
@@ -725,7 +725,7 @@ export const plugins: readonly Plugin[] = [
 	evalValidatorRoutesPlugin,
 ];
 
-declare module "@ktb/kernel" {
+declare module "@physal/framework/kernel" {
 	interface PluginRegistry {
 		"eval.validator.tables": true;
 		"eval.validator.services": true;

@@ -2,10 +2,14 @@ import { describe, expect, it } from "vitest";
 
 import * as Effect from "effect/Effect";
 
-import { Forbidden, Principal } from "@ktb/authz";
-import type { JobRecord } from "@ktb/jobs-port";
-import { makePlatformAdminGate, parsePlatformAdminEmails, PlatformAdmin } from "@ktb/platform";
-import type { QueueInfo, QueueDepth, AudioStorageStats } from "@ktb/server-fns";
+import { Forbidden, Principal } from "@physal/framework/authz";
+import type { JobRecord } from "@physal/framework/jobs-port";
+import {
+	makePlatformAdminGate,
+	parsePlatformAdminEmails,
+	PlatformAdmin,
+} from "@physal/framework/platform";
+import type { QueueInfo, QueueDepth, AudioStorageStats } from "@physal/framework/server-fns";
 
 import {
 	jobsChromePlugin,
@@ -17,7 +21,7 @@ import {
 	queueServicesPlugin,
 } from "./index.ts";
 import { Ops } from "./ops.ts";
-import { QueueAdmin } from "./queue-admin.ts";
+import { QueueAdmin } from "@physal/framework/jobs";
 import type { JobsPageData } from "./platform-page.tsx";
 import {
 	isAudioRetryable,

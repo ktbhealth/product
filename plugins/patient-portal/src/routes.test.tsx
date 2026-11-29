@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { reactStartMock } from "@ktb/server-fns/testing";
+import { reactStartMock } from "@physal/framework/server-fns/testing";
 
 const mocks = vi.hoisted(() => ({
 	portalSessionFn: vi.fn(async () => ({ signedIn: true })),

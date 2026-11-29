@@ -1,11 +1,11 @@
 import { and, asc, count, desc, eq, isNotNull, isNull, ne, type SQL } from "drizzle-orm";
 
-import type { DbClient } from "@ktb/db";
-import { consultations, patients } from "@ktb/db/schema";
+import type { DbClient } from "@physal/framework/db";
+import { consultations, patients } from "@ktb/app-db/schema";
 import type { PatientHistory, PriorVisit } from "@ktb/anamnesis";
 import { factContent } from "@ktb/anamnesis";
 import { decodeAnamnesisOption } from "@ktb/anamnesis/schema";
-import type { IntegrityVerification } from "@ktb/integrity";
+import type { IntegrityVerification } from "@physal/framework/integrity";
 
 import { parseStored, serializeAnamnesis, type AttachAnamnesisInput } from "./shared.ts";
 

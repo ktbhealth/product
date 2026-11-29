@@ -6,8 +6,6 @@
 		".": "./src/index.ts"
 	},
 	"dependencies": {
-		"@ktb/i18n": "workspace:*",
-		"@ktb/kernel": "workspace:*",
 		"effect": "4.1.2",
 		"react": "^19.2.0"
 	},

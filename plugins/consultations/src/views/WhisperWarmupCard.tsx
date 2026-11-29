@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { AudioLinesIcon, CheckIcon, CircleAlertIcon, XIcon } from "lucide-react";
 
-import { sliceMessages } from "@ktb/i18n";
-import type { PageI18nSlice } from "@ktb/kernel";
+import { sliceMessages } from "@physal/framework/i18n";
+import type { PageI18nSlice } from "@physal/framework/kernel";
 import type { TranscriptionBackend, TranscriptionEngineMessage } from "@ktb/transcription";
 
-import { Button } from "@ktbhealth/ui/components/button";
-import { Card, CardContent } from "@ktbhealth/ui/components/card";
-import { Spinner } from "@ktbhealth/ui/components/spinner";
+import { Button } from "@physal/framework/ui/components/button";
+import { Card, CardContent } from "@physal/framework/ui/components/card";
+import { Spinner } from "@physal/framework/ui/components/spinner";
 
 import { consultationMessages, I18N_NAMESPACE } from "../i18n.ts";
 

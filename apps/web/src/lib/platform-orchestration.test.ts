@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import type { JobEnvelope } from "@ktb/jobs-port";
+import type { JobEnvelope } from "@physal/framework/jobs-port";
 
 // platform.ts wires the durable orchestration runner:
 // `orchestrator.step` registers in the composition-built
@@ -10,7 +10,7 @@ import type { JobEnvelope } from "@ktb/jobs-port";
 //
 // NOTE on module identity: vi.resetModules() gives every re-imported
 // module a FRESH instance — the job-handler registry platform.ts
-// exports and @ktb/orchestrator's helpers must be read off the same
+// exports and @physal/orchestrator's helpers must be read off the same
 // post-compose module instances the test inspects.
 
 const compose = async (configure: (env: Record<string, unknown>) => void) => {
@@ -18,8 +18,8 @@ const compose = async (configure: (env: Record<string, unknown>) => void) => {
 	const { env } = await import("#/test/cloudflare-workers.ts");
 	configure(env as Record<string, unknown>);
 	const platform = await import("./platform.ts");
-	const { getServerRuntime } = await import("@ktb/server-fns");
-	const orchestrator = await import("@ktb/orchestrator");
+	const { getServerRuntime } = await import("@physal/framework/server-fns");
+	const orchestrator = await import("@physal/framework/orchestrator");
 	return { runtime: getServerRuntime(), platform, orchestrator };
 };
 

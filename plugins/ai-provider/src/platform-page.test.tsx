@@ -12,14 +12,14 @@ vi.mock("./fns.ts", () => ({
 	revokeAgentLinkFn: vi.fn<() => Promise<unknown>>(),
 	createBridgeLinkFn: vi.fn<() => Promise<unknown>>(),
 }));
-vi.mock("@ktb/credentials/fns", () => ({
+vi.mock("@physal/framework/credentials/fns", () => ({
 	listCredentialsFn: vi.fn<() => Promise<unknown>>(async () => ({ ok: true, data: [] })),
 }));
 vi.mock("@tanstack/react-router", () => ({
 	useRouter: () => ({ invalidate: vi.fn<() => void>() }),
 }));
 
-import type { PanelPageContext } from "@ktb/kernel";
+import type { PanelPageContext } from "@physal/framework/kernel";
 
 import { AgentsPanelPage, EndpointsPanelPage } from "./platform-page.tsx";
 

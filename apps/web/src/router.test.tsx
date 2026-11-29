@@ -5,7 +5,7 @@ import {
 	reactStartMock,
 	reactStartServerMock,
 	serverFnRequestHeaders,
-} from "@ktb/server-fns/testing";
+} from "@physal/framework/server-fns/testing";
 import { act } from "react";
 import { createElement } from "react";
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
@@ -14,7 +14,7 @@ import type { ReactElement } from "react";
 
 vi.mock("@tanstack/react-start/server", () => reactStartServerMock());
 vi.mock("@tanstack/react-start", () => reactStartMock());
-vi.mock("@ktbhealth/ui/components/dropdown-menu", async () => {
+vi.mock("@physal/framework/ui/components/dropdown-menu", async () => {
 	const React = await import("react");
 	const passthrough =
 		(tag: string) =>
@@ -34,7 +34,7 @@ vi.mock("@ktbhealth/ui/components/dropdown-menu", async () => {
 			React.createElement("div", props, children as never),
 	};
 });
-vi.mock("@ktb/auth-better/client", () => ({
+vi.mock("@physal/framework/auth-better/client", () => ({
 	authClient: {
 		useSession: () => ({ data: null, isPending: false }),
 		signIn: { email: vi.fn(async () => ({})) },
@@ -65,7 +65,7 @@ vi.mock("@tanstack/react-router-devtools", () => ({
 
 import { RouterProvider } from "@tanstack/react-router";
 import { eq } from "drizzle-orm";
-import { user as userTable } from "@ktb/db/schema";
+import { user as userTable } from "@ktb/app-db/schema";
 import { getRouter } from "./router.tsx";
 import { plugins } from "./plugins.ts";
 import { routes } from "./routes.ts";

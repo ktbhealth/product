@@ -1,4 +1,4 @@
-import type { DatasetPin, Experiment, RunRecord } from "@ktb/eval-core";
+import type { DatasetPin, Experiment, RunRecord } from "@physal/framework/eval-core";
 import type { JsonObject } from "effect/Schema";
 
 import { evalRunRecord, type EvalRun, type EvalRunRecord, type EvalRunSample } from "./schema.ts";

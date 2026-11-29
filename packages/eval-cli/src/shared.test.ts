@@ -10,7 +10,7 @@ import { execSync } from "node:child_process";
 
 vi.mock("node:child_process", () => ({ execSync: vi.fn<typeof execSync>() }));
 
-import { PortError } from "@ktb/eval-core";
+import { PortError } from "@physal/framework/eval-core";
 
 import { defaultContext, repoRoot } from "./context.ts";
 import { UsageError } from "./errors.ts";
@@ -31,7 +31,7 @@ import {
 } from "./shared.ts";
 import type { LoadedSuite } from "./suites.ts";
 import type { SuiteResolution } from "./resolve.ts";
-import { defineSuite } from "@ktb/eval-core";
+import { defineSuite } from "@physal/framework/eval-core";
 
 const suite = (over: Record<string, unknown> = {}): LoadedSuite => ({
 	file: "<test>",

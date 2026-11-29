@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { listJobRuns } from "@ktb/jobs-port";
-import { insertOutboxRecord } from "@ktb/outbox";
-import { insertScheduledJob } from "@ktb/scheduler-port";
+import { listJobRuns } from "@physal/framework/jobs-port";
+import { insertOutboxRecord } from "@physal/framework/outbox";
+import { insertScheduledJob } from "@physal/framework/scheduler-port";
 
 // Scheduler dispatch: the scheduler-heartbeat cron runner claims
 // due scheduled_jobs rows and dispatches each through dispatchScheduledJob.
@@ -16,7 +16,7 @@ const hoisted = vi.hoisted(() => ({
 }));
 
 // Break job_runs writes at the D1 layer: dispatchJobInline's projection
-// calls upsertJobRun inside @ktb/jobs-port, so a module mock on
+// calls upsertJobRun inside @physal/jobs-port, so a module mock on
 // upsertJobRun cannot reach it — the statement itself must reject.
 const failJobRunsWrites = (db: unknown): unknown => {
 	const inner = db as {
@@ -46,7 +46,7 @@ const compose = async (configure: (env: Record<string, unknown>) => void = () =>
 	const { env } = await import("#/test/cloudflare-workers.ts");
 	configure(env as Record<string, unknown>);
 	const platform = await import("./platform.ts");
-	const { getServerRuntime } = await import("@ktb/server-fns");
+	const { getServerRuntime } = await import("@physal/framework/server-fns");
 	// The job-handler registry platform.ts composed against is
 	// exported off the same post-reset module instance.
 	return { runtime: getServerRuntime(), platform };

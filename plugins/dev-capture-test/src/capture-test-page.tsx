@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-import type { PageBeforeLoad, PageContext } from "@ktb/kernel";
+import type { PageBeforeLoad, PageContext } from "@physal/framework/kernel";
 
 import { devCaptureTestMessages } from "./i18n.ts";
 

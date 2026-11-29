@@ -9,7 +9,7 @@
  * (choice-option membership, score rubric range) that the production
  * copy silently dropped; both now share the strict decode.
  *
- * Lives in the adapter (not @ktb/eval-core) because arch lint keeps
+ * Lives in the adapter (not @physal/eval-core) because arch lint keeps
  * provider endpoint literals out of port/domain code — and because
  * this module is pure fetch + Schema + Effect with no node:*, bun:*
  * or cloudflare:* imports, so it stays safe inside workerd AND node.
@@ -76,7 +76,7 @@ import {
 	type EvalAnswer,
 	type EvalQuestion,
 	type RunRecord,
-} from "@ktb/eval-core";
+} from "@physal/framework/eval-core";
 
 /** Loopback-ish baseUrls — anything reachable at these addresses is
  * inside the perimeter (bare paths are local socket/file endpoints).

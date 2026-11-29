@@ -16,7 +16,7 @@ vi.mock("../zk.ts", async (importOriginal) => ({
 const streamMocks = vi.hoisted(() => ({
 	decryptBlob: vi.fn(async () => new Uint8Array([7, 8, 9])),
 }));
-vi.mock("@ktb/crypto/stream", () => streamMocks);
+vi.mock("@physal/framework/crypto/stream", () => streamMocks);
 
 vi.mock("@tanstack/react-router", async () => {
 	const React = await import("react");

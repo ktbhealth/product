@@ -1,6 +1,6 @@
 import * as Schema from "effect/Schema";
 import { Event, Query } from "@effect-server-utils/cqrs";
-import { Forbidden } from "@ktb/authz";
+import { Forbidden } from "@physal/framework/authz";
 
 import { AUDIO_RETRY_SOURCES } from "./audio-status.ts";
 

@@ -5,7 +5,7 @@ import type { Anamnesis, ExtractInput } from "@ktb/anamnesis";
 import { anamnesisWithHistory, HeuristicExtractor } from "@ktb/anamnesis";
 import { AnamnesisEngine } from "@ktb/anamnesis/services";
 import { decodeAnamnesis } from "@ktb/anamnesis/schema";
-import { LlmPort, preferringLlmPortLive } from "@ktb/eval-core";
+import { LlmPort, preferringLlmPortLive } from "@physal/framework/eval-core";
 import { buildPrompt } from "./prompt.ts";
 import { envLlmPort } from "./llm-port.ts";
 import type { LlmConfig } from "./llm.ts";

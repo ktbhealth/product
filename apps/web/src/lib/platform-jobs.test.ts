@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { getJobRun, listJobRuns, type JobEnvelope } from "@ktb/jobs-port";
+import { getJobRun, listJobRuns, type JobEnvelope } from "@physal/framework/jobs-port";
 
 // platform.ts publishes the generic jobs enqueuer on the server
 // runtime when AUDIO_QUEUE is bound — same recompose pattern as
@@ -11,7 +11,7 @@ const compose = async (configure: (env: Record<string, unknown>) => void) => {
 	const { env } = await import("#/test/cloudflare-workers.ts");
 	configure(env as Record<string, unknown>);
 	const platform = await import("./platform.ts");
-	const { getServerRuntime } = await import("@ktb/server-fns");
+	const { getServerRuntime } = await import("@physal/framework/server-fns");
 	return { runtime: getServerRuntime(), platform };
 };
 

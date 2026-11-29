@@ -7,7 +7,7 @@
  * not an English fallback at runtime.
  */
 
-import { paramMessage } from "@ktb/i18n";
+import { paramMessage } from "@physal/framework/i18n";
 
 export const JOB_LOCALES = ["en", "pt-BR", "es"] as const;
 

@@ -1,8 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { ClipboardListIcon, UsersIcon } from "lucide-react";
 
-import { sliceMessages } from "@ktb/i18n";
-import type { PageContext } from "@ktb/kernel";
+import { sliceMessages } from "@physal/framework/i18n";
+import type { PageContext } from "@physal/framework/kernel";
 import { transcriptionBackend, transcriptionDriverId } from "@ktb/consultations/backend";
 import { WhisperWarmupCard } from "@ktb/consultations/views";
 

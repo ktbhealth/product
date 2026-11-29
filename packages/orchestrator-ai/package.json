@@ -7,8 +7,6 @@
 	},
 	"dependencies": {
 		"@ktb/eval-consultation": "workspace:*",
-		"@ktb/eval-core": "workspace:*",
-		"@ktb/orchestrator": "workspace:*",
 		"effect": "4.1.2"
 	}
 }

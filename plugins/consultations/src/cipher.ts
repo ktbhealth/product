@@ -1,4 +1,4 @@
-import { defineCipher } from "@ktb/crypto/cipher";
+import { defineCipher } from "@physal/framework/crypto/cipher";
 import { CONSULTATION_ENTITY_TYPE } from "@ktb/patient-access/entities";
 
 /**

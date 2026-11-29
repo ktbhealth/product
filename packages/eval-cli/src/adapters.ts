@@ -23,7 +23,7 @@ import * as path from "node:path";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
-import { EvalPort, PortError, type RunRecord } from "@ktb/eval-core";
+import { EvalPort, PortError, type RunRecord } from "@physal/framework/eval-core";
 import {
 	AsrPort,
 	type CleanupGate,

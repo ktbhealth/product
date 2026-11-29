@@ -6,8 +6,8 @@ import * as Option from "effect/Option";
 import { and, desc, eq, gt, isNull } from "drizzle-orm";
 import { BotIcon, PlugZapIcon } from "lucide-react";
 
-import { type Forbidden } from "@ktb/authz";
-import { Db, tx } from "@ktb/db";
+import { type Forbidden } from "@physal/framework/authz";
+import { Db, tx } from "@physal/framework/db";
 import {
 	DecisionsFactory,
 	LlmFactory,
@@ -18,9 +18,9 @@ import {
 // constants, not services — no dep edge on eval-validator: the rbac
 // check degrades on its own when that plugin is absent.
 import { EVAL_ACTION, EVAL_RESOURCE } from "@ktb/eval-validator";
-import { definePlugin, type Plugin } from "@ktb/kernel";
-import { platformPanelPlugin } from "@ktb/platform";
-import { Permissions } from "@ktb/rbac";
+import { definePlugin, type Plugin } from "@physal/framework/kernel";
+import { platformPanelPlugin } from "@physal/framework/platform";
+import { Permissions } from "@physal/framework/rbac";
 import { aiOrchestrationPack } from "@ktb/orchestrator-ai";
 
 import { mintBridgeToken, sha256Hex } from "./bridge-token.ts";
@@ -617,7 +617,7 @@ export const plugins: readonly Plugin[] = [
 	aiEndpointsPanelPlugin,
 ];
 
-declare module "@ktb/kernel" {
+declare module "@physal/framework/kernel" {
 	interface PluginRegistry {
 		"ai.provider.tables": true;
 		"ai.provider.services": true;

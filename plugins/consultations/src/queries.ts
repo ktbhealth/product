@@ -1,9 +1,9 @@
 import { and, desc, eq, inArray, isNotNull, type SQL } from "drizzle-orm";
 
-import type { DbClient } from "@ktb/db";
-import { consultations, patients, user as users } from "@ktb/db/schema";
+import type { DbClient } from "@physal/framework/db";
+import { consultations, patients, user as users } from "@ktb/app-db/schema";
 import { decodeAnamnesisOption } from "@ktb/anamnesis/schema";
-import { deleteRelationTuples } from "@ktb/rbac";
+import { deleteRelationTuples } from "@physal/framework/rbac";
 
 import {
 	parseStored,

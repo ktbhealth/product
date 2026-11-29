@@ -1,7 +1,7 @@
 import * as Effect from "effect/Effect";
 import { describe, expect, it } from "vitest";
 
-import { EvalPort, EvalStorePort, PortError, ReportPort } from "@ktb/eval-core";
+import { EvalPort, EvalStorePort, PortError, ReportPort } from "@physal/framework/eval-core";
 import {
 	AsrPort,
 	DatasetStorePort,

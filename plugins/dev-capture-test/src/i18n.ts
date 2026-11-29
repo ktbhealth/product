@@ -1,4 +1,4 @@
-import { paramMessage } from "@ktb/i18n";
+import { paramMessage } from "@physal/framework/i18n";
 
 /**
  * Dev-capture-test plugin copy, one typed catalog per locale — same

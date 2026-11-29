@@ -16,11 +16,11 @@ import {
 	purgeAudio,
 	runAs,
 	sessionHandler,
-} from "@ktb/server-fns";
+} from "@physal/framework/server-fns";
 
-import { Vault } from "@ktb/vault";
-import { Db } from "@ktb/db";
-import { Tenant, tenantScopeId } from "@ktb/tenant";
+import { Vault } from "@physal/framework/vault";
+import { Db } from "@physal/framework/db";
+import { Tenant, tenantScopeId } from "@physal/framework/tenant";
 
 import { deletePatientRow, Patients, type AdminPatientRow } from "./index.ts";
 import { patientCipher } from "./cipher.ts";
@@ -36,7 +36,7 @@ import { PatientCascadeCommands, PatientRecordConsultationsQueries } from "./api
 
 // Patients plugin server functions: the route modules under
 // src/routes/** are owned by this package and reach the app runtime
-// through @ktb/server-fns — no host imports. Services enforce
+// through @physal/server-fns — no host imports. Services enforce
 // authorization and fail `Forbidden`; handlers translate denial into the
 // same "not visible" response as a missing entity (null / { ok: false })
 // via Effect.catchTag — other errors still propagate.

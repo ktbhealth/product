@@ -81,12 +81,12 @@ describe("infra ports and cloudflare adapter", () => {
 
 	it("deploySqlDatabase passes the migrations dir", async () => {
 		const out = await run(
-			deploySqlDatabase({ name: "db-a", migrationsDir: "packages/db/drizzle" }),
+			deploySqlDatabase({ name: "db-a", migrationsDir: "packages/app-db/drizzle" }),
 		);
 		expect(out.db).toEqual({ name: "db-a" });
 		expect(d1Calls[0]).toEqual({
 			name: "db-a",
-			spec: { migrations: "packages/db/drizzle" },
+			spec: { migrations: "packages/app-db/drizzle" },
 		});
 	});
 });

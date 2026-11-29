@@ -10,11 +10,11 @@ import {
 	UsersIcon,
 } from "lucide-react";
 
-import { sliceMessages } from "@ktb/i18n";
-import type { PageI18nSlice } from "@ktb/kernel";
+import { sliceMessages } from "@physal/framework/i18n";
+import type { PageI18nSlice } from "@physal/framework/kernel";
 
-import { Badge } from "@ktbhealth/ui/components/badge";
-import { Button, buttonVariants } from "@ktbhealth/ui/components/button";
+import { Badge } from "@physal/framework/ui/components/badge";
+import { Button, buttonVariants } from "@physal/framework/ui/components/button";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -22,7 +22,7 @@ import {
 	DropdownMenuItem,
 	DropdownMenuLabel,
 	DropdownMenuTrigger,
-} from "@ktbhealth/ui/components/dropdown-menu";
+} from "@physal/framework/ui/components/dropdown-menu";
 import {
 	Empty,
 	EmptyContent,
@@ -30,8 +30,8 @@ import {
 	EmptyHeader,
 	EmptyMedia,
 	EmptyTitle,
-} from "@ktbhealth/ui/components/empty";
-import { SearchInput } from "@ktbhealth/ui/components/search-input";
+} from "@physal/framework/ui/components/empty";
+import { SearchInput } from "@physal/framework/ui/components/search-input";
 import type { Patient } from "../index.ts";
 import { patientMessages, I18N_NAMESPACE } from "../i18n.ts";
 import { formatCpf } from "../record.ts";

@@ -6,7 +6,7 @@ import {
 	reactStartServerMock,
 	resetServerFnRuntime,
 	serverFnRequestHeaders,
-} from "@ktb/server-fns/testing";
+} from "@physal/framework/server-fns/testing";
 
 vi.mock("@tanstack/react-start/server", () => reactStartServerMock());
 vi.mock("@tanstack/react-start", () => reactStartMock());
@@ -16,8 +16,8 @@ import * as Layer from "effect/Layer";
 import * as ManagedRuntime from "effect/ManagedRuntime";
 
 import { makeEventBus } from "@effect-server-utils/cqrs";
-import { Auth } from "@ktb/auth";
-import { Forbidden } from "@ktb/authz";
+import { Auth } from "@physal/framework/auth";
+import { Forbidden } from "@physal/framework/authz";
 import {
 	attachAudioRecord,
 	beginAudioJob,
@@ -27,18 +27,23 @@ import {
 	failAudioJob,
 	markAudioQueued,
 } from "@ktb/consultations";
-import { consultations } from "@ktb/db/schema";
-import { Db, makeDb } from "@ktb/db";
-import { makeTestD1 } from "@ktb/db-testing";
+import { consultations } from "@ktb/app-db/schema";
+import { Db } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
+import { makeTestD1 } from "@ktb/app-db/testing";
 
 import { PatientsCommandsLive, PatientsQueriesLive } from "@ktb/patients";
-import { makePlatformAdminGate, parsePlatformAdminEmails, PlatformAdmin } from "@ktb/platform";
-import type { JobsEnqueuer } from "@ktb/server-fns";
+import {
+	makePlatformAdminGate,
+	parsePlatformAdminEmails,
+	PlatformAdmin,
+} from "@physal/framework/platform";
+import type { JobsEnqueuer } from "@physal/framework/server-fns";
 
 import { retryAudioJobFn } from "./fns.ts";
 
 // Same in-plugin harness as api-jobs.test.ts: the fn reaches the app
-// runtime through @ktb/server-fns, so the test publishes its own
+// runtime through @physal/server-fns, so the test publishes its own
 // ManagedRuntime — stub Auth over an in-memory D1 + the real
 // ConsultationsLive. runAs binds the request Principal (userId +
 // email) for the duration of the effect.

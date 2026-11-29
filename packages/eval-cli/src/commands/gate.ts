@@ -27,7 +27,7 @@ import * as Effect from "effect/Effect";
 import { Console, Option } from "effect";
 import { Argument, Command, Flag } from "effect/cli";
 
-import { EvalStorePort, type ExperimentGate } from "@ktb/eval-core";
+import { EvalStorePort, type ExperimentGate } from "@physal/framework/eval-core";
 import {
 	DatasetStorePort,
 	decideAutoAccept,

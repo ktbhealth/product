@@ -7,13 +7,18 @@ import {
 	useServerMutation,
 	useTableQuery,
 	type Column,
-} from "@ktb/views/table";
+} from "@physal/framework/views/table";
 
-import { Button } from "@ktbhealth/ui/components/button";
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@ktbhealth/ui/components/empty";
-import { JobStatus, type JobStatusValue } from "@ktbhealth/ui/components/job-status";
-import type { AudioStorageStats, QueueDepth } from "@ktb/server-fns";
-import { LocalDateTime } from "@ktb/views/views";
+import { Button } from "@physal/framework/ui/components/button";
+import {
+	Empty,
+	EmptyDescription,
+	EmptyHeader,
+	EmptyTitle,
+} from "@physal/framework/ui/components/empty";
+import { JobStatus, type JobStatusValue } from "@physal/framework/ui/components/job-status";
+import type { AudioStorageStats, QueueDepth } from "@physal/framework/server-fns";
+import { LocalDateTime } from "@physal/framework/views/views";
 
 import { retryAudioJobFn } from "../fns.ts";
 import { isAudioRetryable, jobStatusOf, type AudioJobRow } from "../jobs.ts";
@@ -85,7 +90,7 @@ function OpsUnavailable({ t }: { t: OpsMessages }) {
 /**
  * Audio-pipeline jobs table (ported from the retired /platform/ops
  * page): the consultation audio-job projection with admin retry for
- * failed/stored rows. Uses the shared table kit (`@ktb/views/table`):
+ * failed/stored rows. Uses the shared table kit (`@physal/views/table`):
  * `useTableQuery` predicate search, `TablePage.Table` columns and
  * `ConfirmAction` + `useServerMutation` for the retry flow.
  */

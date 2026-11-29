@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import * as Effect from "effect/Effect";
 
-import type { MiddlewareContext, MiddlewareStage, PortalInstance } from "@ktb/kernel";
-import { PluginStates } from "@ktb/platform/plugin-states";
-import { PortalAudience } from "@ktb/portal";
+import type { MiddlewareContext, MiddlewareStage, PortalInstance } from "@physal/framework/kernel";
+import { PluginStates } from "@physal/framework/platform/plugin-states";
+import { PortalAudience } from "@physal/framework/portal";
 
 import { builtinMiddlewareStages } from "./middleware-stages.ts";
 

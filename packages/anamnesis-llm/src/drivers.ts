@@ -1,4 +1,4 @@
-import type { Driver } from "@ktb/driver-framework";
+import type { Driver } from "@physal/framework/driver-framework";
 
 import { AnamnesisEngine } from "@ktb/anamnesis/services";
 import { anthropicLanguageModelLive, openAiLanguageModelLive, type LlmConfig } from "./llm.ts";

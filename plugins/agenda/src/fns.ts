@@ -4,10 +4,10 @@ import * as Effect from "effect/Effect";
 import { Schema } from "effect";
 import { FilterExprSchema, type FilterExpr } from "@ktb/filters";
 
-import { doctorHandler, ensureDoctorUser, forbiddenTo, runAs } from "@ktb/server-fns";
+import { doctorHandler, ensureDoctorUser, forbiddenTo, runAs } from "@physal/framework/server-fns";
 
 import { APPOINTMENT_STATUSES, type AppointmentStatus } from "./schema.ts";
-import type { Forbidden } from "@ktb/authz";
+import type { Forbidden } from "@physal/framework/authz";
 
 import {
 	Appointments,
@@ -24,7 +24,7 @@ import {
 import { MAX_LIST_RANGE_DAYS } from "./window.ts";
 
 // Agenda plugin server functions: plugin-owned like the route modules —
-// handlers reach the app runtime through @ktb/server-fns (no host
+// handlers reach the app runtime through @physal/server-fns (no host
 // imports). Every call runs as the acting doctor (`ensureDoctorUser` →
 // `runAs` binds the doctor-resolved Principal, so a delegated secretary
 // writes under the doctor's scope); the service enforces owner authz

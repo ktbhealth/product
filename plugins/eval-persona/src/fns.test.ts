@@ -7,17 +7,18 @@ import {
 	resetServerFnRuntime,
 	sessionUser,
 	stubAuth,
-} from "@ktb/server-fns/testing";
+} from "@physal/framework/server-fns/testing";
 
 vi.mock("@tanstack/react-start/server", () => reactStartServerMock());
 vi.mock("@tanstack/react-start", () => reactStartMock());
 
 import { AiEndpoints, AiEndpointsLive, type EndpointInput } from "@ktb/ai-provider";
-import { Db, makeDb } from "@ktb/db";
-import { makeTestD1 } from "@ktb/db-testing";
+import { Db } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
+import { makeTestD1 } from "@ktb/app-db/testing";
 
 import { LlmFactory, LlmPort } from "@ktb/eval-consultation";
-import { Permissions } from "@ktb/rbac";
+import { Permissions } from "@physal/framework/rbac";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as ManagedRuntime from "effect/ManagedRuntime";

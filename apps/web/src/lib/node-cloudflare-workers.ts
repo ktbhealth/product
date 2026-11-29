@@ -2,13 +2,13 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import process from "node:process";
 
-import { makeSqliteDatabase } from "@ktb/db-sqlite";
-import { loadDevVars, makeLocalAudioBucket, makeLocalQueue } from "@ktb/dev-node";
-import { connect as nodeSocketConnect } from "@ktb/email-smtp/node-connect";
-import { observabilityEnvKeys } from "@ktb/observability";
-import { createRedisJobsTransport, DEFAULT_QUEUE } from "@ktb/jobs-transport-redis";
-import { createRedisPubSubTransport } from "@ktb/pubsub-transport-redis";
-import type { QueueTransport } from "@ktb/queues-port";
+import { makeSqliteDatabase } from "@physal/framework/db-sqlite";
+import { loadDevVars, makeLocalAudioBucket, makeLocalQueue } from "@physal/framework/dev-node";
+import { connect as nodeSocketConnect } from "@physal/framework/email-smtp/node-connect";
+import { observabilityEnvKeys } from "@physal/framework/observability";
+import { createRedisJobsTransport, DEFAULT_QUEUE } from "@physal/framework/jobs-transport-redis";
+import { createRedisPubSubTransport } from "@physal/framework/pubsub-transport-redis";
+import type { QueueTransport } from "@physal/framework/queues-port";
 
 import { resolveAi, type AiEnv } from "./ai.ts";
 import { THEME_ASSETS_QUEUE_NAME } from "./queue-names.ts";
@@ -21,11 +21,11 @@ import { THEME_ASSETS_QUEUE_NAME } from "./queue-names.ts";
  *
  * Exports the same `env` surface platform.ts consumes, backed by
  * process.env instead of worker bindings. `DB` is a real SQLite file
- * via @ktb/db-sqlite (better-sqlite3) — the explicit non-Cloudflare
+ * via @physal/db-sqlite (better-sqlite3) — the explicit non-Cloudflare
  * dev path — with the drizzle migrations applied at boot.
  *
  * Bindings without a workerd runtime get local equivalents (see
- * @ktb/dev-node): AUDIO_BUCKET is a filesystem object store under
+ * @physal/dev-node): AUDIO_BUCKET is a filesystem object store under
  * ./data/audio (gitignored; override with AUDIO_BUCKET_DIR), and
  * AUDIO_QUEUE is a SQLite-backed queue dispatching to
  * the same consumer handler server.ts exports as `queue` — jobs
@@ -36,16 +36,16 @@ import { THEME_ASSETS_QUEUE_NAME } from "./queue-names.ts";
  * (mirroring wrangler.dev.jsonc, which drops the binding).
  */
 
-// Repo root from apps/web/src/lib → packages/db/drizzle holds the
+// Repo root from apps/web/src/lib → packages/app-db/drizzle holds the
 // drizzle-kit migrations (+ meta/_journal.json ordering).
 const MIGRATIONS_DIR = resolve(
 	dirname(fileURLToPath(import.meta.url)),
-	"../../../../packages/db/drizzle",
+	"../../../../packages/app-db/drizzle",
 );
 
 // apps/web/.dev.vars is what `dev:secrets` writes for workerd/miniflare;
 // under dev:node nothing loads it, so merge it here — real env vars win
-// (see @ktb/dev-node's loadDevVars). Key names only; values are never logged.
+// (see @physal/dev-node's loadDevVars). Key names only; values are never logged.
 const devVarsFile = resolve(dirname(fileURLToPath(import.meta.url)), "../../.dev.vars");
 const devVarsKeys = loadDevVars(devVarsFile);
 if (devVarsKeys.length > 0) {
@@ -109,7 +109,7 @@ const ENV_KEYS = [
 	// Every observability env key for this deployment's prefix —
 	// telemetryConfigFromEnv reads them off the worker env, so dev:node
 	// must forward the full canonical list (single source in
-	// @ktb/observability, pinned by its tests).
+	// @physal/observability, pinned by its tests).
 	...observabilityEnvKeys("KTB_"),
 	"METRICS_SCRAPE_TOKEN",
 ] as const;
@@ -138,7 +138,7 @@ if (env.AI_STUB === undefined && env.AI_BASE_URL === undefined) env.AI_STUB = "1
 
 // DATABASE_URL selects the SQLite file (default ./data/app.db relative
 // to apps/web — the historical dev location). `sqlite:`/`file:` URLs
-// and `:memory:` are accepted; see @ktb/db-sqlite sqliteFilename.
+// and `:memory:` are accepted; see @physal/db-sqlite sqliteFilename.
 env.DB = makeSqliteDatabase({
 	filename: process.env.DATABASE_URL ?? "./data/app.db",
 	migrate: MIGRATIONS_DIR,
@@ -278,7 +278,7 @@ const aiStandIn = resolveAi(env as AiEnv);
 if (aiStandIn !== undefined) env.AI = aiStandIn;
 
 // Socket transport for the SMTP email driver (node:net stand-in for
-// workerd's cloudflare:sockets connect — see @ktb/email-smtp). Bound
+// workerd's cloudflare:sockets connect — see @physal/email-smtp). Bound
 // unconditionally; the driver only reads it when SMTP_URL is set.
 env.SMTP_CONNECT = nodeSocketConnect;
 

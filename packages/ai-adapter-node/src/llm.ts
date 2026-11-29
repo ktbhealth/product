@@ -21,7 +21,7 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
 import { makeAcpSessionLlm } from "@ktb/ai-adapter-acp";
-import { PortError } from "@ktb/eval-core";
+import { PortError } from "@physal/framework/eval-core";
 import { fnvHex, LlmPort, type LlmEndpointDescriptor } from "@ktb/eval-consultation";
 
 import type { SpawnImpl } from "./stdio-rpc.ts";

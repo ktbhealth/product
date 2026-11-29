@@ -42,8 +42,8 @@ vi.mock("./cron-jobs.ts", () => ({
 	],
 }));
 
-vi.mock("@ktb/jobs-port", async (importOriginal) => {
-	const actual = await importOriginal<typeof import("@ktb/jobs-port")>();
+vi.mock("@physal/framework/jobs-port", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@physal/framework/jobs-port")>();
 	return {
 		...actual,
 		upsertJobRun: async (...args: Parameters<typeof actual.upsertJobRun>) => {
@@ -62,7 +62,7 @@ const compose = async (configure: (env: Record<string, unknown>) => void = () =>
 	const { env } = await import("#/test/cloudflare-workers.ts");
 	configure(env as Record<string, unknown>);
 	const platform = await import("./platform.ts");
-	const { getServerRuntime } = await import("@ktb/server-fns");
+	const { getServerRuntime } = await import("@physal/framework/server-fns");
 	return { runtime: getServerRuntime(), platform };
 };
 

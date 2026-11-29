@@ -34,8 +34,12 @@
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 
-import type { DbClient } from "@ktb/db";
-import type { JobHandlerRegistry, JobRegistration, JobsEnqueuer } from "@ktb/jobs-port";
+import type { DbClient } from "@physal/framework/db";
+import type {
+	JobHandlerRegistry,
+	JobRegistration,
+	JobsEnqueuer,
+} from "@physal/framework/jobs-port";
 import {
 	ORCHESTRATOR_STEP_KIND,
 	OrchestratorRegistry,
@@ -47,7 +51,7 @@ import {
 	orchestratorStepRegistration,
 	type OrchestrationRunnerService,
 	type RunOptions,
-} from "@ktb/orchestrator";
+} from "@physal/framework/orchestrator";
 
 import { buildAmbientContext } from "./ambient.ts";
 import { ORCHESTRATION_PACKS } from "./packs.ts";

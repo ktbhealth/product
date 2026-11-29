@@ -1,8 +1,8 @@
-import { defineStateMachine } from "@ktb/statemachine";
+import { defineStateMachine } from "@physal/framework/statemachine";
 
 /**
  * `audio-status.ts` — the `consultations.audio_status` lifecycle as a
- * `@ktb/statemachine` declaration — the single source of the status
+ * `@physal/statemachine` declaration — the single source of the status
  * vocabulary + retry set.
  *
  * States (the `audio_status` column):

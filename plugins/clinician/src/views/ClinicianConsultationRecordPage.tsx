@@ -1,7 +1,7 @@
 import { useSearch } from "@tanstack/react-router";
 import type { ComponentProps } from "react";
 
-import type { PageContext } from "@ktb/kernel";
+import type { PageContext } from "@physal/framework/kernel";
 import { consultationDetailApi, newConsultationApi } from "@ktb/consultations/apis";
 import { transcriptionBackend } from "@ktb/consultations/backend";
 import { ConsultationDetailPage, NewConsultationPage } from "@ktb/consultations/views";

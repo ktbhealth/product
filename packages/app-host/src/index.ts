@@ -4,7 +4,7 @@ import {
 	orderPlugins,
 	requireDriver,
 	type Driver,
-} from "@ktb/driver-framework";
+} from "@physal/framework/driver-framework";
 import {
 	appInvocationDuration,
 	appInvocations,
@@ -23,38 +23,46 @@ import {
 	telemetryAnnotations,
 	type ObservabilityEnv,
 	type TelemetryContextValue,
-} from "@ktb/observability";
-import { otlpTelemetryDriver } from "@ktb/observability-otlp";
-import { telemetryConsoleDriver } from "@ktb/observability";
-import type { Plugin } from "@ktb/kernel";
+} from "@physal/framework/observability";
+import { otlpTelemetryDriver } from "@physal/framework/observability-otlp";
+import { telemetryConsoleDriver } from "@physal/framework/observability";
+import type { Plugin } from "@physal/framework/kernel";
 import {
 	collectMiddlewareStages,
 	type MiddlewareRouteInfo,
 	type MiddlewareStage,
-} from "@ktb/kernel";
-import { collectPages } from "./pages.ts";
-import { MiddlewareStages, makeMiddlewareStages } from "@ktb/platform/middleware";
+} from "@physal/framework/kernel";
+import { collectPages } from "@physal/framework/app-host/client";
+import { physalPluginModules } from "./physal-plugins.ts";
+import { MiddlewareStages, makeMiddlewareStages } from "@physal/framework/platform/middleware";
 import {
 	makePlatformAdminGate,
 	parsePlatformAdminEmails,
 	PlatformAdmin,
 	plugins as platformPlugins,
-} from "@ktb/platform";
-import { makePluginStatesLive, PluginDisabled, PluginStates } from "@ktb/platform/plugin-states";
-import { ElementKindsLive } from "@ktb/platform/element-kinds";
-import { collectRouteDefinitions, makeRoutes, Routes } from "@ktb/platform/routes";
+} from "@physal/framework/platform";
+import {
+	makePluginStatesLive,
+	PluginDisabled,
+	PluginStates,
+} from "@physal/framework/platform/plugin-states";
+import { ElementKindsLive } from "@physal/framework/platform/element-kinds";
+import { collectRouteDefinitions, makeRoutes, Routes } from "@physal/framework/platform/routes";
 import {
 	DocumentCollections,
 	DocumentRefTargetsLive,
 	makeDocumentCollections,
-} from "@ktb/document-store";
-import { ViewDefinitions, makeViewDefinitions } from "@ktb/views";
-import { ApiExposures, makeApiExposures } from "@ktb/api";
-import { TriggerDefinitions, makeTriggerDefinitions } from "@ktb/triggers";
-import { FlowDefinitions, makeFlowDefinitions } from "@ktb/flows";
-import { WizardDefinitions, makeWizardDefinitions } from "@ktb/wizards";
-import { NotificationIngestions, makeNotificationIngestions } from "@ktb/notifications-port";
-import { packageLive } from "./plugin-state.ts";
+} from "@physal/framework/document-store";
+import { ViewDefinitions, makeViewDefinitions } from "@physal/framework/views";
+import { ApiExposures, makeApiExposures } from "@physal/framework/api";
+import { TriggerDefinitions, makeTriggerDefinitions } from "@physal/framework/triggers";
+import { FlowDefinitions, makeFlowDefinitions } from "@physal/framework/flows";
+import { WizardDefinitions, makeWizardDefinitions } from "@physal/framework/wizards";
+import {
+	NotificationIngestions,
+	makeNotificationIngestions,
+} from "@physal/framework/notifications-port";
+import { packageLive } from "@physal/framework/app-host/client";
 import { Bot, stubBotDriver } from "@ktb/bot";
 import { recallDriver } from "@ktb/bot-recall";
 import { Calendars } from "@ktb/calendar";
@@ -66,11 +74,11 @@ import {
 	LlmPort,
 	DecisionsFactory,
 } from "@ktb/eval-consultation";
-import { builtinKinds } from "@ktb/orchestrator";
-import { orchestratorRegistryLive, pipelineRegistryLive } from "@ktb/plugin-pipeline";
+import { builtinKinds } from "@physal/framework/orchestrator";
+import { orchestratorRegistryLive, pipelineRegistryLive } from "@physal/framework/plugin-pipeline";
 import { EnvCorrector } from "@ktb/plugin-pipeline-transcript";
-import { Jobs, makeJobs, queueSend } from "@ktb/jobs-port";
-import { insertOutboxRecord, kickOutboxDrain, makeOutbox, Outbox } from "@ktb/outbox";
+import { Jobs, makeJobs, queueSend } from "@physal/framework/jobs-port";
+import { insertOutboxRecord, kickOutboxDrain, makeOutbox, Outbox } from "@physal/framework/outbox";
 import { evalLlmAcpDriver } from "@ktb/ai-adapter-acp";
 import { systemOneDecisionsDriver } from "@ktb/ai-adapter-systemone";
 import {
@@ -85,28 +93,39 @@ import * as Option from "effect/Option";
 import * as Layer from "effect/Layer";
 import * as ManagedRuntime from "effect/ManagedRuntime";
 import * as Clock from "effect/Clock";
-import { Binding, DbLive, makeDb, type SqlDatabase } from "@ktb/db";
+import { Binding, type SqlDatabase } from "@physal/framework/db";
+import { AppDbLive, makeDb } from "@ktb/app-db/db";
 import {
 	makeAccountsService,
 	makeApiKeysAdapter,
 	makeAuth,
 	makeAuthService,
-} from "@ktb/auth-better";
-import { Email, EMAIL_OUTBOX_KIND, nullEmailDriver, type EmailMessage } from "@ktb/email";
-import { cloudflareEmailDriver } from "@ktb/email-cloudflare";
-import { smtpEmailDriver } from "@ktb/email-smtp";
-import { stubEmailDriver } from "@ktb/email-stub";
-import { Captcha, nullCaptchaDriver } from "@ktb/captcha";
-import { stubCaptchaDriver } from "@ktb/captcha-stub";
-import { turnstileCaptchaDriver } from "@ktb/captcha-turnstile";
-import { EntityCipher } from "@ktb/crypto/cipher";
-import { SecretKeyring } from "@ktb/crypto/secret-keyring";
-import { passthroughCipherDriver } from "@ktb/crypto-stub";
-import { buildPermissions } from "@ktb/rbac";
-import { vaultKeyringEnvDriver } from "@ktb/vault-keyring";
-import { Accounts, ApiKeys, Auth } from "@ktb/auth";
-import { Principal } from "@ktb/authz";
-import { Tenant, TenantResolver, type TenantResolverShape, type TenantSelector } from "@ktb/tenant";
+} from "@physal/framework/auth-better";
+import {
+	Email,
+	EMAIL_OUTBOX_KIND,
+	nullEmailDriver,
+	type EmailMessage,
+} from "@physal/framework/email";
+import { cloudflareEmailDriver } from "@physal/framework/email-cloudflare";
+import { smtpEmailDriver } from "@physal/framework/email-smtp";
+import { stubEmailDriver } from "@physal/framework/email-stub";
+import { Captcha, nullCaptchaDriver } from "@physal/framework/captcha";
+import { stubCaptchaDriver } from "@physal/framework/captcha-stub";
+import { turnstileCaptchaDriver } from "@physal/framework/captcha-turnstile";
+import { EntityCipher } from "@physal/framework/crypto/cipher";
+import { SecretKeyring } from "@physal/framework/crypto/secret-keyring";
+import { passthroughCipherDriver } from "@physal/framework/crypto-stub";
+import { buildPermissions } from "@physal/framework/rbac";
+import { vaultKeyringEnvDriver } from "@physal/framework/vault-keyring";
+import { Accounts, ApiKeys, Auth } from "@physal/framework/auth";
+import { Principal } from "@physal/framework/authz";
+import {
+	Tenant,
+	TenantResolver,
+	type TenantResolverShape,
+	type TenantSelector,
+} from "@physal/framework/tenant";
 import { AnamnesisEngine } from "@ktb/anamnesis/services";
 import { llmDrivers } from "@ktb/anamnesis-llm/drivers";
 import { correctTranscript as envCorrectTranscript } from "@ktb/anamnesis-llm";
@@ -132,7 +151,7 @@ import {
  * import.meta.glob is a build-time transform — Vite emits static imports,
  * so workerd bundling and type safety are preserved.
  *
- * @ktb/platform (packages/platform) is host infrastructure below the
+ * @physal/platform (packages/platform) is host infrastructure below the
  * plugin system, but its manifest still joins the registry — it is
  * registered explicitly here since the plugins/* glob does not reach
  * it.
@@ -142,20 +161,26 @@ export const plugins: readonly Plugin[] = orderPlugins(
 		// Every plugins/* entry joins the registry, eval packs included
 		// eval.* contributions ride the generic `contributions`
 		// channel — data-only metadata this host never collects (its
-		// consumers opt in per kind; see @ktb/kernel kinds.ts).
+		// consumers opt in per kind; see @physal/kernel kinds.ts).
 		...import.meta.glob("../../../plugins/*/src/index.ts", { eager: true }),
-		"@ktb/platform": { plugins: platformPlugins },
+		// Migrated platform plugins now live in @physal/framework —
+		// imported explicitly (node_modules is outside the glob's
+		// reach). See ./physal-plugins.ts.
+		...physalPluginModules,
+		"@physal/platform": { plugins: platformPlugins },
 	}),
 );
 
-// Route → i18n namespace derivation: pure registry helpers,
-// safe on both edges.
-export * from "./namespaces.ts";
-
-// ServerRuntime capability factory — the generic console-capability
-// block every composition root wires identically (queues, crons,
-// schedules, job kinds, pub/sub, plugin-state probe).
-export * from "./server-runtime.ts";
+// Generic app-host surface delegated to @physal/framework on the v0.2.0
+// swap: route → i18n namespace derivation (namespaces.ts), the
+// ServerRuntime capability factory (server-runtime.ts), and every other
+// shared helper the local copies used to provide (pages, dispatch,
+// boundaries, chrome, i18n-keys, login-tiles, plugin-state,
+// portal-chrome, app-dispatch). This package's explicit exports below
+// (plugins, cqrsGroups, AppEnv, defaultDrivers, buildApp, createApp,
+// …) shadow physal's generic same-named declarations — consumers keep
+// the product composition while the helpers stay single-sourced.
+export * from "@physal/framework/app-host";
 
 /**
  * CQRS groups are manifest-declared (E.20): a plugin's `cqrs` field
@@ -396,7 +421,7 @@ export interface AppOptions {
 	 * Optional tenant resolver: when provided, `runAs` resolves
 	 * the request's tenant selector through it inside the per-request
 	 * effect scope and binds `Tenant` next to `Principal`. Apps build it
-	 * with `makeTenantResolver`/`TenantResolverLive` from @ktb/tenant.
+	 * with `makeTenantResolver`/`TenantResolverLive` from @physal/tenant.
 	 * Absent → the default resolver yields `null` (personal scope) and
 	 * `runAs` behaves exactly as before.
 	 */
@@ -425,6 +450,10 @@ export interface AppOptions {
 	 * edge executes so the inspector reflects reality.
 	 */
 	readonly middleware?: readonly MiddlewareStage[];
+	/** Extra layers merged LAST into the core layer (same contract as
+	 * {@link BuildAppSpec.coreLayers}) — the seam for consumer-injected
+	 * services like `@physal/i18n-plugin`'s `I18nCatalogSource`. */
+	readonly coreLayers?: readonly Layer.Any[];
 }
 
 /**
@@ -589,7 +618,7 @@ export const buildApp = <E extends AppEnv>(spec: BuildAppSpec<E>) => {
 		...(emailSender === null
 			? {}
 			: {
-					// Transactional email rides the outbox (@ktb/outbox):
+					// Transactional email rides the outbox (@physal/outbox):
 					// the rendered message is written as a pending row and
 					// the edge drainer delivers it with retry — a provider
 					// outage delays mail instead of losing it to a
@@ -669,7 +698,7 @@ export const buildApp = <E extends AppEnv>(spec: BuildAppSpec<E>) => {
 	// ai-provider plugin's PlatformLlm capability wins over env
 	// providers per call, env is the (b) fallback, the heuristic
 	// extractor the (c) floor. The platform-llm bridge is dissolved:
-	// the precedence lives inside the port itself (@ktb/eval-core).
+	// the precedence lives inside the port itself (@physal/eval-core).
 	const AnamnesisEngineLive = envAnamnesisEngineLive;
 	// Telemetry port: driver-selected exporter set (OTLP when configured,
 	// console JSON otherwise) — provides Logger/Tracer references, the
@@ -689,7 +718,7 @@ export const buildApp = <E extends AppEnv>(spec: BuildAppSpec<E>) => {
 		jobsQueue === undefined
 			? Layer.empty
 			: Layer.succeed(Jobs, makeJobs({ send: queueSend(jobsQueue), db }));
-	// Outbox port (@ktb/outbox): reliable-delivery writes — always bound
+	// Outbox port (@physal/outbox): reliable-delivery writes — always bound
 	// (Db is unconditional); plugins enqueue via serviceOption and the
 	// edge's drain sweep + deliverer registry handle delivery. The auth
 	// email callbacks above write rows directly through the repo
@@ -739,9 +768,9 @@ export const buildApp = <E extends AppEnv>(spec: BuildAppSpec<E>) => {
 	// from the discovered registry (ids, dep edges, meta.config schemas)
 	// over the Db port — provided here so plugin layers, server fns and
 	// the CQRS gate below all share one instance. `.pipe(Layer.provide(
-	// DbLive))` wires the sibling Db output in explicitly (mergeAll does
+	// AppDbLive))` wires the sibling Db output in explicitly (mergeAll does
 	// not), leaving only `Binding` for the outer provideMerge.
-	const PluginStatesLive = makePluginStatesLive(plugins).pipe(Layer.provide(DbLive));
+	const PluginStatesLive = makePluginStatesLive(plugins).pipe(Layer.provide(AppDbLive));
 	// Document-store collection registry: the ordered plugin
 	// graph's `document.collection` contributions, collected once at
 	// composition — same injection pattern as PluginStates above. The
@@ -757,20 +786,20 @@ export const buildApp = <E extends AppEnv>(spec: BuildAppSpec<E>) => {
 	);
 	// View-definition registry (view.def contributions): same
 	// composition-time collection as DocumentCollections — the
-	// @ktb/views service layer consumes it via `ViewDefinitions`
+	// @physal/views service layer consumes it via `ViewDefinitions`
 	// (with the same owner→pkg enablement index). Enablement is NOT
 	// filtered here: defs are static composition data and the Views
 	// service re-checks each def's owner against
 	// PluginStates.enabledIds() per request.
 	const ViewDefinitionsLive = Layer.succeed(ViewDefinitions, makeViewDefinitions(plugins));
 	// Api-exposure registry (api.expose contributions): same
-	// composition-time collection — the @ktb/api service layer consumes
+	// composition-time collection — the @physal/api service layer consumes
 	// it via `ApiExposures` (with the same owner→pkg enablement index).
 	// Enablement is likewise enforced at request time inside the Api
 	// service, not at composition.
 	const ApiExposuresLive = Layer.succeed(ApiExposures, makeApiExposures(plugins));
 	// Trigger-definition registry (trigger.def contributions): same
-	// composition-time collection — the @ktb/triggers service layer
+	// composition-time collection — the @physal/triggers service layer
 	// consumes it via `TriggerDefinitions` (which also carries the
 	// owner→pkg enablement index built here). Enablement is NOT
 	// filtered at composition: the Triggers service re-checks each
@@ -778,13 +807,13 @@ export const buildApp = <E extends AppEnv>(spec: BuildAppSpec<E>) => {
 	// toggles apply without a layer rebuild.
 	const TriggerDefinitionsLive = Layer.succeed(TriggerDefinitions, makeTriggerDefinitions(plugins));
 	// Flow-definition registry (flow.def contributions): same
-	// composition-time collection — the @ktb/flows service layer
+	// composition-time collection — the @physal/flows service layer
 	// consumes it via `FlowDefinitions` (with the same owner→pkg
 	// enablement index). Enablement is likewise enforced at request
 	// time inside the Flows service, not here.
 	const FlowDefinitionsLive = Layer.succeed(FlowDefinitions, makeFlowDefinitions(plugins));
 	// Wizard-definition registry (wizard.def contributions): same
-	// composition-time collection — the @ktb/wizards service layer
+	// composition-time collection — the @physal/wizards service layer
 	// consumes it via `WizardDefinitions` (which also carries the
 	// owner→pkg enablement index built here) to verify client-supplied
 	// definition snapshots are real contributions, not forgeries.
@@ -793,7 +822,7 @@ export const buildApp = <E extends AppEnv>(spec: BuildAppSpec<E>) => {
 	// at startRun, so toggles apply without a layer rebuild.
 	const WizardDefinitionsLive = Layer.succeed(WizardDefinitions, makeWizardDefinitions(plugins));
 	// Notification-ingestion registry (notificationIngestions manifest
-	// field): same composition-time collection — the @ktb/notifications
+	// field): same composition-time collection — the @physal/framework/notifications
 	// service layer consumes it via `NotificationIngestions` and
 	// subscribes each `{ event, project }` entry on the app-wide
 	// EventBus. Enablement is NOT filtered here (same contract as the
@@ -862,7 +891,7 @@ export const buildApp = <E extends AppEnv>(spec: BuildAppSpec<E>) => {
 		CaptchaLive,
 		CalendarsLive,
 		EmailLive,
-		DbLive,
+		AppDbLive,
 		AuthServiceLive,
 		ApiKeysLive,
 		AccountsLive,
@@ -1147,7 +1176,7 @@ export const buildApp = <E extends AppEnv>(spec: BuildAppSpec<E>) => {
 	 * `requirePermission`/`scopedRepo` bypasses).
 	 *
 	 * `tenantSelector` is the opaque selector the route layer extracted
-	 * from the request (see `tenantSelectorFromHeaders` in @ktb/tenant);
+	 * from the request (see `tenantSelectorFromHeaders` in @physal/tenant);
 	 * it is resolved through the bound `TenantResolver` INSIDE the
 	 * per-request effect scope — never cached across requests. Omit it
 	 * (or pass `null`) for the resolver's default path; when no resolver
@@ -1159,7 +1188,7 @@ export const buildApp = <E extends AppEnv>(spec: BuildAppSpec<E>) => {
 	 * actor is carried on `Principal.actorId`, and the tenant resolves
 	 * for the actor — memberships belong to the person signed in. The
 	 * caller is trusted to have validated the delegation, exactly as it
-	 * is trusted for `user.id` (see `getDoctorUser` in @ktb/server-fns).
+	 * is trusted for `user.id` (see `getDoctorUser` in @physal/server-fns).
 	 */
 	const runAs = <A, E>(
 		user: { readonly id: string; readonly email?: string; readonly actorId?: string },
@@ -1300,4 +1329,4 @@ export const buildApp = <E extends AppEnv>(spec: BuildAppSpec<E>) => {
  * through {@link buildApp} directly.
  */
 export const createApp = <E extends AppEnv>(env: E, options?: AppOptions) =>
-	buildApp<E>({ env, plugins, options });
+	buildApp<E>({ env, plugins, options, coreLayers: options?.coreLayers });

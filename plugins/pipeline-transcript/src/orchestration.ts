@@ -8,8 +8,8 @@ import {
 	type OrchestrationPack,
 	type OrchestratorRegistryService,
 	type RunOptions,
-} from "@ktb/orchestrator";
-import { pipelinePackToOrchestration } from "@ktb/pipeline";
+} from "@physal/framework/orchestrator";
+import { pipelinePackToOrchestration } from "@physal/framework/pipeline";
 
 import {
 	CONSULTATION_TRANSCRIPT_PIPELINE,
@@ -20,9 +20,9 @@ import {
 
 /**
  * orchestration.ts — `consultation-transcript` expressed as an
- * {@link OrchestrationDef} on the @ktb/orchestrator event engine.
+ * {@link OrchestrationDef} on the @physal/orchestrator event engine.
  * The def+kinds are DERIVED, not hand-written:
- * {@link pipelinePackToOrchestration} (@ktb/pipeline) is the canonical
+ * {@link pipelinePackToOrchestration} (@physal/pipeline) is the canonical
  * PipelineDef → OrchestrationDef translation, so the orchestration
  * invokes the SAME {@link PipelineStage} implementations the
  * `transcriptPipelinePack` registers — port probing, degrade-to-
@@ -30,7 +30,7 @@ import {
  * literally the same code on both engines, and there is no adapter
  * layer here to drift.
  *
- * Derived wiring (see @ktb/pipeline bridge.ts for the full contract):
+ * Derived wiring (see @physal/pipeline bridge.ts for the full contract):
  *
  *   input | start ──▶ asr-gate ──emit──▶ consultation-transcript.asr-gate.done
  *                                        │
@@ -79,7 +79,7 @@ import {
 /** The orchestration analog of a {@link PipelinePack}: def (data) +
  * kind handlers (code) — the shared {@link OrchestrationPack} shape
  * the plugin manifest's `orchestrations` field carries (PluginBase,
- * @ktb/kernel). Derived by {@link pipelinePackToOrchestration} from
+ * @physal/kernel). Derived by {@link pipelinePackToOrchestration} from
  * `transcriptPipelinePack`, so def id/version/description and the
  * stage order can never drift from the pipeline def. */
 export type TranscriptOrchestrationPack = OrchestrationPack;
@@ -141,7 +141,7 @@ export const makeTranscriptOrchestratorRegistry = (
 /** `OrchestratorRegistryLive` over this pack — the standalone
  * composition-root entry point mirroring `pipelineRegistryLive`.
  * app-host's shared registry is built by `orchestratorRegistryLive
- * (plugins)` (@ktb/plugin-pipeline) from the manifest's
+ * (plugins)` (@physal/plugin-pipeline) from the manifest's
  * `orchestrations` field; this helper remains for tests and
  * one-off compositions that want ONLY the transcript kinds. */
 export const transcriptOrchestratorRegistryLive = (

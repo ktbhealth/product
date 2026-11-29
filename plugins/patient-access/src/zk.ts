@@ -2,9 +2,9 @@
 // plugin is the lowest one both consultations (cipher spec) and
 // patient-access (grant pass) can see without a package-graph cycle.
 import { CONSULTATION_ENTITY_TYPE } from "./entities.ts";
-import type { KeyringService } from "@ktb/crypto/keyring";
+import type { KeyringService } from "@physal/framework/crypto/keyring";
 import { PATIENT_ENTITY_TYPE, type GrantInput } from "@ktb/patients/zk";
-import { vaultZkApi } from "@ktb/vault/zk";
+import { vaultZkApi } from "@physal/framework/vault/zk";
 
 import { portalReadersFn, type PortalReader } from "./fns.ts";
 

@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { reactStartMock } from "@ktb/server-fns/testing";
+import { reactStartMock } from "@physal/framework/server-fns/testing";
 
 import * as Effect from "effect/Effect";
 
-import { Forbidden } from "@ktb/authz";
-import { Email } from "@ktb/email";
-import { Invites } from "@ktb/invites";
-import { Outbox } from "@ktb/outbox";
+import { Forbidden } from "@physal/framework/authz";
+import { Email } from "@physal/framework/email";
+import { Invites } from "@physal/framework/invites";
+import { Outbox } from "@physal/framework/outbox";
 
 const mocks = vi.hoisted(() => ({
 	getDoctorContext: vi.fn(),
@@ -33,8 +33,8 @@ vi.mock("@tanstack/react-start", () => reactStartMock());
 vi.mock("@tanstack/react-start/server", () => ({
 	getRequestUrl: () => new URL("https://app.ktb.test/secretaries"),
 }));
-vi.mock("@ktb/server-fns", async (importOriginal) => {
-	const actual = await importOriginal<typeof import("@ktb/server-fns")>();
+vi.mock("@physal/framework/server-fns", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@physal/framework/server-fns")>();
 	return {
 		...actual,
 		getDoctorContext: mocks.getDoctorContext,

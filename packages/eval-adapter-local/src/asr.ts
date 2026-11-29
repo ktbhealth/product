@@ -21,7 +21,7 @@ import * as Layer from "effect/Layer";
 import * as Schedule from "effect/Schedule";
 
 import { isLoopbackUrl } from "@ktb/ai-adapter-systemone";
-import { PortError } from "@ktb/eval-core";
+import { PortError } from "@physal/framework/eval-core";
 import { AsrPort, AsrResult } from "@ktb/eval-consultation";
 
 export interface LocalAsrOptions {

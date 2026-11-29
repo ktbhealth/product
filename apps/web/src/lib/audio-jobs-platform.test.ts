@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { attachAudioRecord, createConsultation } from "@ktb/consultations";
-import { consultations } from "@ktb/db/schema";
+import { consultations } from "@ktb/app-db/schema";
 import { audioBucketStore } from "#/test/cloudflare-workers.ts";
 
 const correct = vi.hoisted(() => vi.fn());

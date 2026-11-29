@@ -1,14 +1,15 @@
 import { describe, expect, it } from "vitest";
 
-import { Db, makeDb, type DbClient } from "@ktb/db";
-import { makeTestD1 } from "@ktb/db-testing";
+import { Db, type DbClient } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
+import { makeTestD1 } from "@ktb/app-db/testing";
 
-import { consultations, doctors, patients, user as userTable } from "@ktb/db/schema";
-import { Forbidden, Principal } from "@ktb/authz";
+import { consultations, doctors, patients, user as userTable } from "@ktb/app-db/schema";
+import { Forbidden, Principal } from "@physal/framework/authz";
 import { EvalArtifacts, EvalRunner } from "@ktb/eval-consultation";
 import { evalInstance, evalInstanceItem } from "@ktb/eval-persona";
-import { Jobs, type JobsEnqueuer } from "@ktb/jobs-port";
-import { Permissions } from "@ktb/rbac";
+import { Jobs, type JobsEnqueuer } from "@physal/framework/jobs-port";
+import { Permissions } from "@physal/framework/rbac";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as ManagedRuntime from "effect/ManagedRuntime";

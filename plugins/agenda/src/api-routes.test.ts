@@ -1,13 +1,13 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Calendars, type CalendarCredentials } from "@ktb/calendar";
-import { Principal } from "@ktb/authz";
+import { Principal } from "@physal/framework/authz";
 import {
 	installServerFnRuntime,
 	resetServerFnRuntime,
 	sessionUser,
 	stubAuth,
-} from "@ktb/server-fns/testing";
+} from "@physal/framework/server-fns/testing";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as ManagedRuntime from "effect/ManagedRuntime";

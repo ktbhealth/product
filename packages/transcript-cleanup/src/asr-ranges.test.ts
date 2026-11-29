@@ -2,7 +2,7 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import { describe, expect, it } from "vitest";
 
-import type { EvalAnswer, EvalQuestion } from "@ktb/eval-core";
+import type { EvalAnswer, EvalQuestion } from "@physal/framework/eval-core";
 
 import {
 	charRangesFor,
@@ -10,7 +10,7 @@ import {
 	mergeFlaggedRanges,
 	segmentCharSpans,
 } from "./asr-ranges.ts";
-import { EvalPort, PortError } from "@ktb/eval-core";
+import { EvalPort, PortError } from "@physal/framework/eval-core";
 
 const record = {
 	runId: "r",

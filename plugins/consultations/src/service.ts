@@ -6,18 +6,18 @@ import * as Stream from "effect/Stream";
 import { Option } from "effect";
 import type { PatientHistory } from "@ktb/anamnesis";
 
-import { audit } from "@ktb/audit";
-import { Integrity, recordVersion, type IntegrityVerification } from "@ktb/integrity";
-import { Db } from "@ktb/db";
-import { PlatformAdmin } from "@ktb/platform";
-import { Forbidden, Principal, requirePrincipalUser } from "@ktb/authz";
-import { Permissions } from "@ktb/rbac";
+import { audit } from "@physal/framework/audit";
+import { Integrity, recordVersion, type IntegrityVerification } from "@physal/framework/integrity";
+import { Db } from "@physal/framework/db";
+import { PlatformAdmin } from "@physal/framework/platform";
+import { Forbidden, Principal, requirePrincipalUser } from "@physal/framework/authz";
+import { Permissions } from "@physal/framework/rbac";
 import { PatientsQueries } from "@ktb/patients/api";
 import { PortalAccess } from "@ktb/patient-access";
 import { ConsultationAudioUpdated, ConsultationCreated } from "./api.ts";
 import { EventBus, Query } from "@effect-server-utils/cqrs";
-import { runAsTenantId, Tenant, tenantIdAccessible, tenantScopeId } from "@ktb/tenant";
-import { requireCipheredWhenZk } from "@ktb/vault";
+import { runAsTenantId, Tenant, tenantIdAccessible, tenantScopeId } from "@physal/framework/tenant";
+import { requireCipheredWhenZk } from "@physal/framework/vault";
 
 import {
 	ANAMNESIS_ENTITY_TYPE,
@@ -83,7 +83,7 @@ import { authorizeConsultationRow, consultationScope } from "./tenant-visibility
  *
  * User-facing methods (`create`, `save`, `list`, `get`, `getLive`,
  * `attachAnamnesis`, `recordConsent`) enforce authorization against the
- * request `Principal` (@ktb/authz) and fail `Forbidden` for non-owners
+ * request `Principal` (@physal/authz) and fail `Forbidden` for non-owners
  * or when no principal is bound. The bot-channel methods
  * (`appendTranscript`, `finish`, `ownedByBot`) are system paths: they do
  * not consult `Principal` — callers MUST authorize out-of-band first

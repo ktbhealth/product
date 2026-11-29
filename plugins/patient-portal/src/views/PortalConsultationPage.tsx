@@ -4,9 +4,9 @@ import { ArrowLeftIcon, LockIcon } from "lucide-react";
 import type { AnamnesisSectionKey } from "@ktb/anamnesis/types";
 
 import { portalMessages, I18N_NAMESPACE } from "../i18n.ts";
-import { sliceMessages } from "@ktb/i18n";
-import type { PageI18nSlice } from "@ktb/kernel";
-import { LocalDateTime } from "@ktb/views/views";
+import { sliceMessages } from "@physal/framework/i18n";
+import type { PageI18nSlice } from "@physal/framework/kernel";
+import { LocalDateTime } from "@physal/framework/views/views";
 
 export interface PortalConsultationView {
 	readonly id: number;

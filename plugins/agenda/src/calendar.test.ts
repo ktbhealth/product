@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { EventBus, type EventBusShape, makeEventBus } from "@effect-server-utils/cqrs";
-import { Principal } from "@ktb/authz";
+import { Principal } from "@physal/framework/authz";
 import {
 	Calendars,
 	evaluateEventFilter,
@@ -11,19 +11,24 @@ import {
 } from "@ktb/calendar";
 import type { FilterExpr } from "@ktb/filters";
 import { ConsultationsLive } from "@ktb/consultations";
-import { Db, makeDb } from "@ktb/db";
-import { makeTestD1 } from "@ktb/db-testing";
+import { Db } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
+import { makeTestD1 } from "@ktb/app-db/testing";
 import {
 	appointments,
 	calendarConnections,
 	patients as patientRows,
 	relationTuples,
-} from "@ktb/db/schema";
+} from "@ktb/app-db/schema";
 import { eq } from "drizzle-orm";
 import { Patients, PatientsLive, PatientsQueriesLive } from "@ktb/patients";
-import { makePlatformAdminGate, parsePlatformAdminEmails, PlatformAdmin } from "@ktb/platform";
-import { buildPermissions, Permissions } from "@ktb/rbac";
-import { SecretError, Secrets, secretRefFor, type SecretMeta } from "@ktb/vault";
+import {
+	makePlatformAdminGate,
+	parsePlatformAdminEmails,
+	PlatformAdmin,
+} from "@physal/framework/platform";
+import { buildPermissions, Permissions } from "@physal/framework/rbac";
+import { SecretError, Secrets, secretRefFor, type SecretMeta } from "@physal/framework/vault";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as ManagedRuntime from "effect/ManagedRuntime";

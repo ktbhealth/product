@@ -11,13 +11,13 @@ import {
 	Trash2Icon,
 } from "lucide-react";
 
-import { sliceMessages } from "@ktb/i18n";
-import type { PageI18nSlice } from "@ktb/kernel";
-import { LocalDateTime } from "@ktb/views/views";
+import { sliceMessages } from "@physal/framework/i18n";
+import type { PageI18nSlice } from "@physal/framework/kernel";
+import { LocalDateTime } from "@physal/framework/views/views";
 
-import { Alert } from "@ktbhealth/ui/components/alert";
-import { Badge } from "@ktbhealth/ui/components/badge";
-import { Button } from "@ktbhealth/ui/components/button";
+import { Alert } from "@physal/framework/ui/components/alert";
+import { Badge } from "@physal/framework/ui/components/badge";
+import { Button } from "@physal/framework/ui/components/button";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -25,8 +25,8 @@ import {
 	DropdownMenuItem,
 	DropdownMenuLabel,
 	DropdownMenuTrigger,
-} from "@ktbhealth/ui/components/dropdown-menu";
-import { Empty, EmptyDescription, EmptyMedia } from "@ktbhealth/ui/components/empty";
+} from "@physal/framework/ui/components/dropdown-menu";
+import { Empty, EmptyDescription, EmptyMedia } from "@physal/framework/ui/components/empty";
 import type { Patient } from "../index.ts";
 import { patientMessages, type PatientMessages, I18N_NAMESPACE } from "../i18n.ts";
 import {

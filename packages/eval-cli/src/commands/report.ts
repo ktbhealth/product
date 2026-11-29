@@ -23,7 +23,11 @@ import * as Effect from "effect/Effect";
 import { Console, Option } from "effect";
 import { Argument, Command, Flag } from "effect/cli";
 
-import { diffExperiments, EvalStorePort, renderExperimentCompareMarkdown } from "@ktb/eval-core";
+import {
+	diffExperiments,
+	EvalStorePort,
+	renderExperimentCompareMarkdown,
+} from "@physal/framework/eval-core";
 import { DatasetStorePort, ReportPort } from "@ktb/eval-consultation";
 
 import { storeReportLayers } from "../adapters.ts";

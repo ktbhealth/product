@@ -4,21 +4,21 @@ import {
 	reactStartMock,
 	reactStartServerMock,
 	serverFnRequestHeaders,
-} from "@ktb/server-fns/testing";
+} from "@physal/framework/server-fns/testing";
 
 vi.mock("@tanstack/react-start/server", () => reactStartServerMock());
 vi.mock("@tanstack/react-start", () => reactStartMock());
 
 import { env } from "cloudflare:workers";
 import * as Effect from "effect/Effect";
-import type { Page, PanelPage } from "@ktb/kernel";
+import type { Page, PanelPage } from "@physal/framework/kernel";
 import { appPages, portalPages } from "./registry.ts";
 import { plugins } from "#/plugins.ts";
-import { pluginEnabledFn } from "@ktb/server-fns";
+import { pluginEnabledFn } from "@physal/framework/server-fns";
 import { SAMPLE_TRANSCRIPT, type Anamnesis, type AnamnesisSection } from "@ktb/anamnesis";
 import { auth, db } from "./platform.ts";
 import { signUpDoctor } from "#/test/doctor.ts";
-import { consultations, groupMembers, groups, pluginState } from "@ktb/db/schema";
+import { consultations, groupMembers, groups, pluginState } from "@ktb/app-db/schema";
 import { eq } from "drizzle-orm";
 import { audioBucketStore } from "#/test/cloudflare-workers.ts";
 import {
@@ -60,7 +60,7 @@ import {
 	listMyNotificationsFn,
 	markAllMyNotificationsReadFn,
 	markMyNotificationsReadFn,
-} from "@ktb/notifications/fns";
+} from "@physal/framework/notifications/fns";
 
 /** Registers a patient through the server fn, failing the test on validation errors. */
 async function newPatient(name: string, extra: Record<string, string> = {}) {

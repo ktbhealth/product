@@ -43,7 +43,7 @@ const OPTIONAL = [
 	// Vault envelope KEK — calendar OAuth tokens cannot be sealed without it.
 	"VAULT_MASTER_KEY",
 	// Telemetry config — mirrors observabilityEnvKeys("KTB_") in
-	// @ktb/observability (config.ts); keep in sync. These are optional
+	// @physal/observability (config.ts); keep in sync. These are optional
 	// OTEL_*/KTB_* vars so `OTEL_EXPORTER_OTLP_ENDPOINT=… bun run
 	// dev:secrets` reaches the workerd bindings via .dev.vars.
 	"OBSERVABILITY_ENV_PREFIX",

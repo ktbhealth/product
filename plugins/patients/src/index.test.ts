@@ -1,13 +1,14 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { adminAudit, AuditLive } from "@ktb/audit";
-import { Db, makeDb } from "@ktb/db";
-import { makeTestD1 } from "@ktb/db-testing";
+import { adminAudit, AuditLive } from "@physal/framework/audit";
+import { Db } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
+import { makeTestD1 } from "@ktb/app-db/testing";
 
-import { patientDocuments, relationTuples, user as userTable } from "@ktb/db/schema";
+import { patientDocuments, relationTuples, user as userTable } from "@ktb/app-db/schema";
 import { and, eq } from "drizzle-orm";
-import { Forbidden, Principal } from "@ktb/authz";
-import { buildPermissions, Permissions } from "@ktb/rbac";
+import { Forbidden, Principal } from "@physal/framework/authz";
+import { buildPermissions, Permissions } from "@physal/framework/rbac";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as ManagedRuntime from "effect/ManagedRuntime";
@@ -39,8 +40,12 @@ import {
 } from "./index.ts";
 import { PatientCreated, PatientDeleted, PatientsCommands, PatientsQueries } from "./api.ts";
 import { TEXT_FIELDS, validatePatient, type PatientFields } from "./record.ts";
-import { makePlatformAdminGate, parsePlatformAdminEmails, PlatformAdmin } from "@ktb/platform";
-import { Tenant, type Tenant as TenantScope } from "@ktb/tenant";
+import {
+	makePlatformAdminGate,
+	parsePlatformAdminEmails,
+	PlatformAdmin,
+} from "@physal/framework/platform";
+import { Tenant, type Tenant as TenantScope } from "@physal/framework/tenant";
 
 /** Validated fields for a name (birth date fixed — only the name varies in these tests). */
 const fields = (name: string, extra: Record<string, string> = {}): PatientFields => {
@@ -728,6 +733,35 @@ describe("plugins", () => {
 			"portal.sidebar",
 			"portal.dashboard.stats",
 		]);
+	});
+
+	it("projects patient lifecycle events into notification drafts", () => {
+		const ingestions = patientsServicesPlugin.notificationIngestions ?? [];
+		expect(ingestions.map((i) => i.event)).toEqual([PatientCreated, PatientDeleted]);
+
+		const created = ingestions[0]!.project(
+			{ id: 5, ownerId: "u1", name: "Ana" },
+			{ zk: false, locale: "en" },
+		);
+		expect(created).toMatchObject({
+			userId: "u1",
+			kind: "patient.created",
+			title: "Patient created",
+			body: "Ana",
+		});
+		// ZK tenants drop the body — `name` is ciphertext.
+		expect(
+			ingestions[0]!.project({ id: 5, ownerId: "u1", name: "v1.abc" }, { zk: true, locale: "en" })
+				.body,
+		).toBeUndefined();
+
+		const deleted = ingestions[1]!.project({ id: 5, ownerId: "u1" }, { zk: false, locale: "en" });
+		expect(deleted).toMatchObject({
+			userId: "u1",
+			kind: "patient.deleted",
+			title: "Patient deleted",
+		});
+		expect(deleted.body).toBeUndefined();
 	});
 
 	it("keeps routes and chrome out of the tables, services and panel plugins", () => {
@@ -1434,7 +1468,7 @@ describe("PatientsLive ZK gate", () => {
 });
 
 describe("PatientsLive without the Permissions port", () => {
-	// record authz resolves owner tuples through @ktb/rbac's
+	// record authz resolves owner tuples through @physal/rbac's
 	// Permissions service — when the rbac plugin isn't composed the
 	// check must fail closed (Forbidden), never allow.
 	it("get/update/delete fail Forbidden on a personal row; create still works", async () => {

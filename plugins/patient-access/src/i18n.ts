@@ -5,7 +5,7 @@
  * A locale catalog must implement `PatientAccessMessages` in full — a
  * missing key is a type error, not an English fallback at runtime.
  */
-import { paramMessage } from "@ktb/i18n";
+import { paramMessage } from "@physal/framework/i18n";
 import type { PatientInviteErrorCode } from "./index.ts";
 import type { PatientAccessRelation, PatientAccessStatus } from "./schema.ts";
 

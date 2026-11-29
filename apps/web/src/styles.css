@@ -1,8 +1,14 @@
-@import "@ktbhealth/ui/styles/globals.css";
+@import "@physal/framework/ui/styles/globals.css";
 
-/* @ktbhealth/ui is a node_modules git dependency — automatic content
-   detection ignores node_modules, so scan its sources explicitly. */
-@source "../node_modules/@ktbhealth/ui/packages/react/src";
+/* @physal/framework is a node_modules git dependency — automatic content
+   detection ignores node_modules, so scan its sources explicitly. The
+   physal UI component sources live under packages/ui/react/src. */
+@source "../node_modules/@physal/framework/packages/ui/react/src";
+
+/* Migrated physal plugin views also live in node_modules — their
+   utility classes need scanning too (known phase-1 gap: this scans
+   all physal package sources, broader than the old plugins/ glob). */
+@source "../node_modules/@physal/framework/packages";
 
 /* Plugin views live outside this app's root — scan them too, or their
    utilities (spacing, grids) are silently missing from the build. */

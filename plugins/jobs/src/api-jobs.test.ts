@@ -4,7 +4,7 @@ import {
 	installServerFnRuntime,
 	reactStartServerMock,
 	serverFnRequestHeaders,
-} from "@ktb/server-fns/testing";
+} from "@physal/framework/server-fns/testing";
 
 vi.mock("@tanstack/react-start/server", () => reactStartServerMock());
 
@@ -13,13 +13,18 @@ import * as Layer from "effect/Layer";
 import * as ManagedRuntime from "effect/ManagedRuntime";
 
 import { makeEventBus } from "@effect-server-utils/cqrs";
-import { Auth } from "@ktb/auth";
+import { Auth } from "@physal/framework/auth";
 import { attachAudioRecord, ConsultationsLive, createConsultation } from "@ktb/consultations";
-import { Db, makeDb } from "@ktb/db";
-import { makeTestD1 } from "@ktb/db-testing";
+import { Db } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
+import { makeTestD1 } from "@ktb/app-db/testing";
 
 import { PatientsCommandsLive, PatientsQueriesLive } from "@ktb/patients";
-import { makePlatformAdminGate, parsePlatformAdminEmails, PlatformAdmin } from "@ktb/platform";
+import {
+	makePlatformAdminGate,
+	parsePlatformAdminEmails,
+	PlatformAdmin,
+} from "@physal/framework/platform";
 
 import { Route as JobsRoute } from "./api-routes/jobs.ts";
 
@@ -38,7 +43,7 @@ const get = () =>
 	} as never);
 
 // In-plugin harness: the route reaches the app runtime through
-// @ktb/server-fns, so the test publishes its own ManagedRuntime — a
+// @physal/server-fns, so the test publishes its own ManagedRuntime — a
 // stub Auth port (cookie → session, no better-auth) over an in-memory
 // D1 + the real ConsultationsLive (with the patients CQRS handlers it
 // dispatches, same wiring as plugins/consultations tests). runAs

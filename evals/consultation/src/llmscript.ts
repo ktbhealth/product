@@ -13,7 +13,7 @@
  * validation — the pipeline never stalls on a missing driver.
  */
 
-import type { PromptRef } from "@ktb/eval-core";
+import type { PromptRef } from "@physal/framework/eval-core";
 
 import { fnvHex } from "./generate.ts";
 import type { Persona } from "./schema.ts";

@@ -2,14 +2,14 @@ import { Link, useRouter } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
 
-import { sliceMessages } from "@ktb/i18n";
-import type { PageI18nSlice } from "@ktb/kernel";
-import { viewsMessages } from "@ktb/views";
-import { SearchInput, TablePage, useTableQuery, type Column } from "@ktb/views/table";
+import { sliceMessages } from "@physal/framework/i18n";
+import type { PageI18nSlice } from "@physal/framework/kernel";
+import { viewsMessages } from "@physal/framework/views";
+import { SearchInput, TablePage, useTableQuery, type Column } from "@physal/framework/views/table";
 
-import { Badge } from "@ktbhealth/ui/components/badge";
-import { Button, buttonVariants } from "@ktbhealth/ui/components/button";
-import { Checkbox } from "@ktbhealth/ui/components/checkbox";
+import { Badge } from "@physal/framework/ui/components/badge";
+import { Button, buttonVariants } from "@physal/framework/ui/components/button";
+import { Checkbox } from "@physal/framework/ui/components/checkbox";
 
 import { patientDeleteApi } from "../apis.ts";
 import type { AdminPatientRow, OwnerOption } from "../index.ts";
@@ -24,7 +24,7 @@ import { DeletePatientDialog } from "./DeletePatientDialog.tsx";
  * Edit reuses the owner-facing form (admin override in the service);
  * delete runs the same cascade dialog as the doctor surface.
  *
- * Built on the shared table kit (`@ktb/views/table`): `TablePage`
+ * Built on the shared table kit (`@physal/views/table`): `TablePage`
  * shell + `useTableQuery` client-side search with the same
  * name/owner predicate as before, plus the synthetic-rows toggle in
  * the toolbar's `filters` slot (the pool is filtered before the query

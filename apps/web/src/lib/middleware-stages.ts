@@ -1,10 +1,15 @@
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 
-import { middlewareContinue, middlewareDeny, packageLive, type MiddlewareStage } from "@ktb/kernel";
-import { PortalAudience } from "@ktb/portal";
-import { portalAdmits } from "@ktb/portal/rules";
-import { PluginStates } from "@ktb/platform/plugin-states";
+import {
+	middlewareContinue,
+	middlewareDeny,
+	packageLive,
+	type MiddlewareStage,
+} from "@physal/framework/kernel";
+import { PortalAudience } from "@physal/framework/portal";
+import { portalAdmits } from "@physal/framework/portal/rules";
+import { PluginStates } from "@physal/framework/platform/plugin-states";
 
 import { getDoctorUser, getSessionUser } from "./auth.ts";
 

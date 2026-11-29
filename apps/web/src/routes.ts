@@ -5,7 +5,7 @@ import { routePlugins } from "./lib/route-plugins.ts";
 // Host-composed route tree: host-owned routes plus each plugin's declared
 // subtree. Self-contained plugins (patients, consultations) contribute
 // physical() mounts of their own src/routes directories and reach the app
-// runtime through @ktb/server-fns; plugins that still wire host server
+// runtime through @physal/server-fns; plugins that still wire host server
 // functions keep route modules under src/routes/**.
 //
 // routePlugins is the static-import list in lib/route-plugins.ts — kept out

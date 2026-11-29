@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 
-import { createPluginApiRoute, getSessionUser, runAs } from "@ktb/server-fns";
+import { createPluginApiRoute, getSessionUser, runAs } from "@physal/framework/server-fns";
 
 import { EvalValidator } from "../index.ts";
 

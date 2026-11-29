@@ -18,7 +18,7 @@ vi.mock("@tanstack/react-router", async () => {
 	};
 });
 
-import type { KeyringService } from "@ktb/crypto/keyring";
+import type { KeyringService } from "@physal/framework/crypto/keyring";
 
 const mocks = vi.hoisted(() => ({ decryptPatients: vi.fn() }));
 // Real crypto needs WebCrypto (absent under jsdom) — the decrypt module

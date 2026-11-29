@@ -10,15 +10,15 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as splatRouteImport } from './routes/$'
-import { Route as DotDotDotDotDotDotDotDotPluginsAuthSrcRoutesForgotPasswordRouteImport } from './../../../plugins/auth/src/routes/forgot-password'
-import { Route as DotDotDotDotDotDotDotDotPluginsAuthSrcRoutesResetPasswordRouteImport } from './../../../plugins/auth/src/routes/reset-password'
+import { Route as DotDotDotDotDotDotDotDotNode_modulesAtphysalFrameworkPackagesAuthPluginSrcRoutesForgotPasswordRouteImport } from './../../../node_modules/@physal/framework/packages/auth-plugin/src/routes/forgot-password'
+import { Route as DotDotDotDotDotDotDotDotNode_modulesAtphysalFrameworkPackagesAuthPluginSrcRoutesResetPasswordRouteImport } from './../../../node_modules/@physal/framework/packages/auth-plugin/src/routes/reset-password'
 import { Route as ApiBotsRouteImport } from './../../../plugins/consultations/src/api-routes/bots'
-import { Route as ApiDocumentsRouteImport } from './../../../plugins/api/src/api-routes/documents'
+import { Route as ApiDocumentsRouteImport } from './../../../node_modules/@physal/framework/packages/api/src/api-routes/documents'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
-import { Route as ApiImagesRouteImport } from './../../../plugins/image/src/api-routes/images'
+import { Route as ApiImagesRouteImport } from './../../../node_modules/@physal/framework/packages/image/src/api-routes/images'
 import { Route as ApiJobsRouteImport } from './../../../plugins/jobs/src/api-routes/jobs'
 import { Route as ApiMetricsRouteImport } from './routes/api/metrics'
-import { Route as ApiNotificationsRouteImport } from './../../../plugins/notifications/src/api-routes/notifications'
+import { Route as ApiNotificationsRouteImport } from './../../../node_modules/@physal/framework/packages/notifications/src/api-routes/notifications'
 import { Route as ApiReadyRouteImport } from './routes/api/ready'
 import { Route as ApiTelemetryRouteImport } from './routes/api/telemetry'
 import { Route as ApiTranscribeRouteImport } from './../../../plugins/consultations/src/api-routes/transcribe'
@@ -26,8 +26,8 @@ import { Route as ConsultationsIndexRouteImport } from './../../../plugins/consu
 import { Route as ConsultationsIdRouteImport } from './../../../plugins/consultations/src/routes/$id'
 import { Route as ConsultationsNewRouteImport } from './../../../plugins/consultations/src/routes/new'
 import { Route as DoctorsSelectRouteImport } from './../../../plugins/doctors/src/routes/select'
-import { Route as InviteIndexRouteImport } from './../../../plugins/invites/src/routes/index'
-import { Route as DotDotDotDotDotDotDotDotPluginsAuthSrcRoutesLoginAdminRouteImport } from './../../../plugins/auth/src/routes/login-admin'
+import { Route as InviteIndexRouteImport } from './../../../node_modules/@physal/framework/packages/invites/src/routes/index'
+import { Route as DotDotDotDotDotDotDotDotNode_modulesAtphysalFrameworkPackagesAuthPluginSrcRoutesLoginAdminRouteImport } from './../../../node_modules/@physal/framework/packages/auth-plugin/src/routes/login-admin'
 import { Route as DotDotDotDotDotDotDotDotPluginsAuthSrcRoutesLoginRouteImport } from './../../../plugins/auth/src/routes/login'
 import { Route as DotDotDotDotDotDotDotDotPluginsSecretariesSrcRoutesLoginSecretaryRouteImport } from './../../../plugins/secretaries/src/routes-login/secretary'
 import { Route as PatientAccessPatientIdRouteImport } from './../../../plugins/patient-access/src/routes/$patientId'
@@ -38,14 +38,14 @@ import { Route as PortalActivityRouteImport } from './../../../plugins/patient-p
 import { Route as SecretariesIndexRouteImport } from './../../../plugins/secretaries/src/routes/index'
 import { Route as SecretariesLoginRouteImport } from './../../../plugins/secretaries/src/routes/login'
 import { Route as ApiAiDotbridgeRouteImport } from './../../../plugins/ai-provider/src/api-routes/ai.bridge'
-import { Route as ApiAuthDotsplatRouteImport } from './../../../plugins/auth/src/api-routes/auth.$'
+import { Route as ApiAuthDotsplatRouteImport } from './../../../node_modules/@physal/framework/packages/auth-plugin/src/api-routes/auth.$'
 import { Route as ApiBotsDotwebhookRouteImport } from './../../../plugins/consultations/src/api-routes/bots.webhook'
 import { Route as ApiCdnSplatRouteImport } from './routes/api/cdn/$'
-import { Route as ApiDocumentsDotsplatRouteImport } from './../../../plugins/api/src/api-routes/documents.$'
-import { Route as ApiImagesDotidRouteImport } from './../../../plugins/image/src/api-routes/images.$id'
-import { Route as ApiThemeDotassetsRouteImport } from './../../../plugins/theme/src/api-routes/theme.assets'
-import { Route as ApiThemeDotcatalogFontsRouteImport } from './../../../plugins/theme/src/api-routes/theme.catalog-fonts'
-import { Route as ApiThemeDotfontsRouteImport } from './../../../plugins/theme/src/api-routes/theme.fonts'
+import { Route as ApiDocumentsDotsplatRouteImport } from './../../../node_modules/@physal/framework/packages/api/src/api-routes/documents.$'
+import { Route as ApiImagesDotidRouteImport } from './../../../node_modules/@physal/framework/packages/image/src/api-routes/images.$id'
+import { Route as ApiThemeDotassetsRouteImport } from './../../../node_modules/@physal/framework/packages/theme/src/api-routes/theme.assets'
+import { Route as ApiThemeDotcatalogFontsRouteImport } from './../../../node_modules/@physal/framework/packages/theme/src/api-routes/theme.catalog-fonts'
+import { Route as ApiThemeDotfontsRouteImport } from './../../../node_modules/@physal/framework/packages/theme/src/api-routes/theme.fonts'
 import { Route as PatientsIdIndexRouteImport } from './../../../plugins/patients/src/routes/$id/index'
 import { Route as PatientsIdEditRouteImport } from './../../../plugins/patients/src/routes/$id/edit'
 import { Route as PortalConsultationsDotidRouteImport } from './../../../plugins/patient-portal/src/routes/consultations.$id'
@@ -61,18 +61,22 @@ const splatRoute = splatRouteImport.update({
   path: '/$',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DotDotDotDotDotDotDotDotPluginsAuthSrcRoutesForgotPasswordRoute =
-  DotDotDotDotDotDotDotDotPluginsAuthSrcRoutesForgotPasswordRouteImport.update({
-    id: '/forgot-password',
-    path: '/forgot-password',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const DotDotDotDotDotDotDotDotPluginsAuthSrcRoutesResetPasswordRoute =
-  DotDotDotDotDotDotDotDotPluginsAuthSrcRoutesResetPasswordRouteImport.update({
-    id: '/reset-password',
-    path: '/reset-password',
-    getParentRoute: () => rootRouteImport,
-  } as any)
+const DotDotDotDotDotDotDotDotNode_modulesAtphysalFrameworkPackagesAuthPluginSrcRoutesForgotPasswordRoute =
+  DotDotDotDotDotDotDotDotNode_modulesAtphysalFrameworkPackagesAuthPluginSrcRoutesForgotPasswordRouteImport.update(
+    {
+      id: '/forgot-password',
+      path: '/forgot-password',
+      getParentRoute: () => rootRouteImport,
+    } as any,
+  )
+const DotDotDotDotDotDotDotDotNode_modulesAtphysalFrameworkPackagesAuthPluginSrcRoutesResetPasswordRoute =
+  DotDotDotDotDotDotDotDotNode_modulesAtphysalFrameworkPackagesAuthPluginSrcRoutesResetPasswordRouteImport.update(
+    {
+      id: '/reset-password',
+      path: '/reset-password',
+      getParentRoute: () => rootRouteImport,
+    } as any,
+  )
 const ApiBotsRoute = ApiBotsRouteImport.update({
   id: '/api/bots',
   path: '/api/bots',
@@ -148,12 +152,14 @@ const InviteIndexRoute = InviteIndexRouteImport.update({
   path: '/invite/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DotDotDotDotDotDotDotDotPluginsAuthSrcRoutesLoginAdminRoute =
-  DotDotDotDotDotDotDotDotPluginsAuthSrcRoutesLoginAdminRouteImport.update({
-    id: '/login/admin',
-    path: '/login/admin',
-    getParentRoute: () => rootRouteImport,
-  } as any)
+const DotDotDotDotDotDotDotDotNode_modulesAtphysalFrameworkPackagesAuthPluginSrcRoutesLoginAdminRoute =
+  DotDotDotDotDotDotDotDotNode_modulesAtphysalFrameworkPackagesAuthPluginSrcRoutesLoginAdminRouteImport.update(
+    {
+      id: '/login/admin',
+      path: '/login/admin',
+      getParentRoute: () => rootRouteImport,
+    } as any,
+  )
 const DotDotDotDotDotDotDotDotPluginsAuthSrcRoutesLoginRoute =
   DotDotDotDotDotDotDotDotPluginsAuthSrcRoutesLoginRouteImport.update({
     id: '/login/doctor',
@@ -303,8 +309,8 @@ const ApiPatientsDotidDotexportRoute =
 
 export interface FileRoutesByFullPath {
   '/$': typeof splatRoute
-  '/forgot-password': typeof DotDotDotDotDotDotDotDotPluginsAuthSrcRoutesForgotPasswordRoute
-  '/reset-password': typeof DotDotDotDotDotDotDotDotPluginsAuthSrcRoutesResetPasswordRoute
+  '/forgot-password': typeof DotDotDotDotDotDotDotDotNode_modulesAtphysalFrameworkPackagesAuthPluginSrcRoutesForgotPasswordRoute
+  '/reset-password': typeof DotDotDotDotDotDotDotDotNode_modulesAtphysalFrameworkPackagesAuthPluginSrcRoutesResetPasswordRoute
   '/api/bots': typeof ApiBotsRouteWithChildren
   '/api/documents': typeof ApiDocumentsRouteWithChildren
   '/api/health': typeof ApiHealthRoute
@@ -318,7 +324,7 @@ export interface FileRoutesByFullPath {
   '/consultations/$id': typeof ConsultationsIdRoute
   '/consultations/new': typeof ConsultationsNewRoute
   '/doctors/select': typeof DoctorsSelectRoute
-  '/login/admin': typeof DotDotDotDotDotDotDotDotPluginsAuthSrcRoutesLoginAdminRoute
+  '/login/admin': typeof DotDotDotDotDotDotDotDotNode_modulesAtphysalFrameworkPackagesAuthPluginSrcRoutesLoginAdminRoute
   '/login/doctor': typeof DotDotDotDotDotDotDotDotPluginsAuthSrcRoutesLoginRoute
   '/login/secretary': typeof DotDotDotDotDotDotDotDotPluginsSecretariesSrcRoutesLoginSecretaryRoute
   '/patient-access/$patientId': typeof PatientAccessPatientIdRoute
@@ -351,8 +357,8 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/$': typeof splatRoute
-  '/forgot-password': typeof DotDotDotDotDotDotDotDotPluginsAuthSrcRoutesForgotPasswordRoute
-  '/reset-password': typeof DotDotDotDotDotDotDotDotPluginsAuthSrcRoutesResetPasswordRoute
+  '/forgot-password': typeof DotDotDotDotDotDotDotDotNode_modulesAtphysalFrameworkPackagesAuthPluginSrcRoutesForgotPasswordRoute
+  '/reset-password': typeof DotDotDotDotDotDotDotDotNode_modulesAtphysalFrameworkPackagesAuthPluginSrcRoutesResetPasswordRoute
   '/api/bots': typeof ApiBotsRouteWithChildren
   '/api/documents': typeof ApiDocumentsRouteWithChildren
   '/api/health': typeof ApiHealthRoute
@@ -366,7 +372,7 @@ export interface FileRoutesByTo {
   '/consultations/$id': typeof ConsultationsIdRoute
   '/consultations/new': typeof ConsultationsNewRoute
   '/doctors/select': typeof DoctorsSelectRoute
-  '/login/admin': typeof DotDotDotDotDotDotDotDotPluginsAuthSrcRoutesLoginAdminRoute
+  '/login/admin': typeof DotDotDotDotDotDotDotDotNode_modulesAtphysalFrameworkPackagesAuthPluginSrcRoutesLoginAdminRoute
   '/login/doctor': typeof DotDotDotDotDotDotDotDotPluginsAuthSrcRoutesLoginRoute
   '/login/secretary': typeof DotDotDotDotDotDotDotDotPluginsSecretariesSrcRoutesLoginSecretaryRoute
   '/patient-access/$patientId': typeof PatientAccessPatientIdRoute
@@ -400,8 +406,8 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/$': typeof splatRoute
-  '/forgot-password': typeof DotDotDotDotDotDotDotDotPluginsAuthSrcRoutesForgotPasswordRoute
-  '/reset-password': typeof DotDotDotDotDotDotDotDotPluginsAuthSrcRoutesResetPasswordRoute
+  '/forgot-password': typeof DotDotDotDotDotDotDotDotNode_modulesAtphysalFrameworkPackagesAuthPluginSrcRoutesForgotPasswordRoute
+  '/reset-password': typeof DotDotDotDotDotDotDotDotNode_modulesAtphysalFrameworkPackagesAuthPluginSrcRoutesResetPasswordRoute
   '/api/bots': typeof ApiBotsRouteWithChildren
   '/api/documents': typeof ApiDocumentsRouteWithChildren
   '/api/health': typeof ApiHealthRoute
@@ -415,7 +421,7 @@ export interface FileRoutesById {
   '/consultations/$id': typeof ConsultationsIdRoute
   '/consultations/new': typeof ConsultationsNewRoute
   '/doctors/select': typeof DoctorsSelectRoute
-  '/login/admin': typeof DotDotDotDotDotDotDotDotPluginsAuthSrcRoutesLoginAdminRoute
+  '/login/admin': typeof DotDotDotDotDotDotDotDotNode_modulesAtphysalFrameworkPackagesAuthPluginSrcRoutesLoginAdminRoute
   '/login/doctor': typeof DotDotDotDotDotDotDotDotPluginsAuthSrcRoutesLoginRoute
   '/login/secretary': typeof DotDotDotDotDotDotDotDotPluginsSecretariesSrcRoutesLoginSecretaryRoute
   '/patient-access/$patientId': typeof PatientAccessPatientIdRoute
@@ -595,8 +601,8 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   splatRoute: typeof splatRoute
-  DotDotDotDotDotDotDotDotPluginsAuthSrcRoutesForgotPasswordRoute: typeof DotDotDotDotDotDotDotDotPluginsAuthSrcRoutesForgotPasswordRoute
-  DotDotDotDotDotDotDotDotPluginsAuthSrcRoutesResetPasswordRoute: typeof DotDotDotDotDotDotDotDotPluginsAuthSrcRoutesResetPasswordRoute
+  DotDotDotDotDotDotDotDotNode_modulesAtphysalFrameworkPackagesAuthPluginSrcRoutesForgotPasswordRoute: typeof DotDotDotDotDotDotDotDotNode_modulesAtphysalFrameworkPackagesAuthPluginSrcRoutesForgotPasswordRoute
+  DotDotDotDotDotDotDotDotNode_modulesAtphysalFrameworkPackagesAuthPluginSrcRoutesResetPasswordRoute: typeof DotDotDotDotDotDotDotDotNode_modulesAtphysalFrameworkPackagesAuthPluginSrcRoutesResetPasswordRoute
   ApiBotsRoute: typeof ApiBotsRouteWithChildren
   ApiDocumentsRoute: typeof ApiDocumentsRouteWithChildren
   ApiHealthRoute: typeof ApiHealthRoute
@@ -610,7 +616,7 @@ export interface RootRouteChildren {
   ConsultationsIdRoute: typeof ConsultationsIdRoute
   ConsultationsNewRoute: typeof ConsultationsNewRoute
   DoctorsSelectRoute: typeof DoctorsSelectRoute
-  DotDotDotDotDotDotDotDotPluginsAuthSrcRoutesLoginAdminRoute: typeof DotDotDotDotDotDotDotDotPluginsAuthSrcRoutesLoginAdminRoute
+  DotDotDotDotDotDotDotDotNode_modulesAtphysalFrameworkPackagesAuthPluginSrcRoutesLoginAdminRoute: typeof DotDotDotDotDotDotDotDotNode_modulesAtphysalFrameworkPackagesAuthPluginSrcRoutesLoginAdminRoute
   DotDotDotDotDotDotDotDotPluginsAuthSrcRoutesLoginRoute: typeof DotDotDotDotDotDotDotDotPluginsAuthSrcRoutesLoginRoute
   DotDotDotDotDotDotDotDotPluginsSecretariesSrcRoutesLoginSecretaryRoute: typeof DotDotDotDotDotDotDotDotPluginsSecretariesSrcRoutesLoginSecretaryRoute
   PatientAccessPatientIdRoute: typeof PatientAccessPatientIdRoute
@@ -652,14 +658,14 @@ declare module '@tanstack/react-router' {
       id: '/forgot-password'
       path: '/forgot-password'
       fullPath: '/forgot-password'
-      preLoaderRoute: typeof DotDotDotDotDotDotDotDotPluginsAuthSrcRoutesForgotPasswordRouteImport
+      preLoaderRoute: typeof DotDotDotDotDotDotDotDotNode_modulesAtphysalFrameworkPackagesAuthPluginSrcRoutesForgotPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset-password': {
       id: '/reset-password'
       path: '/reset-password'
       fullPath: '/reset-password'
-      preLoaderRoute: typeof DotDotDotDotDotDotDotDotPluginsAuthSrcRoutesResetPasswordRouteImport
+      preLoaderRoute: typeof DotDotDotDotDotDotDotDotNode_modulesAtphysalFrameworkPackagesAuthPluginSrcRoutesResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/bots': {
@@ -771,7 +777,7 @@ declare module '@tanstack/react-router' {
       id: '/login/admin'
       path: '/login/admin'
       fullPath: '/login/admin'
-      preLoaderRoute: typeof DotDotDotDotDotDotDotDotPluginsAuthSrcRoutesLoginAdminRouteImport
+      preLoaderRoute: typeof DotDotDotDotDotDotDotDotNode_modulesAtphysalFrameworkPackagesAuthPluginSrcRoutesLoginAdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login/doctor': {
@@ -1003,10 +1009,10 @@ const ApiImagesRouteWithChildren = ApiImagesRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   splatRoute: splatRoute,
-  DotDotDotDotDotDotDotDotPluginsAuthSrcRoutesForgotPasswordRoute:
-    DotDotDotDotDotDotDotDotPluginsAuthSrcRoutesForgotPasswordRoute,
-  DotDotDotDotDotDotDotDotPluginsAuthSrcRoutesResetPasswordRoute:
-    DotDotDotDotDotDotDotDotPluginsAuthSrcRoutesResetPasswordRoute,
+  DotDotDotDotDotDotDotDotNode_modulesAtphysalFrameworkPackagesAuthPluginSrcRoutesForgotPasswordRoute:
+    DotDotDotDotDotDotDotDotNode_modulesAtphysalFrameworkPackagesAuthPluginSrcRoutesForgotPasswordRoute,
+  DotDotDotDotDotDotDotDotNode_modulesAtphysalFrameworkPackagesAuthPluginSrcRoutesResetPasswordRoute:
+    DotDotDotDotDotDotDotDotNode_modulesAtphysalFrameworkPackagesAuthPluginSrcRoutesResetPasswordRoute,
   ApiBotsRoute: ApiBotsRouteWithChildren,
   ApiDocumentsRoute: ApiDocumentsRouteWithChildren,
   ApiHealthRoute: ApiHealthRoute,
@@ -1020,8 +1026,8 @@ const rootRouteChildren: RootRouteChildren = {
   ConsultationsIdRoute: ConsultationsIdRoute,
   ConsultationsNewRoute: ConsultationsNewRoute,
   DoctorsSelectRoute: DoctorsSelectRoute,
-  DotDotDotDotDotDotDotDotPluginsAuthSrcRoutesLoginAdminRoute:
-    DotDotDotDotDotDotDotDotPluginsAuthSrcRoutesLoginAdminRoute,
+  DotDotDotDotDotDotDotDotNode_modulesAtphysalFrameworkPackagesAuthPluginSrcRoutesLoginAdminRoute:
+    DotDotDotDotDotDotDotDotNode_modulesAtphysalFrameworkPackagesAuthPluginSrcRoutesLoginAdminRoute,
   DotDotDotDotDotDotDotDotPluginsAuthSrcRoutesLoginRoute:
     DotDotDotDotDotDotDotDotPluginsAuthSrcRoutesLoginRoute,
   DotDotDotDotDotDotDotDotPluginsSecretariesSrcRoutesLoginSecretaryRoute:

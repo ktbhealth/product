@@ -1,4 +1,4 @@
-import { createCatalogT, renderMessage } from "@ktb/i18n";
+import { createCatalogT, renderMessage } from "@physal/framework/i18n";
 
 import { APP_EN } from "./app-catalog.ts";
 

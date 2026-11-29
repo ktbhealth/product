@@ -1,4 +1,4 @@
-import { defineSuite } from "@ktb/eval-core";
+import { defineSuite } from "@physal/framework/eval-core";
 
 /**
  * consult-asr-noisy — the pinned pt-BR noisy multi-specialty cohort

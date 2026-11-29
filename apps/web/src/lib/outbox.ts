@@ -2,11 +2,16 @@ import { Schema } from "effect";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 
-import { EMAIL_OUTBOX_KIND, Email, EmailMessageSchema, EmailSendError } from "@ktb/email";
-import { registerOutboxDeliverer } from "@ktb/outbox";
+import {
+	EMAIL_OUTBOX_KIND,
+	Email,
+	EmailMessageSchema,
+	EmailSendError,
+} from "@physal/framework/email";
+import { registerOutboxDeliverer } from "@physal/framework/outbox";
 
 /**
- * Outbox edge wiring (@ktb/outbox): registers the kind deliverers the
+ * Outbox edge wiring (@physal/outbox): registers the kind deliverers the
  * drain sweep dispatches to. Today that is `email` — the payload is a
  * rendered {@link EmailMessage} (producers store the final copy, so
  * delivery never re-derives it) handed to the configured Email

@@ -2,20 +2,30 @@ import { env } from "cloudflare:workers";
 import { connect as socketConnect } from "cloudflare:sockets";
 import { fileURLToPath } from "node:url";
 
-import { getSessionAccount, getTenantSelector, setServerRuntime } from "@ktb/server-fns";
-import type { TenantSelector } from "@ktb/tenant/selector";
+import {
+	getSessionAccount,
+	getTenantSelector,
+	setServerRuntime,
+} from "@physal/framework/server-fns";
+import type { TenantSelector } from "@physal/framework/tenant/selector";
 import {
 	makeTenantResolver,
 	TenantResolver,
 	tenantSelectorFromHeaders,
 	tenantScopeId,
-} from "@ktb/tenant";
-import { Db, makeDb, type SqlDatabase } from "@ktb/db";
+} from "@physal/framework/tenant";
+import { Db, type SqlDatabase } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
 import * as Effect from "effect/Effect";
-import { makeJobHandlerRegistry, makeJobs, queueSend, type QueueSendBinding } from "@ktb/jobs-port";
-import { asQueueTransport, type QueueBindingLike } from "@ktb/queues-port";
-import { drainOutbox } from "@ktb/outbox";
-import { runSchedulerSweep } from "@ktb/scheduler-port";
+import {
+	makeJobHandlerRegistry,
+	makeJobs,
+	queueSend,
+	type QueueSendBinding,
+} from "@physal/framework/jobs-port";
+import { asQueueTransport, type QueueBindingLike } from "@physal/framework/queues-port";
+import { drainOutbox } from "@physal/framework/outbox";
+import { runSchedulerSweep } from "@physal/framework/scheduler-port";
 import { APP_CRON_JOBS } from "./cron-jobs.ts";
 import { AUDIO_QUEUE_NAME, THEME_ASSETS_QUEUE_NAME } from "./queue-names.ts";
 import { runScheduledAgendaReminders } from "./agenda-reminders.ts";
@@ -27,14 +37,14 @@ import {
 	resolveRequestLocales,
 	tenantScope,
 	type ScopeChain,
-} from "@ktb/i18n";
+} from "@physal/framework/i18n";
 import {
 	catalogSlice,
 	DEFAULT_LOCALE,
 	I18nRuntime,
 	listEnabledLocales,
 	resolveRequestI18n,
-} from "@ktb/i18n-plugin";
+} from "@physal/framework/i18n-plugin";
 
 import { resolveAi, type AiEnv } from "./ai.ts";
 import { resolveAiBridgeCli } from "./ai-bridge-cli.ts";
@@ -49,8 +59,10 @@ import {
 	makeFlushThrottler,
 	requestTelemetryContext,
 	setAccessLogSink,
-} from "@ktb/observability-edge";
+} from "@physal/framework/observability-edge";
 import { createApp, makeServerRuntime } from "@ktb/app-host";
+import { i18nCatalogSourceLive } from "@physal/framework/i18n-plugin";
+import { I18N_MANIFEST } from "@ktb/i18n-catalog/manifest";
 import type { ExportFormat, RecordExporter } from "@ktb/interop";
 import { fhirR4Exporter } from "@ktb/interop-fhir";
 import { openEhrExporter } from "@ktb/interop-openehr";
@@ -118,6 +130,15 @@ const app = createApp(appEnv as unknown as typeof env, {
 		verificationEmail({ name, url }, await resolveEmailCatalogT()),
 	passwordResetEmail: async ({ name, url }) =>
 		passwordResetEmail({ name, url }, await resolveEmailCatalogT()),
+	// physal ships empty i18n gen files — inject this app's generated
+	// manifest + lazy baseline so drift checks/paramsFor/seeding see
+	// the real catalog.
+	coreLayers: [
+		i18nCatalogSourceLive({
+			manifest: I18N_MANIFEST,
+			loadBaseline: () => import("@ktb/i18n-catalog/baseline").then((m) => m.I18N_BASELINE),
+		}),
+	],
 });
 
 // hand the request middleware (start.ts — outside the Effect
@@ -195,7 +216,7 @@ const recordExporters: Record<ExportFormat, RecordExporter> = {
 	openehr: openEhrExporter,
 };
 
-// Queue transports (QueueTransport port, @ktb/queues-port): every bound
+// Queue transports (QueueTransport port, @physal/queues-port): every bound
 // endpoint adapts structurally — `send` always, `stats` only when the
 // binding carries a probe (ops probes). The same adapted
 // transports feed the jobs enqueuers here and the /platform/jobs
@@ -237,7 +258,7 @@ jobHandlerRegistry.register("jobs.ping", { handle: async () => {} });
 // value is wired here at the edge, same pattern as the audio consumer.
 jobHandlerRegistry.register(EVAL_RUN_JOB_KIND, evalRunJobRegistration());
 
-// Outbox drainer (@ktb/outbox): the "email" kind deliverer resolves the
+// Outbox drainer (@physal/outbox): the "email" kind deliverer resolves the
 // configured Email sender per delivery — see lib/outbox.ts. Enqueue
 // paths (auth hooks, plugin invites) also kick a best-effort drain;
 // this registry + the outbox-drain cron sweep are the durable side.
@@ -259,7 +280,7 @@ orchestration?.registerStepHandler(jobHandlerRegistry);
 // (THEME_ASSETS_QUEUE_NAME) — image derivatives and font downloads
 // never contend with transcription. Same jobs-port shape: job_runs
 // projection + kind-dispatched envelope; the consumer lives in
-// @ktb/theme/jobs. Same raw-binding rule as `jobs` above: `queueSend`
+// @physal/theme/jobs. Same raw-binding rule as `jobs` above: `queueSend`
 // carries `runAt` through `delaySeconds`.
 const themeQueue =
 	env.THEME_ASSETS_QUEUE === undefined
@@ -360,7 +381,7 @@ const aiBridgeCli = resolveAiBridgeCli({
 	cliPath: repoCliPath,
 });
 
-// publish the runtime to @ktb/server-fns so plugin-owned server
+// publish the runtime to @physal/server-fns so plugin-owned server
 // functions (plugins/*/src/**) reach run/runAs, audio purge and locale
 // without importing this module. The generic console-capability block
 // (queues, crons, schedules, job kinds, pub/sub, plugin-state) is
@@ -476,7 +497,7 @@ export const audioBucket = env.AUDIO_BUCKET;
 export const themeAssetsBucket = env.THEME_ASSETS_BUCKET;
 export const imagesBucket = env.IMAGES_BUCKET;
 
-/** Coalesced flush (see @ktb/observability-edge): at most one real drain per
+/** Coalesced flush (see @physal/observability-edge): at most one real drain per
  * min-interval across ALL callers — the worker entry invokes this after
  * every fetch and queue batch, and per-request draining would multiply
  * OTLP export subrequests under load. */

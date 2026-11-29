@@ -35,7 +35,7 @@
 
 import * as Effect from "effect/Effect";
 
-import type { EvalSuiteManifest, SuiteInput } from "@ktb/eval-core";
+import type { EvalSuiteManifest, SuiteInput } from "@physal/framework/eval-core";
 import { DatasetStorePort, type SampleResult } from "@ktb/eval-consultation";
 
 import { datasetVersionOf } from "./shared.ts";

@@ -4,8 +4,8 @@ import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import { Schema } from "effect";
 
-import { Email } from "@ktb/email";
-import { sendInviteEmail } from "@ktb/invites";
+import { Email } from "@physal/framework/email";
+import { sendInviteEmail } from "@physal/framework/invites";
 import {
 	forbiddenTo,
 	getDoctorContext,
@@ -14,7 +14,7 @@ import {
 	optionalSessionHandler,
 	run,
 	runAs,
-} from "@ktb/server-fns";
+} from "@physal/framework/server-fns";
 
 import { secretaryMessages } from "./i18n.ts";
 import { Secretaries, type InviteErrorCode } from "./index.ts";
@@ -22,7 +22,7 @@ import type { DoctorAccess } from "./schema.ts";
 
 // Secretaries plugin server functions: the route modules under
 // src/routes/** are owned by this package and reach the app runtime
-// through @ktb/server-fns — no host imports. Every call runs as the
+// through @physal/server-fns — no host imports. Every call runs as the
 // *session* user: a doctor manages their own secretaries, never the
 // ones of a doctor they are acting for.
 
@@ -83,7 +83,7 @@ export type InviteSecretaryResult =
  * Tell the invitee by email, in the inviting doctor's current locale.
  * Someone with no account yet gets a single-use accept link that
  * creates it; an existing account is pointed at the staff sign-in.
- * Delivery goes through the shared invites-kit sender (@ktb/invites
+ * Delivery goes through the shared invites-kit sender (@physal/invites
  * `sendInviteEmail`): queued on the outbox when bound, inline
  * otherwise — best effort, the delegation already exists.
  */

@@ -3,7 +3,12 @@ import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import type * as Layer from "effect/Layer";
 
-import type { PipelinePack, PipelineStage, StageContext, StageResult } from "@ktb/pipeline";
+import type {
+	PipelinePack,
+	PipelineStage,
+	StageContext,
+	StageResult,
+} from "@physal/framework/pipeline";
 import {
 	DecisionsPort,
 	LlmPort,
@@ -12,7 +17,7 @@ import {
 	type EditList,
 	type PortError,
 	type RunRecord,
-} from "@ktb/eval-core";
+} from "@physal/framework/eval-core";
 import {
 	charRangesFor,
 	cleanupTranscript,
@@ -32,7 +37,7 @@ import {
  * the orchestration kinds invoke these exact stage impls.
  *
  * Composes the consultation domain's cleanup chain as a generic
- * @ktb/pipeline DAG so production surfaces (app-host's
+ * @physal/pipeline DAG so production surfaces (app-host's
  * `correctTranscript`) and eval drivers (makeEvalRunner) run the SAME
  * stages instead of re-implementing the port-probing dance:
  *
@@ -58,7 +63,7 @@ import {
  * catch→disabled): the pipeline NEVER fails a transcript cleanup —
  * worst case every stage lands disabled and the caller stores null.
  *
- * Port resolution mirrors @ktb/eval-core's `preferringLlmPortLive`:
+ * Port resolution mirrors @physal/eval-core's `preferringLlmPortLive`:
  * `Effect.serviceOption` probes the plugin capability, `defaultLayer()`
  * resolves the platform-default endpoint per call (admin changes apply
  * without restart), `Effect.provide(layer)` binds the concrete port for
@@ -149,7 +154,7 @@ export type EnvCorrectorFn = (
 
 /** Ambient env-corrector port — the durable-safe successor of the
  * `envCorrect` run-config function. Declared here (not in
- * @ktb/orchestrator's ambient vocabulary) because the corrector is
+ * @physal/orchestrator's ambient vocabulary) because the corrector is
  * transcript-domain: only this pack's env-cleanup stage probes it, and
  * the pack already owns the ENV_CORRECTOR_KEY contract. The stage
  * probes it with `Effect.serviceOption` — the same ambient-port idiom
@@ -173,7 +178,7 @@ export const ENV_CORRECTOR_KEY = "envCorrect";
 
 /** `defaultLayer()` declares R=unknown because the plugin impl may
  * read credentials bound by composition — same erasure
- * @ktb/eval-core's preferring-llm documents; tests stub the Platform*
+ * @physal/eval-core's preferring-llm documents; tests stub the Platform*
  * services anyway. */
 const decisionsLayer = (
 	platform: PlatformDecisions["Service"],

@@ -2,32 +2,32 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeftIcon, ClipboardListIcon, DownloadIcon, LockIcon, QuoteIcon } from "lucide-react";
 
-import { IntegrityBadge } from "@ktb/integrity/badge";
+import { IntegrityBadge } from "@physal/framework/integrity/badge";
 import { anamnesisToText, factContent } from "@ktb/anamnesis";
 import type { Anamnesis, AnamnesisSectionKey, PatientHistory } from "@ktb/anamnesis";
-import { sliceMessages } from "@ktb/i18n";
-import type { PageI18nSlice } from "@ktb/kernel";
+import { sliceMessages } from "@physal/framework/i18n";
+import type { PageI18nSlice } from "@physal/framework/kernel";
 
-import { Toast, type ToastData } from "@ktbhealth/ui/components/app-toast";
-import { Badge } from "@ktbhealth/ui/components/badge";
-import { Button } from "@ktbhealth/ui/components/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@ktbhealth/ui/components/card";
+import { Toast, type ToastData } from "@physal/framework/ui/components/app-toast";
+import { Badge } from "@physal/framework/ui/components/badge";
+import { Button } from "@physal/framework/ui/components/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@physal/framework/ui/components/card";
 import {
 	Empty,
 	EmptyDescription,
 	EmptyHeader,
 	EmptyMedia,
 	EmptyTitle,
-} from "@ktbhealth/ui/components/empty";
-import { PageContainer } from "@ktbhealth/ui/components/page-container";
-import { PageHeader } from "@ktbhealth/ui/components/page-header";
-import { ScrollArea } from "@ktbhealth/ui/components/scroll-area";
+} from "@physal/framework/ui/components/empty";
+import { PageContainer } from "@physal/framework/ui/components/page-container";
+import { PageHeader } from "@physal/framework/ui/components/page-header";
+import { ScrollArea } from "@physal/framework/ui/components/scroll-area";
 
 import type { ConsultationIntegrityReport } from "../index.ts";
 import { BADGE_TONES, CONF_STYLE } from "./-ui.ts";
 import { consultationMessages, sourceLabel, I18N_NAMESPACE } from "../i18n.ts";
-import { decryptBlob } from "@ktb/crypto/stream";
-import { LocalDateTime } from "@ktb/views/views";
+import { decryptBlob } from "@physal/framework/crypto/stream";
+import { LocalDateTime } from "@physal/framework/views/views";
 
 import {
 	consultationDek,

@@ -1,19 +1,24 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 
-import { Db, makeDb } from "@ktb/db";
-import { makeTestD1 } from "@ktb/db-testing";
+import { Db } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
+import { makeTestD1 } from "@ktb/app-db/testing";
 
-import { Principal } from "@ktb/authz";
-import { buildPermissions, Permissions } from "@ktb/rbac";
+import { Principal } from "@physal/framework/authz";
+import { buildPermissions, Permissions } from "@physal/framework/rbac";
 import { PatientsCommandsLive, PatientsQueriesLive } from "@ktb/patients";
 import { makeEventBus } from "@effect-server-utils/cqrs";
-import { makePlatformAdminGate, parsePlatformAdminEmails, PlatformAdmin } from "@ktb/platform";
+import {
+	makePlatformAdminGate,
+	parsePlatformAdminEmails,
+	PlatformAdmin,
+} from "@physal/framework/platform";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as ManagedRuntime from "effect/ManagedRuntime";
 
-import { consultations as consultationsTable } from "@ktb/db/schema";
+import { consultations as consultationsTable } from "@ktb/app-db/schema";
 import {
 	Consultations,
 	ConsultationsLive,

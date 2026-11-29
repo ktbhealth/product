@@ -7,7 +7,7 @@ import { systemOneDecisionsDriver } from "@ktb/ai-adapter-systemone";
 import { PlatformDecisionsLive, PlatformLlmLive } from "@ktb/ai-provider/services";
 import { resolveLlmConfig, type LlmEnv } from "@ktb/app-host/llm-config";
 import { correctTranscript } from "@ktb/anamnesis-llm";
-import { Db, type DbClient } from "@ktb/db";
+import { Db, type DbClient } from "@physal/framework/db";
 import {
 	DecisionsFactory,
 	LlmFactory,

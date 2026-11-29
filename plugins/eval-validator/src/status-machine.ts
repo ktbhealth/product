@@ -1,8 +1,8 @@
-import { defineStateMachine } from "@ktb/statemachine";
+import { defineStateMachine } from "@physal/framework/statemachine";
 
 /**
  * status-machine.ts — the `eval_run.status` lifecycle as a
- * `@ktb/statemachine` declaration.
+ * `@physal/statemachine` declaration.
  *
  *   queued ──start──▶ running ──finish──▶ done
  *     │  ▲               │

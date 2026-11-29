@@ -56,7 +56,7 @@ vi.mock("#/plugins.ts", async (importOriginal) => {
 });
 
 // Base UI's Select needs pointer/portal plumbing jsdom lacks.
-vi.mock("@ktbhealth/ui/components/select", () => ({
+vi.mock("@physal/framework/ui/components/select", () => ({
 	Select: ({ children }: { children: ReactNode }) => createElement("div", null, children),
 	SelectTrigger: ({ children, ...props }: { children: ReactNode }) =>
 		createElement("button", props, children),

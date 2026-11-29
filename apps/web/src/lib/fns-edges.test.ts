@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { reactStartMock, reactStartServerMock } from "@ktb/server-fns/testing";
+import { reactStartMock, reactStartServerMock } from "@physal/framework/server-fns/testing";
 
 // Edge paths of fns.ts that the signed-in integration tests (fns.test.ts)
 // cannot reach through the real services: Forbidden mapping on the
@@ -31,17 +31,17 @@ vi.mock("#/lib/auth.ts", () => ({
 	},
 }));
 // Plugin-owned fns (@ktb/patients/fns, @ktb/consultations/fns) reach the
-// session and the app runtime through @ktb/server-fns, not #/lib/auth.ts —
+// session and the app runtime through @physal/server-fns, not #/lib/auth.ts —
 // mirror the same hoisted user and service overrides on that boundary.
-vi.mock("@ktb/server-fns", async (importOriginal) => {
-	const actual = await importOriginal<typeof import("@ktb/server-fns")>();
+vi.mock("@physal/framework/server-fns", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@physal/framework/server-fns")>();
 	const Effect = await import("effect/Effect");
 	// Plugin tags resolve lazily: importing @ktb/patients here would
-	// re-enter this mock mid-factory (plugin fns import @ktb/server-fns).
+	// re-enter this mock mid-factory (plugin fns import @physal/server-fns).
 	const withOverrides = async (effect: any) => {
 		let e = effect;
 		if (hoisted.overrides.notifications) {
-			const { Notifications } = await import("@ktb/notifications");
+			const { Notifications } = await import("@physal/framework/notifications");
 			e = e.pipe(Effect.provideService(Notifications, hoisted.overrides.notifications as never));
 		}
 		if (hoisted.overrides.patients) {
@@ -75,7 +75,7 @@ vi.mock("#/lib/platform.ts", async (importOriginal) => {
 		runAs: async (user: never, effect: any) => {
 			let e = effect;
 			if (hoisted.overrides.notifications) {
-				const { Notifications } = await import("@ktb/notifications");
+				const { Notifications } = await import("@physal/framework/notifications");
 				e = e.pipe(Effect.provideService(Notifications, hoisted.overrides.notifications as never));
 			}
 			if (hoisted.overrides.patients) {
@@ -88,7 +88,7 @@ vi.mock("#/lib/platform.ts", async (importOriginal) => {
 });
 
 import * as Effect from "effect/Effect";
-import type { Page, PanelPage } from "@ktb/kernel";
+import type { Page, PanelPage } from "@physal/framework/kernel";
 import { appPages, portalPages } from "./registry.ts";
 import { extractAnamnesisFn } from "@ktb/consultations/fns";
 import {
@@ -98,14 +98,17 @@ import {
 	updatePatientFn,
 } from "@ktb/patients/fns";
 import { appPageDataFn, portalPageDataFn } from "./fns.ts";
-import { markAllMyNotificationsReadFn, markMyNotificationsReadFn } from "@ktb/notifications/fns";
+import {
+	markAllMyNotificationsReadFn,
+	markMyNotificationsReadFn,
+} from "@physal/framework/notifications/fns";
 
 afterEach(() => {
 	hoisted.overrides = {};
 	hoisted.user = { id: "u1", email: "a@x.com", name: "A" };
 });
 
-// Structurally a @ktb/authz Forbidden (catchTag matches on `_tag`); the
+// Structurally a @physal/authz Forbidden (catchTag matches on `_tag`); the
 // package is not a dependency of apps/web.
 const forbidden = (path: string) => ({ _tag: "Forbidden" as const, path });
 

@@ -8,7 +8,7 @@ import { Command } from "effect/cli";
 import { ChildProcessSpawner } from "effect/process";
 import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
 
-import { EvalStorePort } from "@ktb/eval-core";
+import { EvalStorePort } from "@physal/framework/eval-core";
 import { storeReportLayers } from "./adapters.ts";
 import { repoRoot, type CmdContext } from "./context.ts";
 import { exitCodeOf, run } from "./cli.ts";

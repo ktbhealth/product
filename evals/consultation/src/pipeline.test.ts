@@ -3,8 +3,8 @@ import * as Layer from "effect/Layer";
 import { describe, expect, it } from "vitest";
 
 import { ptBR } from "./locales/pt-BR.ts";
-import type { EditOp } from "@ktb/eval-core";
-import { makePipelineRegistry, PipelineRunError } from "@ktb/pipeline";
+import type { EditOp } from "@physal/framework/eval-core";
+import { makePipelineRegistry, PipelineRunError } from "@physal/framework/pipeline";
 import {
 	processSample,
 	EVAL_RUN_PIPELINE_ID,
@@ -1615,7 +1615,7 @@ describe("domainParams", () => {
 	});
 });
 
-describe("evalRunPack (@ktb/pipeline adapter)", () => {
+describe("evalRunPack (@physal/pipeline adapter)", () => {
 	it("mirrors the stage selection into the def and keeps every impl", () => {
 		const pack = evalRunPack(["cleanup", "judge"]);
 		expect(pack.def.id).toBe(EVAL_RUN_PIPELINE_ID);
@@ -1645,7 +1645,7 @@ describe("evalRunPack (@ktb/pipeline adapter)", () => {
 	});
 
 	it("never mutates StageContext.input — stage writes land on input.run", async () => {
-		// The @ktb/pipeline contract: `input` is the pipeline input,
+		// The @physal/pipeline contract: `input` is the pipeline input,
 		// never mutated. The pack honors it literally by handing the
 		// registry an envelope `{ run: StageRun }` — the mutable working
 		// state is a named payload the stages share, not the input

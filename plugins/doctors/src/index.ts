@@ -6,13 +6,22 @@ import { eq } from "drizzle-orm";
 
 import { ArrowLeftRightIcon } from "lucide-react";
 
-import { DoctorDelegations, DoctorProfiles, type DoctorProfile } from "@ktb/server-fns";
-import { Forbidden, Principal } from "@ktb/authz";
-import { Db, type DbClient } from "@ktb/db";
-import { user } from "@ktb/db/schema";
-import { definePlugin, type ChromeContribution, type Page, type Plugin } from "@ktb/kernel";
-import { routeContribution } from "@ktb/platform/routes";
-import { portalShellPlugin } from "@ktb/portal";
+import {
+	DoctorDelegations,
+	DoctorProfiles,
+	type DoctorProfile,
+} from "@physal/framework/server-fns";
+import { Forbidden, Principal } from "@physal/framework/authz";
+import { Db, type DbClient } from "@physal/framework/db";
+import { user } from "@ktb/app-db/schema";
+import {
+	definePlugin,
+	type ChromeContribution,
+	type Page,
+	type Plugin,
+} from "@physal/framework/kernel";
+import { routeContribution } from "@physal/framework/platform/routes";
+import { portalShellPlugin } from "@physal/framework/portal";
 import { physical } from "@tanstack/virtual-file-routes";
 
 import { doctors, type Doctor } from "./schema.ts";
@@ -242,7 +251,7 @@ export const plugins: readonly Plugin[] = [
 
 // Compile-time dep registry: ids declared here are referenceable in
 // requiredDeps/optionalDeps of any plugin that imports this module.
-declare module "@ktb/kernel" {
+declare module "@physal/framework/kernel" {
 	interface PluginRegistry {
 		"doctors.tables": true;
 		"doctors.services": true;
@@ -254,7 +263,7 @@ declare module "@ktb/kernel" {
 
 // Route-registry key: the path literal must match the
 // `routeContribution` meta above — `Routes.route()` types params off it.
-declare module "@ktb/platform/routes" {
+declare module "@physal/framework/platform/routes" {
 	interface RouteRegistry {
 		"doctors.select": "/doctors/select";
 	}

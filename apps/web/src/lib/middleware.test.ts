@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { MiddlewareContext } from "@ktb/kernel";
+import type { MiddlewareContext } from "@physal/framework/kernel";
 
 // runPageMiddleware gates plugin-contributed `middleware` stages on the
 // live PluginStates enabled set — package-granular via entryEnabled,
@@ -22,8 +22,8 @@ vi.mock("#/lib/auth.ts", () => ({
 
 vi.mock("#/lib/platform.ts", async () => {
 	const Effect = await import("effect/Effect");
-	const kernel = await import("@ktb/kernel");
-	const { PluginStates } = await import("@ktb/platform/plugin-states");
+	const kernel = await import("@physal/framework/kernel");
+	const { PluginStates } = await import("@physal/framework/platform/plugin-states");
 	const states = {
 		isEnabled: (id: string) => Effect.succeed(state.enabled.has(id)),
 		enabledIds: () => Effect.succeed(state.enabled),

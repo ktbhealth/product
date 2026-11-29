@@ -17,7 +17,7 @@
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
-import { PortError } from "@ktb/eval-core";
+import { PortError } from "@physal/framework/eval-core";
 import { fnvHex, type LlmPort } from "@ktb/eval-consultation";
 
 import type { AcpRpc } from "./acp-client.ts";

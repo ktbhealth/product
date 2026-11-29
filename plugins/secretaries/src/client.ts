@@ -1,6 +1,6 @@
 import { ClipboardListIcon, UserCogIcon } from "lucide-react";
 
-import { definePlugin, type Plugin } from "@ktb/kernel";
+import { definePlugin, type Plugin } from "@physal/framework/kernel";
 
 import { SecretariesPortalPage } from "./views/SecretariesPortalPage.tsx";
 

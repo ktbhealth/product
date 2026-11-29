@@ -11,7 +11,7 @@ const compose = async (configure: (env: Record<string, unknown>) => void) => {
 	const { env } = await import("#/test/cloudflare-workers.ts");
 	configure(env as Record<string, unknown>);
 	await import("./platform.ts");
-	const { getServerRuntime } = await import("@ktb/server-fns");
+	const { getServerRuntime } = await import("@physal/framework/server-fns");
 	return getServerRuntime();
 };
 

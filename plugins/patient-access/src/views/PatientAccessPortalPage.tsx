@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useRouter } from "@tanstack/react-router";
 
-import { makeKeyring } from "@ktb/crypto/keyring";
-import { sliceMessages } from "@ktb/i18n";
-import type { PageContext } from "@ktb/kernel";
+import { makeKeyring } from "@physal/framework/crypto/keyring";
+import { sliceMessages } from "@physal/framework/i18n";
+import type { PageContext } from "@physal/framework/kernel";
 import { decryptPatients, isCipheredPatient } from "@ktb/patients/zk";
-import { vaultStateFn } from "@ktb/vault/fns";
+import { vaultStateFn } from "@physal/framework/vault/fns";
 
 import { approvePatientLinkFn, invitePatientFn, revokePatientLinkFn } from "../fns.ts";
 import { patientAccessMessages, I18N_NAMESPACE } from "../i18n.ts";

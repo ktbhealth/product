@@ -34,7 +34,7 @@ vi.mock("./llm.ts", async () => {
 // without provider transports.
 vi.mock("./llm-port.ts", async (importOriginal) => {
 	const actual = await importOriginal<typeof import("./llm-port.ts")>();
-	const { LlmPort, PortError } = await import("@ktb/eval-core");
+	const { LlmPort, PortError } = await import("@physal/framework/eval-core");
 	const Effect = await import("effect/Effect");
 	const Layer = await import("effect/Layer");
 	const failing = () =>

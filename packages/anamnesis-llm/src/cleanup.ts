@@ -1,6 +1,6 @@
 import * as Effect from "effect/Effect";
 
-import { LlmPort } from "@ktb/eval-core";
+import { LlmPort } from "@physal/framework/eval-core";
 
 import { envLlmPort } from "./llm-port.ts";
 import type { LlmConfig } from "./llm.ts";

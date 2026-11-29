@@ -19,8 +19,8 @@
  *     orchestration_* tables in the same db).
  */
 
-import { makeJobHandlerRegistry, makeJobs } from "@ktb/jobs-port";
-import { DEFAULT_QUEUE, createRedisJobsTransport } from "@ktb/jobs-transport-redis";
+import { makeJobHandlerRegistry, makeJobs } from "@physal/framework/jobs-port";
+import { DEFAULT_QUEUE, createRedisJobsTransport } from "@physal/framework/jobs-transport-redis";
 
 import { batchSizeFromEnv } from "./env.ts";
 import { openWorkerDb } from "./db.ts";

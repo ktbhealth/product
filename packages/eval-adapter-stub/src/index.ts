@@ -15,7 +15,7 @@ import {
 	type EditList,
 	type EvalAnswer,
 	type RunRecord,
-} from "@ktb/eval-core";
+} from "@physal/framework/eval-core";
 import {
 	AsrPort,
 	DatasetStorePort,

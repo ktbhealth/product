@@ -1,7 +1,12 @@
 import { ActivityIcon, ClipboardListIcon, HouseIcon, UsersIcon } from "lucide-react";
 
-import { AuditActivityPage } from "@ktb/audit/activity-page";
-import { definePlugin, type ChromeContribution, type Page, type Plugin } from "@ktb/kernel";
+import { AuditActivityPage } from "@physal/framework/audit/activity-page";
+import {
+	definePlugin,
+	type ChromeContribution,
+	type Page,
+	type Plugin,
+} from "@physal/framework/kernel";
 
 import { ClinicianConsultationRecordPage } from "./views/ClinicianConsultationRecordPage.tsx";
 import { ClinicianConsultationsPage } from "./views/ClinicianConsultationsPage.tsx";

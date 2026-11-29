@@ -1,4 +1,4 @@
-import { defineCipher } from "@ktb/crypto/cipher";
+import { defineCipher } from "@physal/framework/crypto/cipher";
 
 import { TEXT_FIELDS } from "./record.ts";
 

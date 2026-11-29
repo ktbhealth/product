@@ -66,7 +66,7 @@
 			// created and bound by Alchemy (deployD1 in alchemy.run.ts).
 			// Do NOT paste a real id here and do NOT deploy via wrangler.
 			"database_id": "00000000-0000-0000-0000-000000000000",
-			"migrations_dir": "../../packages/db/drizzle",
+			"migrations_dir": "../../packages/app-db/drizzle",
 		},
 	],
 }

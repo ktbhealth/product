@@ -6,12 +6,12 @@ import * as Fiber from "effect/Fiber";
 import * as Option from "effect/Option";
 import * as Ref from "effect/Ref";
 
-import { Db, type DbClient } from "@ktb/db";
-import { consultations } from "@ktb/db/schema";
+import { Db, type DbClient } from "@physal/framework/db";
+import { consultations } from "@ktb/app-db/schema";
 import { EvalRunner, type EvalRunnerItem, type Persona } from "@ktb/eval-consultation";
 import { evalInstance, evalInstanceItem, type EvalInstanceItem } from "@ktb/eval-persona";
-import type { JobRegistration } from "@ktb/jobs-port";
-import { peekServerRuntime } from "@ktb/server-fns";
+import type { JobRegistration } from "@physal/framework/jobs-port";
+import { peekServerRuntime } from "@physal/framework/server-fns";
 
 import { datasetPinFor, parseJson, runRecordRows, runToExperiment } from "./core-map.ts";
 import { evalRun, evalRunRecord, evalRunSample } from "./schema.ts";
@@ -24,7 +24,7 @@ import {
 
 /**
  * eval run execution on the generic jobs queue
- * (@ktb/jobs-port). `startRun` enqueues `{runId}` under this kind; the
+ * (@physal/jobs-port). `startRun` enqueues `{runId}` under this kind; the
  * shared queue consumer dispatches it to the handler registered here,
  * which runs `executeEvalRun` inside the app runtime — the same body
  * the request-scoped forkDetach path uses, so queue and inline
@@ -139,7 +139,7 @@ const LEASE_HEARTBEAT_MS = 30_000;
  * finalize block, never a stuck `running`.
  *
  * Machine + lease layering: the status guards stay expressed as
- * `@ktb/statemachine` data (EVAL_RUN_*_SOURCES) — the claim's
+ * `@physal/statemachine` data (EVAL_RUN_*_SOURCES) — the claim's
  * start-source arm expresses the start guard as an atomic
  * predicate, and finalize ANDs the finalize-source
  * guard with the lease compare-and-swap, so a stale attempt can

@@ -37,7 +37,7 @@
  * skip review" question gets designed against `bucketByConfidence`.
  */
 
-import { calibrate } from "@ktb/eval-core";
+import { calibrate } from "@physal/framework/eval-core";
 
 import { bucketByConfidence } from "./metrics.ts";
 import { riskScore } from "./negation.ts";

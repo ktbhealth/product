@@ -2,18 +2,18 @@ import { useState } from "react";
 
 import { overlapWindowFilter } from "@ktb/calendar";
 import type { FilterExpr } from "@ktb/filters";
-import { Button } from "@ktbhealth/ui/components/button";
-import { Checkbox } from "@ktbhealth/ui/components/checkbox";
+import { Button } from "@physal/framework/ui/components/button";
+import { Checkbox } from "@physal/framework/ui/components/checkbox";
 import {
 	Dialog,
 	DialogContent,
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
-} from "@ktbhealth/ui/components/dialog";
-import { Field, FieldLabel } from "@ktbhealth/ui/components/field";
-import { Input } from "@ktbhealth/ui/components/input";
-import { Spinner } from "@ktbhealth/ui/components/spinner";
+} from "@physal/framework/ui/components/dialog";
+import { Field, FieldLabel } from "@physal/framework/ui/components/field";
+import { Input } from "@physal/framework/ui/components/input";
+import { Spinner } from "@physal/framework/ui/components/spinner";
 
 import type { AgendaMessages } from "../i18n.ts";
 

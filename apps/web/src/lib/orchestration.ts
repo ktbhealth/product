@@ -1,7 +1,11 @@
 import * as Effect from "effect/Effect";
 
-import type { DbClient } from "@ktb/db";
-import type { JobHandlerRegistry, JobRegistration, JobsEnqueuer } from "@ktb/jobs-port";
+import type { DbClient } from "@physal/framework/db";
+import type {
+	JobHandlerRegistry,
+	JobRegistration,
+	JobsEnqueuer,
+} from "@physal/framework/jobs-port";
 import {
 	ORCHESTRATOR_STEP_KIND,
 	OrchestratorRegistry,
@@ -11,11 +15,11 @@ import {
 	orchestratorStepRegistration,
 	type OrchestrationRunnerService,
 	type RunOptions,
-} from "@ktb/orchestrator";
+} from "@physal/framework/orchestrator";
 
 /**
  * orchestration.ts — app-bound wiring for the durable orchestration
- * runner (@ktb/orchestrator). Mirrors audio-jobs.ts: the
+ * runner (@physal/orchestrator). Mirrors audio-jobs.ts: the
  * runner itself is plain values, so this module only resolves the
  * host deps — the app runtime (for the OrchestratorRegistry service
  * and the ambient context kinds probe), the DbClient, and the jobs

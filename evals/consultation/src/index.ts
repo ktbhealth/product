@@ -1,4 +1,4 @@
-import type { ContributionWithConfig } from "@ktb/eval-core";
+import type { ContributionWithConfig } from "@physal/framework/eval-core";
 
 import {
 	ConfidenceCalibrationConfig,
@@ -15,11 +15,11 @@ import {
 // personas/scriptgen/generate, anonymize, the ACP wire contract,
 // locale profiles and the auto-accept gate. `@ktb/eval-consultation`
 // is the domain's public surface; the generic framework types these
-// modules build on live in @ktb/eval-core.
+// modules build on live in @physal/eval-core.
 //
 // This is NOT a plugin: domain packs live under evals/ (consumed only
 // by packages/eval-cli) and are plain workspace packages — no `plugins`
-// manifest, no `definePlugin`, no `@ktb/kernel` augmentation. The
+// manifest, no `definePlugin`, no `@physal/kernel` augmentation. The
 // contribution declarations below are exported as a plain array that
 // the eval composition root (packages/eval-cli/src/contributions.ts) collects
 // directly.
@@ -65,7 +65,7 @@ export * from "./scriptgen.ts";
  * pointer for humans/ops, not a dispatch key — EXCEPT for stages:
  * suite `stages` refs really dispatch. `eval run` maps the manifest's
  * stage ids through `runStageSelection` (pipeline.ts) and executes
- * them via `evalRunPack` on the `@ktb/pipeline` engine in declared
+ * them via `evalRunPack` on the `@physal/pipeline` engine in declared
  * order — a selection may narrow
  * the pipeline (skip judge, transcribe-only) but never reorder it
  * (canonical order transcribe → cleanup → judge). Generation stages

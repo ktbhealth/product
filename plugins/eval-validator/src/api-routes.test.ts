@@ -6,14 +6,15 @@ import {
 	reactStartServerMock,
 	sessionUser,
 	stubAuth,
-} from "@ktb/server-fns/testing";
+} from "@physal/framework/server-fns/testing";
 
 vi.mock("@tanstack/react-start/server", () => reactStartServerMock());
 
-import { Db, makeDb, type DbClient } from "@ktb/db";
-import { makeTestD1 } from "@ktb/db-testing";
+import { Db, type DbClient } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
+import { makeTestD1 } from "@ktb/app-db/testing";
 
-import { Permissions } from "@ktb/rbac";
+import { Permissions } from "@physal/framework/rbac";
 import { EvalArtifacts, EvalRunner } from "@ktb/eval-consultation";
 import { eq } from "drizzle-orm";
 import * as Effect from "effect/Effect";

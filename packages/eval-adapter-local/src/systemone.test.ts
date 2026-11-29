@@ -2,7 +2,7 @@ import * as Effect from "effect/Effect";
 import * as Schedule from "effect/Schedule";
 import { describe, expect, it } from "vitest";
 
-import { EvalPort, PortError, type EvalQuestion } from "@ktb/eval-core";
+import { EvalPort, PortError, type EvalQuestion } from "@physal/framework/eval-core";
 
 import { makeSystemOneEval } from "./systemone.ts";
 

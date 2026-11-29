@@ -1,4 +1,4 @@
-import { vaultZkApi } from "@ktb/vault/zk";
+import { vaultZkApi } from "@physal/framework/vault/zk";
 
 import type { PatientDeleteApi, PatientFormApi } from "./views/index.ts";
 import type { PatientZkApi } from "./zk.ts";

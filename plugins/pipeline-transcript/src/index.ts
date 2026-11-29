@@ -1,4 +1,4 @@
-import { definePlugin, type Plugin } from "@ktb/kernel";
+import { definePlugin, type Plugin } from "@physal/framework/kernel";
 
 import { transcriptOrchestrationPack } from "./orchestration.ts";
 import { transcriptPipelinePack } from "./pack.ts";
@@ -38,7 +38,7 @@ export const plugins: readonly Plugin[] = [transcriptPipelinePlugin];
 
 // Compile-time dep registry: ids declared here are referenceable in
 // requiredDeps/optionalDeps of any plugin that imports this module.
-declare module "@ktb/kernel" {
+declare module "@physal/framework/kernel" {
 	interface PluginRegistry {
 		"pipeline.transcript": true;
 	}

@@ -4,7 +4,7 @@ import * as path from "node:path";
 
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 
-import { defineSuite } from "@ktb/eval-core";
+import { defineSuite } from "@physal/framework/eval-core";
 
 import {
 	domainErrorMessage,

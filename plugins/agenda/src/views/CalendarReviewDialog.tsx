@@ -1,22 +1,22 @@
 import { useState } from "react";
 
-import { Badge } from "@ktbhealth/ui/components/badge";
-import { Button } from "@ktbhealth/ui/components/button";
+import { Badge } from "@physal/framework/ui/components/badge";
+import { Button } from "@physal/framework/ui/components/button";
 import {
 	Dialog,
 	DialogContent,
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
-} from "@ktbhealth/ui/components/dialog";
+} from "@physal/framework/ui/components/dialog";
 import {
 	Select,
 	SelectContent,
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
-} from "@ktbhealth/ui/components/select";
-import { Spinner } from "@ktbhealth/ui/components/spinner";
+} from "@physal/framework/ui/components/select";
+import { Spinner } from "@physal/framework/ui/components/spinner";
 
 import type { AgendaMessages } from "../i18n.ts";
 import { asDate, patientLabel } from "./-shared.ts";

@@ -5,22 +5,21 @@ import * as Layer from "effect/Layer";
 import { and, asc, eq, ne, or } from "drizzle-orm";
 import { physical } from "@tanstack/virtual-file-routes";
 
-import { PatientAuditAccess } from "@ktb/audit";
-import { PatientProfiles, type PatientProfile } from "@ktb/server-fns";
-import { Forbidden, Principal } from "@ktb/authz";
-import { Db, type DbClient } from "@ktb/db";
-import { patients, user } from "@ktb/db/schema";
+import { PatientProfiles, type PatientProfile } from "@physal/framework/server-fns";
+import { Forbidden, Principal } from "@physal/framework/authz";
+import { Db, type DbClient } from "@physal/framework/db";
+import { patients, user } from "@ktb/app-db/schema";
 import {
 	EMAIL_SHAPE,
 	inviteAccessTarget,
 	invitesServicesPlugin,
 	normalizeEmail,
 	verifiedAccountEmail,
-} from "@ktb/invites";
+} from "@physal/framework/invites";
 import { patientsServicesPlugin } from "@ktb/patients";
-import { vaultServicesPlugin } from "@ktb/vault";
-import { definePlugin, type Plugin } from "@ktb/kernel";
-import { routeContribution } from "@ktb/platform/routes";
+import { vaultServicesPlugin } from "@physal/framework/vault";
+import { definePlugin, type Plugin } from "@physal/framework/kernel";
+import { routeContribution } from "@physal/framework/platform/routes";
 
 import { PatientAccessPortalPage } from "./views/PatientAccessPortalPage.tsx";
 
@@ -40,7 +39,7 @@ export type {
 
 // Canonical home is the invites kit — re-exported so existing imports
 // (tests) keep working.
-export { normalizeEmail } from "@ktb/invites";
+export { normalizeEmail } from "@physal/framework/invites";
 
 /**
  * Every patient record `userId` may open in the portal: the ones they
@@ -441,6 +440,23 @@ export const patientAccessTablesPlugin = definePlugin({
 });
 
 /**
+ * OPTIONAL patient-side authorization for the patient portal's audit
+ * feed — consumer-defined like `Permissions`: this plugin provides
+ * the live layer, and implementations read the bound `Principal`
+ * themselves per call (the service is request-scoped). Absent ⇒ the
+ * patient feed fails closed. (Physal's audit package dropped the
+ * patient-facing surface — `Audit.patientList`/`patientFacets` and
+ * this port — so the contract lives here, product-side.)
+ */
+export class PatientAuditAccess extends Context.Service<
+	PatientAuditAccess,
+	{
+		/** Whether the bound principal may view `patientId`'s audit feed. */
+		readonly canView: (patientId: number) => Effect.Effect<boolean>;
+	}
+>()("@ktb/patient-access/PatientAuditAccess") {}
+
+/**
  * `PatientAuditAccess` implementation: the patient portal's
  * audit feed asks this port whether the bound principal holds an
  * *active* `patient_access` link to the record — the same grant that
@@ -594,7 +610,7 @@ export const plugins: readonly Plugin[] = [
 
 // Compile-time dep registry: ids declared here are referenceable in
 // requiredDeps/optionalDeps of any plugin that imports this module.
-declare module "@ktb/kernel" {
+declare module "@physal/framework/kernel" {
 	interface PluginRegistry {
 		"patient-access.tables": true;
 		"patient-access.services": true;
@@ -605,7 +621,7 @@ declare module "@ktb/kernel" {
 
 // Route-registry key: the path literal must match the
 // `routeContribution` meta above — `Routes.route()` types params off it.
-declare module "@ktb/platform/routes" {
+declare module "@physal/framework/platform/routes" {
 	interface RouteRegistry {
 		"patient-access.detail": "/patient-access/:patientId";
 	}

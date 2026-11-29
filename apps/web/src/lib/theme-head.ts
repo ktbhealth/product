@@ -1,5 +1,5 @@
-import type { ResolvedTheme } from "@ktb/theme/types";
-import { themeHead, themeTitle } from "@ktb/theme/head";
+import type { ResolvedTheme } from "@physal/framework/theme/types";
+import { themeHead, themeTitle } from "@physal/framework/theme/head";
 
 /** Theme head projection shared by the portal-context dispatchers:
  * favicon/OG/font links + title from the resolved instance theme.

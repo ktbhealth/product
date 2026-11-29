@@ -1,21 +1,26 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 
-import { Db, makeDb } from "@ktb/db";
-import { makeTestD1 } from "@ktb/db-testing";
+import { Db } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
+import { makeTestD1 } from "@ktb/app-db/testing";
 
-import { Principal } from "@ktb/authz";
-import { buildPermissions, Permissions, writeRelationTuple } from "@ktb/rbac";
+import { Principal } from "@physal/framework/authz";
+import { buildPermissions, Permissions, writeRelationTuple } from "@physal/framework/rbac";
 import { PatientCascadeCommands, PatientRecordConsultationsQueries } from "@ktb/patients/api";
-import { patients as patientsTable } from "@ktb/db/schema";
+import { patients as patientsTable } from "@ktb/app-db/schema";
 import { PatientsCommandsLive, PatientsQueriesLive } from "@ktb/patients";
 import { Command, makeEventBus, Query } from "@effect-server-utils/cqrs";
-import { makePlatformAdminGate, parsePlatformAdminEmails, PlatformAdmin } from "@ktb/platform";
+import {
+	makePlatformAdminGate,
+	parsePlatformAdminEmails,
+	PlatformAdmin,
+} from "@physal/framework/platform";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as ManagedRuntime from "effect/ManagedRuntime";
 
-import { consultations as consultationsTable } from "@ktb/db/schema";
+import { consultations as consultationsTable } from "@ktb/app-db/schema";
 import {
 	PatientDeleteCascadeLive,
 	PatientRecordConsultationsLive,
@@ -199,7 +204,7 @@ describe("patient record query and delete cascade", () => {
 
 		it("fails Forbidden on a personal row when the Permissions port is absent", async () => {
 			// the per-row authz resolves owner tuples through
-			// @ktb/rbac's Permissions service — with the rbac plugin not
+			// @physal/rbac's Permissions service — with the rbac plugin not
 			// composed the check must fail closed, never allow.
 			const [p] = await db
 				.insert(patientsTable)

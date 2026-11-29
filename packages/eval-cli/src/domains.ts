@@ -33,7 +33,7 @@ import {
 	type DomainDefinition,
 	type DomainOverrides,
 	type EvalSuiteManifest,
-} from "@ktb/eval-core";
+} from "@physal/framework/eval-core";
 
 export interface LoadedDomain {
 	readonly file: string;

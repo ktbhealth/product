@@ -6,19 +6,22 @@ import { asc, desc, eq, inArray, type SQL } from "drizzle-orm";
 import { physical } from "@tanstack/virtual-file-routes";
 import { UsersIcon } from "lucide-react";
 
-import { apiExposureContribution, defineApiExposure } from "@ktb/api";
-import { audit, auditServicesPlugin } from "@ktb/audit";
-import { Db, tx, type DbClient } from "@ktb/db";
-import { patientDocuments, patients, user as users } from "@ktb/db/schema";
+import { apiExposureContribution, defineApiExposure } from "@physal/framework/api";
+import { audit, auditServicesPlugin } from "@physal/framework/audit";
+import { Db, tx, type DbClient } from "@physal/framework/db";
+import { patientDocuments, patients, user as users } from "@ktb/app-db/schema";
 import {
 	assertCollectionDef,
 	DocumentStore,
 	documentCollectionContribution,
-} from "@ktb/document-store";
-import { definePlugin, type Plugin } from "@ktb/kernel";
-import { notificationIngestion, notificationIngestMessages } from "@ktb/notifications-port";
-import { viewDefContribution, defineView } from "@ktb/views";
-import { defineWizard, wizardDefContribution, WizardHooks } from "@ktb/wizards";
+} from "@physal/framework/document-store";
+import { definePlugin, type Plugin } from "@physal/framework/kernel";
+import {
+	notificationIngestion,
+	notificationIngestMessages,
+} from "@physal/framework/notifications-port";
+import { viewDefContribution, defineView } from "@physal/framework/views";
+import { defineWizard, wizardDefContribution, WizardHooks } from "@physal/framework/wizards";
 import { Command, EventBus, Query } from "@effect-server-utils/cqrs";
 import {
 	PatientCascadeCommands,
@@ -45,18 +48,23 @@ import {
 	platformAdminPlugin,
 	platformPanelPlugin,
 	type PlatformAdminShape,
-} from "@ktb/platform";
-import { routeContribution } from "@ktb/platform/routes";
-import { Forbidden, Principal, requirePrincipalUser } from "@ktb/authz";
+} from "@physal/framework/platform";
+import { routeContribution } from "@physal/framework/platform/routes";
+import { Forbidden, Principal, requirePrincipalUser } from "@physal/framework/authz";
 import {
 	deleteRelationTuples,
 	Permissions,
 	writeRelationTuple,
 	type PermissionsShape,
-} from "@ktb/rbac";
-import { rbacServicesPlugin } from "@ktb/rbac-plugin";
-import { tenantIdAccessible, tenantRowScope, Tenant, tenantScopeId } from "@ktb/tenant";
-import { requireCipheredWhenZk, vaultServicesPlugin } from "@ktb/vault";
+} from "@physal/framework/rbac";
+import { rbacServicesPlugin } from "@physal/framework/rbac-plugin";
+import {
+	tenantIdAccessible,
+	tenantRowScope,
+	Tenant,
+	tenantScopeId,
+} from "@physal/framework/tenant";
+import { requireCipheredWhenZk, vaultServicesPlugin } from "@physal/framework/vault";
 import {
 	isPatientDocumentType,
 	PATIENT_DOCUMENT_KEYS,
@@ -395,7 +403,7 @@ const authorizePatientRow = (
 
 /**
  * ZK write gate — delegates to the shared
- * `@ktb/vault` check over the record's text fields: under a ZK tenant
+ * `@physal/vault` check over the record's text fields: under a ZK tenant
  * every populated PII field must already be a `v1.` AEAD envelope (the
  * server never stores plaintext PII there); outside ZK an envelope
  * write is unreadable forever and denied the same way. `name`/
@@ -421,7 +429,7 @@ const requireCipheredFields = (
  * Patients domain port — Effect service, swappable in tests.
  *
  * Every method enforces authorization against the request `Principal`
- * (@ktb/authz): `ownerId` must be the bound principal's userId and the
+ * (@physal/authz): `ownerId` must be the bound principal's userId and the
  * permission check for the action must pass against the row's real owner. With
  * no principal (system context) all methods fail `Forbidden` — there is
  * no unauthenticated patient access. `adminList` is the exception: it
@@ -705,7 +713,7 @@ export const patientsServicesPlugin = definePlugin({
 	// first so the Permissions port record authz consumes is composed
 	// (still optional — absent fails record checks closed).
 	optionalDeps: [auditServicesPlugin.id, vaultServicesPlugin.id, rbacServicesPlugin.id],
-	// Notification ingestion (@ktb/notifications-port): patient lifecycle
+	// Notification ingestion (@physal/notifications-port): patient lifecycle
 	// events project into console-notification drafts. The app host
 	// collects these into `NotificationIngestions` at composition — the
 	// notifications consumer needs no dep edge back to this plugin.
@@ -752,7 +760,7 @@ export const patientsCqrsPlugin = definePlugin({
 // discovered by a physical() directory scan. The directory path is
 // resolved relative to the host's routes directory
 // (apps/web/src/routes) — "../../../../" escapes to the repo root —
-// and the modules reach the app runtime through @ktb/server-fns, so
+// and the modules reach the app runtime through @physal/server-fns, so
 // the plugin owns routes end to end with zero host route files.
 export const patientsRoutesPlugin = definePlugin({
 	id: "patients.routes",
@@ -941,7 +949,7 @@ export const plugins: readonly Plugin[] = [
 
 // Compile-time dep registry: ids declared here are referenceable in
 // requiredDeps/optionalDeps of any plugin that imports this module.
-declare module "@ktb/kernel" {
+declare module "@physal/framework/kernel" {
 	interface PluginRegistry {
 		"patients.tables": true;
 		"patients.services": true;
@@ -955,7 +963,7 @@ declare module "@ktb/kernel" {
 
 // Route-registry keys: the path literal must match the
 // `routeContribution` meta above — `Routes.route()` types params off it.
-declare module "@ktb/platform/routes" {
+declare module "@physal/framework/platform/routes" {
 	interface RouteRegistry {
 		"patients.list": "/patients";
 		"patients.new": "/patients/new";

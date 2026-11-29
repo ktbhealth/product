@@ -12,8 +12,8 @@ import {
 	tagged,
 	Telemetry,
 	type ObservabilityEnv,
-} from "@ktb/observability";
-import { checkTelemetryIngestRateLimit } from "@ktb/observability-edge";
+} from "@physal/framework/observability";
+import { checkTelemetryIngestRateLimit } from "@physal/framework/observability-edge";
 import { run } from "#/lib/platform.ts";
 
 /**
@@ -25,7 +25,7 @@ import { run } from "#/lib/platform.ts";
  * bounded by the payload size cap, batch size caps, the disabled flag,
  * client-event sampling, and the fixed-window
  * ingest rate limit (per client IP + global ceiling — see
- * @ktb/observability-edge).
+ * @physal/observability-edge).
  */
 async function handle({ request }: { request: Request }) {
 	// Shed over-limit traffic before touching the body — invalid-payload

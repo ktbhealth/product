@@ -1,4 +1,4 @@
-import { definePlugin, type Plugin } from "@ktb/kernel";
+import { definePlugin, type Plugin } from "@physal/framework/kernel";
 import * as Effect from "effect/Effect";
 
 import { CaptureTestPage, devCaptureTestBeforeLoad } from "./capture-test-page.tsx";
@@ -44,7 +44,7 @@ export const plugins: readonly Plugin[] = [devCaptureTestPagesPlugin];
 
 // Compile-time dep registry: ids declared here are referenceable in
 // requiredDeps/optionalDeps of any plugin that imports this module.
-declare module "@ktb/kernel" {
+declare module "@physal/framework/kernel" {
 	interface PluginRegistry {
 		"dev-capture-test.pages": true;
 	}

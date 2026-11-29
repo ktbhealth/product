@@ -2,6 +2,62 @@
 	"$schema": "https://unpkg.com/knip@6/schema.json",
 	"ignoreBinaries": ["cuora"],
 	"workspaces": {
+		".": {
+			// Runtime deps of @physal/framework's published sources — the
+			// git-tag dep resolves physal's packages/*.ts directly, so its
+			// imports (UI kit, AI SDK, charting, …) must resolve from this
+			// repo's node_modules. knip cannot trace into the git dep, so
+			// they look unused here; they are not.
+			"ignoreDependencies": [
+				"ai",
+				"ansi-to-react",
+				"@base-ui/react",
+				"better-auth",
+				"@better-auth/api-key",
+				"@cf-wasm/photon",
+				"@cfworker/json-schema",
+				"class-variance-authority",
+				"clsx",
+				"cmdk",
+				"cn",
+				"croner",
+				"date-fns",
+				"embla-carousel-react",
+				"input-otp",
+				"loro-crdt",
+				"lucide-react",
+				"media-chrome",
+				"motion",
+				"nanoid",
+				"nuqs",
+				"platejs",
+				"@platejs/basic-nodes",
+				"@platejs/link",
+				"@platejs/list",
+				"@puckeditor/core",
+				"@radix-ui/react-use-controllable-state",
+				"react-colorful",
+				"react-day-picker",
+				"react-jsx-parser",
+				"react-resizable-panels",
+				"recharts",
+				"@rive-app/react-webgl2",
+				"shadcn",
+				"@shadcn/react",
+				"shiki",
+				"streamdown",
+				"@streamdown/cjk",
+				"@streamdown/code",
+				"@streamdown/math",
+				"@streamdown/mermaid",
+				"tailwind-merge",
+				"tailwindcss",
+				"tokenlens",
+				"tw-animate-css",
+				"use-stick-to-bottom",
+				"@xyflow/react"
+			]
+		},
 		"apps/web": {
 			"entry": [
 				"alchemy.run.ts",
@@ -15,18 +71,27 @@
 				// script parser cannot see through the cuora wrapper).
 				"scripts/**/*.{ts,mjs}"
 			],
-			// Resolved by @tailwindcss/vite through @ktbhealth/ui's globals.css.
+			// Resolved by @tailwindcss/vite through @physal/ui's globals.css.
 			// pdfkit is pre-bundled via optimizeDeps.include in vite.config.ts
 			// (SSR cold-start fix) — referenced by name, never imported here.
-			"ignoreDependencies": ["tailwindcss", "pdfkit"]
+			// elkjs lays out @physal/framework's graph views — resolved
+			// inside the git dep, invisible to knip's import graph.
+			"ignoreDependencies": ["tailwindcss", "pdfkit", "elkjs"]
 		},
 		"packages/app-host": {
 			// Generated aggregated cipher-spec map (gen:cipher-specs) —
 			// exported ahead of its first consumer (the EntityCipher impls
 			// that resolve a row's spec at runtime, later ZK tasks).
-			"entry": ["src/cipher-specs.gen.ts"]
+			"entry": ["src/cipher-specs.gen.ts"],
+			// Peer surface of @physal/framework sources resolved through
+			// the git dep — knip cannot see the imports on the other side.
+			"ignoreDependencies": ["@tanstack/react-router", "react", "@types/react"]
 		},
-		"packages/db": {
+		"plugins/auth": {
+			// Same git-dep peer surface as app-host.
+			"ignoreDependencies": ["@tanstack/react-start", "effect"]
+		},
+		"packages/app-db": {
 			"entry": ["scripts/**/*.mjs"]
 		},
 		"evals/*": {
@@ -52,32 +117,6 @@
 			// member, with its own package.json/lockfile; its @pulumi/*
 			// deps are intentionally not declared on @ktb/infra-oci.
 			"ignore": ["pulumi/**"]
-		},
-		"plugins/groups": {
-			// No static source import remains after the @ktb/views/table
-			// migration, but tests vi.mock("@tanstack/react-router") for
-			// the kit's useServerMutation — the dep must stay resolvable.
-			"ignoreDependencies": ["@tanstack/react-router"]
-		},
-		"plugins/rbac": {
-			// Same as plugins/groups — kept for test-time vi.mock of the
-			// kit's router usage.
-			"ignoreDependencies": ["@tanstack/react-router"]
-		},
-		"plugins/notifications": {
-			// Only referenced by generated src/route-types.d.ts
-			// (`import type {} from "@tanstack/react-start"` / `AnyRoute`
-			// from "@tanstack/react-router"`) and a
-			// vi.mock("@tanstack/react-start/server") factory — no static
-			// import for knip to count.
-			"ignoreDependencies": []
-		},
-		"plugins/theme": {
-			// hb-subset/patch-wasm.mjs is a provenance script — run by
-			// hand (`bun hb-subset/patch-wasm.mjs`) to reproduce the
-			// vendored src/hb-subset.wasm byte-identically; never
-			// imported by app code.
-			"entry": ["hb-subset/*.mjs"]
 		}
 	}
 }

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { reactStartMock } from "@ktb/server-fns/testing";
+import { reactStartMock } from "@physal/framework/server-fns/testing";
 
 import * as Effect from "effect/Effect";
 
@@ -14,15 +14,15 @@ const mocks = vi.hoisted(() => ({
 
 // Same fake as the host's route tests: the handler runs as a plain async fn.
 vi.mock("@tanstack/react-start", () => reactStartMock());
-vi.mock("@ktb/server-fns", async (importOriginal) => {
-	const actual = await importOriginal<typeof import("@ktb/server-fns")>();
+vi.mock("@physal/framework/server-fns", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@physal/framework/server-fns")>();
 	return Object.assign({}, actual, mocks, actual.serverFnHandlerMocks(), {
 		forbiddenTo: actual.forbiddenTo,
 	});
 });
 
-import { Forbidden } from "@ktb/authz";
-import { Audit } from "@ktb/audit";
+import { Forbidden } from "@physal/framework/authz";
+import { PatientAudit } from "./patient-audit.ts";
 
 import { PatientPortal } from "./index.ts";
 import {
@@ -51,13 +51,13 @@ const ACTIVITY_EMPTY = { entries: [], total: 0, limit: 100, offset: 0 };
 
 beforeEach(() => {
 	vi.clearAllMocks();
-	// runAs executes the program against the PatientPortal + Audit stubs.
+	// runAs executes the program against the PatientPortal + PatientAudit stubs.
 	mocks.runAs.mockImplementation(
-		(_user: unknown, effect: Effect.Effect<unknown, unknown, PatientPortal | Audit>) =>
+		(_user: unknown, effect: Effect.Effect<unknown, unknown, PatientPortal | PatientAudit>) =>
 			Effect.runPromise(
 				effect.pipe(
 					Effect.provideService(PatientPortal, portal as never),
-					Effect.provideService(Audit, audit as never),
+					Effect.provideService(PatientAudit, audit as never),
 				),
 			),
 	);
@@ -178,7 +178,7 @@ describe("patientActivityFn", () => {
 
 	it("is an empty page when the audit plugin is absent", async () => {
 		mocks.getSessionUser.mockResolvedValue(user);
-		// runAs without the Audit service — serviceOption resolves None.
+		// runAs without the PatientAudit service — serviceOption resolves None.
 		mocks.runAs.mockImplementationOnce(
 			(_user: unknown, effect: Effect.Effect<unknown, unknown, PatientPortal>) =>
 				Effect.runPromise(effect.pipe(Effect.provideService(PatientPortal, portal as never))),

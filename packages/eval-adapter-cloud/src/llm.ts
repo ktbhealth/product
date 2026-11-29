@@ -54,7 +54,7 @@ import {
 	type EvalQuestion,
 	type RunRecord,
 	type TaskEnvelope,
-} from "@ktb/eval-core";
+} from "@physal/framework/eval-core";
 import { LlmPort, fnvHex } from "@ktb/eval-consultation";
 
 const failLlm = (message: string) => new PortError({ port: "llm", message });

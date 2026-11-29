@@ -2,14 +2,14 @@ import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import type { JsonObject } from "effect/Schema";
 
-import { type EditList, type PromptRef } from "@ktb/eval-core";
+import { type EditList, type PromptRef } from "@physal/framework/eval-core";
 import {
 	makePipelineRegistry,
 	PipelineStageError,
 	type PipelinePack,
 	type PipelineStage,
 	type StageResult,
-} from "@ktb/pipeline";
+} from "@physal/framework/pipeline";
 import {
 	CLEANUP_PROMPT,
 	charRangesFor,
@@ -69,7 +69,7 @@ export {
  * Pipeline stage runners — pure port orchestration. The eval path
  * (S3 ASR → S4 cleanup → S7 judging) is composed by `processSample`,
  * which executes the manifest-selected run stages THROUGH the
- * `@ktb/pipeline` engine (`evalRunPack` + `makePipelineRegistry` —
+ * `@physal/pipeline` engine (`evalRunPack` + `makePipelineRegistry` —
  * the same registry the app runtime uses) in declared order; the
  * stage helpers it calls
  * (`transcribeSample`, `cleanupTranscript`, `entityQuestions`,
@@ -527,7 +527,7 @@ export const RUN_STAGE_FNS: Readonly<
 	judge: stageJudge,
 };
 
-// ---------- @ktb/pipeline adapter ----------
+// ---------- @physal/pipeline adapter ----------
 
 /** Pipeline id for the eval run. One pack is built per manifest stage
  * selection (the def's `stages` mirror the selected subset), so the
@@ -589,7 +589,7 @@ const toPipelineStage = (id: RunStage): PipelineStage => ({
 	},
 });
 
-/** The eval run expressed as a `@ktb/pipeline` pack: `stages` is the
+/** The eval run expressed as a `@physal/pipeline` pack: `stages` is the
  * manifest-validated run-stage subset (already a canonical-order
  * subsequence — see runStageError), mirrored as the def's ordered
  * entries. `onError` stays at the default "halt" — that IS today's
@@ -793,7 +793,7 @@ export const processSample = (input: {
 			});
 		}
 
-		// Dispatch through the shared pipeline engine (@ktb/pipeline)
+		// Dispatch through the shared pipeline engine (@physal/pipeline)
 		// rather than calling RUN_STAGE_FNS directly: the validated
 		// selection becomes the def's ordered stage entries (default
 		// "halt" onError = today's fail-the-sample semantics), the

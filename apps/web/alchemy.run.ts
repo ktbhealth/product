@@ -15,7 +15,7 @@ export default Alchemy.Stack(
 	Effect.gen(function* () {
 		const { db } = yield* deploySqlDatabase({
 			name: "db",
-			migrationsDir: "../../packages/db/alchemy-migrations",
+			migrationsDir: "../../packages/app-db/alchemy-migrations",
 		});
 
 		// Consultation audio storage + async transcription queue

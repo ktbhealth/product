@@ -1,6 +1,6 @@
 import { redirect } from "@tanstack/react-router";
 
-import { createPluginFileRoute } from "@ktb/server-fns";
+import { createPluginFileRoute } from "@physal/framework/server-fns";
 
 import { doctorContextFn } from "../fns.ts";
 

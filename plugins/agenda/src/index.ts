@@ -6,15 +6,23 @@ import { clinicianPortalPlugin } from "@ktb/clinician";
 import { consultationsServicesPlugin } from "@ktb/consultations";
 import { physical } from "@tanstack/virtual-file-routes";
 
-import { definePlugin, type ChromeContribution, type Page, type Plugin } from "@ktb/kernel";
-import { notificationIngestion, notificationIngestMessages } from "@ktb/notifications-port";
+import {
+	definePlugin,
+	type ChromeContribution,
+	type Page,
+	type Plugin,
+} from "@physal/framework/kernel";
+import {
+	notificationIngestion,
+	notificationIngestMessages,
+} from "@physal/framework/notifications-port";
 import { AppointmentReminderDue } from "./api.ts";
-import { Principal } from "@ktb/authz";
+import { Principal } from "@physal/framework/authz";
 import { Patients, patientsServicesPlugin, type Patient } from "@ktb/patients";
-import { rbacServicesPlugin } from "@ktb/rbac-plugin";
-import { vaultSecretsPlugin } from "@ktb/vault";
+import { rbacServicesPlugin } from "@physal/framework/rbac-plugin";
+import { vaultSecretsPlugin } from "@physal/framework/vault";
 
-import { appointments, calendarConnections } from "@ktb/db/schema";
+import { appointments, calendarConnections } from "@ktb/app-db/schema";
 import { AgendaPortalPage, type AgendaListItem } from "./views/index.ts";
 import { Appointments, AppointmentsLive } from "./service.ts";
 import { CalendarIntegrationsLive } from "./calendar.ts";
@@ -153,7 +161,7 @@ export const agendaServicesPlugin = definePlugin({
 	// optional — absent fails the check closed).
 	requiredDeps: [patientsServicesPlugin.id, consultationsServicesPlugin.id],
 	optionalDeps: [rbacServicesPlugin.id, vaultSecretsPlugin.id],
-	// Notification ingestion (@ktb/notifications-port): the reminder
+	// Notification ingestion (@physal/notifications-port): the reminder
 	// sweep's due event projects into a per-user console notification.
 	// The app host collects this into `NotificationIngestions` at
 	// composition — the notifications consumer needs no dep edge back.
@@ -225,7 +233,7 @@ export const plugins: readonly Plugin[] = [
 
 // Compile-time dep registry: ids declared here are referenceable in
 // requiredDeps/optionalDeps of any plugin that imports this module.
-declare module "@ktb/kernel" {
+declare module "@physal/framework/kernel" {
 	interface PluginRegistry {
 		"agenda.tables": true;
 		"agenda.services": true;

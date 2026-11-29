@@ -25,16 +25,17 @@ import { getPlatformProxy } from "wrangler";
 
 import { and, eq } from "drizzle-orm";
 
-import { makeDb, type DbClient } from "@ktb/db";
-import { makeSqliteDatabase } from "@ktb/db-sqlite";
-import { consultations, patientAccess, patients, user } from "@ktb/db/schema";
+import { type DbClient } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
+import { makeSqliteDatabase } from "@physal/framework/db-sqlite";
+import { consultations, patientAccess, patients, user } from "@ktb/app-db/schema";
 import { HeuristicExtractor } from "@ktb/anamnesis";
 import { PTBR_CONSULTATIONS } from "@ktb/eval-consultation/ptbr";
-import { makeAuth } from "@ktb/auth-better";
+import { makeAuth } from "@physal/framework/auth-better";
 import { ensureDoctorProfile } from "@ktb/doctors";
-import { assignSubject, createRole, setRolePermission } from "@ktb/rbac-plugin";
-import { roles } from "@ktb/rbac-plugin/schema";
-import { writeRelationTuple } from "@ktb/rbac";
+import { assignSubject, createRole, setRolePermission } from "@physal/framework/rbac-plugin";
+import { roles } from "@physal/framework/rbac-plugin/schema";
+import { writeRelationTuple } from "@physal/framework/rbac";
 import { inviteSecretary } from "@ktb/secretaries";
 import type { PatientAccessRelation } from "@ktb/patient-access/schema";
 
@@ -106,7 +107,7 @@ const grantPatientAccess = (
 const useSqlite = process.env.SEED_SQLITE === "1" || process.argv.includes("--sqlite");
 const MIGRATIONS_DIR = resolve(
 	dirname(fileURLToPath(import.meta.url)),
-	"../../../packages/db/drizzle",
+	"../../../packages/app-db/drizzle",
 );
 
 let db: DbClient;

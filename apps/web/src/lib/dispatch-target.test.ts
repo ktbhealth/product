@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { dispatchTarget } from "./dispatch-target.ts";
 
 // Real client registry: the contributed portal instances are
-// "platform" (@ktb/platform), "doctor"/"secretary" (clinician) and
+// "platform" (@physal/platform), "doctor"/"secretary" (clinician) and
 // "patient" (patient-portal).
 describe("dispatchTarget", () => {
 	it("classifies the bare root as landing", () => {

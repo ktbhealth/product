@@ -338,7 +338,7 @@ jobs:
 
   # ERD drift: regenerate the database docs (they live in the sibling public
   # docs repo) and fail if the committed output is stale. generate-erd.mjs
-  # resolves the docs repo as ../../../docs relative to packages/db, i.e.
+  # resolves the docs repo as ../../../docs relative to packages/app-db, i.e.
   # a sibling of this checkout — clone it anonymously (public repo, no
   # token needed) at $GITHUB_WORKSPACE/../docs.
   erd:
@@ -380,7 +380,7 @@ jobs:
             clone_default
             exit 0
           fi
-          # ERD inputs: drizzle migrations + generator (packages/db),
+          # ERD inputs: drizzle migrations + generator (packages/app-db),
           # and the plugin manifests the reference pass scans
           # (plugins/*/src/index.ts, packages/*/src/index.ts).
           git fetch --quiet --depth=1 origin "+refs/heads/${BASE_REF}:refs/remotes/origin/${BASE_REF}"
@@ -389,7 +389,7 @@ jobs:
           # main-side files can appear here; that only means we poll
           # when we didn't need to, never the reverse.
           if ! git diff --name-only "origin/${BASE_REF}" HEAD |
-            grep -Eq '^(packages/db/|plugins/[^/]+/src/index\.ts$|packages/[^/]+/src/index\.ts$)'; then
+            grep -Eq '^(packages/app-db/|plugins/[^/]+/src/index\.ts$|packages/[^/]+/src/index\.ts$)'; then
             clone_default
             exit 0
           fi

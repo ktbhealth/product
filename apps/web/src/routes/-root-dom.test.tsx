@@ -19,8 +19,13 @@ const initClientTelemetry = vi.hoisted(() => vi.fn());
 const instrumentRouter = vi.hoisted(() => vi.fn());
 const signOut = vi.hoisted(() => vi.fn(async () => {}));
 
-vi.mock("@ktb/observability/client", () => ({ initClientTelemetry, instrumentRouter }));
-vi.mock("@ktb/auth-better/client", () => ({ authClient: { signOut: () => signOut() } }));
+vi.mock("@physal/framework/observability/client", () => ({
+	initClientTelemetry,
+	instrumentRouter,
+}));
+vi.mock("@physal/framework/auth-better/client", () => ({
+	authClient: { signOut: () => signOut() },
+}));
 vi.mock("@tanstack/react-devtools", () => ({ TanStackDevtools: () => null }));
 vi.mock("@tanstack/react-router-devtools", () => ({ TanStackRouterDevtoolsPanel: () => null }));
 vi.mock("../styles.css?url", () => ({ default: "/styles.css" }));

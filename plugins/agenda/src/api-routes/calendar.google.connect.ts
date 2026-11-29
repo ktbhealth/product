@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 
 import { Calendars } from "@ktb/calendar";
-import { createPluginApiRoute, getDoctorUser, runAs } from "@ktb/server-fns";
+import { createPluginApiRoute, getDoctorUser, runAs } from "@physal/framework/server-fns";
 
 export const CALENDAR_OAUTH_STATE_COOKIE = "ktb_calendar_oauth_state";
 

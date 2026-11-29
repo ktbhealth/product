@@ -3,7 +3,7 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { LlmPort, PortError, type TaskEnvelope } from "@ktb/eval-core";
+import { LlmPort, PortError, type TaskEnvelope } from "@physal/framework/eval-core";
 
 import { envLlmPort, makeLanguageModelLlmPort, makeWorkersAiLlmPort } from "./llm-port.ts";
 import { DEFAULT_WORKERS_AI_MODEL, type WorkersAiBinding } from "./workers-ai.ts";

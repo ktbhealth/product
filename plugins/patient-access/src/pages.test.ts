@@ -2,11 +2,12 @@ import { describe, expect, it, vi } from "vitest";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
-import { Forbidden, Principal } from "@ktb/authz";
-import { Db, makeDb } from "@ktb/db";
-import { makeTestD1 } from "@ktb/db-testing";
+import { Forbidden, Principal } from "@physal/framework/authz";
+import { Db } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
+import { makeTestD1 } from "@ktb/app-db/testing";
 
-import type { Page } from "@ktb/kernel";
+import type { Page } from "@physal/framework/kernel";
 
 import { patientAccessPagesPlugin, PatientLinks } from "./index.ts";
 

@@ -1,7 +1,7 @@
 /**
  * Job-kind registrations for the local jobs worker.
  *
- * The worker's job-handler registry (@ktb/jobs-port
+ * The worker's job-handler registry (@physal/jobs-port
  * `makeJobHandlerRegistry`) is built at composition time in main.ts —
  * this module only contributes the ops `jobs.ping` smoke kind.
  * Sibling modules own their kinds (orchestration.ts owns
@@ -12,7 +12,7 @@
  * orchestration.ts/packs.ts/ambient.ts).
  */
 
-import type { JobHandlerRegistry } from "@ktb/jobs-port";
+import type { JobHandlerRegistry } from "@physal/framework/jobs-port";
 
 export const registerWorkerHandlers = (registry: JobHandlerRegistry): void => {
 	registry.register("jobs.ping", {

@@ -1,11 +1,11 @@
 import { Option } from "effect";
 
-import { decryptText } from "@ktb/crypto/aead";
-import { decryptRow } from "@ktb/crypto/cipher";
-import { contentHash } from "@ktb/crypto/digest";
-import type { KeyringService } from "@ktb/crypto/keyring";
-import { isEnvelope, makeEntityZk } from "@ktb/crypto/zk";
-import type { GrantInput } from "@ktb/crypto/zk";
+import { decryptText } from "@physal/framework/crypto/aead";
+import { decryptRow } from "@physal/framework/crypto/cipher";
+import { contentHash } from "@physal/framework/crypto/digest";
+import type { KeyringService } from "@physal/framework/crypto/keyring";
+import { isEnvelope, makeEntityZk } from "@physal/framework/crypto/zk";
+import type { GrantInput } from "@physal/framework/crypto/zk";
 import type { Anamnesis, AnamnesisExtractor } from "@ktb/anamnesis";
 import { HeuristicExtractor } from "@ktb/anamnesis";
 import { decodeAnamnesisOption } from "@ktb/anamnesis/schema";
@@ -22,7 +22,7 @@ import { consultationCipher } from "./cipher.ts";
  * wrapping, encryption, decryption and version signing happen in the
  * browser.
  *
- * The shared machinery lives in `@ktb/crypto/zk` (`makeEntityZk`). The
+ * The shared machinery lives in `@physal/crypto/zk` (`makeEntityZk`). The
  * ZK api surface is deliberately identical to `PatientZkApi` —
  * `entityType` travels on every call — so both plugins wire the same
  * vault server fns. `decryptConsultations` stays entity-specific: it

@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { Anamnesis } from "@ktb/anamnesis";
 import { AnamnesisEngine } from "@ktb/anamnesis/services";
-import { LlmPort, PortError, type RunRecord, type TaskEnvelope } from "@ktb/eval-core";
+import { LlmPort, PortError, type RunRecord, type TaskEnvelope } from "@physal/framework/eval-core";
 import {
 	AnamnesisEngineLive,
 	heuristicAnamnesisEngineLive,

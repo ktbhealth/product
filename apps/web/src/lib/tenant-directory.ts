@@ -1,8 +1,8 @@
 import * as Effect from "effect/Effect";
 import { and, asc, eq } from "drizzle-orm";
 
-import type { DbClient } from "@ktb/db";
-import { groupMembers, groups } from "@ktb/db/schema";
+import type { DbClient } from "@physal/framework/db";
+import { groupMembers, groups } from "@ktb/app-db/schema";
 import {
 	isEmptySelector,
 	type Tenant,
@@ -10,7 +10,7 @@ import {
 	type TenantMembership,
 	type TenantRole,
 	type TenantSelector,
-} from "@ktb/tenant";
+} from "@physal/framework/tenant";
 
 /**
  * TenantDirectory adapter.
@@ -24,7 +24,7 @@ import {
  * This is an edge adapter: the groups service is PlatformAdmin-gated,
  * so member lookups must not route through it — same precedent as
  * `Patients.adminOwners`/`listOwnerOptions` reading the auth users
- * table directly. The tables are imported from `@ktb/db/schema` (the
+ * table directly. The tables are imported from `@ktb/app-db/schema` (the
  * composed drizzle schema), never from the plugin's service layer.
  */
 

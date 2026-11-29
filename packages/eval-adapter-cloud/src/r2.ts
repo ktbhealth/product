@@ -27,7 +27,7 @@ import {
 	EvalStorePort,
 	Experiment,
 	PortError,
-} from "@ktb/eval-core";
+} from "@physal/framework/eval-core";
 import { DatasetStorePort, Sample, SampleResult } from "@ktb/eval-consultation";
 
 /** Minimal R2 surface — structurally compatible with R2Bucket. */

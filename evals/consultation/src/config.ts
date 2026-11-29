@@ -1,7 +1,7 @@
 import * as Result from "effect/Result";
 import { Schema } from "effect";
 
-import type { ConfigValidator, ConditionEvaluator } from "@ktb/eval-core";
+import type { ConfigValidator, ConditionEvaluator } from "@physal/framework/eval-core";
 
 import type { AcceptPolicy } from "./accept.ts";
 import { ptBR } from "./locales/pt-BR.ts";

@@ -6,15 +6,15 @@ const mocks = vi.hoisted(() => ({
 	getPatientContext: vi.fn(),
 }));
 
-vi.mock("@ktb/server-fns", async (importOriginal) => {
-	const actual = await importOriginal<typeof import("@ktb/server-fns")>();
+vi.mock("@physal/framework/server-fns", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@physal/framework/server-fns")>();
 	return Object.assign({}, actual, mocks, actual.serverFnHandlerMocks(), {
 		forbiddenTo: actual.forbiddenTo,
 	});
 });
 
-import { Forbidden } from "@ktb/authz";
-import type { Page } from "@ktb/kernel";
+import { Forbidden } from "@physal/framework/authz";
+import type { Page } from "@physal/framework/kernel";
 
 import { PatientPortal, patientPortalPagesPlugin } from "./index.ts";
 

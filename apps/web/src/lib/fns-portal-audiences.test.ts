@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { reactStartMock, reactStartServerMock } from "@ktb/server-fns/testing";
+import { reactStartMock, reactStartServerMock } from "@physal/framework/server-fns/testing";
 import * as Effect from "effect/Effect";
 
 // portalAudiencesFn + the portalAudienceAllows failure path (fns.ts):
@@ -27,14 +27,14 @@ vi.mock("#/lib/auth.ts", () => ({
 }));
 
 // These handlers resolve session + the app runtime through
-// @ktb/server-fns (not #/lib/auth.ts) — mirror state.user there and
+// @physal/server-fns (not #/lib/auth.ts) — mirror state.user there and
 // rebuild the wrappers on top of the mock so `run` reaches the same
 // service overrides as the #/lib/platform.ts mock below.
-vi.mock("@ktb/server-fns", async (importOriginal) => {
-	const actual = await importOriginal<typeof import("@ktb/server-fns")>();
+vi.mock("@physal/framework/server-fns", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@physal/framework/server-fns")>();
 	const Effect = await import("effect/Effect");
-	const { PluginStates } = await import("@ktb/platform/plugin-states");
-	const { PortalAudience } = await import("@ktb/portal");
+	const { PluginStates } = await import("@physal/framework/platform/plugin-states");
+	const { PortalAudience } = await import("@physal/framework/portal");
 	const states = {
 		isEnabled: () => Effect.succeed(true),
 		enabledIds: () => Effect.succeed(new Set<string>()),
@@ -73,8 +73,8 @@ vi.mock("@ktb/server-fns", async (importOriginal) => {
 });
 
 vi.mock("#/lib/platform.ts", async () => {
-	const { PluginStates } = await import("@ktb/platform/plugin-states");
-	const { PortalAudience } = await import("@ktb/portal");
+	const { PluginStates } = await import("@physal/framework/platform/plugin-states");
+	const { PortalAudience } = await import("@physal/framework/portal");
 	const states = {
 		isEnabled: () => Effect.succeed(true),
 		enabledIds: () => Effect.succeed(new Set<string>()),
@@ -117,7 +117,7 @@ vi.mock("#/lib/platform.ts", async () => {
 	};
 });
 
-import type { PanelPage } from "@ktb/kernel";
+import type { PanelPage } from "@physal/framework/kernel";
 import { portalPages } from "./registry.ts";
 import { portalAudiencesFn, pluginStatesFn, portalPageDataFn } from "./fns.ts";
 

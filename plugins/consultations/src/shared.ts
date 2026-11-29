@@ -1,6 +1,6 @@
 import { Option } from "effect";
 import type { Anamnesis } from "@ktb/anamnesis";
-import { consultations } from "@ktb/db/schema";
+import { consultations } from "@ktb/app-db/schema";
 
 export type ConsultationRow = typeof consultations.$inferSelect;
 

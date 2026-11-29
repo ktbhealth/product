@@ -1,6 +1,11 @@
 import { CalendarClockIcon } from "lucide-react";
 
-import { definePlugin, type ChromeContribution, type Page, type Plugin } from "@ktb/kernel";
+import {
+	definePlugin,
+	type ChromeContribution,
+	type Page,
+	type Plugin,
+} from "@physal/framework/kernel";
 
 import { AgendaPortalPage } from "./views/AgendaPage.tsx";
 

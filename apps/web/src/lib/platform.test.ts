@@ -17,8 +17,8 @@ vi.mock("@tanstack/react-start/server", () => ({
 
 // The session lookup behind requestScopeChain is a server-fn port —
 // stub it so tenant-selector tests control the account directly.
-vi.mock("@ktb/server-fns", async (importOriginal) => {
-	const actual = await importOriginal<typeof import("@ktb/server-fns")>();
+vi.mock("@physal/framework/server-fns", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@physal/framework/server-fns")>();
 	return {
 		...actual,
 		getSessionAccount: async () => {
@@ -28,10 +28,10 @@ vi.mock("@ktb/server-fns", async (importOriginal) => {
 	};
 });
 
-import { groupMembers, groups } from "@ktb/db/schema";
-import { GLOBAL_SCOPE, portalScope, tenantScope } from "@ktb/i18n";
-import { Tenant } from "@ktb/tenant";
-import { getI18n } from "@ktb/server-fns";
+import { groupMembers, groups } from "@ktb/app-db/schema";
+import { GLOBAL_SCOPE, portalScope, tenantScope } from "@physal/framework/i18n";
+import { Tenant } from "@physal/framework/tenant";
+import { getI18n } from "@physal/framework/server-fns";
 
 import { ai, auth, BindingLive, db, flushTelemetry, runAs } from "./platform.ts";
 

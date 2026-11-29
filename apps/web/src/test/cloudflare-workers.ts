@@ -1,8 +1,8 @@
-import { makeD1 } from "@ktb/db/testing";
+import { makeD1 } from "@physal/framework/db/testing";
 
 // All drizzle migrations, applied in filename order — keeps the test D1
-// schema in lockstep with packages/db/drizzle without hardcoding names.
-const migrations = import.meta.glob("../../../../packages/db/drizzle/*.sql", {
+// schema in lockstep with packages/app-db/drizzle without hardcoding names.
+const migrations = import.meta.glob("../../../../packages/app-db/drizzle/*.sql", {
 	query: "?raw",
 	import: "default",
 	eager: true,

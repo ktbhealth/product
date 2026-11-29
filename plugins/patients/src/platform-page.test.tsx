@@ -26,7 +26,7 @@ vi.mock("./fns.ts", () => ({
 	updatePatientFn: vi.fn(),
 }));
 
-import type { PanelPageContext } from "@ktb/kernel";
+import type { PanelPageContext } from "@physal/framework/kernel";
 
 import type { AdminPatientRow, OwnerOption } from "./index.ts";
 import { makePatient } from "./testing.ts";

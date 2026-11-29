@@ -1,7 +1,7 @@
 import { and, desc, eq, inArray } from "drizzle-orm";
 
-import type { DbClient } from "@ktb/db";
-import { consultations, patients } from "@ktb/db/schema";
+import type { DbClient } from "@physal/framework/db";
+import { consultations, patients } from "@ktb/app-db/schema";
 
 import { rowTenantIsZk } from "./lifecycle.ts";
 import {

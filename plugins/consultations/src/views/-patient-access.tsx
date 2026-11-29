@@ -1,8 +1,8 @@
 import { CheckCircle2Icon, MailIcon } from "lucide-react";
 
-import { Input } from "@ktbhealth/ui/components/input";
-import { Label } from "@ktbhealth/ui/components/label";
-import { RadioGroup, RadioGroupItem } from "@ktbhealth/ui/components/radio-group";
+import { Input } from "@physal/framework/ui/components/input";
+import { Label } from "@physal/framework/ui/components/label";
+import { RadioGroup, RadioGroupItem } from "@physal/framework/ui/components/radio-group";
 
 import type { ConsultationMessages } from "../i18n.ts";
 

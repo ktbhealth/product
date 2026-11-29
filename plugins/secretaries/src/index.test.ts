@@ -4,10 +4,11 @@ import * as Layer from "effect/Layer";
 import * as ManagedRuntime from "effect/ManagedRuntime";
 import { eq } from "drizzle-orm";
 
-import { DoctorDelegations } from "@ktb/server-fns";
-import { Principal } from "@ktb/authz";
-import { Db, makeDb } from "@ktb/db";
-import { makeTestD1 } from "@ktb/db-testing";
+import { DoctorDelegations } from "@physal/framework/server-fns";
+import { Principal } from "@physal/framework/authz";
+import { Db } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
+import { makeTestD1 } from "@ktb/app-db/testing";
 
 import {
 	claimDoctorInvites,

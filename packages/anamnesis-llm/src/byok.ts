@@ -3,21 +3,27 @@ import { Option } from "effect";
 
 import type { Anamnesis, AnamnesisExtractor } from "@ktb/anamnesis";
 import { decodeAnamnesisOption } from "@ktb/anamnesis/schema";
-import { fnvHex, LlmPort, PortError, type RunRecord, type TaskEnvelope } from "@ktb/eval-core";
+import {
+	fnvHex,
+	LlmPort,
+	PortError,
+	type RunRecord,
+	type TaskEnvelope,
+} from "@physal/framework/eval-core";
 
 import { buildPrompt } from "./prompt.ts";
 
 /**
  * Browser-side BYOK extractor: the ZK consult
  * pipeline calls the clinic's own LLM provider directly — the key is
- * sealed in the device keyring (@ktb/crypto/keyring putSecret), the
+ * sealed in the device keyring (@physal/crypto/keyring putSecret), the
  * transcript and the key never touch a KTB server. The wire protocol
  * is the OpenAI-compatible chat-completions shape, which every major
  * provider (OpenAI, OpenRouter, LiteLLM gateways, most local
  * inference servers) speaks.
  *
  * The generative call itself goes through the canonical
- * {@link LlmPort} contract (@ktb/eval-core): `makeByokLlmPort` is the
+ * {@link LlmPort} contract (@physal/eval-core): `makeByokLlmPort` is the
  * provider adapter (chat-completions transport + the anamnesis system
  * prompt + `json_object` response format — the same "adapter owns the
  * wire" precedent as eval-adapter-cloud's GENERATE_SYSTEM), and

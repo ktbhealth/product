@@ -11,28 +11,28 @@ import {
 	PlatformLlm,
 	type EvalQuestion,
 	type TaskEnvelope,
-} from "@ktb/eval-core";
+} from "@physal/framework/eval-core";
 import {
 	NodeExecutionError,
 	type NodeContext,
 	type OrchestrationEvent,
 	type OrchestrationKind,
 	type OrchestrationPack,
-} from "@ktb/orchestrator";
+} from "@physal/framework/orchestrator";
 
 /**
  * orchestrator-ai — the `ai` orchestration kind, kept out of
- * @ktb/orchestrator's builtins so the engine package stays
+ * @physal/orchestrator's builtins so the engine package stays
  * domain-blind. The kind binds EVAL ports: it probes the canonical
  * service tags (`LlmPort`/`DecisionsPort`/`AsrPort` and the
  * `PlatformLlm`/`PlatformDecisions` default-endpoint factories from
- * @ktb/eval-core + @ktb/eval-consultation) via `Effect.serviceOption`.
+ * @physal/eval-core + @ktb/eval-consultation) via `Effect.serviceOption`.
  * Absent ports degrade to `{skipped: true, reason: "no-port"}` outputs
  * — the configured event is still emitted so graphs keep routing —
  * because orchestrations must not hard-fail on optional ambient
  * bindings.
  *
- * This package CAN import the eval ports (unlike @ktb/orchestrator,
+ * This package CAN import the eval ports (unlike @physal/orchestrator,
  * which must stay workerd-safe and domain-free): consumers are plugin
  * manifests (`orchestrations` packs — ai.provider.services today) and
  * plugin-free runtimes that register the kind explicitly
@@ -214,7 +214,7 @@ const decisionInput = (
  * the `PlatformLlm` default endpoint (production path — resolves the
  * enabled platform `is_default` endpoint per call). Resolution and
  * layer-build failures degrade to `null` → `noPort`, matching the
- * @ktb/eval-core preferring-llm fallback contract; defects inside the
+ * @physal/eval-core preferring-llm fallback contract; defects inside the
  * provided layer also degrade (a broken platform endpoint must not
  * kill the run). Typed port errors still propagate as node failures. */
 const callLlm = (call: AiCall): Effect.Effect<unknown, unknown, unknown> =>

@@ -1,8 +1,8 @@
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 
-import { OrchestratorRegistry } from "@ktb/orchestrator";
-import { PipelineRegistry } from "@ktb/pipeline";
+import { OrchestratorRegistry } from "@physal/framework/orchestrator";
+import { PipelineRegistry } from "@physal/framework/pipeline";
 import {
 	EnvCorrector,
 	ENV_CORRECTOR_KEY,

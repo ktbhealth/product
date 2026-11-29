@@ -23,9 +23,9 @@ import {
 } from "@ktb/ai-adapter-acp";
 import { resolveNodeAcp } from "@ktb/ai-adapter-node";
 import { makeChatLlm } from "@ktb/ai-adapter-openai";
-import type { Driver } from "@ktb/driver-framework";
+import type { Driver } from "@physal/framework/driver-framework";
 
-import { PortError } from "@ktb/eval-core";
+import { PortError } from "@physal/framework/eval-core";
 import {
 	fnvHex,
 	LlmFactory,

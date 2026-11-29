@@ -1,7 +1,7 @@
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 
-import type { PortError } from "@ktb/eval-core";
+import type { PortError } from "@physal/framework/eval-core";
 
 import type {
 	AcousticProfile,
@@ -14,10 +14,10 @@ import type {
 	SampleResult,
 } from "./schema.ts";
 
-// Port contracts live in @ktb/eval-core — the generative/
+// Port contracts live in @physal/eval-core — the generative/
 // decision ENDPOINT contracts (LlmPort, the factories and the
 // Platform* services) live there too, so production plugins depend on
-// @ktb/eval-core rather than this evals/-workspace pack. Re-exported so
+// @physal/eval-core rather than this evals/-workspace pack. Re-exported so
 // consumers keep importing the tags from `@ktb/eval-consultation`
 // directly. The Context key strings are contract — serialized service
 // references key on them.
@@ -31,8 +31,12 @@ export {
 	PlatformLlm,
 	PortError,
 	ReportPort,
-} from "@ktb/eval-core";
-export type { LlmEndpointDescriptor, LlmEndpointPreset, TaskEnvelope } from "@ktb/eval-core";
+} from "@physal/framework/eval-core";
+export type {
+	LlmEndpointDescriptor,
+	LlmEndpointPreset,
+	TaskEnvelope,
+} from "@physal/framework/eval-core";
 
 /**
  * Eval-dataset ports — hexagonal boundary. The domain pipeline
@@ -41,7 +45,7 @@ export type { LlmEndpointDescriptor, LlmEndpointPreset, TaskEnvelope } from "@kt
  * literals.
  *
  * The GENERIC ports (PortError, TaskEnvelope, EvalPort, ReportPort)
- * live in @ktb/eval-core; this file keeps the transcription/consult
+ * live in @physal/eval-core; this file keeps the transcription/consult
  * domain ports — the domain-specific half of the pack's boundary.
  */
 

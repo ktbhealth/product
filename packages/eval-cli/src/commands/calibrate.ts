@@ -33,7 +33,7 @@ import {
 	type CalibrationKindStat,
 	type CalibrationReport,
 	type ConfSegment,
-} from "@ktb/eval-core";
+} from "@physal/framework/eval-core";
 import {
 	bucketByConfidence,
 	checkEntities,

@@ -2,7 +2,7 @@ import * as Effect from "effect/Effect";
 import * as Schedule from "effect/Schedule";
 import { describe, expect, it } from "vitest";
 
-import { PortError, type BlobMeta } from "@ktb/eval-core";
+import { PortError, type BlobMeta } from "@physal/framework/eval-core";
 import { AsrPort } from "@ktb/eval-consultation";
 
 import { makeWorkersAiAsr } from "./asr.ts";

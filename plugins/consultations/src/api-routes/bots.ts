@@ -1,8 +1,8 @@
 import { Bot } from "@ktb/bot";
 import { Consultations } from "@ktb/consultations";
 import { Effect } from "effect";
-import { ensureDoctorUser, createPluginApiRoute, run, runAs } from "@ktb/server-fns";
-import { Tenant, runAsTenantId, tenantScopeId } from "@ktb/tenant";
+import { ensureDoctorUser, createPluginApiRoute, run, runAs } from "@physal/framework/server-fns";
+import { Tenant, runAsTenantId, tenantScopeId } from "@physal/framework/tenant";
 
 import { STUB_CALL } from "../stub-call.ts";
 
@@ -16,7 +16,7 @@ import { STUB_CALL } from "../stub-call.ts";
  * appendTranscript path the webhook uses.
  *
  * The Bot driver, the Consultations service and the session/runtime
- * boundary all resolve through @ktb/server-fns, so the plugin owns
+ * boundary all resolve through @physal/server-fns, so the plugin owns
  * the route end to end.
  */
 export const Route = createPluginApiRoute("consultations.routes")("/api/bots")({

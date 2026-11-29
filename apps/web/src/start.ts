@@ -1,7 +1,11 @@
 import { createMiddleware, createStart } from "@tanstack/react-start";
 import { requestLocale } from "#/lib/i18n.ts";
 import { localeStorage } from "#/lib/locale-context.ts";
-import { accessLog, serverFnIdFromPathname, unwrapResponse } from "@ktb/observability-edge";
+import {
+	accessLog,
+	serverFnIdFromPathname,
+	unwrapResponse,
+} from "@physal/framework/observability-edge";
 import {
 	isValidTraceparent,
 	newRequestId,
@@ -12,7 +16,7 @@ import {
 	httpRequestDuration,
 	serverFnRequests,
 	serverFnRequestDuration,
-} from "@ktb/observability";
+} from "@physal/framework/observability";
 
 // Runs every request inside the locale AsyncLocalStorage so
 // currentLocale() resolves the ktb-locale cookie during SSR and in

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { createCatalogT } from "@ktb/i18n";
+import { createCatalogT } from "@physal/framework/i18n";
 
 import { emailCatalogT, passwordResetEmail, verificationEmail } from "./emails.ts";
 

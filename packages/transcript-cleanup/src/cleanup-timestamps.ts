@@ -1,4 +1,4 @@
-import type { EditOp } from "@ktb/eval-core";
+import type { EditOp } from "@physal/framework/eval-core";
 
 /**
  * Timestamped corrector input — optionally render ASR

@@ -1,8 +1,8 @@
 import { createElement } from "react";
 import { getRouteApi, notFound, redirect } from "@tanstack/react-router";
 
-import { themeScopeFn } from "@ktb/theme/fns";
-import type { ResolvedTheme } from "@ktb/theme/types";
+import { themeScopeFn } from "@physal/framework/theme/fns";
+import type { ResolvedTheme } from "@physal/framework/theme/types";
 
 import {
 	consoleDeniedFn,

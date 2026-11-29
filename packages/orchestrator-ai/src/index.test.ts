@@ -11,7 +11,7 @@ import {
 	PortError,
 	type EvalQuestion,
 	type TaskEnvelope,
-} from "@ktb/eval-core";
+} from "@physal/framework/eval-core";
 import {
 	emitKind,
 	makeOrchestratorRegistry,
@@ -20,7 +20,7 @@ import {
 	type OrchestrationDef,
 	type OrchestrationNode,
 	type OrchestrationRunResult,
-} from "@ktb/orchestrator";
+} from "@physal/framework/orchestrator";
 
 import { aiOrchestrationKind, aiOrchestrationKinds, aiOrchestrationPack } from "./index.ts";
 

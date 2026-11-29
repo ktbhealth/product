@@ -2,24 +2,27 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import { physical } from "@tanstack/virtual-file-routes";
 
-import { auditServicesPlugin } from "@ktb/audit";
-import { integrityServicesPlugin } from "@ktb/integrity";
-import { consultations } from "@ktb/db/schema";
-import { definePlugin, type Plugin } from "@ktb/kernel";
-import { notificationIngestion, notificationIngestMessages } from "@ktb/notifications-port";
+import { auditServicesPlugin } from "@physal/framework/audit";
+import { integrityServicesPlugin } from "@physal/framework/integrity";
+import { consultations } from "@ktb/app-db/schema";
+import { definePlugin, type Plugin } from "@physal/framework/kernel";
+import {
+	notificationIngestion,
+	notificationIngestMessages,
+} from "@physal/framework/notifications-port";
 import { ConsultationCreated } from "./api.ts";
-import { platformAdminPlugin, platformPanelPlugin } from "@ktb/platform";
-import { routeContribution } from "@ktb/platform/routes";
-import { jobKindContribution } from "@ktb/platform/capabilities";
+import { platformAdminPlugin, platformPanelPlugin } from "@physal/framework/platform";
+import { routeContribution } from "@physal/framework/platform/routes";
+import { jobKindContribution } from "@physal/framework/platform/capabilities";
 import { patientAccessServicesPlugin } from "@ktb/patient-access";
-import { rbacServicesPlugin } from "@ktb/rbac-plugin";
+import { rbacServicesPlugin } from "@physal/framework/rbac-plugin";
 import {
 	Patients,
 	patientsServicesPlugin,
 	type AdminPatientRow,
 	type OwnerOption,
 } from "@ktb/patients";
-import { vaultServicesPlugin } from "@ktb/vault";
+import { vaultServicesPlugin } from "@physal/framework/vault";
 import { ClipboardListIcon } from "lucide-react";
 
 import { ConsultationsPlatformPage } from "./platform-page.tsx";
@@ -133,7 +136,7 @@ export const consultationsServicesPlugin = definePlugin({
 		rbacServicesPlugin.id,
 		vaultServicesPlugin.id,
 	],
-	// Notification ingestion (@ktb/notifications-port): consultation
+	// Notification ingestion (@physal/notifications-port): consultation
 	// creation projects into a console-notification draft. The app host
 	// collects this into `NotificationIngestions` at composition — the
 	// notifications consumer needs no dep edge back to this plugin.
@@ -184,7 +187,7 @@ export const consultationsCqrsPlugin = definePlugin({
 // discovered by a physical() directory scan. The directory path is
 // resolved relative to the host's routes directory
 // (apps/web/src/routes) — "../../../../" escapes to the repo root —
-// and the modules reach the app runtime through @ktb/server-fns, so
+// and the modules reach the app runtime through @physal/server-fns, so
 // the plugin owns routes end to end with zero host route files.
 export const consultationsRoutesPlugin = definePlugin({
 	id: "consultations.routes",
@@ -343,7 +346,7 @@ export const plugins: readonly Plugin[] = [
 
 // Compile-time dep registry: ids declared here are referenceable in
 // requiredDeps/optionalDeps of any plugin that imports this module.
-declare module "@ktb/kernel" {
+declare module "@physal/framework/kernel" {
 	interface PluginRegistry {
 		"consultations.tables": true;
 		"consultations.services": true;
@@ -356,7 +359,7 @@ declare module "@ktb/kernel" {
 
 // Route-registry keys: the path literal must match the
 // `routeContribution` meta above — `Routes.route()` types params off it.
-declare module "@ktb/platform/routes" {
+declare module "@physal/framework/platform/routes" {
 	interface RouteRegistry {
 		"consultations.list": "/consultations";
 		"consultations.new": "/consultations/new";

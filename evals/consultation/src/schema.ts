@@ -1,8 +1,8 @@
 import { Schema } from "effect";
 
-import { ConfSegment, EditList } from "@ktb/eval-core";
+import { ConfSegment, EditList } from "@physal/framework/eval-core";
 
-// Generic contracts live in @ktb/eval-core — re-exported here
+// Generic contracts live in @physal/eval-core — re-exported here
 // so `@ktb/eval-consultation` and `@ktb/eval-consultation/schema` keep their
 // public surface. ConfSegment/EditList are also value-imported above
 // for the domain structs below.
@@ -14,7 +14,7 @@ export {
 	EvalAnswer,
 	EvalQuestion,
 	RunRecord,
-} from "@ktb/eval-core";
+} from "@physal/framework/eval-core";
 
 /**
  * Eval-dataset schema — the manifest row every pipeline stage hangs

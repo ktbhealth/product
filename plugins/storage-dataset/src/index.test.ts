@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ContributionRegistry, ReportPort } from "@ktb/eval-core";
+import { ContributionRegistry, ReportPort } from "@physal/framework/eval-core";
 import { DatasetStorePort } from "@ktb/eval-consultation/ports";
 
 import { plugins, storageDatasetContributions } from "./index.ts";

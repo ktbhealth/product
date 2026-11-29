@@ -4,13 +4,18 @@ import { EventBus, type EventBusShape } from "@effect-server-utils/cqrs";
 
 import * as Effect from "effect/Effect";
 
-import { makeDb, Db, type DbClient } from "@ktb/db";
-import { makeTestD1 } from "@ktb/db-testing";
+import { Db, type DbClient } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
+import { makeTestD1 } from "@ktb/app-db/testing";
 
-import { consultations, jobRuns } from "@ktb/db/schema";
-import { makeJobHandlerRegistry } from "@ktb/jobs-port";
-import { resetServerRuntime, setServerRuntime, type ServerRuntime } from "@ktb/server-fns";
-import type { AudioJobMessage } from "@ktb/server-fns";
+import { consultations, jobRuns } from "@ktb/app-db/schema";
+import { makeJobHandlerRegistry } from "@physal/framework/jobs-port";
+import {
+	resetServerRuntime,
+	setServerRuntime,
+	type ServerRuntime,
+} from "@physal/framework/server-fns";
+import type { AudioJobMessage } from "@physal/framework/server-fns";
 
 import {
 	AUDIO_TRANSCRIPTION_JOB_KIND,
@@ -645,7 +650,7 @@ describe("normalizeAudioJobBody", () => {
 });
 
 describe("handleAudioQueueBatch", () => {
-	// The consumer's `run` goes through the @ktb/server-fns runtime
+	// The consumer's `run` goes through the @physal/server-fns runtime
 	// registry: a minimal fake executes effects directly (Db is not
 	// needed — deps carry it; EventBus-dependent side effects degrade
 	// to the same caught failures as a missing bus).

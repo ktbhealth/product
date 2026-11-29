@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { CheckCircle2Icon, CircleIcon } from "lucide-react";
 
-import { cn } from "@ktbhealth/ui/lib/utils";
+import { cn } from "@physal/framework/ui/lib/utils";
 
 /** The three eval pipeline surfaces in order — paths are the plugin
  * routes, fixed by the manifests (steps 1–2 in eval-persona, step 3

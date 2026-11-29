@@ -8,7 +8,7 @@ import * as Fiber from "effect/Fiber";
 import * as Schedule from "effect/Schedule";
 import { describe, expect, it, vi } from "vitest";
 
-import { PortError } from "@ktb/eval-core";
+import { PortError } from "@physal/framework/eval-core";
 import { TtsPort } from "@ktb/eval-consultation";
 
 import {

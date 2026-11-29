@@ -1,4 +1,4 @@
-import type { PageContext } from "@ktb/kernel";
+import type { PageContext } from "@physal/framework/kernel";
 import { ConsultationsPage, type ConsultationListItem } from "@ktb/consultations/views";
 
 import { usePortalBase } from "./portal-base.ts";

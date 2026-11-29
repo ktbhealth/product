@@ -6,7 +6,7 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { defineSuite } from "@ktb/eval-core";
+import { defineSuite } from "@physal/framework/eval-core";
 import { DatasetStorePort, type SampleResult } from "@ktb/eval-consultation";
 
 import { inputFieldOf, inputLabel, resolveSuiteInputs, type ResolvedSuiteInput } from "./inputs.ts";

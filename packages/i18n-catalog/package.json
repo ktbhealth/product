@@ -1,0 +1,10 @@
+{
+	"name": "@ktb/i18n-catalog",
+	"private": true,
+	"type": "module",
+	"exports": {
+		"./manifest": "./src/manifest.gen.ts",
+		"./baseline": "./src/baseline.gen.ts",
+		"./types": "./src/types.gen.ts"
+	}
+}

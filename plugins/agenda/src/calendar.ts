@@ -6,7 +6,7 @@ import * as Result from "effect/Result";
 import * as Option from "effect/Option";
 import { and, eq, inArray } from "drizzle-orm";
 
-import { Forbidden, requirePrincipalUser } from "@ktb/authz";
+import { Forbidden, requirePrincipalUser } from "@physal/framework/authz";
 import {
 	Calendars,
 	overlapWindowFilter,
@@ -14,11 +14,11 @@ import {
 	type ExternalCalendarEvent,
 } from "@ktb/calendar";
 import type { FilterExpr } from "@ktb/filters";
-import { Db, type DbClient } from "@ktb/db";
-import { appointments, calendarConnections } from "@ktb/db/schema";
+import { Db, type DbClient } from "@physal/framework/db";
+import { appointments, calendarConnections } from "@ktb/app-db/schema";
 import { Patients, type Patient } from "@ktb/patients";
-import { Tenant, tenantScopeId } from "@ktb/tenant";
-import { Secrets, secretRefFor } from "@ktb/vault";
+import { Tenant, tenantScopeId } from "@physal/framework/tenant";
+import { Secrets, secretRefFor } from "@physal/framework/vault";
 
 import { Appointments } from "./service.ts";
 import type { CalendarConnection } from "./schema.ts";

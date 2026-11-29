@@ -2,20 +2,20 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { ClipboardListIcon, FileHeartIcon } from "lucide-react";
 
-import { sliceMessages } from "@ktb/i18n";
-import type { PageI18nSlice } from "@ktb/kernel";
-import { LocalDateTime } from "@ktb/views/views";
+import { sliceMessages } from "@physal/framework/i18n";
+import type { PageI18nSlice } from "@physal/framework/kernel";
+import { LocalDateTime } from "@physal/framework/views/views";
 
-import { Alert, AlertDescription, AlertTitle } from "@ktbhealth/ui/components/alert";
-import { Badge } from "@ktbhealth/ui/components/badge";
-import { Button, buttonVariants } from "@ktbhealth/ui/components/button";
+import { Alert, AlertDescription, AlertTitle } from "@physal/framework/ui/components/alert";
+import { Badge } from "@physal/framework/ui/components/badge";
+import { Button, buttonVariants } from "@physal/framework/ui/components/button";
 import {
 	Empty,
 	EmptyDescription,
 	EmptyHeader,
 	EmptyMedia,
 	EmptyTitle,
-} from "@ktbhealth/ui/components/empty";
+} from "@physal/framework/ui/components/empty";
 
 import { portalMessages, type PortalMessages, I18N_NAMESPACE } from "../i18n.ts";
 

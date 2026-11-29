@@ -4,7 +4,7 @@ import {
 	reactStartMock,
 	reactStartServerMock,
 	serverFnRequestHeaders,
-} from "@ktb/server-fns/testing";
+} from "@physal/framework/server-fns/testing";
 
 vi.mock("@tanstack/react-start/server", () => reactStartServerMock());
 vi.mock("@tanstack/react-start", () => reactStartMock());
@@ -39,9 +39,9 @@ vi.mock("@ktb/consultations", async (importOriginal) => {
 
 import { auth, db } from "#/lib/platform.ts";
 import { signUpDoctor } from "#/test/doctor.ts";
-import { consultations } from "@ktb/db/schema";
+import { consultations } from "@ktb/app-db/schema";
 import { eq } from "drizzle-orm";
-import { Route as AuthRoute } from "@ktb/auth-plugin/api-route";
+import { Route as AuthRoute } from "../../../../../node_modules/@physal/framework/packages/auth-plugin/src/api-routes/auth.$.ts";
 import { Route as BotsRoute } from "@ktb/consultations/api-route-bots";
 import { Route as WebhookRoute } from "@ktb/consultations/api-route-bots-webhook";
 

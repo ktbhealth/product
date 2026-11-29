@@ -1,24 +1,29 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 
-import { adminAudit, AuditLive } from "@ktb/audit";
-import { Db, makeDb } from "@ktb/db";
-import { makeTestD1 } from "@ktb/db-testing";
+import { adminAudit, AuditLive } from "@physal/framework/audit";
+import { Db } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
+import { makeTestD1 } from "@ktb/app-db/testing";
 
-import { Forbidden, Principal } from "@ktb/authz";
-import { buildPermissions, deleteRelationTuples, Permissions } from "@ktb/rbac";
+import { Forbidden, Principal } from "@physal/framework/authz";
+import { buildPermissions, deleteRelationTuples, Permissions } from "@physal/framework/rbac";
 import { createPatient, PatientsCommandsLive, PatientsQueriesLive } from "@ktb/patients";
 import { validatePatient } from "@ktb/patients/record";
-import { patients as patientsTable } from "@ktb/db/schema";
+import { patients as patientsTable } from "@ktb/app-db/schema";
 import { PatientCascadeCommands, PatientRecordConsultationsQueries } from "@ktb/patients/api";
 import { makeEventBus, Command, Query } from "@effect-server-utils/cqrs";
-import { makePlatformAdminGate, parsePlatformAdminEmails, PlatformAdmin } from "@ktb/platform";
-import { Tenant, type Tenant as TenantScope } from "@ktb/tenant";
+import {
+	makePlatformAdminGate,
+	parsePlatformAdminEmails,
+	PlatformAdmin,
+} from "@physal/framework/platform";
+import { Tenant, type Tenant as TenantScope } from "@physal/framework/tenant";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as ManagedRuntime from "effect/ManagedRuntime";
 
-import { consultations as consultationsTable } from "@ktb/db/schema";
+import { consultations as consultationsTable } from "@ktb/app-db/schema";
 import {
 	PatientDeleteCascadeLive,
 	PatientRecordConsultationsLive,

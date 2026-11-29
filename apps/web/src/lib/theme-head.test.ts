@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { KTB_DEFAULT_THEME } from "@ktb/theme/default-theme";
+import { KTB_DEFAULT_THEME } from "@physal/framework/theme/default-theme";
 
 import { themeHeadResult } from "./theme-head.ts";
 

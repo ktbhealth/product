@@ -27,7 +27,7 @@ import * as fs from "node:fs";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
-import { PortError } from "@ktb/eval-core";
+import { PortError } from "@physal/framework/eval-core";
 import {
 	CleanupGate,
 	detectAsrErrorRanges,

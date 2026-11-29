@@ -11,13 +11,13 @@ import { AsteriskIcon, CalendarIcon } from "lucide-react";
 import type { Locale as CalendarLocale } from "react-day-picker";
 import { enUS, es, ptBR } from "react-day-picker/locale";
 
-import { sliceMessages } from "@ktb/i18n";
-import type { PageI18nSlice } from "@ktb/kernel";
+import { sliceMessages } from "@physal/framework/i18n";
+import type { PageI18nSlice } from "@physal/framework/kernel";
 
-import { Alert } from "@ktbhealth/ui/components/alert";
-import { Button } from "@ktbhealth/ui/components/button";
-import { Calendar } from "@ktbhealth/ui/components/calendar";
-import { Checkbox } from "@ktbhealth/ui/components/checkbox";
+import { Alert } from "@physal/framework/ui/components/alert";
+import { Button } from "@physal/framework/ui/components/button";
+import { Calendar } from "@physal/framework/ui/components/calendar";
+import { Checkbox } from "@physal/framework/ui/components/checkbox";
 import {
 	Field,
 	FieldDescription,
@@ -25,17 +25,17 @@ import {
 	FieldLabel,
 	FieldLegend,
 	FieldSet,
-} from "@ktbhealth/ui/components/field";
-import { Input } from "@ktbhealth/ui/components/input";
-import { Popover, PopoverContent, PopoverTrigger } from "@ktbhealth/ui/components/popover";
+} from "@physal/framework/ui/components/field";
+import { Input } from "@physal/framework/ui/components/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@physal/framework/ui/components/popover";
 import {
 	Select,
 	SelectContent,
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
-} from "@ktbhealth/ui/components/select";
-import { Spinner } from "@ktbhealth/ui/components/spinner";
+} from "@physal/framework/ui/components/select";
+import { Spinner } from "@physal/framework/ui/components/spinner";
 import type { Patient } from "../index.ts";
 import { patientMessages, type PatientLocale, I18N_NAMESPACE } from "../i18n.ts";
 import {
