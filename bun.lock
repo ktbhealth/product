@@ -319,6 +319,8 @@
         "@ktb/app-db": "workspace:*",
         "@ktb/bot": "workspace:*",
         "@ktb/bot-recall": "workspace:*",
+        "@ktb/calendar": "workspace:*",
+        "@ktb/calendar-google": "workspace:*",
         "@ktb/eval-adapter-local": "workspace:*",
         "@ktb/eval-consultation": "workspace:*",
         "@ktb/plugin-pipeline-transcript": "workspace:*",
@@ -341,6 +343,21 @@
       "name": "@ktb/bot-recall",
       "dependencies": {
         "@ktb/bot": "workspace:*",
+        "effect": "4.1.2",
+      },
+    },
+    "packages/calendar": {
+      "name": "@ktb/calendar",
+      "dependencies": {
+        "@ktb/filters": "workspace:*",
+        "effect": "4.1.2",
+      },
+    },
+    "packages/calendar-google": {
+      "name": "@ktb/calendar-google",
+      "dependencies": {
+        "@ktb/calendar": "workspace:*",
+        "@ktb/filters": "workspace:*",
         "effect": "4.1.2",
       },
     },
@@ -403,6 +420,12 @@
       "dependencies": {
         "@ktb/anamnesis": "workspace:*",
         "pdf-lib": "^1.17.1",
+      },
+    },
+    "packages/filters": {
+      "name": "@ktb/filters",
+      "dependencies": {
+        "effect": "4.1.2",
       },
     },
     "packages/i18n-catalog": {
@@ -473,11 +496,14 @@
       "dependencies": {
         "@effect-server-utils/cqrs": "0.1.0-beta.10",
         "@ktb/app-db": "workspace:*",
+        "@ktb/calendar": "workspace:*",
         "@ktb/clinician": "workspace:*",
         "@ktb/consultations": "workspace:*",
+        "@ktb/filters": "workspace:*",
         "@ktb/patients": "workspace:*",
         "@tanstack/react-router": "1.170.46",
         "@tanstack/react-start": "1.169.5",
+        "@tanstack/virtual-file-routes": "1.162.0",
         "drizzle-orm": "^0.45.1",
         "effect": "4.1.2",
         "lucide-react": "0.544.0",
@@ -1235,6 +1261,10 @@
 
     "@ktb/bot-recall": ["@ktb/bot-recall@workspace:packages/bot-recall"],
 
+    "@ktb/calendar": ["@ktb/calendar@workspace:packages/calendar"],
+
+    "@ktb/calendar-google": ["@ktb/calendar-google@workspace:packages/calendar-google"],
+
     "@ktb/clinician": ["@ktb/clinician@workspace:plugins/clinician"],
 
     "@ktb/consultations": ["@ktb/consultations@workspace:plugins/consultations"],
@@ -1258,6 +1288,8 @@
     "@ktb/eval-validator": ["@ktb/eval-validator@workspace:plugins/eval-validator"],
 
     "@ktb/export-pdf": ["@ktb/export-pdf@workspace:packages/export-pdf"],
+
+    "@ktb/filters": ["@ktb/filters@workspace:packages/filters"],
 
     "@ktb/i18n-catalog": ["@ktb/i18n-catalog@workspace:packages/i18n-catalog"],
 

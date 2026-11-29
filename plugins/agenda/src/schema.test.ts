@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { consultations } from "@ktb/consultations/schema";
 import { groups } from "@physal/framework/groups/schema";
 import { patients } from "@ktb/patients/schema";
-import { appointments } from "./schema.ts";
+import { appointments, calendarConnections } from "./schema.ts";
 
 describe("agenda schema", () => {
 	it("appointments carries the expected columns", () => {
@@ -51,6 +51,15 @@ describe("agenda schema", () => {
 
 	it("updated_at onUpdate callback returns a fresh timestamp", () => {
 		const cfg = getTableConfig(appointments);
+		const updatedAt = cfg.columns.find((c) => c.name === "updated_at");
+		expect(updatedAt?.onUpdateFn).toBeTypeOf("function");
+		expect(updatedAt?.onUpdateFn?.()).toBeInstanceOf(Date);
+	});
+
+	it("calendar connection references and update callback resolve", () => {
+		const cfg = getTableConfig(calendarConnections);
+		const refs = cfg.foreignKeys.map((fk) => fk.reference());
+		expect(refs.some((ref) => ref.foreignTable === groups)).toBe(true);
 		const updatedAt = cfg.columns.find((c) => c.name === "updated_at");
 		expect(updatedAt?.onUpdateFn).toBeTypeOf("function");
 		expect(updatedAt?.onUpdateFn?.()).toBeInstanceOf(Date);

@@ -1,4 +1,5 @@
 import type { Plugin } from "@physal/framework/kernel";
+import { plugins as agendaPlugins } from "@ktb/agenda";
 import { plugins as aiProviderPlugins } from "@ktb/ai-provider";
 import { plugins as apiPlugins } from "@physal/framework/api";
 import { plugins as authPlugins } from "@physal/framework/auth-plugin";
@@ -36,6 +37,7 @@ export const routePluginEntries: ReadonlyArray<{
 	readonly pkg: string;
 	readonly plugins: readonly Plugin[];
 }> = [
+	{ pkg: "@ktb/agenda", plugins: agendaPlugins },
 	{ pkg: "@ktb/ai-provider", plugins: aiProviderPlugins },
 	{ pkg: "@physal/api", plugins: apiPlugins },
 	{ pkg: "@physal/framework/auth-plugin", plugins: authPlugins },

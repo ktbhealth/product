@@ -526,6 +526,13 @@
       "when": 1795921735992,
       "tag": "0075_silent_gorgon",
       "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "6",
+      "when": 1795929895759,
+      "tag": "0076_aromatic_smiling_tiger",
+      "breakpoints": true
     }
   ]
 }

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { heuristicAnamnesisDriver } from "@ktb/anamnesis-llm/drivers";
 import { stubBotDriver } from "@ktb/bot";
+import { nullCalendarsDriver } from "@ktb/calendar";
 import { nullCaptchaDriver } from "@physal/framework/captcha";
 import { passthroughCipherDriver } from "@physal/framework/crypto-stub";
 import { makeTestD1 } from "@ktb/app-db/testing";
@@ -37,10 +38,11 @@ const echoPlugin: Plugin = {
 const markerPlugin: Plugin = { id: "test.marker" };
 
 /** Stub-only driver set covering every REQUIRED port
- * (Bot/Captcha/Email/Telemetry/AnamnesisEngine/EntityCipher); optional
+ * (Bot/Calendars/Captcha/Email/Telemetry/AnamnesisEngine/EntityCipher); optional
  * ports (EvalRunner, LlmPort, …) simply stay unbound. */
 const stubDrivers = [
 	stubBotDriver,
+	nullCalendarsDriver,
 	nullCaptchaDriver,
 	nullEmailDriver,
 	telemetryConsoleDriver,

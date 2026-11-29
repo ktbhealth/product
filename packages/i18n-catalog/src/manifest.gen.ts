@@ -831,6 +831,135 @@ export const I18N_MANIFEST = {
 			],
 			template: "{minutes} min",
 		},
+		"calendar.importGoogle": {
+			params: [],
+		},
+		"calendar.connectGoogle": {
+			params: [],
+		},
+		"calendar.importing": {
+			params: [],
+		},
+		"calendar.connected": {
+			params: [],
+		},
+		"calendar.result": {
+			params: [
+				{
+					name: "imported",
+				},
+				{
+					name: "existing",
+				},
+				{
+					name: "review",
+				},
+				{
+					name: "conflicts",
+				},
+			],
+			template:
+				"{imported} imported · {existing} already existed · {review} need review · {conflicts} conflicts",
+		},
+		"calendar.unavailable": {
+			params: [],
+		},
+		"calendar.failed": {
+			params: [],
+		},
+		"calendar.filters.title": {
+			params: [],
+		},
+		"calendar.filters.dateFrom": {
+			params: [],
+		},
+		"calendar.filters.dateTo": {
+			params: [],
+		},
+		"calendar.filters.textQuery": {
+			params: [],
+		},
+		"calendar.filters.textPlaceholder": {
+			params: [],
+		},
+		"calendar.filters.location": {
+			params: [],
+		},
+		"calendar.filters.locationPlaceholder": {
+			params: [],
+		},
+		"calendar.filters.participant": {
+			params: [],
+		},
+		"calendar.filters.participantPlaceholder": {
+			params: [],
+		},
+		"calendar.filters.eventTypes": {
+			params: [],
+		},
+		"calendar.filters.typeDefault": {
+			params: [],
+		},
+		"calendar.filters.typeOutOfOffice": {
+			params: [],
+		},
+		"calendar.filters.typeFocusTime": {
+			params: [],
+		},
+		"calendar.filters.typeBirthday": {
+			params: [],
+		},
+		"calendar.filters.tag": {
+			params: [],
+		},
+		"calendar.filters.tagKeyPlaceholder": {
+			params: [],
+		},
+		"calendar.filters.tagValuePlaceholder": {
+			params: [],
+		},
+		"calendar.filters.apply": {
+			params: [],
+		},
+		"calendar.filters.cancel": {
+			params: [],
+		},
+		"calendar.review.title": {
+			params: [],
+		},
+		"calendar.review.patientNeeded": {
+			params: [],
+		},
+		"calendar.review.ambiguousPatient": {
+			params: [],
+		},
+		"calendar.review.allDay": {
+			params: [],
+		},
+		"calendar.review.cancelled": {
+			params: [],
+		},
+		"calendar.review.pickPatient": {
+			params: [],
+		},
+		"calendar.review.schedule": {
+			params: [],
+		},
+		"calendar.review.scheduling": {
+			params: [],
+		},
+		"calendar.review.ignore": {
+			params: [],
+		},
+		"calendar.review.close": {
+			params: [],
+		},
+		"calendar.review.conflict": {
+			params: [],
+		},
+		"calendar.review.failed": {
+			params: [],
+		},
 	},
 	clinician: {
 		"home.title": {
