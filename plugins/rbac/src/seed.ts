@@ -67,23 +67,28 @@ export async function ensureSuperadminRole(db: DbClient): Promise<SuperadminSeed
 	const now = new Date();
 	// Grants are relation tuples keyed on the role NAME (objectId "*"
 	// wildcard, relation = action) — the only grant store.
-	await db.insert(relationTuples).values(
-		PERMISSION_CATALOG.map((key) => {
-			const { resource, action } = splitPermission(key);
-			return {
-				objectType: resource,
-				objectId: "*",
-				relation: action,
-				subjectKind: "role",
-				subjectId: SUPERADMIN_ROLE_NAME,
-				effect: "allow",
-				tenantId: null,
-				expiresAt: null,
-				grantedBy: null,
-				createdAt: now,
-			};
-		}),
-	);
+	// onConflictDoNothing covers orphan tuples left by a deleted role
+	// and the relation_tuples natural-key unique index.
+	await db
+		.insert(relationTuples)
+		.values(
+			PERMISSION_CATALOG.map((key) => {
+				const { resource, action } = splitPermission(key);
+				return {
+					objectType: resource,
+					objectId: "*",
+					relation: action,
+					subjectKind: "role",
+					subjectId: SUPERADMIN_ROLE_NAME,
+					effect: "allow",
+					tenantId: null,
+					expiresAt: null,
+					grantedBy: null,
+					createdAt: now,
+				};
+			}),
+		)
+		.onConflictDoNothing();
 	// New grants change resolution — bump so cached grant sets re-resolve.
 	await bumpEpoch(db);
 	// System-actor audit row (null principal fields) — best-effort:

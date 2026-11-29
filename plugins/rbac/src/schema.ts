@@ -1,4 +1,6 @@
-import { index, integer, sqliteTable, text } from "@ktb/db/table";
+import { sql } from "drizzle-orm";
+
+import { index, integer, sqliteTable, text, uniqueIndex } from "@ktb/db/table";
 
 // Plugin-owned table definitions (P-061): aggregated into the drizzle
 // schema by the generated packages/db/src/schema.gen.ts — consumers
@@ -42,9 +44,10 @@ export const roles = sqliteTable("roles", {
  * NO foreign keys — object and subject are polymorphic strings by
  * design. `tenantId` NULL = global, set = tenant-scoped (same
  * semantics the dropped `subject_roles.tenant_id` had); `effect`
- * "deny" wins at resolve time. Natural-key uniqueness is enforced by
- * the write path, not the schema (NULLs are distinct in SQLite
- * unique indexes).
+ * "deny" wins at resolve time. Natural-key uniqueness IS enforced by
+ * the schema: `tenantKey` is a generated coalesce of `tenant_id`
+ * (NULL → '') because SQLite treats NULLs as DISTINCT inside unique
+ * indexes — the same trick `kv_entries.tenant_key` uses (P-090).
  */
 export const relationTuples = sqliteTable(
 	"relation_tuples",
@@ -60,11 +63,18 @@ export const relationTuples = sqliteTable(
 		expiresAt: integer("expires_at", { mode: "timestamp_ms" }),
 		grantedBy: text("granted_by"),
 		createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+		/** Generated coalesce of tenant_id (NULL → '') so the natural-key
+		 * unique index treats global and tenant-scoped tuples as distinct
+		 * keys (SQLite unique indexes treat NULLs as distinct). Real
+		 * tenant ids are never the empty string. */
+		tenantKey: text("tenant_key").generatedAlwaysAs(sql`coalesce("tenant_id", '')`),
 	},
 	(table) => [
 		// Resolution looks tuples up by object; the subject index
 		// serves "what can this subject do" walks. The natural-key
-		// index backs the write path's find-then-write upserts.
+		// index backs the write path's find-then-write upserts, and the
+		// unique index makes `writeRelationTuple`'s insert-first upsert
+		// atomic under concurrent writers.
 		index("relation_tuples_object_idx").on(table.objectType, table.objectId, table.relation),
 		index("relation_tuples_subject_idx").on(table.subjectKind, table.subjectId),
 		index("relation_tuples_natural_idx").on(
@@ -73,6 +83,14 @@ export const relationTuples = sqliteTable(
 			table.relation,
 			table.subjectKind,
 			table.subjectId,
+		),
+		uniqueIndex("relation_tuples_natural_key_idx").on(
+			table.objectType,
+			table.objectId,
+			table.relation,
+			table.subjectKind,
+			table.subjectId,
+			table.tenantKey,
 		),
 	],
 );

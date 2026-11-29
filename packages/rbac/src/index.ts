@@ -126,8 +126,14 @@ export interface PermissionOptions {
 export interface PermissionsShape {
 	/** Effective grant set for a user: direct user roles ∪ roles of
 	 * every group the user belongs to, filtered to the tenant scope,
-	 * unexpired only. */
-	readonly permissionsFor: (userId: string, tenantId?: string | number) => Effect.Effect<GrantSet>;
+	 * unexpired only. `tenantPolicy` mirrors {@link PermissionOptions}:
+	 * "strict" excludes global (tenant_id NULL) grants from a
+	 * tenant-scoped check (P-084). */
+	readonly permissionsFor: (
+		userId: string,
+		tenantId?: string | number,
+		tenantPolicy?: TenantPolicy,
+	) => Effect.Effect<GrantSet>;
 	/** `permissionsFor(userId)` filtered to winning "allow" grants —
 	 * deny entries never satisfy a check. */
 	readonly canFor: (
@@ -135,6 +141,7 @@ export interface PermissionsShape {
 		resource: string,
 		action: string,
 		tenantId?: string | number,
+		tenantPolicy?: TenantPolicy,
 	) => Effect.Effect<boolean>;
 	/** `canFor` bound to the request `Principal` — false (fail closed)
 	 * when no principal is bound. */
@@ -143,12 +150,14 @@ export interface PermissionsShape {
 		action: string,
 		opts?: PermissionOptions,
 	) => Effect.Effect<boolean>;
-	/** `requirePermission` bound to a user id — fails `Forbidden`. */
+	/** `requirePermissionFor` bound to a user id — fails `Forbidden`.
+	 * `tenantPolicy` mirrors {@link PermissionOptions} (P-084). */
 	readonly requirePermissionFor: (
 		userId: string,
 		resource: string,
 		action: string,
 		tenantId?: string | number,
+		tenantPolicy?: TenantPolicy,
 	) => Effect.Effect<void, Forbidden>;
 	/** `can` + `Forbidden` on denial, bound to the `Principal`. */
 	readonly requirePermission: (
@@ -507,8 +516,8 @@ export const buildPermissions = (
 		return grants;
 	});
 
-	const permissionsFor: PermissionsShape["permissionsFor"] = (userId, tenantId) =>
-		resolve(userId, tenantId);
+	const permissionsFor: PermissionsShape["permissionsFor"] = (userId, tenantId, tenantPolicy) =>
+		resolve(userId, tenantId, tenantPolicy ?? "inherit");
 
 	/** Winning-allow check against a resolved grant set — shared by
 	 * `canFor` (inherit) and the opts-aware `can`/`requirePermission`. */
@@ -524,8 +533,8 @@ export const buildPermissions = (
 			(grants) => grants.get(grantKey(resource, action)) === "allow",
 		);
 
-	const canFor: PermissionsShape["canFor"] = (userId, resource, action, tenantId) =>
-		grantsAllow(userId, resource, action, tenantId, "inherit");
+	const canFor: PermissionsShape["canFor"] = (userId, resource, action, tenantId, tenantPolicy) =>
+		grantsAllow(userId, resource, action, tenantId, tenantPolicy ?? "inherit");
 
 	const can: PermissionsShape["can"] = (resource, action, opts) =>
 		Effect.flatMap(Principal, (principal) =>
@@ -545,9 +554,12 @@ export const buildPermissions = (
 		resource,
 		action,
 		tenantId,
+		tenantPolicy,
 	) =>
-		Effect.flatMap(grantsAllow(userId, resource, action, tenantId, "inherit"), (ok) =>
-			ok ? Effect.void : Effect.fail(new Forbidden({ path: `rbac.${resource}.${action}` })),
+		Effect.flatMap(
+			grantsAllow(userId, resource, action, tenantId, tenantPolicy ?? "inherit"),
+			(ok) =>
+				ok ? Effect.void : Effect.fail(new Forbidden({ path: `rbac.${resource}.${action}` })),
 		);
 
 	const requirePermission: PermissionsShape["requirePermission"] = (resource, action, opts) =>
@@ -667,11 +679,13 @@ export interface RelationTupleWrite {
 /**
  * Upsert a `relation_tuples` row by its natural key
  * (object_type, object_id, relation, subject_kind, subject_id,
- * tenant_id — NULL-safe). On a hit the mutable fields
- * (effect/expires_at/granted_by/tenant_id) are updated in place; on a
- * miss the row is inserted. Bumps the permission epoch so every
- * cached grant/object resolution re-reads. Uniqueness is enforced
- * here, not by the schema (SQLite treats NULLs as distinct).
+ * tenant_id — NULL-safe). Insert-first: `ON CONFLICT DO NOTHING`
+ * against the `relation_tuples_natural_key_idx` unique index means a
+ * concurrent writer of the same tuple can never produce a duplicate —
+ * the loser falls through to the UPDATE below, which rewrites the
+ * mutable fields (effect/expires_at/granted_by/tenant_id) in place.
+ * Bumps the permission epoch so every cached grant/object resolution
+ * re-reads.
  */
 export const writeRelationTuple = async (
 	db: DbClient,
@@ -681,27 +695,9 @@ export const writeRelationTuple = async (
 	const effect = tuple.effect ?? "allow";
 	const expiresAt = tuple.expiresAt ?? null;
 	const grantedBy = tuple.grantedBy ?? null;
-	const rows = await db
-		.select({ id: relationTuples.id })
-		.from(relationTuples)
-		.where(
-			and(
-				eq(relationTuples.objectType, tuple.objectType),
-				eq(relationTuples.objectId, tuple.objectId),
-				eq(relationTuples.relation, tuple.relation),
-				eq(relationTuples.subjectKind, tuple.subjectKind),
-				eq(relationTuples.subjectId, tuple.subjectId),
-				tupleTenant(tenantId),
-			),
-		);
-	const existing = rows[0];
-	if (existing !== undefined) {
-		await db
-			.update(relationTuples)
-			.set({ effect, expiresAt, grantedBy, tenantId })
-			.where(eq(relationTuples.id, existing.id));
-	} else {
-		await db.insert(relationTuples).values({
+	const inserted = await db
+		.insert(relationTuples)
+		.values({
 			objectType: tuple.objectType,
 			objectId: tuple.objectId,
 			relation: tuple.relation,
@@ -712,7 +708,23 @@ export const writeRelationTuple = async (
 			expiresAt,
 			grantedBy,
 			createdAt: new Date(),
-		});
+		})
+		.onConflictDoNothing()
+		.returning({ id: relationTuples.id });
+	if (inserted.length === 0) {
+		await db
+			.update(relationTuples)
+			.set({ effect, expiresAt, grantedBy, tenantId })
+			.where(
+				and(
+					eq(relationTuples.objectType, tuple.objectType),
+					eq(relationTuples.objectId, tuple.objectId),
+					eq(relationTuples.relation, tuple.relation),
+					eq(relationTuples.subjectKind, tuple.subjectKind),
+					eq(relationTuples.subjectId, tuple.subjectId),
+					tupleTenant(tenantId),
+				),
+			);
 	}
 	await bumpEpoch(db);
 };
