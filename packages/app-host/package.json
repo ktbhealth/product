@@ -18,8 +18,6 @@
 		"@ktb/anamnesis": "workspace:*",
 		"@ktb/anamnesis-llm": "workspace:*",
 		"@ktb/app-db": "workspace:*",
-		"@ktb/bot": "workspace:*",
-		"@ktb/bot-recall": "workspace:*",
 		"@ktb/eval-adapter-local": "workspace:*",
 		"@ktb/eval-consultation": "workspace:*",
 		"@ktb/plugin-pipeline-transcript": "workspace:*",

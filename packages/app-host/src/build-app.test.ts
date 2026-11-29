@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { heuristicAnamnesisDriver } from "@ktb/anamnesis-llm/drivers";
-import { stubBotDriver } from "@ktb/bot";
+import { stubBotDriver } from "@physal/framework/bot";
 import { nullCalendarsDriver } from "@physal/framework/calendar";
 import { nullCaptchaDriver } from "@physal/framework/captcha";
 import { passthroughCipherDriver } from "@physal/framework/crypto-stub";

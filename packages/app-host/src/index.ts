@@ -63,8 +63,8 @@ import {
 	makeNotificationIngestions,
 } from "@physal/framework/notifications-port";
 import { packageLive } from "@physal/framework/app-host/client";
-import { Bot, stubBotDriver } from "@ktb/bot";
-import { recallDriver } from "@ktb/bot-recall";
+import { Bot, stubBotDriver } from "@physal/framework/bot";
+import { recallDriver } from "@physal/framework/bot-recall";
 import { Calendars } from "@physal/framework/calendar";
 import { googleCalendarsDriver } from "@physal/framework/calendar-google";
 import {

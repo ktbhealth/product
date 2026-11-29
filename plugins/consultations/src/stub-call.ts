@@ -1,7 +1,7 @@
 /**
  * Canned diarized consult used by the stub-bot simulation (dev only).
  *
- * Product fixture — lives here, not in `@ktb/bot`, because the generic
+ * Product fixture — lives here, not in `@physal/framework/bot`, because the generic
  * bot port/package must stay domain-blind: the pt-BR clinical transcript
  * is KTB product data composed by the consumer that replays it through
  * `Consultations.appendTranscript`.

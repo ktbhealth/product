@@ -1,4 +1,4 @@
-import { Bot } from "@ktb/bot";
+import { Bot } from "@physal/framework/bot";
 import { Consultations } from "@ktb/consultations";
 import { Effect } from "effect";
 import { ensureDoctorUser, createPluginApiRoute, run, runAs } from "@physal/framework/server-fns";

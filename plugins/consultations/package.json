@@ -23,7 +23,6 @@
 		"@effect-server-utils/cqrs": "0.1.0-beta.10",
 		"@ktb/anamnesis": "workspace:*",
 		"@ktb/app-db": "workspace:*",
-		"@ktb/bot": "workspace:*",
 		"@ktb/export-pdf": "workspace:*",
 		"@ktb/interop": "workspace:*",
 		"@ktb/patient-access": "workspace:*",
