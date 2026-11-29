@@ -7,18 +7,21 @@ import { Binding, type SqlDatabase } from "@ktb/db";
 import { applyTenantRls, tenantRlsStatements } from "./rls.ts";
 
 describe("tenantRlsStatements", () => {
-	it("generates enable + policy statements with defaults", () => {
+	it("generates enable + drop + policy statements with defaults", () => {
 		const statements = tenantRlsStatements("patients");
-		expect(statements).toHaveLength(2);
+		expect(statements).toHaveLength(3);
 		expect(statements[0]).toBe('ALTER TABLE "patients" ENABLE ROW LEVEL SECURITY');
-		expect(statements[1]).toContain('CREATE POLICY "patients_tenant_isolation" ON "patients"');
-		expect(statements[1]).toContain('"tenant_id" = ANY');
-		expect(statements[1]).toContain("current_setting('app.tenant_ids', true)::bigint[]");
-		expect(statements[1]).toContain('"tenant_id" IS NULL');
+		// No CREATE POLICY IF NOT EXISTS in Postgres — drop first so
+		// re-applying is idempotent.
+		expect(statements[1]).toBe('DROP POLICY IF EXISTS "patients_tenant_isolation" ON "patients"');
+		expect(statements[2]).toContain('CREATE POLICY "patients_tenant_isolation" ON "patients"');
+		expect(statements[2]).toContain('"tenant_id" = ANY');
+		expect(statements[2]).toContain("current_setting('app.tenant_ids', true)::bigint[]");
+		expect(statements[2]).toContain('"tenant_id" IS NULL');
 	});
 
 	it("honors table options and rls options", () => {
-		const [alter, policy] = tenantRlsStatements(
+		const [alter, , policy] = tenantRlsStatements(
 			{ name: "docs", tenantIdColumn: "org_id", policyName: "docs_tenant" },
 			{ setting: "app.org_ids", idType: "text" },
 		);
@@ -29,14 +32,22 @@ describe("tenantRlsStatements", () => {
 	});
 
 	it("defaults column and policy name for object tables", () => {
-		const [, policy] = tenantRlsStatements({ name: "docs" });
+		const [, , policy] = tenantRlsStatements({ name: "docs" });
 		expect(policy).toContain('CREATE POLICY "docs_tenant_isolation" ON "docs"');
 		expect(policy).toContain('"tenant_id" = ANY');
 	});
 
 	it("quotes identifiers safely", () => {
-		const [, policy] = tenantRlsStatements('we"ird');
+		const [, , policy] = tenantRlsStatements('we"ird');
 		expect(policy).toContain('"we""ird"');
+	});
+
+	it("rejects setting names that could break out of the string literal", () => {
+		for (const setting of ["app.x'); DROP TABLE y; --", "a'b", "1bad", "has space", ""]) {
+			expect(() => tenantRlsStatements("patients", { setting })).toThrow(/invalid setting/);
+		}
+		// Dotted GUC names remain valid.
+		expect(() => tenantRlsStatements("patients", { setting: "app.tenant_ids.v2" })).not.toThrow();
 	});
 });
 
@@ -77,9 +88,10 @@ describe("applyTenantRls", () => {
 			}).pipe(Effect.provide(Layer.succeed(Binding, fakeBinding(executed)))),
 		);
 		expect(result).toEqual({ applied: ["patients", "docs"], skipped: null });
-		expect(executed).toHaveLength(4);
+		expect(executed).toHaveLength(6);
 		expect(executed[0]).toContain("patients");
-		expect(executed[2]).toContain("docs");
-		expect(executed[3]).toContain('"clinic_id"');
+		expect(executed[2]).toContain("patients");
+		expect(executed[3]).toContain("docs");
+		expect(executed[5]).toContain('"clinic_id"');
 	});
 });

@@ -556,25 +556,27 @@ describe("buildPermissions", () => {
 			grantedBy: "test",
 			createdAt: new Date(0),
 		});
-		const grant = (objectType: string, action: string, expiresAt: Date) => ({
+		const grant = (roleName: string, objectType: string, action: string, expiresAt: Date) => ({
 			objectType,
 			objectId: "*",
 			relation: action,
 			subjectKind: "role",
-			subjectId: "temp",
+			subjectId: roleName,
 			effect: "allow",
 			tenantId: null,
 			expiresAt,
 			grantedBy: "test",
 			createdAt: new Date(0),
 		});
+		// Fresh role names — the natural-key unique index forbids
+		// re-inserting the seed's temp/billing grant tuples.
 		await db.insert(relationTuples).values([
-			// temp member outlives its grant tuple → grant expiry wins.
-			member("temp", "u40", later),
-			grant("consultation", "read", soon),
-			// billing member expires first → member expiry wins.
-			{ ...member("billing", "u40", soon), subjectKind: "user" },
-			{ ...grant("billing", "manage", later), subjectId: "billing" },
+			// tempX member outlives its grant tuple → grant expiry wins.
+			member("tempX", "u40", later),
+			grant("tempX", "consultation", "read", soon),
+			// billX member expires first → member expiry wins.
+			{ ...member("billX", "u40", soon), subjectKind: "user" },
+			grant("billX", "billing", "manage", later),
 		]);
 		const p = buildPermissions(db);
 		expect(await Effect.runPromise(p.canFor("u40", "consultation", "read"))).toBe(true);
@@ -675,6 +677,57 @@ describe("buildPermissions", () => {
 		);
 		expect(denied).toBeInstanceOf(Forbidden);
 		expect(denied.path).toBe("rbac.vault.open");
+	});
+
+	it("tenantPolicy strict reaches the userId-bound check APIs", async () => {
+		// Same fixture shape as the Principal-bound strict test: u52's
+		// grant is global (tenant_id NULL), u53's is pinned to t1.
+		await db.insert(relationTuples).values([
+			{
+				objectType: "vault",
+				objectId: "*",
+				relation: "seal",
+				subjectKind: "user",
+				subjectId: "u52",
+				effect: "allow",
+				tenantId: null,
+				expiresAt: null,
+				grantedBy: "test",
+				createdAt: new Date(0),
+			},
+			{
+				objectType: "vault",
+				objectId: "*",
+				relation: "seal",
+				subjectKind: "user",
+				subjectId: "u53",
+				effect: "allow",
+				tenantId: "t1",
+				expiresAt: null,
+				grantedBy: "test",
+				createdAt: new Date(0),
+			},
+		]);
+		const p = buildPermissions(db);
+		// inherit (default): global grants bleed into the tenant check.
+		expect(await Effect.runPromise(p.canFor("u52", "vault", "seal", "t1"))).toBe(true);
+		expect(await Effect.runPromise(p.canFor("u52", "vault", "seal", "t1", "inherit"))).toBe(true);
+		// strict: only tenant_id = tid tuples are visible.
+		expect(await Effect.runPromise(p.canFor("u52", "vault", "seal", "t1", "strict"))).toBe(false);
+		expect(await Effect.runPromise(p.canFor("u53", "vault", "seal", "t1", "strict"))).toBe(true);
+		expect(await Effect.runPromise(p.canFor("u53", "vault", "seal", "t2", "strict"))).toBe(false);
+		// permissionsFor honours the policy on the resolved grant set.
+		const strictGrants = await Effect.runPromise(p.permissionsFor("u52", "t1", "strict"));
+		expect(strictGrants.has(grantKey("vault", "seal"))).toBe(false);
+		const inheritGrants = await Effect.runPromise(p.permissionsFor("u52", "t1"));
+		expect(inheritGrants.get(grantKey("vault", "seal"))).toBe("allow");
+		// requirePermissionFor fails Forbidden under strict, succeeds inherit.
+		const denied = await Effect.runPromise(
+			Effect.flip(p.requirePermissionFor("u52", "vault", "seal", "t1", "strict")),
+		);
+		expect(denied).toBeInstanceOf(Forbidden);
+		expect(denied.path).toBe("rbac.vault.seal");
+		await Effect.runPromise(p.requirePermissionFor("u53", "vault", "seal", "t1", "strict"));
 	});
 });
 
@@ -815,8 +868,9 @@ describe("canObject / requireObject", () => {
 			tuple({ objectType: "patient", objectId: "p1", relation: "read", subjectId: "u1" }),
 			// Wildcard grant: every patient readable by u2.
 			tuple({ objectType: "patient", objectId: "*", relation: "read", subjectId: "u2" }),
-			// Deny beats allow for u3 on note n1.
-			tuple({ objectType: "note", objectId: "n1", relation: "read", subjectId: "u3" }),
+			// Deny tuple for u3 on note n1 — the natural-key unique index
+			// makes an allow+deny pair on the same key unrepresentable,
+			// so a lone deny is the deny-wins probe here.
 			tuple({
 				objectType: "note",
 				objectId: "n1",
@@ -922,8 +976,15 @@ describe("canObject / requireObject", () => {
 				subjectId: "u12",
 				expiresAt: new Date(Date.now() + 60_000),
 			}),
-			// Corrupt effect counts as deny even alongside an allow.
-			tuple({ objectType: "weird", objectId: "w1", relation: "x", subjectId: "u13" }),
+			// Corrupt effect counts as deny even alongside an allow —
+			// the allow rides the "*" object_id (a different natural key,
+			// since the unique index covers object_id) and still loses.
+			tuple({
+				objectType: "weird",
+				objectId: "*",
+				relation: "x",
+				subjectId: "u13",
+			}),
 			tuple({
 				objectType: "weird",
 				objectId: "w1",
@@ -1037,7 +1098,7 @@ describe("canObject / requireObject", () => {
 		expect(await can("u2", "patient", "p9", "write")).toBe(false);
 	});
 
-	it("deny wins over allow for the same (object, relation)", async () => {
+	it("denies on a deny tuple for the (object, relation)", async () => {
 		expect(await can("u3", "note", "n1", "read")).toBe(false);
 	});
 
@@ -1288,6 +1349,48 @@ describe("relation tuple writes", () => {
 		});
 		const rows = await db.select().from(relationTuples).where(eq(relationTuples.objectId, "py"));
 		expect(rows).toHaveLength(2);
+	});
+
+	it("writeRelationTuple update fallback matches a tenant-scoped natural key", async () => {
+		// Second write on the same tenant-scoped natural key conflicts
+		// on the unique index and falls through to the UPDATE, whose
+		// WHERE uses tupleTenant's eq() arm (tenantId !== null).
+		const base = {
+			objectType: "patient",
+			objectId: "pt",
+			relation: "read",
+			subjectKind: "user" as const,
+			subjectId: "u-tenant",
+			tenantId: "t5",
+		};
+		await writeRelationTuple(db, { ...base, effect: "allow" });
+		await writeRelationTuple(db, { ...base, effect: "deny", grantedBy: "admin" });
+		const rows = await db
+			.select()
+			.from(relationTuples)
+			.where(and(eq(relationTuples.objectId, "pt"), eq(relationTuples.tenantId, "t5")));
+		expect(rows).toHaveLength(1);
+		expect(rows[0]?.effect).toBe("deny");
+		expect(rows[0]?.grantedBy).toBe("admin");
+	});
+
+	it("writeRelationTuple keeps a single row under concurrent writes", async () => {
+		// The natural-key unique index makes the insert-first upsert
+		// atomic: a racing writer conflicts, falls through to the
+		// UPDATE, and the table never holds duplicates.
+		const base = {
+			objectType: "patient",
+			objectId: "pz",
+			relation: "share",
+			subjectKind: "user" as const,
+			subjectId: "u-race",
+		};
+		await Promise.all([
+			writeRelationTuple(db, { ...base, effect: "allow" }),
+			writeRelationTuple(db, { ...base, effect: "deny", grantedBy: "racer" }),
+		]);
+		const rows = await db.select().from(relationTuples).where(eq(relationTuples.objectId, "pz"));
+		expect(rows).toHaveLength(1);
 	});
 
 	it("deleteRelationTuples filters and returns the count", async () => {

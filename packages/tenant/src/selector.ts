@@ -56,7 +56,14 @@ export const tenantSelectorFromHeaders = (headers: Headers): TenantSelector | nu
 		kind?: string;
 		raw?: unknown;
 	} = {};
-	if (id !== null) selector.id = /^-?\d+$/.test(id) ? Number(id) : id;
+	if (id !== null) {
+		const numeric = Number(id);
+		// Digit strings become numbers only inside the safe-integer
+		// range — beyond it Number() silently loses precision (or yields
+		// Infinity), and directories String()-compare ids anyway, so the
+		// raw string is the faithful transport.
+		selector.id = /^-?\d+$/.test(id) && Number.isSafeInteger(numeric) ? numeric : id;
+	}
 	if (slug !== null) selector.slug = slug;
 	if (kind !== null) selector.kind = kind;
 	if (raw !== null) selector.raw = raw;

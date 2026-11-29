@@ -519,6 +519,13 @@
       "when": 1795915849844,
       "tag": "0074_great_quasar",
       "breakpoints": true
+    },
+    {
+      "idx": 75,
+      "version": "6",
+      "when": 1795921735992,
+      "tag": "0075_silent_gorgon",
+      "breakpoints": true
     }
   ]
 }
