@@ -17,6 +17,54 @@ Doctors spend ~40% of a consult documenting instead of listening.
 Existing EMRs make it worse: the physician types looking at the
 screen, not the patient.
 
+## Operational, security, and financial impact
+
+KTB is built as an operational improvement layer for clinics and
+physicians, not as another screen to maintain:
+
+- **Operational** — give clinicians time back by turning the
+  consultation conversation into a reviewable draft, reducing duplicate
+  typing and after-hours documentation work.
+- **Security and privacy** — record consent, enforce tenant isolation
+  and role-based access, keep audit trails, encrypt sensitive records,
+  and preserve human review before anything becomes part of the medical
+  record.
+- **Financial** — reduce the cost of documentation: fewer minutes spent
+  per consult, less dependence on human scribes/transcription services,
+  lower burnout-driven staffing pressure, and a usage-based Cloudflare
+  architecture designed to keep marginal infrastructure cost low.
+
+These are target outcomes for the product thesis; production savings
+still need to be measured with clinics in real deployments.
+
+## Competitive landscape
+
+KTB competes with ambient AI scribes, AI-enabled EMRs, and the manual
+documentation workflows clinics already use:
+
+- **Global AI scribes** — Abridge, Microsoft Dragon Copilot/DAX, Nabla,
+  Heidi Health, and Ambience Healthcare.
+- **Brazilian products** — Voa Health, Dora Health, Avora, Medza, and
+  AI-enabled practice systems such as iClinic.
+- **Incumbent alternatives** — human scribes, dictation/transcription
+  services, EMR templates, and copy/paste workflows.
+
+KTB's intended differentiation is not "AI that decides"; it is a
+documentation system the physician controls:
+
+1. **pt-BR clinical documentation first** — built around Brazilian
+   consultation language, terminology, and care workflows.
+2. **Evidence-linked human review** — anamnesis sections cite the
+   transcript evidence they came from, and the physician approves the
+   final record.
+3. **Interoperability** — PDF, FHIR R4, and OpenEHR export paths instead
+   of locking the note inside a proprietary silo.
+4. **Security architecture** — multi-tenant isolation, RBAC, audit
+   trails, envelope encryption, and optional zero-knowledge encryption.
+5. **Cost discipline** — a plugin-based product on usage-based
+   infrastructure, designed to reduce both documentation labor and
+   marginal serving cost.
+
 ## Run
 
 ```bash
