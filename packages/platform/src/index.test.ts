@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { Principal } from "@ktb/authz";
+import { Forbidden, Principal } from "@ktb/authz";
 import * as Effect from "effect/Effect";
 
 import {
 	makePlatformAdminGate,
+	orNullOnForbidden,
 	parsePlatformAdminEmails,
 	platformAdminPlugin,
 	platformPanelPlugin,
@@ -139,5 +140,16 @@ describe("plugins", () => {
 			"platform.portal",
 			"platform.jobs",
 		]);
+	});
+});
+
+describe("orNullOnForbidden", () => {
+	it("passes values through and degrades Forbidden to null", async () => {
+		await expect(Effect.runPromise(orNullOnForbidden(Effect.succeed([1, 2])))).resolves.toEqual([
+			1, 2,
+		]);
+		await expect(
+			Effect.runPromise(orNullOnForbidden(Effect.fail(new Forbidden({ path: "ops.audioJobs" })))),
+		).resolves.toBeNull();
 	});
 });

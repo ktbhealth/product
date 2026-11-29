@@ -10,7 +10,8 @@
 		"./fns": "./src/fns.ts",
 		"./i18n": "./src/i18n.ts",
 		"./onboarding": "./src/onboarding.ts",
-		"./views": "./src/views/index.ts"
+		"./views": "./src/views/index.ts",
+		"./zk": "./src/zk.ts"
 	},
 	"dependencies": {
 		"@ktb/audit": "workspace:*",

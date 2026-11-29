@@ -1,4 +1,4 @@
-import { vaultDekEnvelopesFn, vaultDevicesFn, vaultGrantAccessFn } from "@ktb/vault/fns";
+import { vaultZkApi } from "@ktb/vault/zk";
 
 import type { PatientDeleteApi, PatientFormApi } from "./views/index.ts";
 import type { PatientZkApi } from "./zk.ts";
@@ -29,12 +29,8 @@ export const patientDeleteApi: PatientDeleteApi = {
 };
 
 /**
- * ZK surface for the doctor views: device listing, own DEK
- * envelopes and grant writes — all bound-tenant scoped inside the
- * vault fns. Only ever receives pubkeys/`w1.` envelopes.
+ * ZK surface for the doctor views — the shared `vaultZkApi` binding:
+ * device listing, own DEK envelopes and grant writes, all bound-tenant
+ * scoped inside the vault fns.
  */
-export const patientsZkApi: PatientZkApi = {
-	devices: () => vaultDevicesFn(),
-	dekEnvelopes: (input) => vaultDekEnvelopesFn({ data: input }),
-	grant: async (input) => vaultGrantAccessFn({ data: input }),
-};
+export const patientsZkApi: PatientZkApi = vaultZkApi;

@@ -5,11 +5,13 @@ import { makeKeyring, memoryStore } from "@ktb/crypto/keyring";
 
 const mocks = vi.hoisted(() => ({
 	portalReadersFn: vi.fn(),
+	vaultDevicesFn: vi.fn(),
 	vaultDekEnvelopesFn: vi.fn(),
 	vaultGrantAccessFn: vi.fn(),
 }));
 vi.mock("./fns.ts", () => ({ portalReadersFn: mocks.portalReadersFn }));
 vi.mock("@ktb/vault/fns", () => ({
+	vaultDevicesFn: mocks.vaultDevicesFn,
 	vaultDekEnvelopesFn: mocks.vaultDekEnvelopesFn,
 	vaultGrantAccessFn: mocks.vaultGrantAccessFn,
 }));

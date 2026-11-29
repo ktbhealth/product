@@ -7,8 +7,8 @@ import { and, eq } from "drizzle-orm";
 import { Audit } from "@ktb/audit";
 import { Forbidden } from "@ktb/authz";
 import { Db, type DbClient } from "@ktb/db";
-import { PlatformAdmin, type PlatformAdminShape } from "@ktb/platform";
-import { requireTenantRole, Tenant, TenantForbidden } from "@ktb/tenant";
+import { PlatformAdmin, PLATFORM_SCOPE, makeScopeAccess, platformScopeFor } from "@ktb/platform";
+import { TenantForbidden } from "@ktb/tenant";
 
 import { aiModel, type AiModel, type AiModelKind } from "./schema.ts";
 
@@ -29,8 +29,6 @@ import { aiModel, type AiModel, type AiModelKind } from "./schema.ts";
  * scope → bound tenant (members read, admins write). Mutations and
  * resolves audit.
  */
-
-const PLATFORM_SCOPE = "platform";
 
 export class ModelError extends Data.TaggedError("ModelError")<{
 	readonly reason: "not-found" | "tenant-mismatch" | "invalid" | "duplicate";
@@ -163,27 +161,13 @@ async function deleteModel(db: DbClient, id: number): Promise<void> {
 
 // ── Authz ────────────────────────────────────────────────────────
 
-/** Scope-aware gate — `scope` is "platform" | String(tenantId).
- * platform → PlatformAdmin; tenant → bound-tenant admin (write) /
- * member (read). */
-const requireScopeAccess = (admin: PlatformAdminShape, scope: string, min: "admin" | "member") => {
-	if (scope === PLATFORM_SCOPE) return admin.requireAdmin();
-	const tenantId = Number(scope);
-	return Effect.gen(function* () {
-		const tenant = yield* Tenant;
-		if (tenant === null || Number(tenant.id) !== tenantId)
-			return yield* Effect.fail(new ModelError({ reason: "tenant-mismatch" }));
-		yield* requireTenantRole(min === "admin" ? "admin" : "member", `ai-model.${min}`);
-	});
-};
-
-const scopeFor = (input: {
-	readonly scope: "platform" | "tenant";
-	readonly tenantId?: number | null;
-}): { readonly scope: string; readonly tenantId: number | null } =>
-	input.scope === "tenant" && input.tenantId != null
-		? { scope: String(input.tenantId), tenantId: input.tenantId }
-		: { scope: PLATFORM_SCOPE, tenantId: null };
+/** Scope-aware gate — platform → PlatformAdmin; tenant → bound-tenant
+ * admin (write) / member (read). Shared shape lives in
+ * `@ktb/platform`'s `makeScopeAccess`; the mismatch error stays local. */
+const requireScopeAccess = makeScopeAccess<ModelError>({
+	pathPrefix: "ai-model",
+	onTenantMismatch: () => new ModelError({ reason: "tenant-mismatch" }),
+});
 
 // ── Service ──────────────────────────────────────────────────────
 
@@ -288,7 +272,7 @@ export const AiModelsLive = Layer.effect(
 
 		return AiModels.of({
 			list: Effect.fn("AiModels.list")(function* (input) {
-				const { scope } = scopeFor({
+				const { scope } = platformScopeFor({
 					scope: input?.scope ?? "platform",
 					tenantId: input?.tenantId ?? null,
 				});
@@ -305,7 +289,7 @@ export const AiModelsLive = Layer.effect(
 			}),
 
 			create: Effect.fn("AiModels.create")(function* (input) {
-				const { scope, tenantId } = scopeFor({
+				const { scope, tenantId } = platformScopeFor({
 					scope: input.scope ?? "platform",
 					tenantId: input.tenantId ?? null,
 				});
@@ -377,7 +361,7 @@ export const AiModelsLive = Layer.effect(
 			}),
 
 			resolveDefault: Effect.fn("AiModels.resolveDefault")(function* (input) {
-				const { scope } = scopeFor({
+				const { scope } = platformScopeFor({
 					scope: input?.scope ?? "platform",
 					tenantId: input?.tenantId ?? null,
 				});

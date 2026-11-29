@@ -2,11 +2,15 @@ import { ListTodoIcon } from "lucide-react";
 import { physical } from "@tanstack/virtual-file-routes";
 import * as Effect from "effect/Effect";
 
-import type { Forbidden } from "@ktb/authz";
 import { consultationsServicesPlugin } from "@ktb/consultations";
 import { definePlugin, type Plugin } from "@ktb/kernel";
 import { platformHeaderPlugin } from "@ktb/platform-header";
-import { platformAdminPlugin, platformPanelPlugin, adminConsolePage } from "@ktb/platform";
+import {
+	adminConsolePage,
+	orNullOnForbidden,
+	platformAdminPlugin,
+	platformPanelPlugin,
+} from "@ktb/platform";
 
 import { Ops, OpsLive } from "./ops.ts";
 import { QueueAdmin, QueueAdminLive } from "./queue-admin.ts";
@@ -138,16 +142,14 @@ export const jobsPanelPlugin = definePlugin({
 						// Each section degrades independently: a Forbidden or a
 						// missing runtime probe yields null → the view renders
 						// the unavailable state, never a fabricated zero.
-						const section = <A>(effect: Effect.Effect<A, Forbidden>) =>
-							effect.pipe(Effect.catchTag("Forbidden", () => Effect.succeed(null as A | null)));
 						const [jobs, queueDepth, storage, queues, runs, kinds] = yield* Effect.all(
 							[
-								section(ops.audioJobs()),
-								section(ops.queueDepth()),
-								section(ops.storageStats()),
-								section(queue.queues()),
-								section(queue.jobRuns()),
-								section(queue.kinds()),
+								orNullOnForbidden(ops.audioJobs()),
+								orNullOnForbidden(ops.queueDepth()),
+								orNullOnForbidden(ops.storageStats()),
+								orNullOnForbidden(queue.queues()),
+								orNullOnForbidden(queue.jobRuns()),
+								orNullOnForbidden(queue.kinds()),
 							],
 							{ concurrency: "unbounded" },
 						);

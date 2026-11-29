@@ -4,7 +4,7 @@
 import { CONSULTATION_ENTITY_TYPE } from "./entities.ts";
 import type { KeyringService } from "@ktb/crypto/keyring";
 import { PATIENT_ENTITY_TYPE, type GrantInput } from "@ktb/patients/zk";
-import { vaultDekEnvelopesFn, vaultGrantAccessFn } from "@ktb/vault/fns";
+import { vaultZkApi } from "@ktb/vault/zk";
 
 import { portalReadersFn, type PortalReader } from "./fns.ts";
 
@@ -42,12 +42,12 @@ export interface PatientAccessZkApi {
 	}) => Promise<{ readonly ok: boolean }>;
 }
 
-/** Binding for the vault + patient-access fns — identical in shape to
- * the consultations/patients ZK api surfaces. */
+/** Binding for the vault + patient-access fns — the shared
+ * `vaultZkApi` envelope/grant surface plus the portal readers plan. */
 export const patientAccessZkApi: PatientAccessZkApi = {
 	portalReaders: (patientId) => portalReadersFn({ data: patientId }),
-	dekEnvelopes: (input) => vaultDekEnvelopesFn({ data: input }),
-	grant: async (input) => vaultGrantAccessFn({ data: input }),
+	dekEnvelopes: vaultZkApi.dekEnvelopes,
+	grant: vaultZkApi.grant,
 };
 
 /**

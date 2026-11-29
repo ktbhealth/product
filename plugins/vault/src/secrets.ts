@@ -11,8 +11,13 @@ import type { SecretKeyringService } from "@ktb/crypto/secret-keyring";
 import { SecretKeyring } from "@ktb/crypto/secret-keyring";
 import { Audit } from "@ktb/audit";
 import { Db, type DbClient } from "@ktb/db";
-import { PlatformAdmin, type PlatformAdminShape } from "@ktb/platform";
-import { requireTenantRole, Tenant, TenantForbidden } from "@ktb/tenant";
+import {
+	PlatformAdmin,
+	PLATFORM_SCOPE,
+	makeScopeAccess,
+	type PlatformAdminShape,
+} from "@ktb/platform";
+import { TenantForbidden } from "@ktb/tenant";
 
 import { vaultSecret, type VaultSecret, type VaultSecretKind } from "./schema.ts";
 
@@ -63,7 +68,6 @@ export class SecretError extends Data.TaggedError("SecretError")<{
 	readonly detail?: string;
 }> {}
 
-const PLATFORM_SCOPE = "platform";
 const USER_SCOPE_PREFIX = "user:";
 const userScope = (userId: string): string => `${USER_SCOPE_PREFIX}${userId}`;
 const scopeOf = (tenantId: number | null, userId?: string | null): string =>
@@ -234,13 +238,21 @@ const open = async (keyring: SecretKeyringService, row: VaultSecret): Promise<st
 
 // ── Authz ────────────────────────────────────────────────────────
 
+/** Tenant-scope half of the gate — platform → PlatformAdmin; tenant →
+ * bound-tenant admin (write) / member (read). Shared shape lives in
+ * `@ktb/platform`'s `makeScopeAccess`; the mismatch error stays local. */
+const requireTenantScopeAccess = makeScopeAccess<SecretError>({
+	pathPrefix: "vault.secret",
+	onTenantMismatch: () => new SecretError({ reason: "tenant-mismatch" }),
+});
+
 /** Scope-aware gate shared by read/write — `scope` is the stored
  * scope string ("platform" | "user:<id>" | String(tenantId)).
  * platform → PlatformAdmin; user → the owning principal only (self
  * manages own secrets — the caller's plugin keeps its own grant);
- * tenant → bound-tenant admin (write) / member (read). */
+ * tenant → bound-tenant admin (write) / member (read) via the shared
+ * `makeScopeAccess` gate. */
 const requireScopeAccess = (admin: PlatformAdminShape, scope: string, min: "admin" | "member") => {
-	if (scope === PLATFORM_SCOPE) return admin.requireAdmin();
 	if (scope.startsWith(USER_SCOPE_PREFIX)) {
 		const owner = scope.slice(USER_SCOPE_PREFIX.length);
 		return Effect.gen(function* () {
@@ -249,13 +261,7 @@ const requireScopeAccess = (admin: PlatformAdminShape, scope: string, min: "admi
 				return yield* Effect.fail(new Forbidden({ path: "vault.secret.user-scope" }));
 		});
 	}
-	const tenantId = Number(scope);
-	return Effect.gen(function* () {
-		const tenant = yield* Tenant;
-		if (tenant === null || Number(tenant.id) !== tenantId)
-			return yield* Effect.fail(new SecretError({ reason: "tenant-mismatch" }));
-		yield* requireTenantRole(min === "admin" ? "admin" : "member", `vault.secret.${min}`);
-	});
+	return requireTenantScopeAccess(admin, scope, min);
 };
 
 // ── Service ──────────────────────────────────────────────────────
