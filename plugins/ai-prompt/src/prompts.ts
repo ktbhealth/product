@@ -7,8 +7,8 @@ import { and, desc, eq } from "drizzle-orm";
 import { Audit } from "@ktb/audit";
 import { Forbidden } from "@ktb/authz";
 import { Db, type DbClient } from "@ktb/db";
-import { PlatformAdmin, type PlatformAdminShape } from "@ktb/platform";
-import { requireTenantRole, Tenant, TenantForbidden } from "@ktb/tenant";
+import { PlatformAdmin, PLATFORM_SCOPE, makeScopeAccess, platformScopeFor } from "@ktb/platform";
+import { TenantForbidden } from "@ktb/tenant";
 
 import { aiPrompt, type AiPrompt } from "./schema.ts";
 
@@ -34,8 +34,6 @@ import { aiPrompt, type AiPrompt } from "./schema.ts";
  * scope → bound tenant (members read, admins write). Mutations and
  * resolves audit.
  */
-
-const PLATFORM_SCOPE = "platform";
 
 export class PromptError extends Data.TaggedError("PromptError")<{
 	readonly reason: "not-found" | "tenant-mismatch" | "invalid" | "duplicate";
@@ -191,24 +189,13 @@ async function deletePrompt(db: DbClient, id: number): Promise<void> {
 
 // ── Authz ────────────────────────────────────────────────────────
 
-const requireScopeAccess = (admin: PlatformAdminShape, scope: string, min: "admin" | "member") => {
-	if (scope === PLATFORM_SCOPE) return admin.requireAdmin();
-	const tenantId = Number(scope);
-	return Effect.gen(function* () {
-		const tenant = yield* Tenant;
-		if (tenant === null || Number(tenant.id) !== tenantId)
-			return yield* Effect.fail(new PromptError({ reason: "tenant-mismatch" }));
-		yield* requireTenantRole(min === "admin" ? "admin" : "member", `ai-prompt.${min}`);
-	});
-};
-
-const scopeFor = (input: {
-	readonly scope: "platform" | "tenant";
-	readonly tenantId?: number | null;
-}): { readonly scope: string; readonly tenantId: number | null } =>
-	input.scope === "tenant" && input.tenantId != null
-		? { scope: String(input.tenantId), tenantId: input.tenantId }
-		: { scope: PLATFORM_SCOPE, tenantId: null };
+/** Scope-aware gate — platform → PlatformAdmin; tenant → bound-tenant
+ * admin (write) / member (read). Shared shape lives in
+ * `@ktb/platform`'s `makeScopeAccess`; the mismatch error stays local. */
+const requireScopeAccess = makeScopeAccess<PromptError>({
+	pathPrefix: "ai-prompt",
+	onTenantMismatch: () => new PromptError({ reason: "tenant-mismatch" }),
+});
 
 // ── Service ──────────────────────────────────────────────────────
 
@@ -325,7 +312,7 @@ export const AiPromptsLive = Layer.effect(
 
 		return AiPrompts.of({
 			list: Effect.fn("AiPrompts.list")(function* (input) {
-				const { scope } = scopeFor({
+				const { scope } = platformScopeFor({
 					scope: input?.scope ?? "platform",
 					tenantId: input?.tenantId ?? null,
 				});
@@ -345,7 +332,7 @@ export const AiPromptsLive = Layer.effect(
 			}),
 
 			create: Effect.fn("AiPrompts.create")(function* (input) {
-				const { scope, tenantId } = scopeFor({
+				const { scope, tenantId } = platformScopeFor({
 					scope: input.scope ?? "platform",
 					tenantId: input.tenantId ?? null,
 				});
@@ -414,7 +401,7 @@ export const AiPromptsLive = Layer.effect(
 			}),
 
 			resolve: Effect.fn("AiPrompts.resolve")(function* (input) {
-				const { scope } = scopeFor({
+				const { scope } = platformScopeFor({
 					scope: input.scope ?? "platform",
 					tenantId: input.tenantId ?? null,
 				});

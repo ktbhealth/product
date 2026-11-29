@@ -1,9 +1,13 @@
 import { CalendarClockIcon } from "lucide-react";
 import * as Effect from "effect/Effect";
 
-import type { Forbidden } from "@ktb/authz";
 import { definePlugin, type Plugin } from "@ktb/kernel";
-import { platformAdminPlugin, platformPanelPlugin, adminConsolePage } from "@ktb/platform";
+import {
+	adminConsolePage,
+	orNullOnForbidden,
+	platformAdminPlugin,
+	platformPanelPlugin,
+} from "@ktb/platform";
 
 import { CronAdmin, CronAdminLive } from "./admin.ts";
 import { CronPlatformPage } from "./platform-page.tsx";
@@ -73,14 +77,12 @@ export const cronPanelPlugin = definePlugin({
 						// Each section degrades independently: a Forbidden
 						// yields null → the view renders the unavailable
 						// state, never a fabricated empty list.
-						const section = <A>(effect: Effect.Effect<A, Forbidden>) =>
-							effect.pipe(Effect.catchTag("Forbidden", () => Effect.succeed(null as A | null)));
 						const [runs, entries, scheduleKinds, schedulableKinds] = yield* Effect.all(
 							[
-								section(admin.runs()),
-								section(admin.entries()),
-								section(admin.scheduleKinds()),
-								section(admin.schedulableKinds()),
+								orNullOnForbidden(admin.runs()),
+								orNullOnForbidden(admin.entries()),
+								orNullOnForbidden(admin.scheduleKinds()),
+								orNullOnForbidden(admin.schedulableKinds()),
 							],
 							{ concurrency: "unbounded" },
 						);

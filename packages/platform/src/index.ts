@@ -112,6 +112,20 @@ export const platformAdminAdmits = (admin: PlatformAdminShape): Effect.Effect<bo
 		Effect.catchTag("Forbidden", () => Effect.succeed(false)),
 	);
 
+/** Console-page loader helper: one section's `Forbidden` degrades to
+ * `null` — the view renders the unavailable state, never a fabricated
+ * empty list. Shared by the /platform ops/queue/cron page loaders. */
+export const orNullOnForbidden = <A>(
+	effect: Effect.Effect<A, Forbidden>,
+): Effect.Effect<A | null> => effect.pipe(Effect.catchTag("Forbidden", () => Effect.succeed(null)));
+
+export {
+	makeScopeAccess,
+	PLATFORM_SCOPE,
+	platformScopeFor,
+	type ScopeAdminGate,
+} from "./scope-access.ts";
+
 /** Page `guard` shared by every /platform console page: resolves the
  * `PlatformAdmin` service and applies `platformAdminAdmits` — `false`
  * makes the host render not-found, the same hard-404 contract the
