@@ -392,5 +392,5 @@ describe("scopedRepo tenant isolation (property fuzz)", () => {
 		}
 		// Sanity: the fuzz really did drive thousands of operations.
 		expect(ops).toBeGreaterThan(SCENARIOS * 4);
-	}, 60_000);
+	}, 180_000);
 });

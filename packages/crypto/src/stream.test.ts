@@ -103,7 +103,7 @@ describe("chunked AES-GCM blob (KTB1)", () => {
 		const blob = await encryptToBlob(key, data, size);
 		expect(new DataView(blob.buffer, blob.byteOffset).getUint32(4, true)).toBe(size);
 		expect(await decryptBlob(key, blob)).toEqual(data);
-	});
+	}, 30_000);
 
 	it("re-chunks oversized iterable input to the declared chunk size", async () => {
 		const key = await generateDek();

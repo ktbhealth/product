@@ -166,3 +166,40 @@ export const installServerFnRuntime = <R, E>(
 export const resetServerFnRuntime = (): void => {
 	resetServerRuntime();
 };
+
+/** Serialize one multipart request body explicitly, so API-route tests assert the
+ * wire payload instead of depending on the runtime FormData serializer. */
+export const multipartRequest = async (
+	url: string,
+	fields: Record<string, string>,
+	file?: File,
+	fieldName = "file",
+): Promise<Request> => {
+	const boundary = "ktb-test-boundary";
+	const encoder = new TextEncoder();
+	const chunks: Uint8Array[] = [];
+	const text = (value: string) => chunks.push(encoder.encode(value));
+	for (const [name, value] of Object.entries(fields)) {
+		text(`--${boundary}\r\nContent-Disposition: form-data; name="${name}"\r\n\r\n${value}\r\n`);
+	}
+	if (file !== undefined) {
+		text(
+			`--${boundary}\r\nContent-Disposition: form-data; name="${fieldName}"; filename="${file.name}"\r\nContent-Type: ${file.type}\r\n\r\n`,
+		);
+		chunks.push(new Uint8Array(await file.arrayBuffer()));
+		text("\r\n");
+	}
+	text(`--${boundary}--\r\n`);
+	const size = chunks.reduce((n, chunk) => n + chunk.byteLength, 0);
+	const body = new Uint8Array(size);
+	let offset = 0;
+	for (const chunk of chunks) {
+		body.set(chunk, offset);
+		offset += chunk.byteLength;
+	}
+	return new Request(url, {
+		method: "POST",
+		headers: { "content-type": `multipart/form-data; boundary=${boundary}` },
+		body,
+	});
+};

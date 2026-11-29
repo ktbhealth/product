@@ -7,6 +7,7 @@ export default defineConfig({
 		// threads pool is the faster default. Per-file isolation is
 		// unchanged — each test file still gets a fresh module registry.
 		pool: "threads",
+		maxWorkers: 4,
 		projects: [
 			"apps/web",
 			"apps/cli",

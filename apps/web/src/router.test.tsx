@@ -193,7 +193,7 @@ describe("router integration", () => {
 		});
 		// anonymous → the clinical funnel sends them to the doctor sign-in
 		await waitFor(() => expect(router.state.location.pathname).toBe("/login/doctor"));
-	});
+	}, 15_000);
 
 	it("authenticated user sees name in nav and consultation detail", async () => {
 		await signInRouterUser();

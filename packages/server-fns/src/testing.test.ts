@@ -9,6 +9,7 @@ import { Principal } from "@ktb/authz";
 import { getServerRuntime, run, runAs } from "./runtime.ts";
 import {
 	installServerFnRuntime,
+	multipartRequest,
 	reactStartMock,
 	reactStartServerMock,
 	resetServerFnRuntime,
@@ -16,6 +17,45 @@ import {
 	sessionUser,
 	stubAuth,
 } from "./testing.ts";
+
+describe("multipartRequest", () => {
+	it("serializes fields and a file with the declared MIME and bytes", async () => {
+		const request = await multipartRequest(
+			"http://x/upload",
+			{ themeId: "1", kind: "favicon" },
+			new File([new Uint8Array([1, 2, 3])], "x.png", { type: "text/html" }),
+		);
+
+		expect(request.headers.get("content-type")).toBe(
+			"multipart/form-data; boundary=ktb-test-boundary",
+		);
+		const form = await request.formData();
+		expect(form.get("themeId")).toBe("1");
+		expect(form.get("kind")).toBe("favicon");
+		const file = form.get("file") as File;
+		expect(file).toBeInstanceOf(File);
+		expect(file.name).toBe("x.png");
+		expect(file.type).toBe("text/html");
+		expect(Array.from(new Uint8Array(await file.arrayBuffer()))).toEqual([1, 2, 3]);
+	});
+
+	it("supports a custom file field and forms without a file", async () => {
+		const withAudio = await multipartRequest(
+			"http://x/audio",
+			{},
+			new File([new Uint8Array([4])], "rec.webm", { type: "audio/webm" }),
+			"audio",
+		);
+		const audioForm = await withAudio.formData();
+		expect(audioForm.get("file")).toBeNull();
+		expect((audioForm.get("audio") as File).type).toBe("audio/webm");
+
+		const fieldsOnly = await multipartRequest("http://x/fields", { a: "b" });
+		const fieldsForm = await fieldsOnly.formData();
+		expect(fieldsForm.get("a")).toBe("b");
+		expect(fieldsForm.get("file")).toBeNull();
+	});
+});
 
 describe("reactStartMock", () => {
 	it("stubs the createServerFn validator/handler chain", async () => {

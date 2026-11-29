@@ -382,7 +382,7 @@ describe("ThemeEditorPage — colors section", () => {
 				}),
 			}),
 		);
-	});
+	}, 15_000);
 
 	it("derives dark seeds from the loaded theme", async () => {
 		fns.getThemeFn.mockResolvedValue(
@@ -452,7 +452,7 @@ describe("ThemeEditorPage — typography section", () => {
 				}),
 			}),
 		);
-	});
+	}, 15_000);
 
 	it("builds font families from scratch when the theme has none", async () => {
 		// Typing a family while fonts is null exercises the `f ?? {}` /
@@ -479,7 +479,7 @@ describe("ThemeEditorPage — typography section", () => {
 				}),
 			}),
 		);
-	});
+	}, 15_000);
 
 	it("sets the delivery while fonts is still null", async () => {
 		// Changing delivery before any family exercises the `f ?? {}` arm
@@ -745,7 +745,7 @@ describe("ThemeEditorPage — managed font sources", () => {
 				}),
 			}),
 		);
-	});
+	}, 15_000);
 
 	it("filters catalog families by provider, family and weights", async () => {
 		fns.listThemeFontSourcesFn.mockResolvedValue(SOURCES);

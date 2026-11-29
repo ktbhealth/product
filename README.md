@@ -2,20 +2,103 @@
 
 > KTB turns medical conversations into lasting clinical knowledge.
 
-KTB is a documentation platform for doctors: it captures the
-consultation audio, transcribes it, and drafts a structured clinical
-anamnesis. The physician reviews, edits, and approves — KTB never
-diagnoses or recommends treatment.
+Doctors should spend the consultation looking at the patient, not typing
+into an EMR. KTB captures the consultation conversation, transcribes it,
+and drafts a structured anamnesis with evidence links. The physician
+reviews, edits, and approves the final record — KTB never diagnoses or
+recommends treatment.
 
-Two audiences: doctors work in the consult flow today; patients get
-their own read-only surfaces (visit summaries, shared history) as
-those features land.
+## HackBrasil judge quickstart
+
+- **Demo:** `<DEMO_URL>` — placeholder; replace with the final public URL
+  before submission.
+- **Video:** `<VIDEO_URL>` — placeholder; replace with the official
+  ≤3-minute walkthrough before submission.
+- **Demo access:** credentials are intentionally not committed to this
+  repository. Use the disposable demo credentials supplied in the private
+  HackBrasil submission, then rotate them after judging.
+- **Screenshots:** `<SCREENSHOTS_OR_GIF>` — placeholder for the final
+  golden-path capture.
+
+Golden path to evaluate:
+
+1. Sign in as the demo doctor.
+2. Open **New consultation** and select/create a synthetic patient.
+3. Declare patient consent, then use the sample transcript or capture
+   audio.
+4. Generate the anamnesis and inspect the transcript evidence citations.
+5. Edit, approve, and save the consultation.
+6. Open the consultation detail and export the PDF; FHIR R4/OpenEHR
+   export endpoints are also available.
 
 ## Problem
 
 Doctors spend ~40% of a consult documenting instead of listening.
 Existing EMRs make it worse: the physician types looking at the
 screen, not the patient.
+
+## Operational, security, and financial impact
+
+KTB is built as an operational improvement layer for clinics and
+physicians, not as another screen to maintain:
+
+- **Operational** — give clinicians time back by turning the
+  consultation conversation into a reviewable draft, reducing duplicate
+  typing and after-hours documentation work.
+- **Security and privacy** — record consent, enforce tenant isolation
+  and role-based access, keep audit trails, encrypt sensitive records,
+  and preserve human review before anything becomes part of the medical
+  record.
+- **Financial** — reduce the cost of documentation: fewer minutes spent
+  per consult, less dependence on human scribes/transcription services,
+  lower burnout-driven staffing pressure, and a usage-based Cloudflare
+  architecture designed to keep marginal infrastructure cost low.
+
+These are target outcomes for the product thesis; production savings
+still need to be measured with clinics in real deployments.
+
+## Metrics and validation status
+
+Metrics are labeled by evidence type so synthetic evaluation is not
+confused with clinical or business validation:
+
+- **Internal eval suite, author-created data:** WER of roughly **10%**
+  across 24 author-created pt-BR clinical consultation scripts. This is
+  useful regression evidence, not independent clinical validation.
+- **Production infrastructure observation:** one 2min40s consultation
+  transcribed in **13s** with Workers AI Whisper. This is a single latency
+  measurement of the deployed pipeline, not a clinical accuracy result.
+- **Not yet validated:** time saved, documentation-cost reduction, or
+  clinician satisfaction in real clinics. Those claims require pilots
+  with external physicians.
+
+## Competitive landscape
+
+KTB competes with ambient AI scribes, AI-enabled EMRs, and the manual
+documentation workflows clinics already use:
+
+- **Global AI scribes** — Abridge, Microsoft Dragon Copilot/DAX, Nabla,
+  Heidi Health, and Ambience Healthcare.
+- **Brazilian products** — Voa Health, Dora Health, Avora, Medza, and
+  AI-enabled practice systems such as iClinic.
+- **Incumbent alternatives** — human scribes, dictation/transcription
+  services, EMR templates, and copy/paste workflows.
+
+KTB's intended differentiation is not "AI that decides"; it is a
+documentation system the physician controls:
+
+1. **pt-BR clinical documentation first** — built around Brazilian
+   consultation language, terminology, and care workflows.
+2. **Evidence-linked human review** — anamnesis sections cite the
+   transcript evidence they came from, and the physician approves the
+   final record.
+3. **Interoperability** — PDF, FHIR R4, and OpenEHR export paths instead
+   of locking the note inside a proprietary silo.
+4. **Security architecture** — multi-tenant isolation, RBAC, audit
+   trails, envelope encryption, and optional zero-knowledge encryption.
+5. **Cost discipline** — a plugin-based product on usage-based
+   infrastructure, designed to reduce both documentation labor and
+   marginal serving cost.
 
 ## Run
 
@@ -25,7 +108,7 @@ bun run dev         # http://localhost:3000 — stub auth/captcha, no secrets ne
 bun run dev:node    # same app on plain Node + SQLite file (no workerd)
 bun run dev:secrets # real secrets via cuora vault (needs access)
 bun run check       # fmt + lint + typecheck
-bun run test        # vitest, per-package
+bun run test        # full vitest suite (capped at 4 workers for stable UI tests)
 bun run build       # production build
 bun run deploy      # Cloudflare via alchemy (needs vault access)
 ```

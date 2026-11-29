@@ -28,7 +28,10 @@ import { writeRelationTuple } from "@ktb/rbac";
 import { doctorAccess } from "@ktb/secretaries/schema";
 import { PTBR_CONSULTATIONS } from "@ktb/eval-consultation/ptbr";
 
-const PASSWORD = process.env.SEED_PASSWORD ?? "dev-password-123";
+const PASSWORD = process.env.SEED_PASSWORD;
+if (PASSWORD === undefined || PASSWORD === "") {
+	throw new Error("SEED_PASSWORD is required for the remote demo seed");
+}
 const USERS = [
 	{ email: "admin@ktb.test", name: "Admin" },
 	{ email: "user@ktb.test", name: "User" },
@@ -319,7 +322,7 @@ try {
 	});
 	console.log("[seed] validator@ktb.test has the eval-validator role");
 
-	console.log(`[seed] password for all: ${PASSWORD}`);
+	console.log("[seed] password configured from SEED_PASSWORD (value redacted)");
 } finally {
 	await proxy.dispose();
 	rmSync(tmp, { recursive: true, force: true });

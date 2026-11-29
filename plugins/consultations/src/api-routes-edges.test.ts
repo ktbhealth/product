@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 
 import {
 	installServerFnRuntime,
+	multipartRequest,
 	reactStartServerMock,
 	serverFnRequestHeaders,
 } from "@ktb/server-fns/testing";
@@ -171,13 +172,15 @@ afterEach(() => {
 
 // ---------- /api/transcribe edge cases ----------
 
-const transcribePost = () => {
-	const form = new FormData();
-	form.set("audio", new File([new Uint8Array([1, 2, 3])], "rec.webm", { type: "audio/webm" }));
-	return handlersOf(TranscribeRoute).POST!({
-		request: new Request("http://x/api/transcribe", { method: "POST", body: form }),
+const transcribePost = async () =>
+	handlersOf(TranscribeRoute).POST!({
+		request: await multipartRequest(
+			"http://x/api/transcribe",
+			{},
+			new File([new Uint8Array([1, 2, 3])], "rec.webm", { type: "audio/webm" }),
+			"audio",
+		),
 	} as never);
-};
 
 describe("/api/transcribe edge cases", () => {
 	it("answers 503 when Workers AI is not bound", async () => {

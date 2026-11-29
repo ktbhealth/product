@@ -31,14 +31,16 @@ export const normalizeEmail = (email: string): string => email.trim().toLowerCas
  * address — applied to the normalized form. */
 export const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/** A fresh link token: 256 bits from the platform CSPRNG, URL-safe. */
-export const newInviteToken = (): string => {
-	const bytes = crypto.getRandomValues(new Uint8Array(32));
-	return btoa(String.fromCharCode(...bytes))
+/** URL-safe base64 encoding of one invite token byte string. */
+export const encodeInviteToken = (bytes: Uint8Array): string =>
+	btoa(String.fromCharCode(...bytes))
 		.replaceAll("+", "-")
 		.replaceAll("/", "_")
 		.replaceAll("=", "");
-};
+
+/** A fresh link token: 256 bits from the platform CSPRNG, URL-safe. */
+export const newInviteToken = (): string =>
+	encodeInviteToken(crypto.getRandomValues(new Uint8Array(32)));
 
 /** What is stored for a token: its SHA-256, hex-encoded. */
 export const hashInviteToken = async (token: string): Promise<string> => {
