@@ -1,6 +1,6 @@
 export const CRED_LOCALES = ["en", "pt-BR", "es"] as const;
 
-/** DB namespace this catalog imports into (PL-008 Phase 4) — matches
+/** DB namespace this catalog imports into (Phase 4) — matches
  * the plugin-id domain (`eval.credentials.*` → `eval.credentials`). */
 export const I18N_NAMESPACE = "eval.credentials";
 

@@ -8,7 +8,7 @@ import { TemplateKinds, type TemplateKind } from "@ktb/templates/kinds";
 import { LayoutConfigSchema, type LayoutConfig } from "./service.ts";
 
 /**
- * Server-side half of the `"layout"` template kind (P-107): the
+ * Server-side half of the `"layout"` template kind: the
  * descriptor registered into the shared `TemplateKinds` registry at
  * layer build. The payload is a JSON snapshot of everything needed to
  * recreate the layout — `{ name, description, config }` where `config`
@@ -32,7 +32,7 @@ const LAYOUT_TEMPLATE_KIND = "layout";
 
 /** Stored payload shape — `config` is the decoded `LayoutConfig`
  * object, `description`/`builderJson` normalize to `null` when
- * absent. `builderJson` is optional so payloads stored before PL-014
+ * absent. `builderJson` is optional so payloads stored before
  * still decode. */
 interface LayoutTemplatePayload {
 	readonly name: string;
@@ -43,7 +43,7 @@ interface LayoutTemplatePayload {
 
 /** What `serialize` accepts / `deserialize` returns: the layout doc
  * fields with `config` as raw JSON text (the `adminCreate` input
- * contract). `builderJson` (PL-014) snapshots the layout's versioned
+ * contract). `builderJson` snapshots the layout's versioned
  * Puck document when the layout was built in the site builder —
  * instantiation feeds it through `Layouts.adminSetBuilderJson` after
  * `adminCreate` (the create path itself only writes `config`). */

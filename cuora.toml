@@ -17,12 +17,30 @@ recipients = ["age1tfrsv6q9u7l8kda63ulylkwc4wc03ykkllkdxetukh6syqwu7ajsyfz8mp"] 
 [vaults.ktb.tokens]
 dev = "cuora://ktb/cf-token-dev"
 preview = "cuora://ktb/cf-token-dev"
+
+# Prod vault: dedicated worker + D1 (ktbhealth-vault-prod) so prod
+# secrets are unreachable from the dev vault — the dev scoped token
+# has no prod rows to read. Prod reads are never cached and the prod
+# token lives only in the local/personal vaults (deploy credential),
+# never in the ktb dev vault. Same worker code as `ktb`, deployed from
+# crates/cuora-vault-cf/worker (9aia/cuora) via wrangler.ktbhealth-prod.toml.
+[vaults.ktbprod]
+kind = "cf"
+url = "https://ktbhealth-vault-prod.ktbhealth.workers.dev"
+token_env = "CUORA_CF_TOKEN" # bearer fallback; scoped HMAC below
+
+# dev/preview entries exist only so `cuora check` can probe the vault —
+# the worker scopes this token to read-only outside prod, and no env
+# routes here but prod anyway.
+[vaults.ktbprod.tokens]
+dev = "cuora://ktb/cf-token-prod"
+preview = "cuora://ktb/cf-token-prod"
 prod = "cuora://ktb/cf-token-prod"
 
 [envs]
 dev = { vault = "ktb" }
 preview = { vault = "ktb" }
-prod = { vault = "ktb" }
+prod = { vault = "ktbprod" }
 
 [secrets]
 # Note: `cuora run` requires every declared ref to resolve. Keep

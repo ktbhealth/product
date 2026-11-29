@@ -201,6 +201,14 @@ describe("tenantSelectorFromHeaders", () => {
 		expect(tenantSelectorFromHeaders(headers)).toEqual({ id: -7 });
 	});
 
+	it("keeps out-of-range digit strings as strings", () => {
+		// Beyond Number.MAX_SAFE_INTEGER, Number() loses precision —
+		// the raw string fails directory lookup cleanly instead of
+		// resolving to a rounded/Infinity value.
+		const headers = new Headers({ "x-tenant-id": "99999999999999999999" });
+		expect(tenantSelectorFromHeaders(headers)).toEqual({ id: "99999999999999999999" });
+	});
+
 	it("extracts a partial selector when only some headers are present", () => {
 		const headers = new Headers({ "x-tenant-slug": "clinic-a" });
 		expect(tenantSelectorFromHeaders(headers)).toEqual({ slug: "clinic-a" });

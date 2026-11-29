@@ -45,7 +45,7 @@ export const FALLBACK_MIN_CHARS_PER_VOICED_SEC = 2.5;
 /** Ignore stats from sessions shorter than this — too little signal. */
 export const FALLBACK_MIN_VOICED_SEC = 6;
 
-/** Heuristic for ADR-0002: client compute first, server only on fallback. */
+/** Heuristic for client compute first, server only on fallback. */
 export function needsServerFallback(stats: SessionStats): boolean {
 	return (
 		stats.voicedSec >= FALLBACK_MIN_VOICED_SEC &&

@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 /**
  * i18n:doctor — health-check the i18n tables in a local database
- * (PL-008 / P-088). Read-only: never migrates, never writes.
+ *. Read-only: never migrates, never writes.
  *
  * Reports:
  *   - i18n_namespaces rows vs the namespaces declared in

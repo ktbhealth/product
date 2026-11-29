@@ -6,7 +6,7 @@ import type { Plugin, PluginContribution } from "@ktb/kernel";
 import { GENERIC_CONTRIBUTION_SLOT, type ContributionKindDescriptor } from "@ktb/kernel";
 
 /**
- * Route registry (PL-011 / P-106): route identity as first-class data.
+ * Route registry: route identity as first-class data.
  * Every addressable path gets a stable string key; nav links, guards
  * and cross-plugin references resolve through `Routes.route(key,
  * params)` / `Routes.match(path)` instead of hardcoding path literals.
@@ -136,7 +136,7 @@ export interface RoutesShape {
 export class Routes extends Context.Service<Routes, RoutesShape>()("@ktb/platform/Routes") {}
 
 /** Kind id for explicit route contributions on the generic
- * `contributions` channel (P-070) — no dedicated Plugin field, so zero
+ * `contributions` channel — no dedicated Plugin field, so zero
  * kernel contract churn. Consumers collect via
  * {@link collectRouteDefinitions}. */
 export const ROUTE_KIND = "route" satisfies string;

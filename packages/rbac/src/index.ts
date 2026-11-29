@@ -58,7 +58,7 @@ export async function readEpoch(db: DbClient): Promise<number> {
 
 /**
  * Bump the permission epoch — call after EVERY write to
- * `relation_tuples` (P-101) or any group-membership table.
+ * `relation_tuples` or any group-membership table.
  * Cached grant sets key on the epoch, so the next resolve sees fresh
  * data without explicit cache purging.
  */
@@ -107,12 +107,12 @@ export class PermissionInvalidator extends Context.Service<
 export type TenantPolicy = "inherit" | "strict";
 
 export interface PermissionOptions {
-	/** Active tenant (P-053 `Tenant.id` is `string | number`; stored
+	/** Active tenant (`Tenant.id` is `string | number`; stored
 	 * normalized to text). Undefined = global grants only —
 	 * tenant-scoped grants never leak into a tenant-less context. */
 	readonly tenantId?: string | number;
 	/** How tenant_id NULL (global) grants apply to a tenant-scoped
-	 * check (P-084):
+	 * check:
 	 * - "inherit" (default, current behaviour): visible tuples are
 	 *   `tenant_id IS NULL OR tenant_id = tid` — global grants satisfy
 	 *   any tenant check.
@@ -126,8 +126,14 @@ export interface PermissionOptions {
 export interface PermissionsShape {
 	/** Effective grant set for a user: direct user roles ∪ roles of
 	 * every group the user belongs to, filtered to the tenant scope,
-	 * unexpired only. */
-	readonly permissionsFor: (userId: string, tenantId?: string | number) => Effect.Effect<GrantSet>;
+	 * unexpired only. `tenantPolicy` mirrors {@link PermissionOptions}:
+	 * "strict" excludes global (tenant_id NULL) grants from a
+	 * tenant-scoped check (P-084). */
+	readonly permissionsFor: (
+		userId: string,
+		tenantId?: string | number,
+		tenantPolicy?: TenantPolicy,
+	) => Effect.Effect<GrantSet>;
 	/** `permissionsFor(userId)` filtered to winning "allow" grants —
 	 * deny entries never satisfy a check. */
 	readonly canFor: (
@@ -135,6 +141,7 @@ export interface PermissionsShape {
 		resource: string,
 		action: string,
 		tenantId?: string | number,
+		tenantPolicy?: TenantPolicy,
 	) => Effect.Effect<boolean>;
 	/** `canFor` bound to the request `Principal` — false (fail closed)
 	 * when no principal is bound. */
@@ -143,12 +150,14 @@ export interface PermissionsShape {
 		action: string,
 		opts?: PermissionOptions,
 	) => Effect.Effect<boolean>;
-	/** `requirePermission` bound to a user id — fails `Forbidden`. */
+	/** `requirePermissionFor` bound to a user id — fails `Forbidden`.
+	 * `tenantPolicy` mirrors {@link PermissionOptions} (P-084). */
 	readonly requirePermissionFor: (
 		userId: string,
 		resource: string,
 		action: string,
 		tenantId?: string | number,
+		tenantPolicy?: TenantPolicy,
 	) => Effect.Effect<void, Forbidden>;
 	/** `can` + `Forbidden` on denial, bound to the `Principal`. */
 	readonly requirePermission: (
@@ -206,7 +215,7 @@ const keyOf = (userId: string, tenantId: string | undefined, tenantPolicy: Tenan
 
 /**
  * Tenant predicate shared by grant and object-tuple resolution
- * (P-084). `tid` undefined → `tenant_id IS NULL` under BOTH policies
+ *. `tid` undefined → `tenant_id IS NULL` under BOTH policies
  * (tenant-scoped tuples never leak into a tenant-less context).
  * `tid` set + "inherit" → `tenant_id IS NULL OR = tid` (global grants
  * satisfy every tenant — the historical bleed). `tid` set + "strict"
@@ -262,7 +271,7 @@ export const buildPermissions = (
 			// Same tenant/expiry scope as grant resolution: tenant_id
 			// NULL is global, set = scoped; absent tenant context sees
 			// global tuples only. tenantPolicy selects whether global
-			// tuples also satisfy a tenant-scoped check (P-084).
+			// tuples also satisfy a tenant-scoped check.
 			const tenantCond = tenantCondFor(tid, tenantPolicy);
 			const unexpired = or(
 				isNull(relationTuples.expiresAt),
@@ -366,7 +375,7 @@ export const buildPermissions = (
 		tenantId: string | number | undefined,
 		tenantPolicy: TenantPolicy = "inherit",
 	): Effect.fn.Return<GrantSet> {
-		// Tenant ids are `string | number` (P-053); the column is TEXT,
+		// Tenant ids are `string | number`; the column is TEXT,
 		// so normalize once — "1" and 1 address the same grant.
 		const tid = tenantId === undefined ? undefined : String(tenantId);
 		const epoch = yield* Effect.promise(() => readEpoch(db));
@@ -378,12 +387,12 @@ export const buildPermissions = (
 		}
 
 		const groupIds = groupIdsFor === undefined ? [] : yield* groupIdsFor(userId);
-		// P-101: resolution reads the relation_tuples graph — the only
-		// grant store since T-183 dropped role_permissions/subject_roles.
+		// resolution reads the relation_tuples graph — the only
+		// grant store since dropped role_permissions/subject_roles.
 		// Role membership is a member tuple (object_type='role',
 		// relation='member') whose subject is the user or one of their
 		// groups; the member tuple's tenant/expiry scope the assignment
-		// exactly like subject_roles did. tenantPolicy (P-084) decides
+		// exactly like subject_roles did. tenantPolicy decides
 		// whether tenant_id NULL tuples satisfy a tenant-scoped check.
 		// Stryker disable next-line ConditionalExpression,EqualityOperator: with empty groupIds, inArray([]) compiles to `false`, so the pushed (subjectKind='group' AND false) condition is always false and `or(userCond, false)` is identical to userCond alone.
 		const subjectConds = [
@@ -507,8 +516,8 @@ export const buildPermissions = (
 		return grants;
 	});
 
-	const permissionsFor: PermissionsShape["permissionsFor"] = (userId, tenantId) =>
-		resolve(userId, tenantId);
+	const permissionsFor: PermissionsShape["permissionsFor"] = (userId, tenantId, tenantPolicy) =>
+		resolve(userId, tenantId, tenantPolicy ?? "inherit");
 
 	/** Winning-allow check against a resolved grant set — shared by
 	 * `canFor` (inherit) and the opts-aware `can`/`requirePermission`. */
@@ -524,8 +533,8 @@ export const buildPermissions = (
 			(grants) => grants.get(grantKey(resource, action)) === "allow",
 		);
 
-	const canFor: PermissionsShape["canFor"] = (userId, resource, action, tenantId) =>
-		grantsAllow(userId, resource, action, tenantId, "inherit");
+	const canFor: PermissionsShape["canFor"] = (userId, resource, action, tenantId, tenantPolicy) =>
+		grantsAllow(userId, resource, action, tenantId, tenantPolicy ?? "inherit");
 
 	const can: PermissionsShape["can"] = (resource, action, opts) =>
 		Effect.flatMap(Principal, (principal) =>
@@ -545,9 +554,12 @@ export const buildPermissions = (
 		resource,
 		action,
 		tenantId,
+		tenantPolicy,
 	) =>
-		Effect.flatMap(grantsAllow(userId, resource, action, tenantId, "inherit"), (ok) =>
-			ok ? Effect.void : Effect.fail(new Forbidden({ path: `rbac.${resource}.${action}` })),
+		Effect.flatMap(
+			grantsAllow(userId, resource, action, tenantId, tenantPolicy ?? "inherit"),
+			(ok) =>
+				ok ? Effect.void : Effect.fail(new Forbidden({ path: `rbac.${resource}.${action}` })),
 		);
 
 	const requirePermission: PermissionsShape["requirePermission"] = (resource, action, opts) =>
@@ -667,11 +679,13 @@ export interface RelationTupleWrite {
 /**
  * Upsert a `relation_tuples` row by its natural key
  * (object_type, object_id, relation, subject_kind, subject_id,
- * tenant_id — NULL-safe). On a hit the mutable fields
- * (effect/expires_at/granted_by/tenant_id) are updated in place; on a
- * miss the row is inserted. Bumps the permission epoch so every
- * cached grant/object resolution re-reads. Uniqueness is enforced
- * here, not by the schema (SQLite treats NULLs as distinct).
+ * tenant_id — NULL-safe). Insert-first: `ON CONFLICT DO NOTHING`
+ * against the `relation_tuples_natural_key_idx` unique index means a
+ * concurrent writer of the same tuple can never produce a duplicate —
+ * the loser falls through to the UPDATE below, which rewrites the
+ * mutable fields (effect/expires_at/granted_by/tenant_id) in place.
+ * Bumps the permission epoch so every cached grant/object resolution
+ * re-reads.
  */
 export const writeRelationTuple = async (
 	db: DbClient,
@@ -681,27 +695,9 @@ export const writeRelationTuple = async (
 	const effect = tuple.effect ?? "allow";
 	const expiresAt = tuple.expiresAt ?? null;
 	const grantedBy = tuple.grantedBy ?? null;
-	const rows = await db
-		.select({ id: relationTuples.id })
-		.from(relationTuples)
-		.where(
-			and(
-				eq(relationTuples.objectType, tuple.objectType),
-				eq(relationTuples.objectId, tuple.objectId),
-				eq(relationTuples.relation, tuple.relation),
-				eq(relationTuples.subjectKind, tuple.subjectKind),
-				eq(relationTuples.subjectId, tuple.subjectId),
-				tupleTenant(tenantId),
-			),
-		);
-	const existing = rows[0];
-	if (existing !== undefined) {
-		await db
-			.update(relationTuples)
-			.set({ effect, expiresAt, grantedBy, tenantId })
-			.where(eq(relationTuples.id, existing.id));
-	} else {
-		await db.insert(relationTuples).values({
+	const inserted = await db
+		.insert(relationTuples)
+		.values({
 			objectType: tuple.objectType,
 			objectId: tuple.objectId,
 			relation: tuple.relation,
@@ -712,7 +708,23 @@ export const writeRelationTuple = async (
 			expiresAt,
 			grantedBy,
 			createdAt: new Date(),
-		});
+		})
+		.onConflictDoNothing()
+		.returning({ id: relationTuples.id });
+	if (inserted.length === 0) {
+		await db
+			.update(relationTuples)
+			.set({ effect, expiresAt, grantedBy, tenantId })
+			.where(
+				and(
+					eq(relationTuples.objectType, tuple.objectType),
+					eq(relationTuples.objectId, tuple.objectId),
+					eq(relationTuples.relation, tuple.relation),
+					eq(relationTuples.subjectKind, tuple.subjectKind),
+					eq(relationTuples.subjectId, tuple.subjectId),
+					tupleTenant(tenantId),
+				),
+			);
 	}
 	await bumpEpoch(db);
 };

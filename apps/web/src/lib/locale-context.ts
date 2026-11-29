@@ -3,8 +3,7 @@ import type { AsyncLocalStorage } from "node:async_hooks";
 import { BASE_LOCALE } from "./i18n.ts";
 
 /**
- * Request-scoped UI locale (PL-008 Phase 5 — replaces paraglide's
- * AsyncLocalStorage). start.ts middleware runs every request inside
+ * Request-scoped UI locale. start.ts middleware runs every request inside
  * `als.run({ locale })`, so deep server code (email copy, server fns,
  * plugin services) resolves the active locale without threading it
  * through every signature. Outside a request (tests, build, client

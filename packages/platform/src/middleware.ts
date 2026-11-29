@@ -14,7 +14,7 @@ import {
 import { PluginStates } from "./plugin-states.ts";
 
 /**
- * Middleware registry read port (PL-015 / P-110): the serializable
+ * Middleware registry read port: the serializable
  * view of the request-middleware pipeline for admin surfaces — the
  * /platform/middleware page reads `stages()` (ordered, with the
  * package-granular `enabled` flag resolved live against

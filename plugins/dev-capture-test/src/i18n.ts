@@ -5,13 +5,13 @@ import { paramMessage } from "@ktb/i18n";
  * contract as plugins/forms/src/i18n.ts: plugins cannot import the
  * host's Paraglide output, so the page resolves strings here from
  * `ctx.locale`. A locale catalog must implement `CaptureTestMessages`
- * in full. The templates mirror the `app.capture_*` keys the host
- * route used (apps/web/messages/*.json) so the spike reads identically.
+ * in full. The templates mirror the host route's `app.capture_*`
+ * keys (apps/web/messages/*.json) so the spike reads identically.
  */
 
 export const DEV_CAPTURE_TEST_LOCALES = ["en", "pt-BR", "es"] as const;
 
-/** DB namespace this catalog imports into (PL-008 Phase 4). */
+/** DB namespace this catalog imports into (Phase 4). */
 export const I18N_NAMESPACE = "dev-capture-test";
 
 /** Locale→messages accessor the baseline importer discovers. */

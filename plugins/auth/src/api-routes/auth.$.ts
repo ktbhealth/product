@@ -42,8 +42,8 @@ const handleAuthRequest = (request: Request): Promise<Response> => {
 
 /**
  * better-auth catch-all: /api/auth/* (sign-in, sign-up, session,
- * sign-out). Moved from apps/web/src/routes/api/auth.$.ts (P-062) —
- * mounted into the host's virtual route tree by `authRoutesPlugin`
+ * sign-out) — mounted into the host's virtual route tree by
+ * `authRoutesPlugin`
  * (physical("/api", "src/api-routes")); the session/runtime boundary
  * is @ktb/server-fns, so no host imports are needed.
  *

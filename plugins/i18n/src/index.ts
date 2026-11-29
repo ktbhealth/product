@@ -64,7 +64,7 @@ export {
 	listPublishedRows,
 } from "./store.ts";
 
-/** i18n tables citizen (P-083). */
+/** i18n tables citizen. */
 export const i18nTablesPlugin = definePlugin({
 	id: "i18n.tables",
 	meta: { keywords: ["i18n", "tables"] },
@@ -84,7 +84,7 @@ export const i18nServicesPlugin = definePlugin({
 	services: I18nRuntimeLive,
 });
 
-/** i18n admin service citizen (P-083): panel read/write path.
+/** i18n admin service citizen: panel read/write path.
  * Defined here (not admin.ts) so the arch plugin-contract rule can
  * resolve the `plugins` entry — it only follows same-file consts. */
 export const i18nAdminServicesPlugin = definePlugin({
@@ -97,7 +97,7 @@ export const i18nAdminServicesPlugin = definePlugin({
 	services: I18nAdminLive,
 });
 
-// Chrome contribution: the console sidebar entries (P-060 region).
+// Chrome contribution: the console sidebar entries (region).
 export const i18nChromePlugin = definePlugin({
 	id: "i18n.chrome",
 	meta: { keywords: ["i18n", "ui"] },

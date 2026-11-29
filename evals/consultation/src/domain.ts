@@ -4,7 +4,7 @@ import { ptBR } from "./locales/pt-BR.ts";
 import { DEFAULT_MATRIX } from "./personas.ts";
 
 /**
- * domain.ts — the consultation domain-pack DEFINITION (P-079).
+ * domain.ts — the consultation domain-pack DEFINITION.
  *
  * Pure data: which registered contributions assemble the eval, the
  * locale/templates/persona-matrix/PHI vocabulary, and the params a

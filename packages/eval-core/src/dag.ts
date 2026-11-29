@@ -9,7 +9,7 @@ import type { ConfigValidation, ContributionWithConfig } from "./registry.ts";
 import { stageNodesOf, type StageEntry, type StageNode } from "./suite.ts";
 
 /**
- * dag.ts — generic stage-DAG planning + scheduling (P-077).
+ * dag.ts — generic stage-DAG planning + scheduling.
  *
  * A suite manifest's `stages` entries form a directed acyclic graph:
  * nodes are registered stage ids, edges are declared `needs`. This
@@ -239,7 +239,7 @@ const paramsValidator =
 
 /**
  * `eval.condition` contribution declarations for the builtin
- * evaluators above (P-078): registering them makes `when.condition`
+ * evaluators above: registering them makes `when.condition`
  * ids resolvable through the contribution registry — `eval list`
  * validates the ref AND its params shape via `validateConfig`, and
  * domain packs contribute their own condition ids the same way.

@@ -1,5 +1,5 @@
 /**
- * generate.ts — dataset generation orchestration (T-102).
+ * generate.ts — dataset generation orchestration.
  *
  * Composition: personas × .eta template → Sample manifests → TTS →
  * store, all through `runBatch` — resilience (retry/timeout/
@@ -28,8 +28,8 @@ export { fnvHex };
  * including the optional `gender`/`cues`. Two personas differing only
  * in an optional field render through the same slots (scriptgen does
  * not branch on them) but are distinct matrix cells — they must get
- * distinct ids or the second silently overwrites the first manifest
- * (M7). Field order is fixed here so object key order can't collide
+ * distinct ids or the second silently overwrites the first manifest.
+ * Field order is fixed here so object key order can't collide
  * either. */
 const personaKey = (p: Persona): string =>
 	JSON.stringify([
@@ -63,11 +63,11 @@ export interface GenerateInput {
 	readonly acoustic: (persona: Persona, index: number) => AcousticProfile;
 	/** Base seed — sample i renders with seed + i for replayability. */
 	readonly seed?: number;
-	/** Merged domain params (P-079) — the pack reads domain-owned
+	/** Merged domain params — the pack reads domain-owned
 	 * keys here. Today: `cohort` (non-empty string) is folded into
 	 * the sample id so differently-parametrized generations of the
 	 * same persona/seed/template coexist instead of colliding.
-	 * Absent = pre-P-079 id derivation, unchanged. */
+	 * Absent = pre- id derivation, unchanged. */
 	readonly domainParams?: JsonObject;
 	readonly batch?: BatchOptions<PortError>;
 }
@@ -156,7 +156,7 @@ export const generateDataset = (
 					// are part of the id — regenerating under a new
 					// version/template/voice/persona must coexist, not
 					// overwrite the old manifest. A `cohort` domain param
-					// (P-079) additionally separates param variants.
+					// additionally separates param variants.
 					const cohort = input.domainParams?.cohort;
 					const cohortTag = typeof cohort === "string" && cohort !== "" ? `:${cohort}` : "";
 					const id = `s-${fnvHex(`${input.datasetVersion}:${input.template}:${acoustic.voiceId}:${baseSeed + index}:${personaKey(enriched)}${cohortTag}`)}`;
@@ -172,7 +172,7 @@ export const generateDataset = (
 							: {}),
 					});
 
-					// Provenance travels WITH the audio (M1): TTS returns
+					// Provenance travels WITH the audio: TTS returns
 					// an AudioRef whose bytes live outside the store
 					// (file:// workDir, provider URL), so register the
 					// blob's origin metadata — getBlobMeta must answer

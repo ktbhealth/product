@@ -1,11 +1,11 @@
 import { entryEnabled, type PackagedPlugin } from "@ktb/kernel";
 
 /**
- * Site-builder enablement probe (PL-014): admin consoles (pages,
+ * Site-builder enablement probe: admin consoles (pages,
  * layouts) show their "Open in builder" links only while the
  * site-builder package is installed AND enabled — same
  * package-granular contract every other `*.def`-style gate applies
- * (P-058). `enabled` is the runtime enable-state id set
+ *. `enabled` is the runtime enable-state id set
  * (`ctx.pluginStates.enabled`); absent it (hosts without plugin-state
  * wiring) presence in the registry is enough.
  */

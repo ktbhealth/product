@@ -9,7 +9,7 @@ import { WhisperWarmupCard } from "@ktb/consultations/views";
 import { clinicianMessages, I18N_NAMESPACE } from "../i18n.ts";
 import { usePortalInstanceId } from "./portal-base.ts";
 
-/** Clinical portal landing (P-081): the instance index — a directory of
+/** Clinical portal landing: the instance index — a directory of
  * the portal's sections. Section pages are the domain plugins' views
  * mounted as portal pages; in-page links that target app routes
  * (/patients/$id, /consultations/new, …) still navigate to the app

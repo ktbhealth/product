@@ -45,7 +45,7 @@ const handlersOf = (r: unknown) =>
 	(r as { options: { server: { handlers: Record<string, (a: never) => Promise<Response>> } } })
 		.options.server.handlers;
 
-// In-plugin harness (P-033) — same shape as api-routes.test.ts: stub Auth
+// In-plugin harness — same shape as api-routes.test.ts: stub Auth
 // port (cookie → session) over an in-memory D1 + the real
 // PatientsLive/ConsultationsLive. The edge suites additionally toggle the
 // host-published capabilities (audio bucket/queue/AI) through getters on

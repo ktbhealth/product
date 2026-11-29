@@ -10,7 +10,7 @@ import type { HostSpec } from "@ktb/infra-ports";
 
 export const DEFAULT_SHAPE = "VM.Standard.A1.Flex";
 
-/** Oracle Always-Free eligible shapes (per P-068 / infra/lgtm README). */
+/** Oracle Always-Free eligible shapes (per / infra/lgtm README). */
 export const FREE_TIER_SHAPES = ["VM.Standard.A1.Flex", "VM.Standard.E2.1.Micro"] as const;
 
 const FREE_TIER_SHAPE_SET: ReadonlySet<string> = new Set(FREE_TIER_SHAPES);

@@ -195,7 +195,7 @@ const audienceLabels = (t: AudienceMessages): Record<Audience, string> => ({
 
 /**
  * The audience landing page — contributed as `landing.page` by this
- * plugin (P-056). `locale` is injected by the host; the audience itself
+ * plugin. `locale` is injected by the host; the audience itself
  * comes from the `?audience=` search param of `/`.
  */
 export function AudienceLanding({ locale, i18n }: LandingPageProps) {

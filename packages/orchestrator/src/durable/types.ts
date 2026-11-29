@@ -2,7 +2,7 @@ import type { OrchestrationDef, OrchestrationEvent, JsonObject } from "../types.
 import type { OrchestrationSnapshot } from "../runner.ts";
 
 /**
- * types.ts — durable-run record shapes (phase 2). These mirror the
+ * types.ts — durable-run record shapes. These mirror the
  * `orchestration_*` tables in `../schema.ts`; the store helpers in
  * `store.ts` own the row ↔ record mapping.
  */

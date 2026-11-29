@@ -36,7 +36,7 @@ import type {
 const stateVariant = (state: string) =>
 	state === "approved" ? "default" : state === "rejected" ? "destructive" : "secondary";
 
-/** WS-G view widening: `runnerBound`/`queueBound` report whether the
+/** view widening: `runnerBound`/`queueBound` report whether the
  * run can actually execute (a queued run with no bound runner never
  * leaves the queue) and `experiment` is the eval-core record when the
  * server surfaces it. All optional at runtime — older servers omit
@@ -62,7 +62,7 @@ export function EvalValidatorPage({
 	locale,
 }: {
 	cohorts: readonly CohortSummary[];
-	/** DB catalog slice for this route's namespaces (PL-008). */
+	/** DB catalog slice for this route's namespaces. */
 	i18n?: PageI18nSlice;
 	locale: string;
 }) {

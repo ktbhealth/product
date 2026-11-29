@@ -55,7 +55,7 @@ const SECRET_CUSTOM = "__custom__";
 
 // `secret_ref` holds either an env var NAME or `credential:<id>` —
 // the select exposes the credential store, "custom" reveals the raw
-// env-var input for the legacy path.
+// env-var input directly.
 const secretSelectValue = (ref: string) =>
 	ref === "" ? SECRET_NONE : ref.startsWith("credential:") ? ref : SECRET_CUSTOM;
 

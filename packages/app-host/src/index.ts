@@ -131,13 +131,13 @@ import {
  *
  * @ktb/platform (packages/platform) is host infrastructure below the
  * plugin system, but its manifest still joins the registry — it is
- * registered explicitly here since the plugins/* glob no longer reaches
- * it (T-088).
+ * registered explicitly here since the plugins/* glob does not reach
+ * it.
  */
 export const plugins: readonly Plugin[] = orderPlugins(
 	discoverPlugins({
 		// Every plugins/* entry joins the registry, eval packs included
-		// (P-070): eval.* contributions ride the generic `contributions`
+		// eval.* contributions ride the generic `contributions`
 		// channel — data-only metadata this host never collects (its
 		// consumers opt in per kind; see @ktb/kernel kinds.ts).
 		...import.meta.glob("../../../plugins/*/src/index.ts", { eager: true }),
@@ -145,7 +145,7 @@ export const plugins: readonly Plugin[] = orderPlugins(
 	}),
 );
 
-// Route → i18n namespace derivation (PL-008): pure registry helpers,
+// Route → i18n namespace derivation: pure registry helpers,
 // safe on both edges.
 export * from "./namespaces.ts";
 
@@ -159,12 +159,10 @@ export * from "./server-runtime.ts";
  * lists the query/command groups the host folds into the app-wide
  * buses — the same registry that carries services/tables/routes, so
  * discovery, topo order and the package-granular enable gate all come
- * from `plugins` itself. This replaces the retired
- * `plugins/<pkg>/src/api.ts` glob convention (every api module's
- * exports were scanned and `Query.isGroup`/`Command.isGroup` filtered
- * them). Events need no enumeration — `EventBus` is already app-wide.
+ * from `plugins` itself. Events need no enumeration — `EventBus` is
+ * already app-wide.
  *
- * The enabled-state gate stays package-granular (P-058): each group is
+ * The enabled-state gate stays package-granular: each group is
  * tagged with the `pkg` stamp `discoverPlugins` put on the DECLARING
  * plugin, so a package's CQRS surface is live while ANY of its plugin
  * ids is enabled — identical to the old api.ts-file ownership.
@@ -241,7 +239,7 @@ export interface AppEnv extends ObservabilityEnv {
 	/** Socket transport for the SMTP driver — the deploy target injects
 	 * `cloudflare:sockets` connect (workerd) or its node:net stand-in. */
 	readonly SMTP_CONNECT?: unknown;
-	/** Vault KEK (P-098): 32-byte hex/base64 key wrapping per-secret DEKs.
+	/** Vault KEK: 32-byte hex/base64 key wrapping per-secret DEKs.
 	 * Absent → vault secret ops fail closed. */
 	readonly VAULT_MASTER_KEY?: string;
 	readonly ANTHROPIC_API_KEY?: string;
@@ -255,13 +253,13 @@ export interface AppEnv extends ObservabilityEnv {
 	 * configured (see llmConfig below). */
 	readonly AI_BASE_URL?: string;
 	readonly WORKERS_AI_MODEL?: string;
-	/** Comma-separated admin allowlist for the /platform console (P-026). */
+	/** Comma-separated admin allowlist for the /platform console. */
 	readonly PLATFORM_ADMIN_EMAILS?: string;
 	/** Workers AI binding — optional; any object with `run(model, inputs)`. */
 	readonly AI?: {
 		run(model: string, inputs: unknown): Promise<unknown>;
 	};
-	/** Generic jobs queue producer (PL-007) — the same transport the
+	/** Generic jobs queue producer — the same transport the
 	 * ServerRuntime.jobs capability wraps (apps/web lib/platform.ts
 	 * builds that enqueuer from this binding). When bound, the Jobs
 	 * port is composed as an Effect service so plugin layers can
@@ -392,7 +390,7 @@ export const defaultPasswordResetEmail = (input: {
 
 export interface AppOptions {
 	/**
-	 * Optional tenant resolver (P-053): when provided, `runAs` resolves
+	 * Optional tenant resolver: when provided, `runAs` resolves
 	 * the request's tenant selector through it inside the per-request
 	 * effect scope and binds `Tenant` next to `Principal`. Apps build it
 	 * with `makeTenantResolver`/`TenantResolverLive` from @ktb/tenant.
@@ -402,7 +400,7 @@ export interface AppOptions {
 	readonly tenantResolver?: TenantResolverShape;
 	/** Composes the sign-up verification email. Defaults to
 	 * {@link defaultVerificationEmail}. May be async — apps resolve
-	 * localized copy from the DB i18n catalog at send time (PL-008). */
+	 * localized copy from the DB i18n catalog at send time. */
 	readonly verificationEmail?: (input: {
 		readonly name: string | null;
 		readonly url: string;
@@ -415,7 +413,7 @@ export interface AppOptions {
 		readonly url: string;
 	}) => EmailContent | Promise<EmailContent>;
 	/**
-	 * Host built-in request-middleware stages (PL-015/P-110): the
+	 * Host built-in request-middleware stages: the
 	 * app-edge gates that are composition-root concerns (session
 	 * principal, plugin enablement, portal audience) and therefore
 	 * cannot be plugin contributions. They join the collected
@@ -461,14 +459,14 @@ export const defaultDrivers: readonly Driver<unknown>[] = [
 	// the console driver is the always-eligible local/DX fallback.
 	otlpTelemetryDriver,
 	telemetryConsoleDriver,
-	// Entity cipher (PL-007 F2): the passthrough is the non-ZK
+	// Entity cipher: the passthrough is the non-ZK
 	// default — always eligible, LAST in the list once real
 	// keyring-backed drivers arrive (first eligible wins).
 	passthroughCipherDriver,
-	// Vault secrets KEK (P-098 C1): eligible only when
+	// Vault secrets KEK: eligible only when
 	// VAULT_MASTER_KEY is bound; absent → Secrets fails closed.
 	vaultKeyringEnvDriver,
-	// Eval validator runner (P-081): eligible only when the local
+	// Eval validator runner: eligible only when the local
 	// pipeline env is wired (EVAL_RUNNER_DIR + EVAL_ASR_BASE_URL);
 	// otherwise no EvalRunner is bound and eval runs stay queued.
 	evalRunnerLocalDriver,
@@ -550,8 +548,7 @@ export const buildApp = <E extends AppEnv>(spec: BuildAppSpec<E>) => {
 	const db = makeDb(env.DB);
 
 	// Drivers are type-erased (Layer.Any); each port maps to exactly one
-	// service, so the concrete layer type is restored here — same shape
-	// the hand-written ternaries used to produce.
+	// service, so the concrete layer type is restored here.
 	const layerFor = <S>(port: string, driverEnv: unknown): Layer.Layer<S, never, never> =>
 		requireDriver(drivers, port, driverEnv).provides(driverEnv) as Layer.Layer<S, never, never>;
 
@@ -636,7 +633,7 @@ export const buildApp = <E extends AppEnv>(spec: BuildAppSpec<E>) => {
 	// Infra layers are provided to plugin layers explicitly: mergeAll does
 	// not wire one sibling's outputs into another's requirements.
 	// Auth port backed by the same better-auth instance the routes use;
-	// makeAuthService adds the banned-user enforcement + revocation (T-034).
+	// makeAuthService adds the banned-user enforcement + revocation.
 	const AuthServiceLive = Layer.succeed(Auth, makeAuthService(auth, db));
 	// Managed api-key store (better-auth apiKey plugin) — eval
 	// credentials port; same auth instance/table.
@@ -649,7 +646,7 @@ export const buildApp = <E extends AppEnv>(spec: BuildAppSpec<E>) => {
 	// dev-shim rule).
 	const llmConfig = resolveLlmConfig(env);
 	const envAnamnesisEngineLive = layerFor<AnamnesisEngine>(AnamnesisEngine.key, llmConfig);
-	// Env-corrector port (P-120): the transcript env-cleanup stage
+	// Env-corrector port: the transcript env-cleanup stage
 	// probes this ambient service — the durable-safe successor of the
 	// envCorrect run-config function (live functions cannot serialize
 	// through the durable runner). Backed by the same
@@ -671,10 +668,10 @@ export const buildApp = <E extends AppEnv>(spec: BuildAppSpec<E>) => {
 	// Telemetry service, metric instrumentation and the LOG_LEVEL var.
 	const TelemetryLive = layerFor<Telemetry>(Telemetry.key, env);
 	// Eval validator runner — absent unless the local pipeline env is
-	// wired; the plugin then leaves run rows `queued` (P-081).
+	// wired; the plugin then leaves run rows `queued`.
 	const EvalRunnerLive = optionalLayerFor<EvalRunner>(EvalRunner.key, env);
 	const EvalArtifactsLive = optionalLayerFor<EvalArtifacts>(EvalArtifacts.key, env);
-	// PL-007/WS-E: the generic jobs enqueue port as an Effect service —
+	// the generic jobs enqueue port as an Effect service —
 	// the same AUDIO_QUEUE transport + job_runs projection the
 	// ServerRuntime.jobs capability wraps (apps/web lib/platform.ts
 	// builds that enqueuer from the same binding). Unbound → no Jobs
@@ -690,7 +687,7 @@ export const buildApp = <E extends AppEnv>(spec: BuildAppSpec<E>) => {
 	// email callbacks above write rows directly through the repo
 	// helpers (they are plain async hooks, not Effect code).
 	const OutboxLive = Layer.succeed(Outbox, makeOutbox({ db }));
-	// Entity cipher port (T-140): passthrough until ZK keyring drivers
+	// Entity cipher port: passthrough until ZK keyring drivers
 	// exist — plugins resolve it via serviceOption like other ports.
 	const EntityCipherLive = layerFor<EntityCipher>(EntityCipher.key, env);
 	// LLM script generation for persona cohorts — bound only when an
@@ -703,7 +700,7 @@ export const buildApp = <E extends AppEnv>(spec: BuildAppSpec<E>) => {
 	// the ai-provider plugin's PlatformDecisions resolves `systemone`
 	// platform defaults through it.
 	const DecisionsFactoryLive = optionalLayerFor<DecisionsFactory>(DecisionsFactory.key, env);
-	// Platform admin gate (P-026): env allowlist resolved once here; the
+	// Platform admin gate: env allowlist resolved once here; the
 	// gate fails closed (Forbidden) when the list is unset/empty. The
 	// RBAC hook admits role-based superadmins: an allow grant on
 	// (platform, admin) — e.g. the seeded `superadmin` role — passes the
@@ -727,14 +724,14 @@ export const buildApp = <E extends AppEnv>(spec: BuildAppSpec<E>) => {
 				),
 		}),
 	);
-	// Runtime plugin enable/config state (P-058): the service is built
+	// Runtime plugin enable/config state: the service is built
 	// from the discovered registry (ids, dep edges, meta.config schemas)
 	// over the Db port — provided here so plugin layers, server fns and
 	// the CQRS gate below all share one instance. `.pipe(Layer.provide(
 	// DbLive))` wires the sibling Db output in explicitly (mergeAll does
 	// not), leaving only `Binding` for the outer provideMerge.
 	const PluginStatesLive = makePluginStatesLive(plugins).pipe(Layer.provide(DbLive));
-	// Document-store collection registry (P-089): the ordered plugin
+	// Document-store collection registry: the ordered plugin
 	// graph's `document.collection` contributions, collected once at
 	// composition — same injection pattern as PluginStates above. The
 	// document-store plugin's service layer consumes it via
@@ -796,7 +793,7 @@ export const buildApp = <E extends AppEnv>(spec: BuildAppSpec<E>) => {
 		makeNotificationIngestions(plugins),
 	);
 	const RoutesLive = Layer.succeed(Routes, makeRoutes(collectRouteDefinitions(plugins)));
-	// Request-middleware registry (PL-015/P-110): the serializable view
+	// Request-middleware registry: the serializable view
 	// behind /platform/middleware — collected stage metadata (handlers
 	// stripped) in effective order plus the page-route projection the
 	// per-route chain inspector resolves against. Enablement is NOT
@@ -837,7 +834,7 @@ export const buildApp = <E extends AppEnv>(spec: BuildAppSpec<E>) => {
 	// layer build instead of typing an error channel every consumer
 	// would have to erase.
 	const PipelineRegistryLive = pipelineRegistryLive(plugins).pipe(Layer.orDie);
-	// Orchestrator registry (P-120 cutover): every plugin manifest's
+	// Orchestrator registry (cutover): every plugin manifest's
 	// `orchestrations` packs — pipeline.transcript's
 	// consultation-transcript OrchestrationDef twin and ai.provider.
 	// services' kinds-only `ai` pack today — collected in topo order
@@ -881,13 +878,13 @@ export const buildApp = <E extends AppEnv>(spec: BuildAppSpec<E>) => {
 		PipelineRegistryLive,
 		OrchestratorRegistryLive,
 		EnvCorrectorLive,
-		// External document-ref target registry (T-149): entity owners
+		// External document-ref target registry: entity owners
 		// register existence checkers into this shared instance from
 		// their service layers; DocumentStore resolves entity refs
 		// through it. Static composition data like DocumentCollections —
 		// provided unconditionally, consumed via serviceOption.
 		DocumentRefTargetsLive,
-		// Element-kind registry (P-102): kind owners (rich-text today)
+		// Element-kind registry: kind owners (rich-text today)
 		// register their server descriptor at layer build; consumers
 		// resolve refs through it. Same unconditional-provide /
 		// serviceOption-consume contract as DocumentRefTargetsLive.
@@ -902,7 +899,7 @@ export const buildApp = <E extends AppEnv>(spec: BuildAppSpec<E>) => {
 		// and the CQRS buses are provided `core`, so they see these too.
 		...coreLayers,
 	);
-	// App-wide CQRS buses (P-049): each group's dispatcher is built once,
+	// App-wide CQRS buses: each group's dispatcher is built once,
 	// wrapped in shared middleware, folded into an erased DispatchTable,
 	// and served as QueryBus/CommandBus for dynamic dispatch
 	// (`bus.execute(Def, payload)`). Typed `dispatcher(Group)` remains
@@ -938,7 +935,7 @@ export const buildApp = <E extends AppEnv>(spec: BuildAppSpec<E>) => {
 					return yield* Effect.failCause(exit.cause);
 				}),
 	];
-	// Enabled-state gate (P-058): services layers always compose
+	// Enabled-state gate: services layers always compose
 	// (ManagedRuntime can't recompose per toggle), so dispatch is the
 	// fail-closed seam — a group's handlers are unreachable while EVERY
 	// plugin of its package (`plugins/<pkg>`) is disabled. Membership
@@ -1133,7 +1130,7 @@ export const buildApp = <E extends AppEnv>(spec: BuildAppSpec<E>) => {
 	 * Run an Effect program as an authenticated user: binds `Principal`
 	 * and the resolved `Tenant` for the duration of the effect, so domain
 	 * services enforce authorization and tenant scoping themselves
-	 * (defense in depth — handlers no longer need per-call
+	 * (defense in depth — handlers need no per-call
 	 * `requirePermission`/`scopedRepo` bypasses).
 	 *
 	 * `tenantSelector` is the opaque selector the route layer extracted
@@ -1183,7 +1180,7 @@ export const buildApp = <E extends AppEnv>(spec: BuildAppSpec<E>) => {
 		);
 
 	/**
-	 * LLM transcript cleanup (P-017, P-120 cutover) — a thin shell over
+	 * LLM transcript cleanup (cutover) — a thin shell over
 	 * the `consultation-transcript` cleanup chain: ASR-error gating
 	 * through the platform DECISION endpoint, reversible-edit
 	 * correction through the platform GENERATIVE endpoint, env
@@ -1225,7 +1222,7 @@ export const buildApp = <E extends AppEnv>(spec: BuildAppSpec<E>) => {
 		);
 
 	/**
-	 * Edge access log (T-105): emits `http.access` through the configured
+	 * Edge access log: emits `http.access` through the configured
 	 * logger set (console JSON + OTLP) for EVERY request — including
 	 * routes that never enter `run`/`runAs`. The request middleware runs
 	 * outside the Effect runtime, so it reaches this via the app's

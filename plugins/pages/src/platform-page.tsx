@@ -102,7 +102,7 @@ const asData = (
 };
 
 /**
- * `panel.pages` component for /platform/pages (T-083): the host
+ * `panel.pages` component for /platform/pages: the host
  * dispatcher hands the loader Effect's result (`{ pages, docs }` — every
  * `pages` row, drafts included, plus the rich-text document
  * picker options) as `data`; this wrapper narrows it into the view's
@@ -112,7 +112,7 @@ const asData = (
 export function PagesAdminConsolePage({ data, ctx }: { data: unknown; ctx: PanelPageContext }) {
 	const { pages, docs, richTextEnabled, schemas, searchSchemaEnabled, layouts, layoutEnabled } =
 		asData(data);
-	// Plugin-contributed pages (P-104): the console lists every reachable
+	// Plugin-contributed pages: the console lists every reachable
 	// descriptor alongside the pages rows, read-only. Enabled
 	// state comes from ctx.pluginStates (package-granular, same gate the
 	// dispatchers apply); absent it every descriptor is listed.
@@ -120,7 +120,7 @@ export function PagesAdminConsolePage({ data, ctx }: { data: unknown; ctx: Panel
 		ctx.plugins,
 		ctx.pluginStates === undefined ? undefined : new Set(ctx.pluginStates.enabled),
 	);
-	// PL-014: the "Open in builder" row action appears only while the
+	// the "Open in builder" row action appears only while the
 	// site-builder package is installed and enabled.
 	const builderEnabled = siteBuilderEnabled(ctx.plugins, ctx.pluginStates?.enabled);
 	const props: PagesAdminPageProps = {

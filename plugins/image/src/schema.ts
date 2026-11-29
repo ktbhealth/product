@@ -1,7 +1,7 @@
 import { index, integer, sqliteTable, text } from "@ktb/db/table";
 
 /**
- * Media library images (P-111): admin-uploaded raster assets stored as
+ * Media library images: admin-uploaded raster assets stored as
  * objects in the deployment's image bucket (R2 in prod, the local
  * filesystem stand-in under dev:node) and referenced by site content —
  * the `"image"` element kind's stored ref, future builder blocks and
@@ -15,7 +15,7 @@ import { index, integer, sqliteTable, text } from "@ktb/db/table";
  * `title` is the admin-facing label; `alt` is the accessibility text
  * copied into rendered markup (empty string = decorative).
  *
- * Plugin-owned table definition (P-061): aggregated into the drizzle
+ * Plugin-owned table definition: aggregated into the drizzle
  * schema by the generated packages/db/src/schema.gen.ts — consumers keep
  * importing it from `@ktb/db/schema` (or `@ktb/image/schema`).
  */

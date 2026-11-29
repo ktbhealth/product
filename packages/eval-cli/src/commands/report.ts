@@ -10,7 +10,7 @@
  * (renderRunMarkdown — the port contract) plus a one-line cohort
  * summary.
  *
- * --compare (P-076) switches to experiment mode: the flag repeats —
+ * --compare switches to experiment mode: the flag repeats —
  * exactly two experiment ids are required — and the output is the
  * eval-core experiment diff (identity fields + summary metrics +
  * per-gate verdicts) as markdown. The <suite> argument still

@@ -189,7 +189,7 @@ describe("PortalShell", () => {
 		expect(onSignOut).toHaveBeenCalledTimes(1);
 	});
 
-	it("renders an empty brand slot when no brand is provided (PL-006)", () => {
+	it("renders an empty brand slot when no brand is provided", () => {
 		// Brand lives in theme data — the shell has no hardcoded
 		// wordmark fallback; only the host-owned instance badge stays.
 		renderShell();
@@ -210,7 +210,7 @@ describe("PortalShell", () => {
 		expect(screen.getByTestId("preview-banner")).toBeDefined();
 	});
 
-	it("injects the theme css block only when it carries content (P-082)", () => {
+	it("injects the theme css block only when it carries content", () => {
 		const marker = ":root{--ktb-shell-marker:1}";
 		const { container, unmount } = renderShell({ themeCss: marker });
 		expect(container.innerHTML).toContain("--ktb-shell-marker");

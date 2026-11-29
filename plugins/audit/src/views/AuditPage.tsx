@@ -155,7 +155,7 @@ interface PageState {
  * and the dropdown options come from `onFacets` (every value in
  * scope, not just the current page). WITHOUT it the component is a
  * static table: search and the action-group/actor/target-type filters
- * run client-side over the provided window — kept for tests and
+ * run client-side over the provided window — for tests and
  * simple mounts.
  *
  * Detail JSON is shown in a dialog — ids and non-sensitive params
@@ -181,7 +181,7 @@ export function AuditPage({
 	limit?: number;
 	/** Offset the loader read at — seeds server-mode pagination. */
 	offset?: number;
-	/** DB catalog slice for this route's namespaces (PL-008). */
+	/** DB catalog slice for this route's namespaces. */
 	i18n?: PageI18nSlice;
 	/** Active UI locale, injected by the host via the panel page ctx. */
 	locale?: string;

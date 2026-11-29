@@ -567,19 +567,16 @@ export const I18N_MANIFEST = {
 		panel_nav_groups: {
 			params: [],
 		},
-		panel_nav_layouts: {
+		panel_nav_jobs: {
 			params: [],
 		},
-		panel_nav_ops: {
+		panel_nav_layouts: {
 			params: [],
 		},
 		panel_nav_plugins: {
 			params: [],
 		},
 		panel_nav_pubsub: {
-			params: [],
-		},
-		panel_nav_queue: {
 			params: [],
 		},
 		panel_nav_rich_text: {
@@ -4377,19 +4374,8 @@ export const I18N_MANIFEST = {
 			],
 			template: "consultation #{id}",
 		},
-		title: {
+		runtimeTitle: {
 			params: [],
-		},
-		description: {
-			params: [
-				{
-					name: "n",
-					cases: ["=1", "other"],
-					plural: true,
-				},
-			],
-			template:
-				"{n, plural, =1{{n} audio pipeline job tracked.} other{{n} audio pipeline jobs tracked.}}",
 		},
 		jobsTitle: {
 			params: [],
@@ -4522,6 +4508,169 @@ export const I18N_MANIFEST = {
 			params: [],
 		},
 		webhooksUnavailable: {
+			params: [],
+		},
+		title: {
+			params: [],
+		},
+		description: {
+			params: [
+				{
+					name: "n",
+					cases: ["=1", "other"],
+					plural: true,
+				},
+			],
+			template: "{n, plural, =1{{n} job run tracked.} other{{n} job runs tracked.}}",
+		},
+		queuesTitle: {
+			params: [],
+		},
+		queuesDescription: {
+			params: [],
+		},
+		qColQueue: {
+			params: [],
+		},
+		qColTransport: {
+			params: [],
+		},
+		qColConsumer: {
+			params: [],
+		},
+		qColPending: {
+			params: [],
+		},
+		qColProcessing: {
+			params: [],
+		},
+		qColDone: {
+			params: [],
+		},
+		qColFailed: {
+			params: [],
+		},
+		transportCloudflare: {
+			params: [],
+		},
+		transportRedis: {
+			params: [],
+		},
+		transportSqlite: {
+			params: [],
+		},
+		transportUnknown: {
+			params: [],
+		},
+		consumerInApp: {
+			params: [],
+		},
+		consumerJobsWorker: {
+			params: [],
+		},
+		consumerExternal: {
+			params: [],
+		},
+		consumerNone: {
+			params: [],
+		},
+		emptyQueuesTitle: {
+			params: [],
+		},
+		emptyQueuesDescription: {
+			params: [],
+		},
+		signalUnavailableTitle: {
+			params: [],
+		},
+		signalUnavailableDescription: {
+			params: [],
+		},
+		runsTitle: {
+			params: [],
+		},
+		runsDescription: {
+			params: [],
+		},
+		rColId: {
+			params: [],
+		},
+		rColKind: {
+			params: [],
+		},
+		rColStatus: {
+			params: [],
+		},
+		rColError: {
+			params: [],
+		},
+		rColCreated: {
+			params: [],
+		},
+		rColPayloadRef: {
+			params: [],
+		},
+		filterKind: {
+			params: [],
+		},
+		filterStatus: {
+			params: [],
+		},
+		kindAll: {
+			params: [],
+		},
+		statusAll: {
+			params: [],
+		},
+		runStatusQueued: {
+			params: [],
+		},
+		runStatusProcessing: {
+			params: [],
+		},
+		runStatusDone: {
+			params: [],
+		},
+		runStatusFailed: {
+			params: [],
+		},
+		emptyRunsTitle: {
+			params: [],
+		},
+		emptyRunsDescription: {
+			params: [],
+		},
+		runsNoMatch: {
+			params: [],
+		},
+		enqueueTitle: {
+			params: [],
+		},
+		enqueueDescription: {
+			params: [],
+		},
+		enqueueKind: {
+			params: [],
+		},
+		selectKind: {
+			params: [],
+		},
+		payloadLabel: {
+			params: [],
+		},
+		enqueueSubmit: {
+			params: [],
+		},
+		enqueueSuccess: {
+			params: [],
+		},
+		enqueueError: {
+			params: [],
+		},
+		payloadInvalid: {
+			params: [],
+		},
+		noKinds: {
 			params: [],
 		},
 	},
@@ -6482,171 +6631,6 @@ export const I18N_MANIFEST = {
 			params: [],
 		},
 		invalidJson: {
-			params: [],
-		},
-	},
-	queue: {
-		title: {
-			params: [],
-		},
-		description: {
-			params: [
-				{
-					name: "n",
-					cases: ["=1", "other"],
-					plural: true,
-				},
-			],
-			template: "{n, plural, =1{{n} job run tracked.} other{{n} job runs tracked.}}",
-		},
-		queuesTitle: {
-			params: [],
-		},
-		queuesDescription: {
-			params: [],
-		},
-		qColQueue: {
-			params: [],
-		},
-		qColTransport: {
-			params: [],
-		},
-		qColConsumer: {
-			params: [],
-		},
-		qColPending: {
-			params: [],
-		},
-		qColProcessing: {
-			params: [],
-		},
-		qColDone: {
-			params: [],
-		},
-		qColFailed: {
-			params: [],
-		},
-		transportCloudflare: {
-			params: [],
-		},
-		transportRedis: {
-			params: [],
-		},
-		transportSqlite: {
-			params: [],
-		},
-		transportUnknown: {
-			params: [],
-		},
-		consumerInApp: {
-			params: [],
-		},
-		consumerJobsWorker: {
-			params: [],
-		},
-		consumerExternal: {
-			params: [],
-		},
-		consumerNone: {
-			params: [],
-		},
-		emptyQueuesTitle: {
-			params: [],
-		},
-		emptyQueuesDescription: {
-			params: [],
-		},
-		unavailableTitle: {
-			params: [],
-		},
-		unavailableDescription: {
-			params: [],
-		},
-		runsTitle: {
-			params: [],
-		},
-		runsDescription: {
-			params: [],
-		},
-		rColId: {
-			params: [],
-		},
-		rColKind: {
-			params: [],
-		},
-		rColStatus: {
-			params: [],
-		},
-		rColError: {
-			params: [],
-		},
-		rColCreated: {
-			params: [],
-		},
-		rColPayloadRef: {
-			params: [],
-		},
-		filterKind: {
-			params: [],
-		},
-		filterStatus: {
-			params: [],
-		},
-		kindAll: {
-			params: [],
-		},
-		statusAll: {
-			params: [],
-		},
-		statusQueued: {
-			params: [],
-		},
-		statusProcessing: {
-			params: [],
-		},
-		statusDone: {
-			params: [],
-		},
-		statusFailed: {
-			params: [],
-		},
-		emptyRunsTitle: {
-			params: [],
-		},
-		emptyRunsDescription: {
-			params: [],
-		},
-		noMatch: {
-			params: [],
-		},
-		enqueueTitle: {
-			params: [],
-		},
-		enqueueDescription: {
-			params: [],
-		},
-		enqueueKind: {
-			params: [],
-		},
-		selectKind: {
-			params: [],
-		},
-		payloadLabel: {
-			params: [],
-		},
-		enqueueSubmit: {
-			params: [],
-		},
-		enqueueSuccess: {
-			params: [],
-		},
-		enqueueError: {
-			params: [],
-		},
-		payloadInvalid: {
-			params: [],
-		},
-		noKinds: {
 			params: [],
 		},
 	},
@@ -8648,11 +8632,10 @@ export const I18N_BASE_CATALOG = {
 	panel_nav_cron: "Cronjobs",
 	panel_nav_dashboard: "Dashboard",
 	panel_nav_groups: "Groups",
+	panel_nav_jobs: "Jobs",
 	panel_nav_layouts: "Layouts",
-	panel_nav_ops: "Ops",
 	panel_nav_plugins: "Plugins",
 	panel_nav_pubsub: "Pubsub",
-	panel_nav_queue: "Queue",
 	panel_nav_rich_text: "Rich text",
 	panel_nav_schemas: "Schemas",
 	panel_nav_templates: "Templates",

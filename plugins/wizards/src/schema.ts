@@ -20,7 +20,7 @@ import { index, integer, sqliteTable, text, uniqueIndex } from "@ktb/db/table";
  * principal-less system flows, which the service rejects anyway).
  * `completed_at` stays NULL until the run finishes or is abandoned.
  *
- * Plugin-owned table definitions (P-061): aggregated into the drizzle
+ * Plugin-owned table definitions: aggregated into the drizzle
  * schema by the generated packages/db/src/schema.gen.ts — consumers
  * keep importing from `@ktb/db/schema` (or `@ktb/wizards/schema`).
  */

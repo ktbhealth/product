@@ -30,10 +30,10 @@ export function PortalConsultationPage({
 }: {
 	consultation: PortalConsultationView;
 	/** The record is client-encrypted and this device holds no grant
-	 * (T-148) — renders the locked card instead of empty sections. */
+	 * — renders the locked card instead of empty sections. */
 	locked?: boolean;
 	/** Active UI locale, injected by the host. */
-	/** DB catalog slice for this route's namespaces (PL-008). */
+	/** DB catalog slice for this route's namespaces. */
 	i18n?: PageI18nSlice;
 	locale: string;
 }) {

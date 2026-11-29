@@ -14,7 +14,7 @@ import { imageElement } from "./kind.tsx";
 import { Images, ImagesLive, type ImageRecord } from "./service.ts";
 
 /**
- * Image plugin (P-111): the media library for site content — an
+ * Image plugin: the media library for site content — an
  * `images` table whose bytes live in the deployment's image object
  * store (R2 prod / filesystem stand-in dev:node), served publicly
  * through `/api/images/:id`, plus the `"image"` element kind builder
@@ -122,7 +122,7 @@ export const imagePanelPlugin = definePlugin({
 });
 
 /**
- * Element-kind contribution (P-111): `"image"` is a citizen of the
+ * Element-kind contribution: `"image"` is a citizen of the
  * managed-content registry — `ImageView` renders the resolved payload
  * (public serve URL + intrinsic metadata), `ImageElementEditor` is the
  * library-picker dialog. The kind is declared once in ./kind.tsx via
@@ -139,7 +139,7 @@ export const imageElementsPlugin = definePlugin({
 });
 
 /**
- * API routes (P-111): POST /api/images (admin upload) and
+ * API routes: POST /api/images (admin upload) and
  * GET /api/images/$id (public serve) live in this package's
  * src/api-routes/ and mount under the shared "/api" prefix via a
  * physical() scan — same convention as theme.routes. The host's

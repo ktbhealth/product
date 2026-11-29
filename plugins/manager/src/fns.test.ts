@@ -48,7 +48,7 @@ declare module "@ktb/kernel" {
 	}
 }
 
-// Every platform/manager plugin is `system: true` (P-062) — the toggle
+// Every platform/manager plugin is `system: true` — the toggle
 // tests need one ordinary disableable plugin in the registry.
 const togglePlugin = definePlugin({ id: "test.toggle" });
 
@@ -168,7 +168,7 @@ describe("manager fns", () => {
 			setPluginEnabledFn({ data: { ids: ["nope"], enabled: false } }),
 		).rejects.toMatchObject({ _tag: "UnknownPlugin" });
 		// platform.panel is a system plugin — disabling it is rejected
-		// before the dep invariant is even consulted (P-062).
+		// before the dep invariant is even consulted.
 		await expect(
 			setPluginEnabledFn({ data: { ids: ["platform.panel"], enabled: false } }),
 		).rejects.toMatchObject({ _tag: "PluginSystemLocked" });

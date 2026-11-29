@@ -13,7 +13,7 @@ import type { Plugin, PluginConfigSchema } from "@ktb/kernel";
 import { pluginState } from "./schema.ts";
 
 /**
- * Runtime plugin state service (P-058). Provided by the composition root
+ * Runtime plugin state service. Provided by the composition root
  * from the discovered plugin registry — the service knows every plugin id,
  * its `requiredDeps` edges and its `meta.config` schema, so enable/config
  * writes are validated against the real dep graph and config contract.
@@ -22,7 +22,7 @@ import { pluginState } from "./schema.ts";
  * config (opt-out — toggling a plugin off is the exception, not the
  * rule). `config` NULL means "use meta defaults".
  *
- * System plugins (`system: true` on the manifest, P-062) are always
+ * System plugins (`system: true` on the manifest,) are always
  * enabled: `isEnabled`/`enabledIds`/`entries` ignore `plugin_state`
  * rows for them entirely (a stale disabled row is dead data), and
  * `setEnabled(…, false)` fails with `PluginSystemLocked`. Config writes
@@ -63,7 +63,7 @@ export class PluginDepsUnsatisfied extends Data.TaggedError("PluginDepsUnsatisfi
 }> {}
 
 /** A `setEnabled(…, false)` write targeted a `system: true` plugin —
- * system plugins can never be disabled (P-062). */
+ * system plugins can never be disabled. */
 export class PluginSystemLocked extends Data.TaggedError("PluginSystemLocked")<{
 	readonly pluginId: string;
 }> {}
@@ -166,7 +166,7 @@ const formatConfigIssues = (issue: SchemaIssue.Issue, path: readonly string[] = 
  * JSON document's `default` keywords) and fills absent keys both before
  * decoding (so a defaulted required key passes) and after (so optional
  * keys still surface their default). `null`/`undefined` values count as
- * unset — same leniency the retired field-descriptor validator had.
+ * unset.
  * On success returns the decoded object (unknown keys dropped by the
  * Struct decode, defaults merged); on failure the flattened issues.
  */

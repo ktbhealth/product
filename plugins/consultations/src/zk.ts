@@ -14,11 +14,11 @@ import { type DekEnvelopesApi, type PatientZkApi, PATIENT_ENTITY_TYPE } from "@k
 import { consultationCipher } from "./cipher.ts";
 
 /**
- * Client-side consultation cipher orchestration (PL-007 F3, T-145):
+ * Client-side consultation cipher orchestration:
  * under a ZK tenant the clinical columns are AES-256-GCM envelopes
  * keyed by a per-consultation DEK that `entity_deks` holds wrapped to
  * each authorized device pubkey — same construction as the patients
- * plugin (T-144). The server stores and validates shape only; all
+ * plugin. The server stores and validates shape only; all
  * wrapping, encryption, decryption and version signing happen in the
  * browser.
  *
@@ -42,7 +42,7 @@ export type ConsultationZkApi = PatientZkApi;
 export interface ConsultationZk {
 	readonly keyring: KeyringService;
 	readonly api: ConsultationZkApi;
-	/** Clinic-configured BYOK extractor (T-146) — absent when the device
+	/** Clinic-configured BYOK extractor — absent when the device
 	 * holds no provider key; the seam then stays on the heuristic. */
 	readonly extractor?: AnamnesisExtractor;
 }
@@ -242,7 +242,7 @@ export async function encryptAnamnesis(dek: CryptoKey, anamnesis: Anamnesis): Pr
  * Fresh per-consultation DEK plus the grant list to persist: wrapped
  * to every APPROVED clinic device (the creating device's own envelope
  * comes from `mintDek`, the rest from `wrapKeyFor`) — same topology
- * as newPatientDek (T-144).
+ * as newPatientDek.
  */
 export const newConsultationDek = (
 	keyring: KeyringService,
@@ -258,7 +258,7 @@ export const consultationDek = (
 ): Promise<CryptoKey | null> => consultationZk.dekFor(keyring, api, consultationId);
 
 /**
- * Client-signed version entry (T-145): the canonical-JSON content hash
+ * Client-signed version entry: the canonical-JSON content hash
  * of the anamnesis document plus this device's ECDSA signature — what
  * `record_versions.content_hash`/`signature` persist for ZK tenants.
  */
@@ -271,7 +271,7 @@ export async function signAnamnesis(
 }
 
 /**
- * Client-side extraction for ZK tenants (T-145/T-146): the transcript
+ * Client-side extraction for ZK tenants: the transcript
  * never leaves the device as plaintext for KTB — when the clinic
  * configured BYOK, `extractor` posts it to the clinic's own provider
  * directly; the deterministic heuristic is the zero-config fallback.

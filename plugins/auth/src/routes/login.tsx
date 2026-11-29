@@ -5,8 +5,7 @@ import { authMessages } from "../i18n.ts";
 import { LoginPage } from "../views/LoginPage.tsx";
 
 /**
- * /login/doctor — public sign-in/create-account page (moved from
- * apps/web/src/routes/login.tsx, P-062). The loader attaches the
+ * /login/doctor — public sign-in/create-account page. The loader attaches the
  * active locale so the view resolves its own catalog (plugins cannot
  * import the host's Paraglide runtime) plus whether this deployment
  * can send email, which the sign-up flow needs to pick the next step;
@@ -19,7 +18,7 @@ export const Route = createPluginFileRoute("auth.routes")("/login/doctor")({
 		locale: await localeFn(),
 		emailEnabled: await emailEnabledFn(),
 		// The secretary cross-link follows the /login picker's rule
-		// (P-058): the invite route, the delegation domain and the
+		// the invite route, the delegation domain and the
 		// clinical portal must all be live — package-granular, like the
 		// route gate above.
 		secretaryLoginEnabled: (

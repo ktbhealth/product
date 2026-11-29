@@ -247,7 +247,7 @@ describe("patients repo", () => {
 		expect(rows[0]?.name).toBe("Admin Bia");
 	});
 
-	describe("relation tuples (P-101)", () => {
+	describe("relation tuples", () => {
 		const ownerTuples = (patientId: number) =>
 			db
 				.select()
@@ -294,7 +294,7 @@ describe("PatientsLive", () => {
 			makeEventBus(),
 		);
 		// Provide the real audit service so adminCreate writes an
-		// admin_audit row (T-037); the "without a stored row" and tenant
+		// admin_audit row; the "without a stored row" and tenant
 		// describes below intentionally omit it.
 		const allDeps = Layer.mergeAll(deps, AuditLive.pipe(Layer.provide(deps)));
 		runtime = ManagedRuntime.make(PatientsLive.pipe(Layer.provideMerge(allDeps)));
@@ -484,7 +484,7 @@ describe("PatientsLive", () => {
 		).rejects.toMatchObject({ _tag: "Forbidden" });
 	});
 
-	it("audits owner create/update with ids only (P-080)", async () => {
+	it("audits owner create/update with ids only", async () => {
 		const created = await asUser(
 			"u1",
 			call((p) => p.create("u1", fields("Audited Pat"))),
@@ -553,7 +553,7 @@ describe("PatientsLive", () => {
 		);
 		expect(row?.ownerId).toBe("u2");
 		expect(row?.name).toBe("Admin Made");
-		// T-037: the audit row carries ids only — never patient fields.
+		// the audit row carries ids only — never patient fields.
 		const auditRows = await db.select().from(adminAudit);
 		const entry = auditRows.find(
 			(r) => r.action === "patients.create" && r.targetId === String(row!.id),
@@ -639,7 +639,7 @@ describe("PatientsLive", () => {
 			"admin@x.com",
 		);
 		expect(updated?.name).toBe("Foreign Edited");
-		// P-080: the audit row records the ROW's owner (u2), not the
+		// the audit row records the ROW's owner (u2), not the
 		// admin caller — ownerId is patient attribution, not the actor.
 		const auditRows = await db.select().from(adminAudit);
 		const updateEntry = auditRows.find(
@@ -658,7 +658,7 @@ describe("PatientsLive", () => {
 		});
 	});
 
-	it("get audits the sensitive read scoped to the row's tenant (P-086)", async () => {
+	it("get audits the sensitive read scoped to the row's tenant", async () => {
 		// Tenant-owned row (group 7) read cross-owner by a platform admin —
 		// the audit entry must carry the ROW's tenant_id, not ambient scope.
 		const tenantRow = await createPatient(db, "u2", fields("Tenant Read"), 7);
@@ -739,7 +739,7 @@ describe("plugins", () => {
 
 	it("declares the /patients route subtree", () => {
 		expect(patientsRoutesPlugin.id).toBe("patients.routes");
-		// P-033: the subtree is a physical() mount of this package's own
+		// the subtree is a physical() mount of this package's own
 		// src/routes directory — resolved against the host routes dir.
 		expect(JSON.stringify(patientsRoutesPlugin.routes)).toContain("plugins/patients/src/routes");
 	});
@@ -929,7 +929,7 @@ describe("PatientsCommandsLive", () => {
 		}
 	});
 
-	it("patients.delete removes the owner's patient, emits patient.deleted and audits (P-080)", async () => {
+	it("patients.delete removes the owner's patient, emits patient.deleted and audits", async () => {
 		const db = makeDb(makeTestD1(DDL));
 		const row = (await createPatient(db, "u1", fields("To Delete")))!;
 		const infra = Layer.mergeAll(
@@ -1032,7 +1032,7 @@ describe("PatientsCommandsLive", () => {
 	});
 });
 
-describe("PatientsLive tenant scope (P-053)", () => {
+describe("PatientsLive tenant scope", () => {
 	let runtime: ManagedRuntime.ManagedRuntime<Patients, never>;
 	let busRuntime: ManagedRuntime.ManagedRuntime<EventBus, never>;
 	let db: ReturnType<typeof makeDb>;
@@ -1291,7 +1291,7 @@ describe("PatientsLive tenant scope (P-053)", () => {
 	});
 });
 
-describe("PatientsLive ZK gate (T-144)", () => {
+describe("PatientsLive ZK gate", () => {
 	let runtime: ManagedRuntime.ManagedRuntime<Patients, never>;
 	let db: ReturnType<typeof makeDb>;
 
@@ -1434,7 +1434,7 @@ describe("PatientsLive ZK gate (T-144)", () => {
 });
 
 describe("PatientsLive without the Permissions port", () => {
-	// T-182: record authz resolves owner tuples through @ktb/rbac's
+	// record authz resolves owner tuples through @ktb/rbac's
 	// Permissions service — when the rbac plugin isn't composed the
 	// check must fail closed (Forbidden), never allow.
 	it("get/update/delete fail Forbidden on a personal row; create still works", async () => {

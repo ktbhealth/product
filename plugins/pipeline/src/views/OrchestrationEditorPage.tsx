@@ -327,7 +327,7 @@ function JsonParamsEditor({
 }
 
 /**
- * /platform/pipelines/<id|new> (P-120 phase 4): the orchestration-def
+ * /platform/pipelines/<id|new>: the orchestration-def
  * editor. The canvas DERIVES edges — `emits ∩ on` between nodes, plus
  * lifecycle edges from the orchestrator pseudo-node — and the connect
  * gesture writes the shared event type back into both nodes' `emits`/

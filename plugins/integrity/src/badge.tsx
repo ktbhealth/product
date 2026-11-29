@@ -22,7 +22,7 @@ const TONES = {
 } as const;
 
 /**
- * Shared integrity badge (T-139): renders the outcome of an entity's
+ * Shared integrity badge: renders the outcome of an entity's
  * `verifyIntegrity` report next to its record — "verified" when the
  * whole version chain re-derives, "tampered" when any link/blob/content
  * check fails, "unversioned" when the entity has no version rows yet.

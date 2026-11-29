@@ -6,7 +6,7 @@ import { buildPermissions, Permissions } from "@ktb/rbac";
 import { ConsultationsLive } from "@ktb/consultations";
 import { Db, makeDb } from "@ktb/db";
 import { makeTestD1 } from "@ktb/db-testing";
-import { appointments, consultations } from "@ktb/db/schema";
+import { appointments, consultations, patients } from "@ktb/db/schema";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { Patients, PatientsQueriesLive } from "@ktb/patients";
 import { makePlatformAdminGate, parsePlatformAdminEmails, PlatformAdmin } from "@ktb/platform";
@@ -182,6 +182,37 @@ describe("agenda repo", () => {
 		expect(rows.map((r) => r.id)).not.toContain(cancelled?.id);
 	});
 
+	it("due-reminder listing skips ZK-tenant patients (ciphertext names)", async () => {
+		const now = new Date();
+		const soon = new Date(now.getTime() + 5 * 60 * 1000);
+		// Patient under the seeded ZK clinic (group 9, zk=1) — its name is
+		// a `v1.` envelope the sweep cannot decrypt, so the appointment
+		// must never reach AppointmentReminderDue.
+		const [zkPatient] = await db
+			.insert(patients)
+			.values({ ownerId: "u1", tenantId: 9, name: "v1.ciphertext", createdAt: new Date() })
+			.returning();
+		const zkDue = await createAppointment(db, {
+			ownerId: "u1",
+			patientId: zkPatient!.id,
+			tenantId: 9,
+			startsAt: soon,
+			durationMin: 30,
+		});
+		// Control: a non-ZK clinic patient (group 7) still reminds.
+		const plainDue = await createAppointment(db, {
+			ownerId: "u1",
+			patientId: 4,
+			tenantId: 7,
+			startsAt: soon,
+			durationMin: 30,
+		});
+
+		const rows = await listDueAppointments(db, now, REMINDER_LEAD_MS);
+		expect(rows.map((r) => r.id)).not.toContain(zkDue?.id);
+		expect(rows.map((r) => r.id)).toContain(plainDue?.id);
+	});
+
 	it("findOverlappingAppointment is per-owner, half-open and ignores freed slots", async () => {
 		const base = new Date(Date.now() + 30 * day);
 		const at = (min: number) => new Date(base.getTime() + min * 60_000);
@@ -279,7 +310,7 @@ describe("AppointmentsLive", () => {
 
 	const input = (startsAt: Date, patientId = 1) => ({ patientId, startsAt });
 
-	// The overlap guard (P-119-A) rejects double-bookings, and these cases
+	// The overlap guard rejects double-bookings, and these cases
 	// share one DB — every slot() is a fresh hour, tomorrow onwards.
 	let slotSeq = 0;
 	const slot = (offset = 0) => new Date(Date.now() + day + offset + slotSeq++ * 60 * 60 * 1000);
@@ -875,7 +906,7 @@ describe("AppointmentsLive", () => {
 // ---------- service without the Permissions port ----------
 
 describe("AppointmentsLive without the Permissions port", () => {
-	// T-182: the patient-link guard resolves owner tuples through
+	// the patient-link guard resolves owner tuples through
 	// @ktb/rbac's Permissions service — when the rbac plugin isn't
 	// composed the check must fail closed (Forbidden), never allow.
 	let runtime: ManagedRuntime.ManagedRuntime<Appointments, never>;

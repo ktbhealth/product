@@ -131,7 +131,7 @@ describe("collectKindContributions", () => {
 	});
 });
 
-describe("theme contribution kinds (P-082)", () => {
+describe("theme contribution kinds", () => {
 	it("registers theme.tokens and theme.brand on the generic channel", () => {
 		expect(GENERIC_CONTRIBUTION_SLOT).toBe("contributions");
 		expect(THEME_TOKENS_KIND.id).toBe("theme.tokens");

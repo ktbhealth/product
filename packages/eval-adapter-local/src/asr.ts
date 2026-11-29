@@ -1,6 +1,6 @@
 /**
  * asr.ts — local AsrPort backed by the faster-whisper HTTP service
- * (T-101).
+ *.
  *
  * The Python service (`scripts/asr-server.py`) keeps the model warm —
  * this adapter is a thin, resilient HTTP client: POST the audio path,

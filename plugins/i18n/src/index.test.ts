@@ -670,7 +670,7 @@ describe("runtime auto-seed", () => {
 		expect(locales.find((l) => l.code === "qps")?.enabled).toBe(false);
 
 		// The baseline loads lazily from the "@ktb/i18n/baseline.gen"
-		// subpath (P-088) — assert against whatever it exports.
+		// subpath — assert against whatever it exports.
 		const core = (await import("@ktb/i18n/baseline.gen")) as {
 			I18N_BASELINE: readonly { namespace: string }[];
 		};

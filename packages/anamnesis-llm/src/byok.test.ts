@@ -11,7 +11,7 @@ const anamnesisJson = async () =>
 const okResponse = (content: string) =>
 	new Response(JSON.stringify({ choices: [{ message: { content } }] }), { status: 200 });
 
-describe("makeByokExtractor (T-146)", () => {
+describe("makeByokExtractor", () => {
 	it("posts an OpenAI-compatible request with the clinic key", async () => {
 		const fetchImpl = vi.fn<typeof fetch>(async () => okResponse(await anamnesisJson()));
 		const extractor = makeByokExtractor(

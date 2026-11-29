@@ -39,7 +39,7 @@ import {
 } from "./orchestration.ts";
 
 /**
- * Parity suite (P-120 phase 5): every scenario runs the SAME fixture
+ * Parity suite: every scenario runs the SAME fixture
  * through BOTH engines — the `consultation-transcript` PipelinePack on
  * PipelineRegistry and the OrchestrationDef on OrchestratorRegistry —
  * and asserts the observable contract matches: `state.gate`,

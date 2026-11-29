@@ -3,7 +3,7 @@ import * as Layer from "effect/Layer";
 import type { Driver } from "@ktb/driver-framework";
 
 /**
- * @ktb/calendar — the external-calendar sync port (P-008). Provider
+ * @ktb/calendar — the external-calendar sync port. Provider
  * adapters implement {@link ExternalCalendar} for one bound connection
  * (Google Calendar first; Outlook/Graph, CalDAV later); the local
  * `appointments` table stays the source of truth for consult links and

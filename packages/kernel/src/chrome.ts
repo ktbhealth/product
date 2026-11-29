@@ -1,7 +1,7 @@
 import type { ChromeContribution, ChromeUser, Plugin } from "./contributions.ts";
 
 /**
- * Chrome region collection (P-060): shells own named regions and plugins
+ * Chrome region collection: shells own named regions and plugins
  * fill them via `chrome` contributions. `collectChrome` filters by
  * region + `when` rules against the current pathname and orders by
  * `order ?? Infinity`, ties broken by plugin topo order then array
@@ -48,7 +48,7 @@ interface Ranked {
 }
 
 /** The portal instance chrome contributions belong to when they don't
- * say otherwise (P-081): the platform console is the default portal. */
+ * say otherwise: the platform console is the default portal. */
 export const DEFAULT_PORTAL_ID = "platform";
 
 /** The instance an entry renders in: its explicit `portal` tag, else
@@ -57,7 +57,7 @@ export const chromePortal = (entry: ChromeContribution): string =>
 	entry.portal ?? DEFAULT_PORTAL_ID;
 
 /** Chrome contributions for `region` visible at `pathname`, in render
- * order. Plugins without `chrome` contribute nothing. `portal` (P-081)
+ * order. Plugins without `chrome` contribute nothing. `portal`
  * additionally keeps only entries scoped to that instance — pass it for
  * `portal.*` regions; app.* regions ignore it. `user` is the session
  * account the `when` session-state conditions evaluate against —
@@ -126,11 +126,11 @@ export const KNOWN_CHROME_REGIONS: ReadonlySet<string> = new Set([
 	// hardcode feature destinations.
 	"app.notFound.actions",
 	"app.error.actions",
-	// /login role-picker tiles (P-099) — plugin-contributed sign-in
+	// /login role-picker tiles — plugin-contributed sign-in
 	// entries rendered by the picker route, not by a shell.
 	"app.login.tiles",
 	"portal.sidebar",
-	// Fixed brand slot in PortalShell's SidebarHeader (P-082) —
+	// Fixed brand slot in PortalShell's SidebarHeader —
 	// plugins contribute `component` entries; the instance badge stays
 	// host-owned.
 	"portal.brand",
@@ -142,7 +142,7 @@ export const KNOWN_CHROME_REGIONS: ReadonlySet<string> = new Set([
 	// Delete-confirmation dialog actions (rich-text plugin) — collected
 	// by the owning view itself, not by a shell.
 	"rich-text.delete.actions",
-	// Save-as-template dialog actions (templates plugin, P-107) —
+	// Save-as-template dialog actions (templates plugin,) —
 	// collected by the shared SaveAsTemplateDialog, not by a shell.
 	"templates.save.actions",
 ]);

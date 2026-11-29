@@ -12,7 +12,7 @@ import {
 	type RunProgress,
 } from "./index.ts";
 
-// Eval validator server functions (P-081): the /platform/eval surface
+// Eval validator server functions: the /platform/eval surface
 // mutates through these. The service re-checks the eval.validator
 // grant inside runAs; `Forbidden` collapses to `{ ok: false }` like
 // the other admin fns.

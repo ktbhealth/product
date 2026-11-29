@@ -1,5 +1,5 @@
 /**
- * calibrate — judge-vs-gold agreement over persisted results (P-076).
+ * calibrate — judge-vs-gold agreement over persisted results.
  *
  *   eval calibrate <suite> [--workdir d] [--run-id id]
  *

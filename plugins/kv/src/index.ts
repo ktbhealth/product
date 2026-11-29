@@ -44,7 +44,7 @@ export {
 	type KvAdminTarget,
 } from "./admin.ts";
 
-/** kv tables citizen (P-090). */
+/** kv tables citizen. */
 export const kvTablesPlugin = definePlugin({
 	id: "kv.tables",
 	meta: { keywords: ["kv", "tables"] },
@@ -53,14 +53,14 @@ export const kvTablesPlugin = definePlugin({
 	},
 });
 
-/** kv service citizen (P-090): TTL'd namespaced key/value state. */
+/** kv service citizen: TTL'd namespaced key/value state. */
 export const kvServicesPlugin = definePlugin({
 	id: "kv.services",
 	meta: { keywords: ["kv", "services"] },
 	services: KvLive,
 });
 
-/** kv admin service citizen (P-090 console): platform-admin read/write
+/** kv admin service citizen (console): platform-admin read/write
  * over every namespace/scope slice — see admin.ts for the scope and
  * TTL semantics. Defined here (not admin.ts) so the arch
  * plugin-contract rule can resolve the `plugins` entry — it only
@@ -73,7 +73,7 @@ export const kvAdminServicesPlugin = definePlugin({
 });
 
 /**
- * Chrome contribution (P-060): the /platform/kv console sidebar entry
+ * Chrome contribution: the /platform/kv console sidebar entry
  * (Storage group), same slot as the other admin pages.
  */
 export const kvChromePlugin = definePlugin({

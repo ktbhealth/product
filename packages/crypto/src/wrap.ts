@@ -4,7 +4,7 @@ import { importDek, exportDek, encrypt, decrypt } from "./aead.ts";
 
 /**
  * ECIES-style DEK wrapping over Web Crypto primitives. A DEK is
- * wrapped FOR a recipient key pair: an ephemeral ECDH P-256 pair is
+ * wrapped FOR a recipient key pair: an ephemeral ECDH pair is
  * generated per wrap, ECDH(ephemeral, recipientPub) feeds
  * HKDF-SHA-256 (info "ktb.dek-wrap.v1") into an AES-256-GCM KEK, and
  * the DEK's raw bytes are encrypted under it. Blob format:

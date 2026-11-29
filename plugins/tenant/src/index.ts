@@ -12,7 +12,7 @@ import { Building2Icon } from "lucide-react";
 import { TenantsPlatformPage } from "./platform-page.tsx";
 
 /**
- * @ktb/tenant-plugin — the /platform tenant console (P-053, phase C).
+ * @ktb/tenant-plugin — the /platform tenant console.
  *
  * Tenants ARE groups: `groups` rows are tenants (`kind` is the tenant
  * kind, `slug`/`meta` the descriptor fields) and `group_members` rows
@@ -118,9 +118,9 @@ export const tenantServicesPlugin = definePlugin({
 	services: TenantsLive,
 });
 
-// Chrome contribution (P-060): the console sidebar entry lives in the
+// Chrome contribution: the console sidebar entry lives in the
 // `portal.sidebar` chrome region; the dep edge orders it after the
-// shell like the retired panel entry.
+// shell.
 export const tenantChromePlugin = definePlugin({
 	i18nKeys: {
 		groups: { Identity: "panel_group_identity" },

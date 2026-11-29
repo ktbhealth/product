@@ -13,7 +13,7 @@ import {
 } from "@ktb/server-fns";
 
 /**
- * Ops console port (T-035): the read side of /platform/ops. Every
+ * Ops console port: the read side of /platform/jobs. Every
  * signal is real or explicitly unavailable — `null` means the host
  * binding cannot report it (prod Cloudflare Queue has no query API;
  * unbound storage), never a fabricated zero.

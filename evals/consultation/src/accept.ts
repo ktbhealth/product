@@ -1,5 +1,5 @@
 /**
- * accept.ts — auto-accept decision (M3).
+ * accept.ts — auto-accept decision.
  *
  * Whether a sample's output may skip physician review is a POLICY
  * call, computed from evidence — never a model confidence claim.
@@ -18,10 +18,10 @@
  *   3. risk: severity-weighted entity misses ≤ maxRisk
  *   4. entities: the gated stage must carry ≥1 entity verdict —
  *      zero verdicts means the clinical audit never ran, which is
- *      insufficient evidence, not a clean bill (M10)
+ *      insufficient evidence, not a clean bill
  *   5. edits: cleanup edits judged `harmful` ≤ maxHarmfulEdits and
  *      edits with NO judge answer (`unjudged`) ≤ maxUnjudgedEdits —
- *      an unjudged edit is never silently benign (M5)
+ *      an unjudged edit is never silently benign
  *
  * Pure — the caller picks the stage ("asr" gates the raw transcript,
  * "corrected" gates post-cleanup, the default).
@@ -33,10 +33,8 @@
  * WHICH metric gates, not which evidence calibrates.
  *
  * `decideAutoAccept`/`gateRun` are the ONLY auto-accept entry points.
- * The per-segment threshold sweeps (`recommendThreshold`,
- * `recommendAutoThreshold`) were removed as dead code — if a
- * "which segments may skip review" question ever needs answering it
- * gets designed against `bucketByConfidence`, not resurrected.
+ * There are no per-segment threshold sweeps — a "which segments may
+ * skip review" question gets designed against `bucketByConfidence`.
  */
 
 import { calibrate } from "@ktb/eval-core";
@@ -114,7 +112,7 @@ export const decideAutoAccept = (result: SampleResult, policy: AcceptPolicy): Ac
 		reasons.push(`risk score ${risk} > ${policy.maxRisk}`);
 	}
 
-	// Entity-evidence gate (M10): an empty verdict list means the
+	// Entity-evidence gate: an empty verdict list means the
 	// clinical audit produced nothing — WER + calibration alone cannot
 	// prove a transcript preserves negations/dosages. Insufficient
 	// evidence, not a clean bill.
@@ -122,7 +120,7 @@ export const decideAutoAccept = (result: SampleResult, policy: AcceptPolicy): Ac
 		reasons.push(`no ${stage} entity verdicts — clinical audit missing`);
 	}
 
-	// Edit-audit gate (M5): the cleanup's reversibility is only as
+	// Edit-audit gate: the cleanup's reversibility is only as
 	// good as its judge coverage. `harmful` edits corrupt clinical
 	// text; `unjudged` edits were never checked at all.
 	const harmful = result.editVerdicts.filter((v) => v.classification === "harmful").length;
@@ -141,7 +139,7 @@ export const decideAutoAccept = (result: SampleResult, policy: AcceptPolicy): Ac
  * "green" only when it contains ≥1 sample AND every sample passes:
  * one unsafe sample sinks the run, which is the intent — a large
  * clean cohort must never mask a bad tail, and an EMPTY run is not
- * evidence of anything (M10). */
+ * evidence of anything. */
 export const gateRun = (
 	results: readonly SampleResult[],
 	policy: AcceptPolicy,

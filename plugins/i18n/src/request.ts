@@ -15,7 +15,7 @@ import { listEnabledLocales } from "./store.ts";
 export const DEFAULT_LOCALE = "en";
 
 /**
- * Resolve the request's i18n context (PL-008 Phase 2): enabled locales
+ * Resolve the request's i18n context (Phase 2): enabled locales
  * from `i18n_locales` → cookie/portal-requested locale → fallback chain
  * → bound `I18n` shape over the runtime's isolate cache. One small
  * locales read per request; message rows themselves never hit the DB

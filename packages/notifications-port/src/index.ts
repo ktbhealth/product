@@ -47,7 +47,7 @@ export interface NotificationDraft {
 /** Per-event context the consumer resolves before invoking a
  * projector: `zk` is the owning tenant's zero-knowledge flag (under ZK
  * the server cannot read record content, so drafts must be
- * metadata-only — T-149) and `locale` is the actor's UI locale at
+ * metadata-only —) and `locale` is the actor's UI locale at
  * ingest time (titles are persisted localized). */
 export interface NotificationIngestContext {
 	readonly zk: boolean;

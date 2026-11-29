@@ -55,16 +55,16 @@ export function PatientsPage({
 	zk,
 }: {
 	patients: PatientListItem[];
-	/** DB catalog slice for this route's namespaces (PL-008). */
+	/** DB catalog slice for this route's namespaces. */
 	i18n?: PageI18nSlice;
 	/** Active UI locale, injected by the host. */
 	locale: string;
 	deleteApi: PatientDeleteApi;
 	/** Called once a patient (and their consultations) are gone — the host refreshes the list. */
 	onDeleted: (id: number) => void;
-	/** Portal instance base path — internal links stay under it (P-081). */
+	/** Portal instance base path — internal links stay under it. */
 	portalBase?: string;
-	/** ZK context (T-144): present only on ZK tenants — rows arrive as
+	/** ZK context: present only on ZK tenants — rows arrive as
 	 * `v1.` envelopes and are decrypted in the browser; rows without a
 	 * grant render a locked card. */
 	zk?: PatientZk;
@@ -74,7 +74,7 @@ export function PatientsPage({
 	const [q, setQ] = useState("");
 	const [toDelete, setToDelete] = useState<{ id: number; name: string } | null>(null);
 
-	// Client-side decrypt under ZK (T-144): ciphertext names sort
+	// Client-side decrypt under ZK: ciphertext names sort
 	// alphabetically server-side, so the decrypted list re-sorts by name.
 	const [decrypted, setDecrypted] = useState<ReadonlyMap<number, PatientListItem>>(new Map());
 	useEffect(() => {
@@ -135,7 +135,7 @@ export function PatientsPage({
 			<div className="mt-4 space-y-3">
 				{shown.map((p) =>
 					isCipheredPatient(p) ? (
-						// Locked row (T-144): no grant for this device — the
+						// Locked row: no grant for this device — the
 						// envelope stays opaque, the card is not navigable.
 						<article
 							key={p.id}

@@ -16,7 +16,7 @@ const make = (name: string) =>
 		},
 	}));
 
-describe("resolveByokExtractor (T-146)", () => {
+describe("resolveByokExtractor", () => {
 	it("is null without a sealed provider key — factory not called", async () => {
 		const factory = make("stub");
 		expect(await resolveByokExtractor(keyring(), factory)).toBeNull();

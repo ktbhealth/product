@@ -76,9 +76,9 @@ export const CredentialsLive = Layer.effect(
 	Credentials,
 	Effect.gen(function* () {
 		const apiKeys = yield* ApiKeys;
-		// P-098 C3: the vault `user:<id>` scope is the canonical store —
-		// new credentials land there; legacy `credential:` apiKey rows
-		// still list/resolve/remove during the migration window.
+		// the vault `user:<id>` scope is the canonical store —
+		// new credentials land there; `credential:` apiKey rows
+		// still list/resolve/remove alongside vault rows.
 		const secretsOpt = yield* Effect.serviceOption(Secrets);
 		const secrets = Option.isSome(secretsOpt) ? secretsOpt.value : null;
 
@@ -140,7 +140,7 @@ export const CredentialsLive = Layer.effect(
 			}),
 			remove: Effect.fn("Credentials.remove")(function* (id) {
 				yield* requireGrant();
-				// Vault rows have numeric ids; legacy apiKey ids are strings.
+				// Vault rows have numeric ids; apiKey ids are strings.
 				if (secrets !== null && /^\d+$/.test(id)) {
 					yield* secrets.remove({ id: Number(id) }).pipe(Effect.catch(() => Effect.void));
 					return;
@@ -162,8 +162,8 @@ export const CredentialsLive = Layer.effect(
 				if (!ref.startsWith("credential:")) return null;
 				const id = ref.slice("credential:".length);
 				if (id === "") return null;
-				// Numeric ids are vault rows; anything else is a legacy
-				// apiKey id from the pre-vault credential store.
+				// Numeric ids are vault rows; anything else is an apiKey
+				// id.
 				if (secrets !== null && /^\d+$/.test(id)) {
 					// Vault row ids are global across scopes (user/tenant/
 					// platform) and `Secrets.resolve` is the ungated
@@ -193,8 +193,8 @@ export const credentialsServicesPlugin = definePlugin({
 	id: "credentials.services",
 	meta: { keywords: ["eval", "credentials", "services"] },
 	requiredDeps: [],
-	// Vault user-scope secrets are the canonical store (P-098 C3) —
-	// absence degrades to the legacy apiKey path only.
+	// Vault user-scope secrets are the canonical store —
+	// absence degrades to the apiKey path only.
 	optionalDeps: ["vault.secrets"],
 	services: CredentialsLive,
 });

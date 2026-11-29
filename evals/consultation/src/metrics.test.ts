@@ -175,7 +175,7 @@ describe("confidence edge cases", () => {
 		expect(out[0]).toMatchObject({ lo: 0, count: 1, correct: 1 });
 	});
 
-	it("non-finite confidence counts as unscored — never a NaN bucket key (M6)", () => {
+	it("non-finite confidence counts as unscored — never a NaN bucket key", () => {
 		const out = bucketByConfidence([
 			{ confidence: Number.NaN, correct: true },
 			{ confidence: Number.POSITIVE_INFINITY, correct: false },

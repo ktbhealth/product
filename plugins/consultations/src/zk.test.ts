@@ -41,7 +41,7 @@ const anamnesis = async (
 	transcript = "Paciente com dor de cabeça há três dias e febre.",
 ): Promise<Anamnesis> => new HeuristicExtractor().extract(transcript);
 
-describe("consultationCipher spec (T-145)", () => {
+describe("consultationCipher spec", () => {
 	it("classifies every clinical column and keeps operational metadata plaintext", () => {
 		expect(consultationCipher.entity).toBe("consultation");
 		expect([...consultationCipher.fields].sort()).toEqual(
@@ -311,7 +311,7 @@ describe("signAnamnesis / extractAnamnesisZk", () => {
 		expect(res.anamnesis.queixa_principal.content.length).toBeGreaterThan(0);
 	});
 
-	it("uses the clinic BYOK extractor when configured (T-146)", async () => {
+	it("uses the clinic BYOK extractor when configured", async () => {
 		const extractor = {
 			name: "byok",
 			extract: vi.fn(async () => anamnesis()),

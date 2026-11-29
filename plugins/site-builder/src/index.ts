@@ -13,7 +13,7 @@ import { SiteBuilderEditorPage } from "./editor-lazy.tsx";
 import type { BuilderDocumentWire, BuilderTargetKind } from "./fns.ts";
 
 /**
- * Site-builder plugin (PL-014 / P-109): the thin Puck host. It owns no
+ * Site-builder plugin: the thin Puck host. It owns no
  * tables — `pages.builder_json`/`layouts.builder_json` belong to the
  * pages/layouts plugins, which expose `adminGet`/`adminSetBuilderJson`
  * as the read/write seam. This plugin contributes:
@@ -101,7 +101,7 @@ export const siteBuilderPanelPlugin = definePlugin({
 	// layouts services — absent either, that target's paths 404 via
 	// `Effect.serviceOption` degradation instead of failing the layer.
 	optionalDeps: [pagesServicesPlugin.id, layoutsServicesPlugin.id],
-	// Route-registry defs (PL-011): the concrete `:id/edit` paths —
+	// Route-registry defs: the concrete `:id/edit` paths —
 	// the wildcard descriptors above can't be `Routes.route()`d.
 	contributions: [
 		routeContribution("site-builder.page.edit", {
@@ -147,7 +147,7 @@ declare module "@ktb/kernel" {
 	}
 }
 
-// Route-registry keys (PL-011): the path literal must match the
+// Route-registry keys: the path literal must match the
 // `routeContribution` meta above — `Routes.route()` types params off it.
 declare module "@ktb/platform/routes" {
 	interface RouteRegistry {

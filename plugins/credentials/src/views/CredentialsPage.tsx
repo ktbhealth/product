@@ -42,7 +42,7 @@ export function CredentialsPage({
 	i18n?: PageI18nSlice;
 	locale: string;
 }) {
-	// PL-008 Phase 4: string copy resolves from the DB catalog slice
+	// Phase 4: string copy resolves from the DB catalog slice
 	// (ctx.i18n); the code catalog is the fallback until every
 	// environment has re-run i18n:import-baseline.
 	const m = sliceMessages(i18n, I18N_NAMESPACE, credMessages(locale));

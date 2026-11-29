@@ -9,7 +9,7 @@ import type { TenantScopedTable } from "./scoped-repo.ts";
 import { Tenant } from "./context.ts";
 
 /**
- * Per-plugin tenant-isolation test harness (P-053) — the "identical
+ * Per-plugin tenant-isolation test harness — the "identical
  * cross-tenant leak tests on every supported engine" contract. A plugin
  * declares its tenant table, per-engine database factories, DDL/seed
  * fixtures and a probe that lists visible row ids through `scopedRepo`;

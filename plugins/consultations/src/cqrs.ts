@@ -45,7 +45,7 @@ export const ConsultationsQueriesLive = Query.handlersOf(ConsultationsQueries, {
 });
 
 /**
- * `patients.*` CQRS surface owned by this plugin (P-033): the patients
+ * `patients.*` CQRS surface owned by this plugin: the patients
  * plugin's server functions dispatch these groups; the defs live in
  * @ktb/patients/api so patients never imports @ktb/consultations.
  * Handlers reuse the same authz + row helpers as the Consultations
@@ -77,10 +77,8 @@ export const PatientRecordConsultationsLive = Query.handlersOf(PatientRecordCons
 						})(),
 					}));
 			}
-			// Same gate as Consultations.list — owner + tenant scoped read.
-			// (The retired permix self-check `consultation.read` on
-			// { userId: principal.userId } was tautological — the row
-			// scope below is the real fence.)
+			// Same gate as Consultations.list — owner + tenant scoped read;
+			// the row scope below is the real fence.
 			const scope = yield* consultationScope(principal.userId);
 			const rows = yield* Effect.promise(() => listConsultations(db, patientId, scope));
 			return rows.map((r) => ({
@@ -139,7 +137,7 @@ export const PatientDeleteCascadeLive = Command.handlersOf(PatientCascadeCommand
 			);
 			yield* patientCommands["patients.delete"]({ id: patientId });
 			// The `patients.delete` command handler records the audit row
-			// for EVERY patient delete (owner and admin alike — P-080);
+			// for EVERY patient delete (owner and admin alike);
 			// writing one here too would double-log admin deletes.
 			return {
 				consultations: rows.length,

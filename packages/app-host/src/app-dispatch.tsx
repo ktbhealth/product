@@ -13,7 +13,7 @@ import {
 } from "./plugin-state.ts";
 
 /**
- * App-shell page dispatch (P-059): plugins declare `pages` descriptors
+ * App-shell page dispatch: plugins declare `pages` descriptors
  * keyed by absolute path; `findPage` resolves exact descriptors first,
  * then "/*" wildcards by longest base. Unknown paths 404; a disabled
  * owning plugin or a `guard` denial 404s the same way. App pages may
@@ -124,7 +124,7 @@ export const createAppDispatch = (deps: AppDispatchDeps): AppDispatch => {
 		const entry = findPage(deps.appPages, path);
 		const hook = entry?.page.beforeLoad;
 		if (entry === undefined || hook === undefined) return;
-		// Enablement gate (P-058) runs BEFORE the page hook — the same
+		// Enablement gate runs BEFORE the page hook — the same
 		// contract appLoader and the server-side pageData middleware
 		// stages enforce: a disabled plugin's beforeLoad (redirects,
 		// notFound, side effects) must not execute. pluginStates is a

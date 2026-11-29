@@ -1,7 +1,7 @@
 import type { JsonSchemaObject } from "@ktb/json-schema";
 
 /**
- * Prop schemas (`ElementKind.fields`, P-108) for the builder-blocks
+ * Prop schemas (`ElementKind.fields`) for the builder-blocks
  * element kinds. Each schema is an object-typed JSON Schema in the
  * @ktb/json-schema draft-2020-12 subset — the same profile `form.def`
  * contributions use — so palettes can compile it into editor field

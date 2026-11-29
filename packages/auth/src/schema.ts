@@ -16,7 +16,7 @@ export const user = sqliteTable("user", {
 	email: text("email").notNull().unique(),
 	emailVerified: integer("email_verified", { mode: "boolean" }).default(false).notNull(),
 	image: text("image"),
-	// Platform suspension flag (T-034): set via the Auth port's
+	// Platform suspension flag: set via the Auth port's
 	// setUserBanned; Auth.getSession returns null while true and all
 	// session rows are revoked on ban.
 	banned: integer("banned", { mode: "boolean" }).default(false).notNull(),
@@ -88,7 +88,7 @@ export const verification = sqliteTable(
 	(table) => [index("verification_identifier_idx").on(table.identifier)],
 );
 
-/** apikey — better-auth @better-auth/api-key plugin table (T-eval
+/** apikey — better-auth @better-auth/api-key plugin table (
  * credentials): managed provider secrets for outbound calls. Schema
  * mirrors the plugin's expected fields exactly (camelCase → snake). */
 export const apikey = sqliteTable(

@@ -1,7 +1,7 @@
 import { bytesToB64u, b64uToBytes } from "./encoding.ts";
 
 /**
- * ECDSA P-256 / SHA-256 signatures — the clinic signs document
+ * ECDSA / SHA-256 signatures — the clinic signs document
  * content_hashes client-side so a stored version is non-repudiable
  * without the server holding any key. Web Crypto emits the
  * (r || s) raw signature form, which is what we store.

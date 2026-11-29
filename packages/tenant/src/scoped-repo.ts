@@ -14,11 +14,11 @@ import * as Effect from "effect/Effect";
 
 import { Db } from "@ktb/db";
 
-import { Tenant, TenantAccess } from "./context.ts";
+import { Tenant, TenantAccess, tenantScopeId } from "./context.ts";
 
 /**
  * Tenant-scoped data access — the portable, non-bypassable isolation
- * baseline (P-053). Works identically on SQLite, D1 and Postgres; RLS
+ * baseline. Works identically on SQLite, D1 and Postgres; RLS
  * (see `./rls`) is defense-in-depth on top, never the contract.
  *
  * A table opts in by declaring a `tenantId` column mapped to
@@ -40,9 +40,17 @@ export type TenantScopedTable = SQLiteTable & { readonly tenantId: Column };
  */
 export const accessibleTenantIds = Effect.gen(function* () {
 	const access = yield* TenantAccess;
+	// TenantAccess passes through verbatim — system flows bind the exact
+	// set they mean (runAsTenantId already normalizes its input).
 	if (access !== null) return access;
 	const tenant = yield* Tenant;
-	return tenant === null ? [] : [tenant.id];
+	if (tenant === null) return [];
+	// tenantScopeId resolves non-numeric Tenant.id values to null —
+	// they cannot be stamped into an integer tenant_id column, so such
+	// a tenant scopes like personal (empty set) instead of fencing
+	// with a raw string no row can carry.
+	const scopeId = tenantScopeId(tenant);
+	return scopeId === null ? [] : [scopeId];
 });
 
 /**
@@ -163,7 +171,10 @@ export const scopedRepo = <T extends TenantScopedTable>(
 					Effect.promise(async () => {
 						const rows = (await db
 							.insert(table)
-							.values({ ...values, tenantId: tenant?.id ?? null } as T["$inferInsert"])
+							// tenantScopeId normalizes Tenant.id to the integer
+							// tenant_id storage form (non-numeric ids → NULL),
+							// matching every other stamping path.
+							.values({ ...values, tenantId: tenantScopeId(tenant) } as T["$inferInsert"])
 							.returning()) as ScopedRows<T>;
 						return rows[0] ?? null;
 					}),

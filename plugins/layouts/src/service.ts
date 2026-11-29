@@ -46,7 +46,7 @@ export class InvalidBuilderDoc extends Data.TaggedError("InvalidBuilderDoc")<{
 }> {}
 
 /**
- * Frozen config contract (P-102 phase 2):
+ * Frozen config contract:
  * `{ sections: [{ id, title, kind: "rich-text", refId }] }` — ordered
  * sections; `kind` is forward-compatible with a future element-kind
  * registry (only `"rich-text"` is valid today). `refId` is the
@@ -91,7 +91,7 @@ export interface LayoutMeta {
 }
 
 /** Full layout: meta plus the stored config JSON text and the
- * builder document (PL-014 — null when the layout still uses the
+ * builder document (null when the layout still uses the
  * legacy section-slot `config`). */
 export interface LayoutDoc extends LayoutMeta {
 	readonly config: string;
@@ -226,7 +226,7 @@ export class Layouts extends Context.Service<
 		) => Effect.Effect<LayoutDoc, LayoutError>;
 		/** Delete a layout by id; `LayoutNotFound` when missing. */
 		readonly adminRemove: (id: number) => Effect.Effect<void, LayoutError>;
-		/** Write the layout's `builderJson` (PL-014): `null` clears the
+		/** Write the layout's `builderJson`: `null` clears the
 		 * builder document (the layout falls back to the legacy
 		 * section-slot `config`), a string must parse to a JSON object
 		 * (the versioned `{version, data}` wrapper is validated by the

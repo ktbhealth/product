@@ -3,7 +3,7 @@
  * Generates packages/app-host/src/cipher-specs.gen.ts — the aggregated
  * declarative cipher-spec entry point. Entity plugins declare their
  * field classes in plugins/<pkg>/src/cipher.ts via `defineCipher(...)`
- * (PL-007 F2, T-140); this script imports them by RELATIVE path —
+ *; this script imports them by RELATIVE path —
  * same mechanism as tools/gen-db-schema.mjs, so @ktb/app-host never
  * gains a package.json dependency edge on plugin packages.
  *

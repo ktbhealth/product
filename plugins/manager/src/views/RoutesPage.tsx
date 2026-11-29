@@ -38,7 +38,7 @@ const COLUMNS: readonly Column<RouteRow>[] = [
 	{ key: "plugin", header: "Plugin", render: (row) => row.pluginId },
 ];
 
-/** Read-only route-registry table (PL-011 phase 3): every registered
+/** Read-only route-registry table: every registered
  * route key — explicit `route` contributions plus defs derived from
  * page descriptors — with its path template, params and owner. */
 export function RoutesPage({ routes }: { routes: readonly RouteRow[] }) {

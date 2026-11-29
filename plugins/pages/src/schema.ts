@@ -4,7 +4,7 @@ import { richText } from "@ktb/rich-text/schema";
 import { schemas } from "@ktb/schemas/schema";
 
 /**
- * Pages (T-083): admin-authored, DB-stored pages rendered by this
+ * Pages: admin-authored, DB-stored pages rendered by this
  * plugin through the generic `pages` contribution — one "/*"
  * wildcard descriptor whose guard/loader resolve `path` against this
  * table at request time. The page body is not stored here: `richTextId`
@@ -20,7 +20,7 @@ import { schemas } from "@ktb/schemas/schema";
  * 404); `showInNav` + `sortOrder` drive the optional app-header nav
  * listing.
  *
- * Plugin-owned table definition (P-061): aggregated into the drizzle
+ * Plugin-owned table definition: aggregated into the drizzle
  * schema by the generated packages/db/src/schema.gen.ts — consumers
  * keep importing it from `@ktb/db/schema` (or `@ktb/pages/schema`).
  */
@@ -33,7 +33,7 @@ export const page = sqliteTable(
 		richTextId: integer("rich_text_id").references(() => richText.id),
 		searchSchemaId: integer("search_schema_id").references(() => schemas.id),
 		layoutId: integer("layout_id").references(() => layouts.id),
-		// Versioned Puck document (PL-014 / P-109): JSON text
+		// Versioned Puck document: JSON text
 		// `{version, data}` written by the site-builder editor. Null =
 		// the page renders the legacy richTextId/layoutId path.
 		builderJson: text("builder_json"),

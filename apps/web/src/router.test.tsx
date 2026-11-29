@@ -142,7 +142,7 @@ describe("router integration", () => {
 		expect(routes).toBeDefined();
 		// Plugin-declared subtrees are spliced into the host tree: the
 		// consultations plugin owns /consultations via a physical() mount
-		// of its own src/routes directory (P-033).
+		// of its own src/routes directory.
 		const consultations = routes.children?.find(
 			(n) =>
 				n.type === "physical" && (n as { pathPrefix?: string }).pathPrefix === "/consultations",

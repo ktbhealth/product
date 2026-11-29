@@ -1,7 +1,7 @@
 /**
  * @ktb/queues-port — the cloud-agnostic queue contract: the
  * `QueueTransport` port every queue mechanism converges on, plus the
- * introspection registry behind the /platform/queue console.
+ * introspection registry behind the /platform/jobs console.
  *
  * A transport here is a NAMED endpoint the deployment actually binds —
  * a Cloudflare Queue binding, the Redis list consumed by
@@ -20,7 +20,7 @@
  * projection — per-kind lifecycle counts come from there, not from
  * this registry.
  *
- * Delivery semantics stay at the edge per ADR-0001: this package owns
+ * Delivery semantics stay at the edge per this package owns
  * the contract, the zero-dependency binding/memory adapters and the
  * registry; network transports (Redis today) live in adapter packages.
  */

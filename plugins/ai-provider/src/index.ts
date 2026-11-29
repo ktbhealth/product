@@ -169,15 +169,15 @@ const requireGrant = Effect.fn("AiEndpoints.gate")(function* () {
 	yield* permissions.requirePermission(EVAL_RESOURCE, EVAL_ACTION);
 });
 
-/** `secretRef` is an env var NAME, `credential:<id>` (legacy eval
- * credentials — resolved through the credentials store) or
- * `vault:<id>` (P-098 — THE secret store). Resolved secrets are
+/** `secretRef` is an env var NAME, `credential:<id>` (a credentials-
+ * store ref, resolved through the credentials service) or
+ * `vault:<id>` (a vault secret ref). Resolved secrets are
  * injected into the descriptor as `apiKey` and never leave the
  * server; env names pass through for adapter-side lookup. */
 const descriptorOf = (row: AiEndpoint): Effect.Effect<LlmEndpointDescriptor, never, unknown> =>
 	Effect.gen(function* () {
 		const transport = row.transport;
-		// Machine registry defaulting (P-098 D3): an endpoint bound to a
+		// Machine registry defaulting: an endpoint bound to a
 		// `machine` row inherits sshHost/secretRef when it doesn't spell
 		// its own — explicit endpoint fields always win. `Machines.resolve`
 		// is the ungated server-side read; absent plugin or missing/
@@ -701,7 +701,7 @@ export const aiEndpointsChromePlugin = definePlugin({
 	],
 });
 
-// Route subtree (P-033 style): the bridge handoff route module lives
+// Route subtree (style): the bridge handoff route module lives
 // in THIS package (src/api-routes/**) and mounts under the shared
 // "/api" prefix via a physical() scan — machine-token auth, no
 // session. Route modules must live directly in src/api-routes/ — the

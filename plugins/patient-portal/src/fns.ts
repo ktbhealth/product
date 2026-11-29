@@ -16,9 +16,9 @@ import {
 
 import { PatientPortal } from "./index.ts";
 
-// Patient-portal plugin server functions — the patient side. Reads now
-// happen inside the portal pages' loaders (/portal/patient/*); what is
-// left here is the profile-selection mutation the home view calls and
+// Patient-portal plugin server functions — the patient side. Reads
+// happen inside the portal pages' loaders (/portal/patient/*); this
+// module holds the profile-selection mutation the home view calls and
 // the session probe the legacy /portal redirects branch on.
 
 const decodeNumber = Schema.decodeUnknownSync(Schema.Number);
@@ -74,7 +74,7 @@ export const portalSessionFn = createServerFn({ method: "GET" }).handler(async (
 	signedIn: (await getSessionUser()) !== null,
 }));
 
-/** Page size the portal activity feed asks for (P-086). */
+/** Page size the portal activity feed asks for. */
 const PATIENT_ACTIVITY_LIMIT = 100;
 
 const ACTIVITY_EMPTY: AuditListResult = {
@@ -85,7 +85,7 @@ const ACTIVITY_EMPTY: AuditListResult = {
 };
 
 /**
- * The patient-facing access log (P-086): audit entries naming
+ * The patient-facing access log: audit entries naming
  * `patientId`'s own record. Authorization is the audit plugin's
  * `PatientAuditAccess` port (an active `patient_access` link — the
  * same grant the portal itself uses); anonymous callers, a missing
@@ -177,7 +177,7 @@ export const selectPatientFn = createServerFn({ method: "POST" })
 	});
 
 /**
- * Publish this device's public keys (T-148): the browser generates a
+ * Publish this device's public keys: the browser generates a
  * non-extractable keypair on first portal use and registers its public
  * halves here so an approved clinic device can wrap record DEKs to
  * them. Self-service — the row is keyed by the session user's own id.
@@ -200,7 +200,7 @@ export const portalRegisterDeviceFn = createServerFn({ method: "POST" })
 
 /**
  * The caller's wrapped DEK envelopes for a batch of records, keyed by
- * entityId (T-148) — the portal mirror of `vaultDekEnvelopesFn`, which
+ * entityId — the portal mirror of `vaultDekEnvelopesFn`, which
  * is member-scoped and unreachable for portal users (no tenant
  * binding). Records the caller cannot read are simply absent.
  */

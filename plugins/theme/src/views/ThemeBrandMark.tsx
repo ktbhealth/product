@@ -1,8 +1,8 @@
 import type { ResolvedTheme } from "../types.ts";
 
 /**
- * Brand mark rendered inside PortalShell's fixed `brand` slot (P-082)
- * and the app header's `app.header.brand` slot (PL-006 phase 7): the
+ * Brand mark rendered inside PortalShell's fixed `brand` slot
+ * and the app header's `app.header.brand` slot: the
  * theme's logo (light/dark variants picked by CSS `dark:` classes —
  * `.dark` stays user-preference driven) or, failing assets, the app
  * name as text. Images size to the slot's fixed h-6 box — never

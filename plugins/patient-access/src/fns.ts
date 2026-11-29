@@ -138,7 +138,7 @@ export const invitePatientFn = createServerFn({ method: "POST" })
 								.from(patients)
 								.where(eq(patients.id, data.patientId)),
 						);
-						// T-149: under ZK the stored name is ciphertext the server
+						// under ZK the stored name is ciphertext the server
 						// cannot read — the invite email must be metadata-only (no
 						// patient name). The gate fails closed: an unresolvable
 						// tenant gets the generic copy rather than a leak.
@@ -203,7 +203,7 @@ export const revokePatientLinkFn = createServerFn({ method: "POST" })
 	.handler(({ data: id }) => changeLink("revoke", id));
 
 /** A registered portal device of a user holding an active link — the
- * recipient a clinic device wraps record DEKs to (T-148). */
+ * recipient a clinic device wraps record DEKs to. */
 export interface PortalReader {
 	readonly readerId: string;
 	readonly wrapPublicKey: string;
@@ -211,7 +211,7 @@ export interface PortalReader {
 
 /**
  * Everything an approved clinic device needs to extend portal access
- * to one of the acting doctor's patients (T-148): the registered
+ * to one of the acting doctor's patients: the registered
  * device pubkeys of users holding an *active* link (`portal_keys` —
  * users publish them on portal login) and the patient's ciphered
  * consultations — the entities whose DEKs get wrapped to those

@@ -7,9 +7,8 @@ import type { ChromeProps } from "@ktb/kernel";
  * i18n runtime); the menu label falls back to English when the host
  * doesn't fill `labels.langMenu`.
  *
- * The app-shell brand block moved to the theme plugin (PL-006 phase 7)
- * — brand lives in theme data (`app.header.brand` ← theme.brand), so
- * @ktb/site no longer contributes one.
+ * The app-shell brand block is contributed by the theme plugin —
+ * brand lives in theme data (`app.header.brand` ← theme.brand).
  */
 export function SiteLocaleToggle({ locale, locales, localeName, setLocale, labels }: ChromeProps) {
 	return (

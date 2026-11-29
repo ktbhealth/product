@@ -8,11 +8,10 @@ import { wrapSqliteDatabase, type SqliteDatabase } from "@ktb/db-sqlite";
 /**
  * @ktb/db-testing — canonical test double for the platform DB port.
  *
- * Replaces the hand-mirrored `*_TEST_DDL` strings plugin tests used to
- * compose: instead of copy-pasting CREATE TABLEs that drift from the
- * real schema, `makeTestD1`/`makeTestDb` open an in-memory
- * better-sqlite3 database and apply the REAL drizzle migrations
- * (`packages/db/drizzle`, tracked in `__ktb_migrations` by
+ * Plugin tests compose this instead of copy-pasting CREATE TABLEs
+ * that drift from the real schema: `makeTestD1`/`makeTestDb` open an
+ * in-memory better-sqlite3 database and apply the REAL drizzle
+ * migrations (`packages/db/drizzle`, tracked in `__ktb_migrations` by
  * `@ktb/db-sqlite/migrate`). Tests then layer seed INSERTs and fixture
  * tables on top via the `sql` argument.
  *
@@ -59,8 +58,7 @@ export const makeTestD1 = (sql = "", options: TestDbOptions = {}): SqliteDatabas
 
 /**
  * {@link makeTestD1} plus the drizzle `DbClient` and `close()` — the
- * one-call fixture for tests that previously did
- * `makeDb(makeD1(DDL))`.
+ * one-call fixture.
  */
 export const makeTestDb = (sql = "", options: TestDbOptions = {}): TestDb => {
 	const d1 = makeTestD1(sql, options);

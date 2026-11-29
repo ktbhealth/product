@@ -54,7 +54,7 @@ describe("toEvalContribution", () => {
 		expect(() => toEvalContribution(noVersion)).toThrow(/missing a version/);
 	});
 
-	it("passes a declared validateConfig through untouched (P-078)", () => {
+	it("passes a declared validateConfig through untouched", () => {
 		const validateConfig = () => ({ ok: true as const, config: {} });
 		const c = toEvalContribution({ ...entry(), validateConfig } as PluginContribution);
 		expect(c?.validateConfig).toBe(validateConfig);

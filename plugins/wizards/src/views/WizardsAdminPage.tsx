@@ -34,7 +34,7 @@ export interface WizardsAdminPageProps {
 	/** Code-contributed defs collected from the client registry —
 	 * listed read-only for discoverability. */
 	readonly codeDefs: readonly WizardDefinition[];
-	/** DB catalog slice for this route's namespaces (PL-008). */
+	/** DB catalog slice for this route's namespaces. */
 	i18n?: PageI18nSlice;
 	readonly locale?: string;
 }

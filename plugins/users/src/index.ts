@@ -145,7 +145,7 @@ export const UsersLive = Layer.effect(
 				// cross-owner, platform-level action.
 				yield* platformAdmin.requireAdmin();
 				yield* Effect.promise(() => auth.setUserBanned(userId, suspended));
-				// T-037: audit the admin action — record() never fails.
+				// audit the admin action — record() never fails.
 				yield* audit({
 					action: suspended ? "users.suspend" : "users.reactivate",
 					targetType: "user",
@@ -158,7 +158,7 @@ export const UsersLive = Layer.effect(
 				yield* platformAdmin.requireAdmin();
 				const created = yield* Effect.promise(() => accounts.createVerified(input));
 				if (!created.ok) return { ok: false as const, error: created.error };
-				// T-037: ids only — the password never reaches the log.
+				// ids only — the password never reaches the log.
 				yield* audit({
 					action: "users.create",
 					targetType: "user",
@@ -172,7 +172,7 @@ export const UsersLive = Layer.effect(
 				yield* platformAdmin.requireAdmin();
 				const result = yield* Effect.promise(() => auth.updateUser(userId, input));
 				if (!result.ok) return { ok: false as const, error: result.error };
-				// T-037: ids only — the new email never reaches the log.
+				// ids only — the new email never reaches the log.
 				yield* audit({
 					action: "users.update",
 					targetType: "user",
@@ -245,9 +245,9 @@ export const usersCqrsPlugin = definePlugin({
 	cqrs: { queries: [UsersQueries] },
 });
 
-// Chrome contribution (P-060): the console sidebar entry lives in the
+// Chrome contribution: the console sidebar entry lives in the
 // `portal.sidebar` chrome region; the dep edge orders it after the
-// shell like the retired panel entry.
+// shell.
 export const usersChromePlugin = definePlugin({
 	i18nKeys: {
 		labels: {

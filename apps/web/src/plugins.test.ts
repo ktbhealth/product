@@ -17,7 +17,7 @@ import { plugins as clientPlugins } from "./plugins.ts";
  * orchestrations, page loader/guard, configSchema) are excluded — they
  * must never reach the client bundle.
  *
- * `contributions` (P-070 generic channel) is client-VISIBLE but
+ * `contributions` (generic channel) is client-VISIBLE but
  * opt-in: entries are plain JSON data any client surface may enumerate
  * via ctx.plugins, yet most mirrors deliberately omit them (no browser
  * consumer — see plugins/triggers/src/client.ts, packages/platform's
@@ -64,7 +64,7 @@ const clientView = (p: Plugin) => ({
 					beforeLoad: page.beforeLoad ?? null,
 					head: page.head ?? null,
 				})),
-	// Portal instances (P-081): id/basePath/label/audience/subject/locale
+	// Portal instances: id/basePath/label/audience/subject/locale
 	// are plain data the portal shells and switcher consume; `icon` is a
 	// component ref compared like chrome/page components.
 	portals:
@@ -156,7 +156,7 @@ describe("client plugin registry", () => {
 		}
 	});
 
-	it("declares manifest keywords on every plugin (P-082)", () => {
+	it("declares manifest keywords on every plugin", () => {
 		// meta.keywords is open strings in the kernel contract — the
 		// controlled vocabulary is product data (@ktb/platform/keywords)
 		// enforced here at runtime: an unknown word fails this test.

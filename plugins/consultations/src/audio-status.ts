@@ -1,9 +1,9 @@
 import { defineStateMachine } from "@ktb/statemachine";
 
 /**
- * audio-status.ts — the `consultations.audio_status` lifecycle as a
- * `@ktb/statemachine` declaration, replacing the hand-synced status
- * vocabulary + retry set the audio pipeline used to carry as literals.
+ * `audio-status.ts` — the `consultations.audio_status` lifecycle as a
+ * `@ktb/statemachine` declaration — the single source of the status
+ * vocabulary + retry set.
  *
  * States (the `audio_status` column):
  *
@@ -11,9 +11,9 @@ import { defineStateMachine } from "@ktb/statemachine";
  *     │               │  ▲                │  ▲             │
  *     │               │  └──retry─────────┘  │             ├──fail──▶ failed ──retry──▶ queued
  *     │               └──markZk──▶ zk        └──fail──▶ failed ▲
- *     └──fail──▶ failed                                          │
- *                                                             (terminal for the job;
- *                                                              attach still resets it)
+ *     ├──begin──▶ processing   (markers lost; payload carries the ref)
+ *     └──fail──▶ failed
+ *   (done/zk are terminal for the job; attach still resets them)
  *
  * Event → write mapping (audio-jobs.ts):
  * - `attach`   — attachAudioRecord: a new recording landed (stored).
@@ -25,13 +25,15 @@ import { defineStateMachine } from "@ktb/statemachine";
  * - `enqueue`  — markAudioQueued / owner "queued" mark after the job
  *   was enqueued. `stored` only: re-marking an already-queued row is
  *   a harmless no-op under the conditional write.
- * - `markZk`   — owner "zk" mark (T-147 ciphertext, no server
+ * - `markZk` — owner "zk" mark (ciphertext, no server
  *   pipeline). `stored` only, same reasoning.
  * - `begin`    — consumer picked the job up (processing). Sources
  *   include `stored` (enqueue marker write lost but the message
- *   arrived) and `failed` (a redelivered job revives a permanently
- *   failed row — the pre-machine behavior) plus `processing` itself
- *   (idempotent double-delivery).
+ *   arrived), `none` (attach AND enqueue markers both lost — the job
+ *   payload still carries the recording ref, the pre-machine
+ *   unconditional write processed these), `failed` (a redelivered job
+ *   revives a permanently failed row — the pre-machine behavior) plus
+ *   `processing` itself (idempotent double-delivery).
  * - `complete` — transcript persisted (done). `processing` only: the
  *   row must have been begun by this job lineage.
  * - `fail`     — permanent pipeline failure (failed + audioError).
@@ -42,19 +44,20 @@ import { defineStateMachine } from "@ktb/statemachine";
  *   landed) + `failed` (terminal pipeline state) — this pair IS
  *   {@link AUDIO_RETRY_STATUSES}, derived below, not hand-listed.
  *
- * Enforcement note: the lifecycle writes in audio-jobs.ts stay
- * single-statement UPDATEs (they were unconditional before; making
- * them conditional on `edges()` sources is a follow-up — the machine
- * is the declared contract new code checks against via `can`/`step`,
- * and the retry set is already derived from it). `done`/`zk` are
- * `terminal` for job purposes — `attach` remains their only way back
- * to work.
+ * Enforcement: every lifecycle write in audio-jobs.ts is a
+ * single-statement UPDATE whose `WHERE audio_status IN (…)` guard is
+ * derived from this machine's `predecessors(...)` sets (the
+ * eval-validator pattern) — a racing writer can no longer flip a row
+ * through an undeclared edge. `attach` stays unconditional by design:
+ * its source set is every state, so a guard would be a no-op.
+ * `done`/`zk` are `terminal` for job purposes — `attach` remains
+ * their only way back to work.
  */
 export const consultationAudioMachine = defineStateMachine({
 	id: "consultations.audio",
 	initial: "none",
 	states: {
-		none: { on: { attach: "stored", fail: "failed" } },
+		none: { on: { attach: "stored", begin: "processing", fail: "failed" } },
 		stored: {
 			on: {
 				attach: "stored",
@@ -108,3 +111,35 @@ export type ConsultationAudioEvent =
  * had a server job. */
 export const AUDIO_RETRY_SOURCES: readonly ConsultationAudioStatus[] =
 	consultationAudioMachine.predecessors("retry", "queued");
+
+/** Statuses a route "queued" mark (`enqueue`) may leave — `stored`
+ * only: the upload route attaches (→stored) immediately before
+ * marking, so any other source means the row already moved on. */
+export const AUDIO_ENQUEUE_SOURCES: readonly ConsultationAudioStatus[] =
+	consultationAudioMachine.predecessors("enqueue", "queued");
+
+/** Statuses a route "zk" mark (`markZk`) may leave — `stored` only,
+ * same attach-then-mark ordering as `enqueue`. */
+export const AUDIO_MARK_ZK_SOURCES: readonly ConsultationAudioStatus[] =
+	consultationAudioMachine.predecessors("markZk", "zk");
+
+/** Statuses the consumer `begin` (→processing) write may leave —
+ * `none` (attach+enqueue markers both lost; the payload carries the
+ * recording ref), `stored` (enqueue marker write lost but the message
+ * arrived), `queued`, `processing` (idempotent double-delivery
+ * self-loop) and `failed` (a redelivered job revives a permanently
+ * failed row). `zk`/`done` are excluded: the consumer never
+ * legitimately begins them. */
+export const AUDIO_BEGIN_SOURCES: readonly ConsultationAudioStatus[] =
+	consultationAudioMachine.predecessors("begin");
+
+/** Statuses the `complete` (→done) write may leave — `processing`
+ * only: the row must have been begun by this job lineage. */
+export const AUDIO_COMPLETE_SOURCES: readonly ConsultationAudioStatus[] =
+	consultationAudioMachine.predecessors("complete");
+
+/** Statuses a `fail` (→failed) write may leave — every state except
+ * terminal `done`, so a stale failure can't overwrite a completed
+ * transcription. */
+export const AUDIO_FAIL_SOURCES: readonly ConsultationAudioStatus[] =
+	consultationAudioMachine.predecessors("fail");

@@ -131,7 +131,7 @@ export const telemetryErrors = Metric.counter("ktb_telemetry_errors_total", {
 	incremental: true,
 });
 
-/** Document-store plugin (P-089, plugins/document-store): one
+/** Document-store plugin (, plugins/document-store): one
  * `documents.<method>` span per public service call plus these
  * instruments. `op` is the bounded method name (ensureCollection,
  * insert, get, find, update, delete, batch, migrateCollection);
@@ -152,7 +152,7 @@ export const documentStoreRows = Metric.counter("ktb_document_store_rows_total",
 	incremental: true,
 });
 
-/** Kv plugin (P-090, plugins/kv): one `kv.<method>` span per public
+/** Kv plugin (, plugins/kv): one `kv.<method>` span per public
  * service call plus these instruments. `op` is the bounded method name
  * (get, set, setIfAbsent, delete, increment, expire, keys,
  * sweepExpired, registerSchema); `outcome` is success|error; `kind` on

@@ -1,5 +1,5 @@
 /**
- * @ktb/jobs-transport-redis — the local-dev jobs transport (P-098 B1).
+ * @ktb/jobs-transport-redis — the local-dev jobs transport.
  *
  * Redis-list stand-in for the Cloudflare Queue binding: producers
  * `LPUSH` wire envelopes, consumers `BLMOVE` them onto a pending list

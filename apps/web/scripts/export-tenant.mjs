@@ -1,4 +1,4 @@
-// Per-tenant ciphertext export (PL-007 F4 / T-150).
+// Per-tenant ciphertext export.
 //
 // Dumps every row scoped to one tenant (groups.id) plus the tenant's R2
 // audio objects into a local directory. Everything written is exactly
@@ -105,9 +105,9 @@ if (!args.local) {
  * Tables carrying tenant-scoped data. `column` is matched against the
  * tenant id; `text: true` marks columns whose tenant id is stored as
  * TEXT (relation_tuples.tenant_id — the RBAC assignment scope since
- * T-183 dropped subject_roles) and needs a quoted comparison.
+ * dropped subject_roles) and needs a quoted comparison.
  *
- * PL-007 F2 adds `clinic_keys` + `entity_deks` — append them here when
+ * adds `clinic_keys` + `entity_deks` — append them here when
  * that schema lands (wrapped key material is ciphertext too, and MUST
  * be exported or a restored tenant loses access to its own records).
  */

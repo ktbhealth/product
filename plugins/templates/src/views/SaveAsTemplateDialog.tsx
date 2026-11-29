@@ -57,7 +57,7 @@ interface DialogAction {
 }
 
 /**
- * Shared "Save as template" dialog for templatable surfaces (P-107).
+ * Shared "Save as template" dialog for templatable surfaces.
  * Collects `dialogAction` chrome entries from the
  * `templates.save.actions` region — the same collection contract the
  * rich-text delete dialog uses — and renders them as optional save

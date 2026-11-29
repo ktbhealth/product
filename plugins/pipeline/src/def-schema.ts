@@ -3,8 +3,7 @@ import { Schema } from "effect";
 import type { OrchestrationDef, OrchestrationNode } from "@ktb/orchestrator";
 
 /**
- * def-schema.ts — wire validation for orchestration defs (P-120 phase
- * 4). The admin editor submits a whole `OrchestrationDef` as JSON;
+ * def-schema.ts — wire validation for orchestration defs. The admin editor submits a whole `OrchestrationDef` as JSON;
  * this module is the effect/Schema contract the upsert server fn
  * decodes against before the durable store sees it. Field names and
  * optionality mirror `OrchestrationNode`/`OrchestrationDef` in

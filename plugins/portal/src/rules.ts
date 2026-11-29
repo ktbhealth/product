@@ -1,7 +1,7 @@
 import type { PortalInstance } from "@ktb/kernel";
 
 /**
- * Audience rule ids a `PortalInstance.audience` may name (P-081) —
+ * Audience rule ids a `PortalInstance.audience` may name —
  * client-safe (no Effect/services imports) so routes and the shell can
  * evaluate access without pulling the server graph.
  *

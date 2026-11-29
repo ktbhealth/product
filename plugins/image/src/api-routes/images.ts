@@ -16,7 +16,7 @@ import { sniffImageSize } from "../image-size.ts";
 import { Images } from "../service.ts";
 
 /**
- * POST /api/images — media-library upload (P-111).
+ * POST /api/images — media-library upload.
  *
  * Multipart form: `file` + optional `title`/`alt`. PlatformAdmin only —
  * same gate as theme asset uploads. Stores the original in the
@@ -30,12 +30,12 @@ import { Images } from "../service.ts";
  * virtual route tree by `imageRoutesPlugin`
  * (physical("/api", "src/api-routes")); the session/runtime boundary is
  * @ktb/server-fns — the bucket arrives through the runtime registry
- * (P-033), so no host imports or env reads are needed.
+ *, so no host imports or env reads are needed.
  */
 
 /** Bound worker memory: originals are buffered fully before the bucket
  * put. 10MB matches the theme-assets ceiling — web-bound imagery is
- * expected to be optimized upstream; derivatives are phase 2 (PL-016). */
+ * expected to be optimized upstream; derivatives are phase 2. */
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 
 const IMAGE_EXTENSIONS = ["png", "jpg", "jpeg", "webp", "gif", "avif"] as const;

@@ -686,8 +686,7 @@ export const isHandledError = (error: unknown, tags: readonly string[]): boolean
 	tags.includes(String((error as { _tag?: unknown })._tag));
 
 /** `.catch` callback collapsing handled domain failures to `fallback`
- * and rethrowing everything else — replaces the per-fn `isHandled`
- * blocks:
+ * and rethrowing everything else:
  *
  *   return asAdmin(user, eff).catch(orHandled(HANDLED_TAGS, null));
  */

@@ -28,7 +28,7 @@ import { getThemeById } from "../theme.ts";
 import type { ThemeAssetKind, ThemeFontSlot } from "../types.ts";
 
 /**
- * /api/theme/assets — Phase 4 upload + serving route (P-082/PL-006).
+ * /api/theme/assets — upload + serving route.
  *
  * POST (multipart): `file` + `themeId` + `kind` (+ `family`/`slot` for
  * kind=font). PlatformAdmin only — same gate as theme writes. Stores
@@ -44,7 +44,7 @@ import type { ThemeAssetKind, ThemeFontSlot } from "../types.ts";
  * virtual route tree by `themeRoutesPlugin`
  * (physical("/api", "src/api-routes")); the session/runtime boundary is
  * @ktb/server-fns — the bucket and queue arrive through the runtime
- * registry (P-033).
+ * registry.
  */
 
 /** Bound worker memory: originals are buffered fully before the R2 put.

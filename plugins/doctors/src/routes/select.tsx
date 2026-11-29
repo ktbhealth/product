@@ -10,7 +10,7 @@ import { doctorContextFn } from "../fns.ts";
 // callers to where they belong — anonymous visitors to the doctor
 // sign-in, accounts with no doctor side to the patient portal, the
 // rest into their clinical portal (owners to doctor, delegated-only
-// accounts to secretary). Claims pending invites first, like before.
+// accounts to secretary). Claims pending invites first.
 export const Route = createPluginFileRoute("doctors.routes")("/doctors/select")({
 	loader: async () => {
 		const context = await doctorContextFn();

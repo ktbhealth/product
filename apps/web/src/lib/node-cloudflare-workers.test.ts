@@ -279,7 +279,7 @@ describe("node-cloudflare-workers env", () => {
 		expect(typeof env.THEME_ASSETS_QUEUE.send).toBe("function");
 
 		// Theme objects land under the theme dir; the audio bucket stays
-		// untouched (separate store per PL-006 phase 4).
+		// untouched (separate store).
 		await env.THEME_ASSETS_BUCKET.put("theme-assets/1/x.png", new Uint8Array([7]));
 		expect((await env.THEME_ASSETS_BUCKET.get("theme-assets/1/x.png")).size).toBe(1);
 		expect(await env.AUDIO_BUCKET.get("theme-assets/1/x.png")).toBeNull();

@@ -98,14 +98,14 @@ export interface AppointmentDraft {
 	readonly note?: string | null;
 }
 
-/** Write result — `reason: "conflict"` marks a double-booking (P-119-A). */
+/** Write result — `reason: "conflict"` marks a double-booking. */
 export interface AppointmentWriteResult {
 	readonly ok: boolean;
 	readonly reason?: "conflict";
 }
 
 /** The view-facing write surface — bound to the plugin's server fns
- * (./apis.ts) in the mounted page, a stub in tests. `list` (T-259)
+ * (./apis.ts) in the mounted page, a stub in tests. `list`
  * fetches calendar ranges outside the loader window; without it the
  * view shows what the loader brought. */
 export interface AgendaApi {
@@ -143,7 +143,7 @@ const insideLoaderWindow = (from: Date, to: Date, now: number) =>
 	to.getTime() <= now + AGENDA_WINDOW.aheadDays * 86_400_000;
 
 /**
- * Doctor agenda (P-008, calendar views T-259): a List | Week | Month
+ * Doctor agenda (calendar views): a List | Week | Month
  * switch over one anchor date. List groups a clinic week by day; Week is
  * a time grid (click an empty slot to book it); Month is a day grid
  * (click a day to open its week). Ranges outside the loader window are
@@ -759,7 +759,7 @@ export function AgendaPortalPage({ data, ctx }: { data: unknown; ctx: PageContex
 			onChanged={() => void router.invalidate()}
 			onStarted={(consultationId) =>
 				// `/record` opens the recording flow on the fresh shell; once
-				// saved the same URL falls back to the detail view (T-257).
+				// saved the same URL falls back to the detail view.
 				void router.navigate({ to: `${portalBase}/consultations/${consultationId}/record` })
 			}
 		/>

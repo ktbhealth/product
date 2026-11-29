@@ -9,7 +9,7 @@ import { Schema } from "effect";
 
 import { summarizeMetrics, type ManagerMetrics } from "./metrics.ts";
 
-// Plugin manager server functions (P-058): every handler is
+// Plugin manager server functions: every handler is
 // PlatformAdmin-gated — the /platform layout already 404s non-admins,
 // and the service calls re-check inside `runAs` (defense in depth, same
 // pattern as platformAdminFn). State reads/writes go through the

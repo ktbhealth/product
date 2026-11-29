@@ -4,10 +4,10 @@ import { user } from "@ktb/auth/schema";
 import { groups } from "@ktb/groups/schema";
 
 /**
- * Clinic member-device key registrations (PL-007 F2, T-142): one row
+ * Clinic member-device key registrations: one row
  * per (tenant, device) — the device publishes its NON-EXTRACTABLE
- * browser keypair's public halves here (`wrapPublicKey` ECDH P-256,
- * `signPublicKey` ECDSA P-256, both b64url raw from `@ktb/crypto/keyring`).
+ * browser keypair's public halves here (`wrapPublicKey` ECDH,
+ * `signPublicKey` ECDSA, both b64url raw from `@ktb/crypto/keyring`).
  *
  * Enrollment lifecycle: a member registers → `pending`; an admin
  * approves → `approved` and `wrappedMasterKey` is filled with the
@@ -31,9 +31,9 @@ export const clinicKeys = sqliteTable(
 			.references(() => groups.id, { onDelete: "cascade" }),
 		/** Member user id — the device's owner. */
 		userId: text("user_id").notNull(),
-		/** Device ECDH P-256 wrap pubkey (b64u raw) — envelopes address THIS. */
+		/** Device ECDH wrap pubkey (b64u raw) — envelopes address THIS. */
 		wrapPublicKey: text("wrap_public_key").notNull(),
-		/** Device ECDSA P-256 sign pubkey (b64u raw) — verifies signed versions. */
+		/** Device ECDSA sign pubkey (b64u raw) — verifies signed versions. */
 		signPublicKey: text("sign_public_key").notNull(),
 		/** Clinic master key wrapped to this device (`w1.` envelope) —
 		 * NULL while pending; filled at approval. */
@@ -57,7 +57,7 @@ export type ClinicKey = typeof clinicKeys.$inferSelect;
 export type ClinicKeyStatus = "pending" | "approved" | "revoked";
 
 /**
- * Per-record DEK grants (PL-007 F2, T-142): each row is one
+ * Per-record DEK grants: each row is one
  * AES-256-GCM record key wrapped (`w1.` envelope) to ONE reader's
  * wrap pubkey — a clinic member device (`readerKind: "device"`) or a
  * patient-portal device (`readerKind: "patient"`). The envelope is
@@ -83,7 +83,7 @@ export const entityDeks = sqliteTable(
 		entityId: text("entity_id").notNull(),
 		/** "device" (clinic member device) | "patient" (portal grant). */
 		readerKind: text("reader_kind").notNull(),
-		/** Recipient ECDH P-256 wrap pubkey the envelope is addressed to. */
+		/** Recipient ECDH wrap pubkey the envelope is addressed to. */
 		readerPubkey: text("reader_pubkey").notNull(),
 		/** Optional correlation: member user id or patient id. */
 		readerId: text("reader_id"),
@@ -113,7 +113,7 @@ export type EntityDek = typeof entityDeks.$inferSelect;
 export type EntityDekReaderKind = "device" | "patient";
 
 /**
- * Patient-portal device keys (PL-007 F3, T-148): the NON-MEMBER
+ * Patient-portal device keys: the NON-MEMBER
  * counterpart of `clinic_keys` — one row per (portal user, device).
  * A portal user generates the same non-extractable browser keypair a
  * clinic device does (`@ktb/crypto/keyring`) and publishes its public
@@ -135,9 +135,9 @@ export const portalKeys = sqliteTable(
 		userId: text("user_id")
 			.notNull()
 			.references(() => user.id, { onDelete: "cascade" }),
-		/** Device ECDH P-256 wrap pubkey (b64u raw) — envelopes address THIS. */
+		/** Device ECDH wrap pubkey (b64u raw) — envelopes address THIS. */
 		wrapPublicKey: text("wrap_public_key").notNull(),
-		/** Device ECDSA P-256 sign pubkey (b64u raw) — kept for parity with
+		/** Device ECDSA sign pubkey (b64u raw) — kept for parity with
 		 * clinic devices; nothing verifies portal signatures yet. */
 		signPublicKey: text("sign_public_key").notNull(),
 		createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
@@ -156,7 +156,7 @@ export const portalKeys = sqliteTable(
 export type PortalKey = typeof portalKeys.$inferSelect;
 
 /**
- * Server-side secrets (P-098 C1): THE credential store — provider API
+ * Server-side secrets: THE credential store — provider API
  * keys, SMTP passwords, `secretRef` material. Distinct from the ZK
  * key-lifecycle tables above: those carry browser-side envelopes the
  * server never opens; this table holds server-side envelope-encrypted

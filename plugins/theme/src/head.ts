@@ -1,5 +1,5 @@
 /**
- * Head-tag projection for a resolved theme (P-082): favicon links,
+ * Head-tag projection for a resolved theme: favicon links,
  * font delivery links, og meta and the `:root`/`.dark` style block a
  * shell route's `head()` merges into its own tags. Pure — safe to call
  * from route `head()` on server and client.

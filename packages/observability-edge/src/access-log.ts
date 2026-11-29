@@ -1,5 +1,5 @@
 /**
- * Edge access-log sink (T-105). The request middleware in start.ts runs
+ * Edge access-log sink. The request middleware in start.ts runs
  * outside the Effect runtime — before (and regardless of whether) any
  * request reaches `run`/`runAs` — so it cannot emit through the
  * configured logger set (`CurrentLoggers`: console JSON + OTLP) on its

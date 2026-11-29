@@ -14,7 +14,7 @@ const handlersOf = (r: unknown) =>
 		}
 	).options.server.handlers;
 
-// In-plugin harness (P-033): the route reaches the app runtime through
+// In-plugin harness: the route reaches the app runtime through
 // @ktb/server-fns, so the test publishes its own runtime stub — a
 // mutable Captcha box behind `run` (the only effect the route runs is
 // Effect.service(Captcha)) and a mutable authHandler behind the

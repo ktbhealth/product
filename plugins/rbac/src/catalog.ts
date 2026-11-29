@@ -1,5 +1,5 @@
 /**
- * Product permission catalog (P-054): the flat `(resource, action)`
+ * Product permission catalog: the flat `(resource, action)`
  * keys role grants are validated against — the concrete vocabulary the
  * domain services check by hand until the generator lands. This lives
  * in the product layer (plugins/rbac owns the RBAC surface: the

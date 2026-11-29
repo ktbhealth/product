@@ -17,7 +17,7 @@ import { requireTenantRole, Tenant, TenantForbidden } from "@ktb/tenant";
 import { vaultSecret, type VaultSecret, type VaultSecretKind } from "./schema.ts";
 
 /**
- * Server-side secrets domain (P-098 C1) — THE credential store.
+ * Server-side secrets domain — THE credential store.
  *
  * Trust model:
  * - `vault_secret` rows hold per-secret DEKs wrapped under the

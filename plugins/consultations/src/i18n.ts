@@ -14,7 +14,7 @@ import { paramMessage } from "@ktb/i18n";
 /** Locales with a catalog; the host asserts it covers every app locale. */
 export const CONSULTATION_LOCALES = ["en", "pt-BR", "es"] as const;
 
-/** DB namespace this catalog imports into (PL-008 Phase 4). */
+/** DB namespace this catalog imports into (Phase 4). */
 export const I18N_NAMESPACE = "consultations";
 
 /** Locale→messages accessor the baseline importer discovers. */
@@ -110,7 +110,7 @@ export interface ConsultationMessages {
 		readonly evidenceTitle: string;
 		readonly noAnamnesisTitle: string;
 		readonly noAnamnesisDescription: string;
-		/** Tamper-evidence badge labels (T-139) — mirrors IntegrityBadgeLabels. */
+		/** Tamper-evidence badge labels — mirrors IntegrityBadgeLabels. */
 		readonly integrity: {
 			readonly verified: string;
 			readonly tampered: string;
@@ -215,7 +215,7 @@ export interface ConsultationMessages {
 		readonly accessUnsent: (email: string) => string;
 		readonly accessInvalidEmail: string;
 		readonly accessFailed: string;
-		/** Up-front access card under the patient picker (T-258). */
+		/** Up-front access card under the patient picker. */
 		readonly accessCardTitle: string;
 		readonly accessCardNone: (patient: string) => string;
 		readonly accessCardHasAccess: (patient: string) => string;
@@ -278,7 +278,7 @@ export interface ConsultationMessages {
 		readonly cancel: string;
 	};
 	/** /platform dashboard slot: stat cells + sections contributed via
-	 * the portal.dashboard.* chrome regions (T-125). */
+	 * the portal.dashboard.* chrome regions. */
 	readonly dashboard: {
 		readonly live: string;
 		readonly byStatus: string;
@@ -286,12 +286,12 @@ export interface ConsultationMessages {
 		readonly recentConsultations: string;
 		readonly viewAll: string;
 	};
-	/** ZK locked-record copy (T-145) — rows this device cannot decrypt. */
+	/** ZK locked-record copy — rows this device cannot decrypt. */
 	readonly zk: {
 		readonly lockedRecord: string;
 		readonly lockedHint: string;
 		readonly decryptFailed: string;
-		/** Disabled-export reason (T-146): server PDF cannot render
+		/** Disabled-export reason: server PDF cannot render
 		 * ciphertext, no browser-safe renderer ships. */
 		readonly exportLocked: string;
 	};

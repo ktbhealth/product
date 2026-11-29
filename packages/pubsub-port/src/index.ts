@@ -11,7 +11,7 @@
  * implementations the composition root merges — there is no static
  * descriptor list to drift out of date.
  *
- * Delivery semantics stay at the edge per ADR-0001: this package owns
+ * Delivery semantics stay at the edge per this package owns
  * the contract and the zero-dependency in-process reference adapter;
  * network transports (Redis today) live in adapter packages.
  */

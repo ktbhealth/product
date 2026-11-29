@@ -1,6 +1,6 @@
 # Loki config for grafana/otel-lgtm — superset of the image's bundled
 # /otel-lgtm/loki-config.yaml (v0.40.0, Loki 3.7.x) plus 7-day retention
-# (P-066 ops: bounded disk on the Always-Free VM).
+# (bounded disk on the Always-Free VM).
 #
 # When bumping the image tag, diff this file against the new upstream
 # default and re-apply the compactor/limits_config blocks.

@@ -15,7 +15,7 @@ import {
 
 /**
  * orchestration.ts — app-bound wiring for the durable orchestration
- * runner (@ktb/orchestrator phase 2). Mirrors audio-jobs.ts: the
+ * runner (@ktb/orchestrator). Mirrors audio-jobs.ts: the
  * runner itself is plain values, so this module only resolves the
  * host deps — the app runtime (for the OrchestratorRegistry service
  * and the ambient context kinds probe), the DbClient, and the jobs

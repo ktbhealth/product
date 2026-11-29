@@ -5,7 +5,7 @@ import type { Plugin, PluginContribution } from "@ktb/kernel";
 import { GENERIC_CONTRIBUTION_SLOT, type ContributionKindDescriptor } from "@ktb/kernel";
 
 /**
- * Work-orchestration capability declarations (P-094): the generic
+ * Work-orchestration capability declarations: the generic
  * `contributions` channel kinds a plugin uses to declare WHAT the
  * runtime may trigger — never how it executes. Handlers stay
  * imperative (the composition-built job-handler registry in

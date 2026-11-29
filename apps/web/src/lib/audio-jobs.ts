@@ -9,7 +9,7 @@ import { correctTranscript, jobHandlerRegistry } from "#/lib/platform.ts";
 export type { AudioJobDeps, QueueMessageLike } from "@ktb/consultations/audio-consumer";
 
 /**
- * App-bound wiring for the transcription queue consumer (T-137): the
+ * App-bound wiring for the transcription queue consumer: the
  * pipeline itself lives in `@ktb/consultations/audio-consumer` — this
  * module only resolves the host deps (runtime registry bindings via
  * `defaultAudioJobDeps`, the app-host-composed LLM cleanup) and merges

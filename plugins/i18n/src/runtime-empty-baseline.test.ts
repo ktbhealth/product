@@ -9,7 +9,7 @@ import * as ManagedRuntime from "effect/ManagedRuntime";
 
 // An empty code-catalog baseline: the seed must still write locales but
 // skip the baseline sync entirely (namespaces stay empty). The baseline
-// loads lazily via the "@ktb/i18n/baseline.gen" subpath (P-088) — mock
+// loads lazily via the "@ktb/i18n/baseline.gen" subpath — mock
 // that module, not the barrel.
 vi.mock("@ktb/i18n/baseline.gen", () => ({ I18N_BASELINE: [] }));
 

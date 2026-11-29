@@ -4,7 +4,7 @@ import type { FieldDescriptor, Fields } from "./fields.ts";
 
 /**
  * Runtime validation of record `data` against a collection's field
- * descriptors (P-089). Pure and synchronous — DB-side concerns (ref
+ * descriptors. Pure and synchronous — DB-side concerns (ref
  * target existence, unique enforcement) live in service.ts.
  *
  * Rules:

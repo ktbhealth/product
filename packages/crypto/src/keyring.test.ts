@@ -84,7 +84,7 @@ describe("makeKeyring (memory store)", () => {
 		);
 	});
 
-	it("seals and reads back device secrets (T-146)", async () => {
+	it("seals and reads back device secrets", async () => {
 		const secrets = memorySecretStore();
 		const keyring = makeKeyring({ store: memoryStore(), secrets });
 		await keyring.putSecret("clinic.byok", "sk-test-key");
@@ -299,7 +299,7 @@ describe("idbStore", () => {
 		});
 	});
 
-	it("seals, loads and removes device secrets in IndexedDB (T-146)", async () => {
+	it("seals, loads and removes device secrets in IndexedDB", async () => {
 		const rows = new Map<string, unknown>();
 		const idb = fakeIndexedDB(rows);
 		await withFakeIdb(idb, async () => {

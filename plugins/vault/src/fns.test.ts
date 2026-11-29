@@ -262,7 +262,7 @@ describe("vault fns", () => {
 		).toEqual({});
 	});
 
-	it("manages tenant secrets end-to-end under admin (P-098 C2)", async () => {
+	it("manages tenant secrets end-to-end under admin", async () => {
 		currentEmail = "admin@x.com";
 		currentRole = "admin";
 

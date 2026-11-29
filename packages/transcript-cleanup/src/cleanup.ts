@@ -19,8 +19,8 @@ import { sanitizeTimestampOps, timestampedCorrectorInput } from "./cleanup-times
 /**
  * Transcript-cleanup chain — the LlmPort.correct orchestration shared
  * by the eval pipeline (evals/consultation) and production surfaces
- * (plugins/pipeline-transcript). Extracted from the eval domain pack
- * so production code never imports `@ktb/eval-consultation`: the port
+ * (plugins/pipeline-transcript), living below the eval domain pack so
+ * production code never imports `@ktb/eval-consultation`: the port
  * contracts live in `@ktb/eval-core`, the ASR-range detection in
  * ./asr-ranges.ts, and this module owns the corrector calls, the
  * reversible-edit contract and the declared prompt identity.
@@ -37,7 +37,7 @@ export const cleanupTranscript = (input: {
 	 * TIMESTAMPED text, so they are sanitized (timestamp tokens
 	 * stripped) and re-anchored onto `raw` before application —
 	 * timestamp artifacts can never reach the corrected text, and the
-	 * recorded EditList always spans `raw` (T-207). */
+	 * recorded EditList always spans `raw`. */
 	readonly timestamps?: readonly { readonly t0: number; readonly text: string }[];
 	/** Invoked with the corrector's RunRecord the moment `correct`
 	 * returns — BEFORE edit application — so a corrupt-edit-list
@@ -158,7 +158,7 @@ export const cleanupTranscriptGated = (input: {
 		return { edits: { ops }, corrected };
 	});
 
-// ---------- prompt identities (T-135) ----------
+// ---------- prompt identities ----------
 
 /** Fill `prompt` on a stage record when the adapter did not declare
  * one — the pack's declared contract identity, never overwriting a

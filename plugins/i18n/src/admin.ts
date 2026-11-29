@@ -41,7 +41,7 @@ import {
 export { I18nAdmin, I18nValidationError, type MessageId, type SaveDraftInput } from "./contract.ts";
 
 /**
- * Panel write path (P-083 / PL-008 Phase 3). Copy edits are data
+ * Panel write path (Phase 3). Copy edits are data
  * mutations: every save validates the MF1-subset template, appends a
  * Loro op to the message's CRDT log (concurrent edits merge), and
  * stages the result in `draft_value` — `value` only moves on
@@ -110,7 +110,7 @@ export const I18nAdminLive = Layer.effect(
 		 * tenant-pinned rbac lookup:
 		 *
 		 * - `tenant`: the grant check passes `tenantId: scopeId` to
-		 *   rbac with `tenantPolicy: "inherit"` (P-084) — resolution is
+		 * rbac with `tenantPolicy: "inherit"` — resolution is
 		 *   `tenant_id IS NULL OR tenant_id = scopeId`, so a GLOBAL
 		 *   grant (tenant_id NULL) satisfies tenant-scoped checks and
 		 *   global i18n grant holders CAN write any tenant's copy,

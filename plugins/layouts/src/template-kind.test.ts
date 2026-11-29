@@ -38,7 +38,7 @@ describe("layoutTemplateKind", () => {
 		});
 	});
 
-	it("snapshots and restores the builderJson document (PL-014)", async () => {
+	it("snapshots and restores the builderJson document", async () => {
 		const builderJson = '{"version":1,"data":{"content":[]}}';
 		const payload = await Effect.runPromise(
 			layoutTemplateKind.serialize({ ...SOURCE, builderJson }),

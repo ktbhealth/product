@@ -1,5 +1,5 @@
 /**
- * Versioned builder document codec (PL-014 / P-109).
+ * Versioned builder document codec.
  *
  * `builderJson` columns (pages.builder_json, layouts.builder_json)
  * store a JSON string wrapping the Puck `Data` document:

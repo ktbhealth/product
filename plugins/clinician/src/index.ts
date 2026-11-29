@@ -23,7 +23,7 @@ import {
 } from "./views/index.ts";
 
 /**
- * The clinical portals this plugin ships (P-081): the same workspace —
+ * The clinical portals this plugin ships: the same workspace —
  * home, patients, consultations — mounted once per role. `/portal/doctor`
  * admits own-profile doctors, `/portal/secretary` delegated secretaries;
  * both run page loaders under the doctor-resolved acting user
@@ -116,7 +116,7 @@ const patientRecordLoader = (prefix: string) => (path: string) =>
 	);
 
 /** An agenda "start consult" shell still waiting for its first save
- * (T-257): live, agenda-sourced, no anamnesis yet. `<id>/record` opens
+ * live, agenda-sourced, no anamnesis yet. `<id>/record` opens
  * the recording flow on it; anything else falls back to the detail. */
 const isResumableShell = (c: {
 	readonly status: string;
@@ -223,8 +223,7 @@ const clinicalPages = (instance: ClinicalInstanceId): Page[] => {
 			loader: consultationRecordLoader(consultationsBase),
 		},
 		// Staff activity feed: mounted once per clinical
-		// instance so each portal owns its copy — moved here from the
-		// audit plugin. The guard asks the Audit service whether the
+		// instance so each portal owns its copy. The guard asks the Audit service whether the
 		// bound principal has a visible actor scope (always true for a
 		// signed-in user — self is always visible); the loader
 		// degrades a denial to an empty page, same contract as the

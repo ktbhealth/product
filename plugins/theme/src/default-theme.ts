@@ -1,5 +1,5 @@
 /**
- * Built-in platform-default theme (PL-006 phase 7): the KTB brand as a
+ * Built-in platform-default theme: the KTB brand as a
  * `ResolvedTheme` constant. `Theme.resolve` returns it when no
  * `theme_definitions` row matches the scope chain, so branding lives in
  * theme data on fresh deploys with zero migrations — a real platform
@@ -21,8 +21,8 @@
  *
  * Fonts: the current Geist stack via `self-host` delivery with no asset
  * files yet — `fontFaceCss`/`fontLinks` stay empty and the emitted
- * `--font-*` vars match globals.css exactly. Phase 4's asset pipeline
- * fills `fonts.assets` later without touching this file.
+ * `--font-*` vars match globals.css exactly. The asset pipeline fills
+ * `fonts.assets` without touching this file.
  *
  * Brand: logo/wordmark/favicon point at the brand assets served from
  * `apps/web/public/brand/` — verbatim copies of the canonical files in

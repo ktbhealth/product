@@ -11,7 +11,7 @@ import { Textarea } from "@ktbhealth/ui/components/textarea";
 import { isRecord } from "./renderers.tsx";
 
 /**
- * Schema-driven prop editor for builder blocks (P-108): adapts an
+ * Schema-driven prop editor for builder blocks: adapts an
  * `ElementKind.fields` JSON Schema (@ktb/json-schema subset — the same
  * profile `form.def` uses) into a small controlled form matching the
  * kind's `{ value, onChange }` editor contract.
@@ -26,7 +26,7 @@ import { isRecord } from "./renderers.tsx";
  * - everything else → text input
  *
  * The schema is compiled once per editor instance; issues are computed
- * per render and summarized under the form — palettes (PL-014) will
+ * per render and summarized under the form — palettes will
  * compile the same `fields` schema into richer per-kind editors, so
  * this component is the registry's baseline editor, not the final UX.
  */

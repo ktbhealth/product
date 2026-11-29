@@ -440,7 +440,7 @@ describe("client plugin mirror", () => {
 	});
 });
 
-describe("Credentials (vault-backed, P-098 C3)", () => {
+describe("Credentials (vault-backed,)", () => {
 	it("stores new credentials as vault user secrets; credential: refs resolve", async () => {
 		const db = makeDb(makeTestD1());
 		const secretsEnv = Layer.mergeAll(

@@ -9,7 +9,7 @@
  *
  * Schema files that drizzle-kit loads (plugins/*\/src/schema.ts)
  * import this module as `@ktb/db/table` — drizzle-kit's tsx loader
- * resolves workspace package specifiers fine (T-143); only
+ * resolves workspace package specifiers fine; only
  * undeclared deps fail, so every FK-target plugin is a real
  * `dependencies` edge in the importer's package.json.
  */

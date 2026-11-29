@@ -28,7 +28,7 @@ describe("admin_audit schema", () => {
 		expect(cfg.indexes).toHaveLength(5);
 		const names = cfg.indexes.map((i) => i.config.name);
 		expect(names).toContain("admin_audit_tenant_created_idx");
-		// P-087 D3: the coalescing probe's composite index.
+		// the coalescing probe's composite index.
 		expect(names).toContain("admin_audit_dedupe_idx");
 		for (const fk of cfg.foreignKeys) {
 			expect(fk.onDelete).toBe("set null");

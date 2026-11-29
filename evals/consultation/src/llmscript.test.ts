@@ -120,7 +120,7 @@ describe("parseScriptTurns", () => {
 	});
 });
 
-describe("script-gen prompt identity (T-135)", () => {
+describe("script-gen prompt identity", () => {
 	it("declares a stable name/version and a deterministic fnv1a hash", () => {
 		expect(SCRIPT_GEN_PROMPT_NAME).toBe("eval.consultation/script-gen");
 		expect(SCRIPT_GEN_PROMPT_VERSION).toBe(1);

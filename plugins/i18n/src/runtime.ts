@@ -18,7 +18,7 @@ import { syncBaseline, type BaselineEntry } from "./baseline.ts";
 import { i18nLocales, i18nNamespaces } from "./schema.ts";
 import { catalogStamp, listPublishedRows } from "./store.ts";
 
-/** How often an isolate re-reads the version stamp (PL-008 hardening). */
+/** How often an isolate re-reads the version stamp (hardening). */
 export const STAMP_TTL_MS = 15_000;
 
 interface CacheEntry {
@@ -28,7 +28,7 @@ interface CacheEntry {
 }
 
 /**
- * Per-isolate catalog cache (P-083). One entry per
+ * Per-isolate catalog cache. One entry per
  * (scope-chain × locale-chain) signature; the DB stamp is re-read at
  * most every STAMP_TTL_MS, local writes call `invalidate()` for
  * immediate freshness. `t()` never queries.
@@ -76,7 +76,7 @@ const putCache = (
 };
 
 /**
- * Lazy baseline loader (P-088): the ~24k-line I18N_BASELINE dataset is
+ * Lazy baseline loader: the ~24k-line I18N_BASELINE dataset is
  * NOT statically imported — the dynamic import lets bundlers keep it
  * out of the always-loaded worker path (separate chunk where the
  * target supports code splitting). Production bootstrap is the

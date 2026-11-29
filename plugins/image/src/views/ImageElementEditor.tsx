@@ -25,7 +25,7 @@ import { listImagesFn, type ImageWire } from "../fns.ts";
 import { IMAGE_FITS, type ImageFit } from "../value.ts";
 
 /**
- * `elementKinds` editor for kind `"image"` (P-111): a library-picker
+ * `elementKinds` editor for kind `"image"`: a library-picker
  * dialog — grid of uploaded images, an upload affordance hitting
  * `POST /api/images`, and alt/fit fields — that emits the kind's
  * stored value `{ imageId, alt?, fit? }` through `onChange`.

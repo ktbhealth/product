@@ -28,7 +28,7 @@ import { Schema } from "effect";
 import { decodeOrchestrationDef, type DataOnlyOrchestrationDef } from "./def-schema.ts";
 
 /**
- * Pipeline admin server functions (P-120 phase 4): every handler is
+ * Pipeline admin server functions: every handler is
  * PlatformAdmin-gated — the /platform layout already 404s non-admins,
  * and `requireAdmin` re-checks inside `runAs` (defense in depth, same
  * pattern as the plugin manager's fns). Def reads/writes go through
@@ -207,7 +207,7 @@ export const listOrchestrationKindsFn = createServerFn({ method: "GET" }).handle
 );
 
 // ---------------------------------------------------------------------------
-// Durable runs (P-120 phase 2): start + inspect. Defs stay GLOBAL
+// Durable runs: start + inspect. Defs stay GLOBAL
 // composition data, but runs carry `orchestration_runs.tenant_id` —
 // stamped from the bound `Tenant` at start (NULL = platform/personal
 // scope, same convention as job_runs) and propagated onto every

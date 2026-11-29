@@ -1,7 +1,7 @@
 import { isParametrizedMessage, renderMessage, zipArgs } from "./message.ts";
 
 /**
- * Client-side `t()` over a resolved catalog slice (PL-008 Phase 2):
+ * Client-side `t()` over a resolved catalog slice (Phase 2):
  * the loader-data `catalog` record maps `namespace.key` → template
  * already resolved for scope + locale server-side, so this is a pure
  * map lookup + MF1 render — isomorphic, no Effect, no DB. Missing keys
@@ -51,7 +51,7 @@ const isPlainObject = (value: unknown): value is Record<string, unknown> => {
 const PARAM_TOKEN_RE = /\{[A-Za-z_][^}]*\}/;
 
 /**
- * DB-slice messages with code-catalog fallback (PL-008 Phase 4):
+ * DB-slice messages with code-catalog fallback (Phase 4):
  * plugin views call `sliceMessages(ctx.i18n, "ns", xMessages(locale))`
  * and keep their typed message object. String leaves resolve from the
  * catalog slice (`ns.dot.path`); misses, non-string (function) fields

@@ -50,8 +50,8 @@
 		],
 		"consumers": [{ "queue": "ktb-transcription" }, { "queue": "ktb-theme-assets" }],
 	},
-	// ACP bridge (F3b): same DO bindings as wrangler.jsonc — dev needs
-	// ACP_BRIDGE for `ai-bridge` CLIs and SCHEDULER (P-094) so one-off
+	// ACP bridge: same DO bindings as wrangler.jsonc — dev needs
+	// ACP_BRIDGE for `ai-bridge` CLIs and SCHEDULER so one-off
 	// scheduled_jobs exercise the alarm-precision path locally.
 	"durable_objects": {
 		"bindings": [

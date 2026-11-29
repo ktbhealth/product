@@ -27,7 +27,7 @@ export function LayoutsAdminConsolePage({ data, ctx }: { data: unknown; ctx: Pan
 	const props: LayoutsAdminPageProps = {
 		layouts: asRows(data),
 		plugins: ctx.plugins,
-		// PL-014: "Open in builder" row action — only while the
+		// "Open in builder" row action — only while the
 		// site-builder package is installed and enabled.
 		builderEnabled: siteBuilderEnabled(ctx.plugins, ctx.pluginStates?.enabled),
 		i18n: ctx.i18n,

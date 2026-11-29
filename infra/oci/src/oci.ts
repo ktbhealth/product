@@ -8,7 +8,7 @@ import { parseDeployOutputs } from "./outputs.ts";
 import { specToDeploySpec } from "./spec.ts";
 
 /**
- * Pulumi adapter for the DeployHost port (@ktb/infra-ports, P-068/T-114).
+ * Pulumi adapter for the DeployHost port (@ktb/infra-ports).
  *
  * Each call validates the HostSpec, writes it as JSON, then runs
  * `pulumi stack select --create` → `pulumi up --yes` →

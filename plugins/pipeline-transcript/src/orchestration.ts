@@ -20,8 +20,8 @@ import {
 
 /**
  * orchestration.ts — `consultation-transcript` expressed as an
- * {@link OrchestrationDef} on the @ktb/orchestrator event engine
- * (P-120 phase 5). The def+kinds are DERIVED, not hand-written:
+ * {@link OrchestrationDef} on the @ktb/orchestrator event engine.
+ * The def+kinds are DERIVED, not hand-written:
  * {@link pipelinePackToOrchestration} (@ktb/pipeline) is the canonical
  * PipelineDef → OrchestrationDef translation, so the orchestration
  * invokes the SAME {@link PipelineStage} implementations the
@@ -56,10 +56,10 @@ import {
  * stage where the pipeline trace says "skipped", `onNodeError` is
  * "halt" (moot — skip-kind failures never reach node level), and the
  * env-cleanup terminal event carries only the input + its own state
- * fragment (the old hand-rolled payload also echoed the upstream
- * `cleanup` fragment — cosmetic, the run state is authoritative).
+ * fragment — the upstream `cleanup` fragment is not echoed; the
+ * run state is authoritative.
  *
- * KNOWN GAPS (phase-5 honest edges):
+ * KNOWN GAPS (honest edges):
  * - `envCorrect` is a FUNCTION injected via run config. Orchestration
  *   `RunOptions.config` is nominally JsonObject — it survives the
  *   in-memory runner (runOrchestration) but NOT the durable runner,

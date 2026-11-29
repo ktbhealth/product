@@ -26,7 +26,7 @@ export const machinesTablesPlugin = definePlugin({
 });
 
 /**
- * Machine registry service (P-098 D1/D2): CRUD + heartbeat (`beat`) +
+ * Machine registry service (/D2): CRUD + heartbeat (`beat`) +
  * health probes (`check`/`checkAll`) over the `machine` table.
  * Registry only — ACP/shell/VM execution stays in consumer adapters;
  * `secretRef` is a `vault:<id>` pointer, never material. Audit

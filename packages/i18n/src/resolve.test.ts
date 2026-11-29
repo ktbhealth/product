@@ -181,7 +181,7 @@ describe("resolveMessage", () => {
 			scopeChain: tenantScope("t1"),
 			locales: localeChain(["pt-BR"], "en"),
 		});
-		// ADR-0003: scope → locale — the tenant's own copy beats the
+		// scope → locale — the tenant's own copy beats the
 		// generic translation even in the request locale.
 		expect(r.template).toBe("tenant en");
 	});

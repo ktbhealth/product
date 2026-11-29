@@ -63,7 +63,7 @@ const mainPlugin = definePlugin({
 	configSchema: mainConfigSchema,
 });
 const otherPlugin = definePlugin({ id: "test.other" });
-// `system: true` (P-062): always enabled, disable writes rejected.
+// `system: true`: always enabled, disable writes rejected.
 const sysPlugin = definePlugin({ id: "test.sys", system: true });
 
 const testPlugins = [depPlugin, mainPlugin, otherPlugin, sysPlugin];

@@ -47,7 +47,7 @@ import { parseFontVariations } from "./font-variations.ts";
 import type { ThemeFontAsset, ThemeFontFace, ThemeFontSlot } from "./types.ts";
 
 /**
- * Theme asset queue consumer (P-082/PL-006 phase 4): the dedicated
+ * Theme asset queue consumer: the dedicated
  * ktb-theme-assets queue carries two kinds —
  *
  * - `theme.asset`: validate + decode the uploaded image, derive the
@@ -72,7 +72,7 @@ import type { ThemeFontAsset, ThemeFontFace, ThemeFontSlot } from "./types.ts";
  *
  * Platform bindings arrive through the @ktb/server-fns runtime registry
  * (host-resolved, incl. dev stand-ins) — this module never reads env
- * or cloudflare:* modules itself (P-033).
+ * or cloudflare:* modules itself.
  */
 
 /** Same ceiling the upload route enforces — re-checked here because

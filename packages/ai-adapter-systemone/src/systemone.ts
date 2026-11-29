@@ -5,7 +5,7 @@
  * This is the workerd-safe sibling of
  * `@ktb/eval-adapter-local`'s `makeSystemOneEval`: same request and
  * response contract, but bound to the GENERIC decision port
- * (DecisionsPort — formerly EvalPort) instead of the eval runner's
+ * (DecisionsPort) instead of the eval runner's
  * judge call, so production surfaces (platform decisions, cleanup
  * gates) and eval stages share one wire client. Pure fetch + Schema +
  * Effect — no node:* imports, safe inside workerd.
@@ -331,7 +331,7 @@ export const makeSystemOneDecisions = (
 							// Endpoint hash alongside the model name —
 							// self-hosted servers have no version
 							// endpoint, so URL fingerprint + model is the
-							// drift signal (P-076).
+							// drift signal.
 							engineVersion: fnvHex(baseUrl),
 							inputHash: `q${qhash}`,
 							startedAt: started,

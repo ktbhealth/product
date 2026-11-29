@@ -4,9 +4,9 @@ import { reactStartMock } from "@ktb/server-fns/testing";
 
 import { groupMembers, groups } from "@ktb/db/schema";
 
-// i18nRouteFn edge coverage: failure isolation (H3 — the root loader
+// i18nRouteFn edge coverage: failure isolation (the root loader
 // runs this fn on EVERY route, so a broken i18n store must degrade to
-// the base-locale slice, not 500) and portal-scope gating (L2 — an
+// the base-locale slice, not 500) and portal-scope gating (an
 // unregistered /portal/<seg> must not reach portal-scoped rows).
 const hoisted = vi.hoisted(() => ({
 	failLocales: false,
@@ -136,7 +136,7 @@ describe("i18nRouteFn portal scope gating", () => {
 
 	it("treats /platform paths as the console shell, not a portal instance", async () => {
 		hoisted.scopeChains.length = 0;
-		const res = await i18nRouteFn({ data: "/platform/ops" });
+		const res = await i18nRouteFn({ data: "/platform/jobs" });
 		expect(res.locale).toBeTruthy();
 		expect(hoisted.scopeChains).toHaveLength(1);
 		expect(hoisted.scopeChains[0]!.scopes.every((s) => s.scope === "global")).toBe(true);

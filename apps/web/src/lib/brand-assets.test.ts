@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 
 import { KTB_DEFAULT_THEME } from "@ktb/theme/default-theme";
 
-// T-122: the default theme serves brand assets from static copies in
+// the default theme serves brand assets from static copies in
 // apps/web/public/brand/ (jiti cannot resolve `?url` asset imports during
 // route typegen). The canonical sources live in @ktbhealth/ui
 // (packages/brand/assets, exported as `@ktbhealth/ui/brand/*`); this test

@@ -7,7 +7,7 @@ import { optionalSessionHandler, sessionHandler } from "@ktb/server-fns";
 
 import { AiPrompts, type PromptCard, type PromptVariable } from "./prompts.ts";
 
-// AI prompt registry server functions (P-098 WS-C): platform-scope
+// AI prompt registry server functions: platform-scope
 // CRUD over versioned prompt rows. Every fn calls the AiPrompts
 // service, which enforces PlatformAdmin for platform scope — denials
 // collapse to `{ ok: false }` / `[]` like the other admin surfaces.

@@ -4,7 +4,7 @@ import { blob, index, integer, primaryKey, sqliteTable, text } from "drizzle-orm
 import type { MessageKind, MessageParam } from "@ktb/i18n";
 
 /**
- * i18n tables (P-083 / ADR-0003). Copy is data: `i18n_messages` is the
+ * i18n tables. Copy is data: `i18n_messages` is the
  * canonical store AND the fallback — baseline copy is imported as
  * `global`/`published` rows, nothing message-shaped ships in the bundle.
  * Logical key: (namespace, key, locale, scope, scope_id).

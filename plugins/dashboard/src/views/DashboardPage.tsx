@@ -79,7 +79,7 @@ const viewAllLink =
 	"inline-flex items-center gap-1 text-xs font-medium text-muted-foreground transition hover:text-foreground";
 
 /**
- * /platform landing view — a generic console shell (T-125): the plugins
+ * /platform landing view — a generic console shell: the plugins
  * stat, the registered-plugins card with runtime enable-state, and two
  * chrome slot regions. Domain content (patients, consultations,
  * notifications) is NOT owned here — each domain plugin contributes
@@ -98,11 +98,11 @@ export function DashboardPage({
 	user,
 }: {
 	plugins: readonly Plugin[];
-	/** Runtime enable-state per plugin id (P-058); `undefined` means the
+	/** Runtime enable-state per plugin id; `undefined` means the
 	 * state service was unavailable — every plugin then renders as
 	 * enabled, matching the absence=enabled default. */
 	pluginStates?: readonly PluginStateEntry[];
-	/** DB catalog slice for this route's namespaces (PL-008). */
+	/** DB catalog slice for this route's namespaces. */
 	i18n?: PageI18nSlice;
 	/** Active UI locale, injected by the host via the panel page ctx. */
 	locale?: string;

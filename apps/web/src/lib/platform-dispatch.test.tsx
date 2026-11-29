@@ -249,7 +249,7 @@ describe("platformLoader", () => {
 		expect(portalPageDataFn).not.toHaveBeenCalled();
 	});
 
-	it("404s when the owning plugin is disabled (P-058)", async () => {
+	it("404s when the owning plugin is disabled", async () => {
 		pluginStatesFn.mockResolvedValue({ enabled: [] });
 		await expect(platformLoader({ params: { _splat: "platform/patients" } })).rejects.toMatchObject(
 			{ isNotFound: true },
@@ -280,8 +280,8 @@ describe("platformLoader", () => {
 		expect((err as Response).headers.get("location")).toBe("/login/doctor");
 	});
 
-	it("skips feeds whose plugin package is fully disabled (P-058)", async () => {
-		// Package granularity (P-058): a package is off only when EVERY
+	it("skips feeds whose plugin package is fully disabled", async () => {
+		// Package granularity: a package is off only when EVERY
 		// stamped member id is disabled — the bare "notifications"
 		// marker id has no dot, so prefix matching would leave it on.
 		pluginStatesFn.mockResolvedValue({
@@ -589,7 +589,7 @@ describe("PlatformShell", () => {
 
 	it("lists every portal instance the session's audiences admit", () => {
 		// platform-admin admits the "platform" instance — the switcher
-		// list maps admitted entries to shell instances (P-081).
+		// list maps admitted entries to shell instances.
 		render(shell({ audiences: ["platform-admin"] }));
 		expect(screen.getAllByText("Dashboard").length).toBeGreaterThan(0);
 	});

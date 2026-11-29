@@ -1,5 +1,5 @@
 /**
- * inputs.ts — cross-suite composition resolution (P-077).
+ * inputs.ts — cross-suite composition resolution.
  *
  * A suite manifest's `inputs` refs name OTHER suites' persisted
  * artifacts. Resolution happens here, in the composition root, because

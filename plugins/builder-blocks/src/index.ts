@@ -9,10 +9,10 @@ import { BUILDER_BLOCKS_ELEMENT_KINDS_LIVE } from "./element-kinds.ts";
 import { BUILDER_BLOCK_KINDS } from "./kinds.tsx";
 
 /**
- * Builder-blocks plugin (P-108 / PL-013): the core site-builder
+ * Builder-blocks plugin: the core site-builder
  * primitives — layout (section, container, columns, divider, spacer),
  * content (heading, cta) and data (metric, table) — contributed as
- * `elementKinds` so builder palettes (PL-014) and the
+ * `elementKinds` so builder palettes and the
  * /platform/components catalog compose them from the registry.
  * `rich-text` and `image` are intentionally absent: owned by
  * plugins/rich-text and plugins/image.
@@ -85,7 +85,7 @@ export const builderBlocksPanelPlugin = definePlugin({
 });
 
 /**
- * Element-kind contribution (P-108): the nine core builder blocks.
+ * Element-kind contribution: the nine core builder blocks.
  * `fields` carries each kind's prop schema (@ktb/json-schema subset)
  * for palette compilation and catalog docs; `editor` is the shared
  * schema-driven editor bound per kind. Server descriptors register via

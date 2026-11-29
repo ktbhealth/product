@@ -13,7 +13,7 @@ import { I18N_NAMESPACE, pipelineMessages } from "../i18n.ts";
 export interface PipelinesPageProps {
 	/** Loader rows — every stored orchestration def. */
 	readonly rows: readonly OrchestrationListRow[];
-	/** DB catalog slice for this route's namespaces (PL-008). */
+	/** DB catalog slice for this route's namespaces. */
 	readonly i18n?: PageI18nSlice;
 	readonly locale?: string;
 }
@@ -21,7 +21,7 @@ export interface PipelinesPageProps {
 const EDITOR_BASE = "/platform/pipelines";
 
 /**
- * /platform/pipelines (P-120 phase 4): the orchestration-def admin
+ * /platform/pipelines: the orchestration-def admin
  * table — id, version, node count, updated timestamp. Rows link into
  * the React Flow editor at /platform/pipelines/<id>; "New pipeline"
  * opens the same editor on /platform/pipelines/new.

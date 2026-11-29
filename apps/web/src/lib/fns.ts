@@ -91,7 +91,7 @@ export const emailEnabledFn = createServerFn({ method: "GET" }).handler(() =>
 );
 
 /**
- * Enabled plugin ids for chrome/landing/panel filtering (P-058). No row
+ * Enabled plugin ids for chrome/landing/panel filtering. No row
  * in `plugin_state` means enabled, so the set covers every discovered
  * plugin minus the disabled ones. Unauthenticated — chrome renders for
  * anonymous visitors too. The id universe comes from the service's
@@ -107,13 +107,13 @@ export const pluginStatesFn = createServerFn({ method: "GET" }).handler(
 );
 
 /**
- * Route-scoped i18n payload (PL-008 Phase 2): which namespaces the
+ * Route-scoped i18n payload: which namespaces the
  * pathname needs (derived from the server registry — page winner +
  * visible chrome, same rules as the dispatcher) plus the resolved
  * catalog slice for the request's locale chain. Loader data carries
  * this to the client; `t()` there is a pure lookup — no second
  * roundtrip. The scope chain resolves portal instance → tenant →
- * global from the request path + tenant headers (PL-008 Phase 6).
+ * global from the request path + tenant headers.
  */
 export interface I18nRouteResult {
 	readonly locale: string;
@@ -194,7 +194,7 @@ export const i18nRouteFn = createServerFn({ method: "GET" })
 				const enabledLocales = yield* Effect.promise(() => cachedListEnabledLocales(database));
 				const portalId = portalInstanceIdForPath(pathname);
 				const instanceId = portalId === "platform" ? undefined : portalId;
-				// Portal scope + pinned locale (PL-008 Phase 6): /portal/<id>
+				// Portal scope + pinned locale: /portal/<id>
 				// paths resolve portal-scoped copy, and an instance that
 				// declares `locale` overrides the visitor's cookie locale.
 				// "/platform" is the console shell, not a portal instance.
@@ -212,7 +212,7 @@ export const i18nRouteFn = createServerFn({ method: "GET" })
 					(search === undefined ? undefined : localeFromSearch(search)) ??
 					currentLocale();
 				const locales = resolveRequestLocales(requested, enabledLocales, DEFAULT_LOCALE);
-				// Tenant scope binding (PL-008 Phase 6): same selector +
+				// Tenant scope binding: same selector +
 				// resolver pipeline runAs uses — tenant headers + session
 				// account → TenantResolver → scope chain. Anonymous/
 				// selector-less requests stay global; portal paths add the
@@ -257,7 +257,7 @@ export const i18nRouteFn = createServerFn({ method: "GET" })
 					catalog: stableSlice(catalog),
 				};
 			}).pipe(
-				// Failure isolation (H3): this fn feeds the root loader on
+				// Failure isolation: this fn feeds the root loader on
 				// every route — degrade to the empty base-locale slice on
 				// ANY failure (failures AND defects) instead of 500ing.
 				Effect.catchCause((cause) =>
@@ -323,7 +323,7 @@ const pageDispatchDeps: PageDispatchDeps = {
 };
 
 /**
- * Shared page dispatch (P-050/P-059/P-081) — the generic pipeline
+ * Shared page dispatch — the generic pipeline
  * lives in @ktb/app-host/server; this binds it to the app registries
  * and runtime. See `dispatchPage` there for the full contract.
  */
@@ -334,7 +334,7 @@ const pageData = (
 ): Promise<PageDataResult> => dispatchPage({ path, shell, search }, pageDispatchDeps);
 
 /**
- * Loader data for /platform console pages (P-050): `panel.pages`
+ * Loader data for /platform console pages: `panel.pages`
  * descriptors plus console-context `pages` entries. Anonymous callers,
  * unknown paths and `guard` denials all collapse to
  * `{ status: "notfound" }` — the route dispatcher turns that into a 404.
@@ -348,7 +348,7 @@ export const portalPageDataFn = createServerFn({ method: "GET" })
 	.validator((input: unknown) => Schema.decodeUnknownSync(Schema.String)(input))
 	// Loader results are plugin-defined `unknown` at the kernel
 	// boundary; the wire type is whatever each page's loader returns
-	// (serializable rows — same shape the retired per-page fns sent).
+	// (serializable rows).
 	.handler(async ({ data: path }): Promise<PageDataResult> => pageData(path, "portal"));
 
 /**
@@ -375,7 +375,7 @@ export const boundTenantFn = createServerFn({ method: "GET" }).handler(
 );
 
 /**
- * Audience rule ids the session user satisfies (P-081) — feeds the
+ * Audience rule ids the session user satisfies — feeds the
  * portal shells' instance switcher and any chrome that varies by
  * audience. Anonymous callers get an empty list. Sorted for stable
  * wire output.
@@ -428,7 +428,7 @@ export const consoleDeniedFn = createServerFn({ method: "GET" }).handler(
 );
 
 /**
- * Loader data for app-shell pages contributed via `pages` (P-059):
+ * Loader data for app-shell pages contributed via `pages`:
  * same dispatch as `portalPageDataFn` but session-optional — public
  * pages run their Effects without a bound Principal. The input is
  * either the bare path string (legacy callers) or
@@ -461,7 +461,7 @@ export const appPageDataFn = createServerFn({ method: "GET" })
 		return pageData(path, "app", search);
 	});
 
-// ---------- plugin manager (P-058) ----------
+// ---------- plugin manager ----------
 // Plugin-state server functions are owned by the manager plugin — its
 // /platform/plugins page imports them from @ktb/manager/fns directly.
 // `pluginStatesFn` above stays host-side: the root loader needs it even

@@ -5,7 +5,7 @@ import { appCatalogT } from "./app-catalog.ts";
 import type { ChromeI18nKeys } from "./registry.ts";
 
 /**
- * Host i18n helpers (PL-008 Phase 5 — Paraglide retired). Locale
+ * Host i18n helpers. Locale
  * persistence stays the `ktb-locale` cookie; copy resolves from the
  * DB-backed route slice (`app.*` namespace) with the plugin-declared
  * fallback when the slice is absent.

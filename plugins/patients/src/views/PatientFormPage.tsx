@@ -108,20 +108,20 @@ interface PatientFormPageProps {
 	patient?: Patient;
 	api: PatientFormApi;
 	onSaved: (id: number) => void;
-	/** DB catalog slice for this route's namespaces (PL-008). */
+	/** DB catalog slice for this route's namespaces. */
 	i18n?: PageI18nSlice;
 	/** Active UI locale, injected by the host. */
 	locale: string;
-	/** Portal instance base path — internal links stay under it (P-081). */
+	/** Portal instance base path — internal links stay under it. */
 	portalBase?: string;
-	/** ZK context (T-144): present on ZK tenants — saves encrypt the
+	/** ZK context: present on ZK tenants — saves encrypt the
 	 * draft client-side and grant the record DEK to clinic devices. */
 	zk?: PatientZk;
 }
 
 export function PatientFormPage(props: PatientFormPageProps) {
 	const { patient } = props;
-	// ZK edit path (T-144): a ciphered record must be decrypted in the
+	// ZK edit path: a ciphered record must be decrypted in the
 	// browser BEFORE the form mounts — its state initializes from
 	// plaintext field values.
 	if (patient !== undefined && isCipheredPatient(patient)) {
@@ -233,7 +233,7 @@ function PatientForm({
 		setFormError(null);
 		setSaving(true);
 		try {
-			// ZK write path (T-144): encrypt the validated fields with the
+			// ZK write path: encrypt the validated fields with the
 			// record DEK before they leave the browser. Updates reuse the
 			// existing DEK (own grant); creates mint one and persist the
 			// wrapped envelopes for every approved clinic device AFTER the

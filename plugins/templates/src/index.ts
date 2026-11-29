@@ -11,7 +11,7 @@ import { templates } from "./schema.ts";
 import { Templates, TemplatesLive } from "./service.ts";
 
 /**
- * Templates plugin: the platform save-as-template capability (P-107).
+ * Templates plugin: the platform save-as-template capability.
  * The `templates` table stores `{ kind, name, description, payload }`
  * snapshots; kind owners (layouts today) register a `TemplateKind`
  * descriptor — serialize/deserialize/validate/preview — into the

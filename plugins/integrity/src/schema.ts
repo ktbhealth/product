@@ -1,7 +1,7 @@
 import { index, integer, sqliteTable, text, uniqueIndex } from "@ktb/db/table";
 
 /**
- * Append-only, entity-generic record versions (PL-007 F1, T-138): one
+ * Append-only, entity-generic record versions: one
  * row per material change to a versioned document owned by ANY plugin —
  * `entity_type` + `entity_id` name the record (e.g.
  * `"consultation.anamnesis"` + the consultation id) so no per-entity
@@ -13,10 +13,10 @@ import { index, integer, sqliteTable, text, uniqueIndex } from "@ktb/db/table";
  * check that stays meaningful once `payload` becomes AEAD ciphertext
  * under ZK tenants. `signature` holds the clinic's client-side ECDSA
  * signature over `content_hash` — NULL until clinic keyring onboarding
- * (PL-007 F2) fills it in. `prev_hash` links each row to the previous
+ * fills it in. `prev_hash` links each row to the previous
  * version's `content_hash`, making silent history rewrites detectable.
  *
- * Plugin-owned table definition (P-061): aggregated into the drizzle
+ * Plugin-owned table definition: aggregated into the drizzle
  * schema by the generated packages/db/src/schema.gen.ts — consumers
  * keep importing it from `@ktb/db/schema` (or `@ktb/integrity/schema`).
  */
@@ -32,7 +32,7 @@ export const recordVersions = sqliteTable(
 		version: integer().notNull(),
 		/** SHA-256 hex over the canonical plaintext document. */
 		contentHash: text("content_hash").notNull(),
-		/** Client ECDSA P-256 signature (r||s, b64u) over content_hash — NULL until ZK signing. */
+		/** Client ECDSA signature (r||s, b64u) over content_hash — NULL until ZK signing. */
 		signature: text(),
 		/** Previous version's content_hash — the chain link (NULL on version 1). */
 		prevHash: text("prev_hash"),

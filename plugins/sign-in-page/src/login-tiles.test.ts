@@ -4,9 +4,8 @@ import { definePlugin, type ChromeContribution, type Plugin } from "@ktb/kernel"
 import { loginTileTargets, visibleLoginTiles } from "./login-tiles.ts";
 
 /**
- * Local reimplementation of app-host's login-tiles gate — these tests
- * mirror the host route's coverage (apps/web/src/routes/login.test.tsx
- * filtering cases) against synthetic registries.
+ * Local reimplementation of app-host's login-tiles gate — the
+ * tests cover the offer-set filtering against synthetic registries.
  */
 
 const Icon = () => null;

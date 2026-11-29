@@ -46,7 +46,7 @@ export class UnauthenticatedError extends Error {
 /**
  * Session helpers for plugin server functions — the same contract the
  * host's `lib/auth.ts` wrappers had, reached through the runtime
- * registry instead of the app's platform module (P-033).
+ * registry instead of the app's platform module.
  */
 // Lazy: `@tanstack/react-start/server` is server-only and its graph
 // reaches react-dom/server (CJS). This module is reachable from client
@@ -295,7 +295,7 @@ export interface SessionAccount extends SessionUser {
 }
 
 /**
- * Chrome-session facets (P-082): the clinical standing fields
+ * Chrome-session facets: the clinical standing fields
  * {@link SessionAccount} resolves are product data, not kernel
  * contract — @ktb/kernel's `ChromeUser` stays generic (id/email/name +
  * console flag) and product deployments extend it via module
@@ -480,7 +480,7 @@ export async function getPatientContext(
 }
 
 /**
- * Tenant selector for the current request (P-053): reads the default
+ * Tenant selector for the current request: reads the default
  * header transport (`x-tenant-id`/`x-tenant-slug`/`x-tenant-kind`/
  * `x-tenant`) via `tenantSelectorFromHeaders`. Pass the result as the
  * third argument to `runAs` so the composition root's TenantResolver

@@ -3,7 +3,7 @@ import { CryptoFormatError } from "./encoding.ts";
 import { sha256Hex } from "./digest.ts";
 
 /**
- * Clinic master-key recovery phrase (PL-007 F2, T-143): the clinic's
+ * Clinic master-key recovery phrase: the clinic's
  * root AES-256 key, encoded for humans — a printable, speakable
  * string the clinic writes down or prints at onboarding. Lost key =
  * lost data; the phrase is the only server-independent copy.

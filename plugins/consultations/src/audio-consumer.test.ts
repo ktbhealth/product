@@ -12,7 +12,11 @@ import { makeJobHandlerRegistry } from "@ktb/jobs-port";
 import { resetServerRuntime, setServerRuntime, type ServerRuntime } from "@ktb/server-fns";
 import type { AudioJobMessage } from "@ktb/server-fns";
 
-import { AUDIO_TRANSCRIPTION_JOB_KIND, attachAudioRecord } from "./audio-jobs.ts";
+import {
+	AUDIO_TRANSCRIPTION_JOB_KIND,
+	attachAudioRecord,
+	markAudioRouteStatus,
+} from "./audio-jobs.ts";
 import {
 	bytesToBase64,
 	defaultAudioJobDeps,
@@ -78,7 +82,7 @@ const job = (consultationId: number, over: Partial<AudioJobMessage> = {}): Audio
 const row = async (db: DbClient, id: number) =>
 	(await db.select().from(consultations).where(eq(consultations.id, id)))[0];
 
-/** Canonical PL-007 wire envelope around an audio payload. */
+/** Canonical wire envelope around an audio payload. */
 const envelope = (j: AudioJobMessage, id = "env-1"): unknown => ({
 	id,
 	kind: AUDIO_TRANSCRIPTION_JOB_KIND,
@@ -237,7 +241,7 @@ describe("processAudioJob", () => {
 		]);
 	});
 
-	it("refuses to send zero-knowledge audio to Whisper (T-147)", async () => {
+	it("refuses to send zero-knowledge audio to Whisper", async () => {
 		let aiCalled = false;
 		const { db, deps } = makeDeps({
 			ai: {
@@ -265,6 +269,31 @@ describe("processAudioJob", () => {
 		await processAudioJob(job(id), deps); // redelivery
 		const r = await row(db, id);
 		expect(r?.serverTranscript).toBe("transcrição servidor");
+	});
+
+	it("skips a delivery the machine won't let begin (no begin edge)", async () => {
+		const { db, deps } = makeDeps();
+		// A `zk` row has no `begin` edge — ciphertext is client-encrypted
+		// and never enters the server pipeline. The delivery must no-op
+		// instead of writing an illegal transition or sending ciphertext
+		// to the provider.
+		const id = (await createConsultation(db, { userId: "u1", source: "browser" }))!;
+		await attachAudioRecord(db, id, { audioKey: "audio/u1/1/a.webm", size: 3 });
+		await markAudioRouteStatus(db, id, "zk");
+		let aiCalled = false;
+		await processAudioJob(job(id), {
+			...deps,
+			ai: {
+				run: async () => {
+					aiCalled = true;
+					return { text: "x" };
+				},
+			},
+		});
+		const r = await row(db, id);
+		expect(r?.audioStatus).toBe("zk");
+		expect(r?.serverTranscript).toBeNull();
+		expect(aiCalled).toBe(false);
 	});
 
 	it("marks failed when the audio object is missing", async () => {
@@ -471,7 +500,7 @@ describe("processAudioJob", () => {
 	});
 });
 
-describe("transcription audit trail (P-080)", () => {
+describe("transcription audit trail", () => {
 	type AuditEntry = Parameters<NonNullable<AudioJobDeps["recordAudit"]>>[0];
 
 	it("records a completed event on success", async () => {

@@ -1,5 +1,5 @@
 /**
- * domains.ts — domain-pack definition discovery + resolution (P-079).
+ * domains.ts — domain-pack definition discovery + resolution.
  *
  * Domain packs are mostly data: each `evals/<domain>/` may carry a
  * `domain.ts` exporting a `defineDomain`-validated DomainDefinition
@@ -16,7 +16,7 @@
  *      resolve against — leaf first, then each ancestor's dir.
  *
  * A suite whose `domain` has NO definition still runs: commands fall
- * back to the pre-P-079 defaults (pt-BR, DEFAULT_MATRIX, the
+ * back to the pre- defaults (pt-BR, DEFAULT_MATRIX, the
  * consultation template dir). `domainParams` without a resolvable
  * domain is still honored — it merges over a synthetic empty
  * definition, so params-only domains need no domain.ts.
@@ -145,7 +145,7 @@ export const domainErrorMessage = (e: unknown): string =>
  * Resolve a suite manifest's domain: chain-merge the `extends`
  * ancestry, then apply `domainParams` overrides. Returns `undefined`
  * when the domain id has no definition AND the manifest declares no
- * `domainParams` — callers fall back to pre-P-079 defaults. Throws
+ * `domainParams` — callers fall back to pre- defaults. Throws
  * Error on an `extends` cycle/unknown parent (DomainResolutionError)
  * or invalid `domainParams` — both are manifest bugs.
  */

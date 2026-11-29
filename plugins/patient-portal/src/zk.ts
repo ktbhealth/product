@@ -8,7 +8,7 @@ import { parseAnamnesis, portalSections, written } from "./sections.ts";
 import type { PortalConsultation, PortalConsultationSummary } from "./index.ts";
 
 /**
- * Client-side portal decryption (PL-007 F3, T-148): a ZK tenant's
+ * Client-side portal decryption: a ZK tenant's
  * portal rows arrive as `v1.` envelopes keyed by per-record DEKs that
  * `entity_deks` holds wrapped (`w1.` envelopes) to the portal user's
  * registered device pubkeys (`portal_keys`). The browser unwraps the

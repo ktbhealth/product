@@ -1,5 +1,5 @@
 /**
- * Pure helpers over the `"image"` element kind's stored value (P-111) —
+ * Pure helpers over the `"image"` element kind's stored value —
  * no service/ui imports, so they stay safe for both the client bundle
  * (editor/renderer) and the server descriptor.
  *

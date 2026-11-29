@@ -86,7 +86,7 @@ export class ReportPort extends Context.Service<
 	}
 >()("@ktb/eval-core/ReportPort") {}
 
-/** Framework-level artifact store (P-076) — the market-parity half of
+/** Framework-level artifact store — the market-parity half of
  * persistence, sibling to the domain packs' DatasetStorePort:
  *
  *   - experiments: one Experiment per `eval run`/`eval generate`
@@ -127,14 +127,13 @@ export class EvalStorePort extends Context.Service<
 >()("@ktb/eval-core/EvalStorePort") {}
 
 // ---------------------------------------------------------------------------
-// Generative/decision ENDPOINT contracts — moved here from
-// `@ktb/eval-consultation` (which re-exports them) so production
-// surfaces (plugins/pipeline-transcript, app-host, ai-provider) depend
-// on this infra package instead of the evals/ workspace domain pack.
-// The service KEY strings deliberately keep their historical
-// `@ktb/eval-consultation/…` spelling: serialized service references
-// key on those strings, so they must not drift — same precedent as
-// `DecisionsPort`'s `@ktb/eval-core/EvalPort` key.
+// Generative/decision ENDPOINT contracts — infra-level so production
+// surfaces (plugins/pipeline-transcript, app-host, ai-provider)
+// depend on this package instead of the evals/ workspace domain pack.
+// The service KEY strings keep their `@ktb/eval-consultation/…`
+// spelling: serialized service references key on those strings, so
+// they must not drift — same precedent as `DecisionsPort`'s
+// `@ktb/eval-core/EvalPort` key.
 // ---------------------------------------------------------------------------
 
 /** Generative model port — ACP-delegated in live adapters.

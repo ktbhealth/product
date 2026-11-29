@@ -451,6 +451,27 @@ describe("WizardsLive", () => {
 			expect(done.answers).toEqual({ details: { name: "Ana" } });
 		});
 
+		it("rejects advancing a form step without a submitted value", async () => {
+			const started = await user((w) => w.startRun({ key: "intake", definition: twoStep }));
+			const runId = started.id;
+			await user((w) => w.advance(runId, { stepId: "welcome" }));
+			// Bare advance on the form step must not skip schema
+			// validation — the run stays put and can still be submitted.
+			const e = await asUser(
+				"u1",
+				Effect.exit(Effect.flatMap(Wizards, (w) => w.advance(runId, { stepId: "details" }))),
+			);
+			expect(Exit.isFailure(e)).toBe(true);
+			if (Exit.isFailure(e)) expect(String(e.cause)).toContain("InvalidStepValue");
+			const still = await user((w) => w.getRun(runId));
+			expect(still?.step?.id).toBe("details");
+			expect(still?.answers).toEqual({});
+			const done = await user((w) =>
+				w.advance(runId, { stepId: "details", value: { name: "Ana" } }),
+			);
+			expect(done.status).toBe("completed");
+		});
+
 		it("rejects step values over the serialized cap", async () => {
 			const started = await user((w) => w.startRun({ key: "intake", definition: twoStep }));
 			const runId = started.id;

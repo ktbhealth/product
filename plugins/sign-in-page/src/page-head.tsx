@@ -9,8 +9,7 @@ import { I18N_NAMESPACE, signInMessages } from "./i18n.ts";
  * hook references, so both sides must import THESE functions (never
  * per-manifest copies). `ctx.i18n` is the route-scoped DB catalog
  * slice the splat dispatcher resolves from the root match — it
- * already honors `?locale=`; no extra server roundtrip (same
- * contract the retired host routes documented).
+ * already honors `?locale=`; no extra server roundtrip.
  */
 export const signInPickerHead: PageHead = (ctx) => ({
 	meta: [

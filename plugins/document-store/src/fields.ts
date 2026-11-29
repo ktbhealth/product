@@ -1,7 +1,7 @@
 import type { Json } from "effect/Schema";
 
 /**
- * Field DSL for `defineCollection` (P-089) — plugin-contributed document
+ * Field DSL for `defineCollection` — plugin-contributed document
  * collections are declared as DATA: a map of field name → descriptor.
  * Descriptors are plain JSON values so a whole collection definition can
  * ride the generic `contributions` channel (`PluginContribution.meta`

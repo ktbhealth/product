@@ -4,7 +4,7 @@ import { Command, EventBus, makeEventBus, Query } from "@effect-server-utils/cqr
 import { Principal } from "@ktb/authz";
 import { AppointmentReminderDue } from "@ktb/agenda/api";
 import { ConsultationCreated } from "@ktb/consultations/api";
-import { Db, makeDb } from "@ktb/db";
+import { Db, makeDb, type DbClient } from "@ktb/db";
 import { makeTestD1 } from "@ktb/db-testing";
 
 import { PatientCreated, PatientDeleted } from "@ktb/patients/api";
@@ -21,6 +21,8 @@ import * as Stream from "effect/Stream";
 import {
 	countUnreadNotifications,
 	insertNotification,
+	LIST_DEFAULT_LIMIT,
+	LIST_MAX_LIMIT,
 	listNotifications,
 	markAllNotificationsRead,
 	markNotificationsRead,
@@ -75,6 +77,22 @@ describe("notifications repo", () => {
 		expect(rows).toHaveLength(1);
 	});
 
+	it("clamps the list limit into [1, LIST_MAX_LIMIT] with a default", async () => {
+		const db = makeDb(makeTestD1(DDL));
+		// Enough rows to tell the upper clamp apart from "no limit".
+		for (let i = 0; i < LIST_MAX_LIMIT + 5; i += 1) {
+			await insertNotification(db, { userId: "u1", kind: "k", title: `t${i}` });
+		}
+		expect(await listNotifications(db, "u1", Number.MAX_SAFE_INTEGER)).toHaveLength(LIST_MAX_LIMIT);
+		expect(await listNotifications(db, "u1", Infinity)).toHaveLength(LIST_MAX_LIMIT);
+		expect(await listNotifications(db, "u1", 0)).toHaveLength(1);
+		expect(await listNotifications(db, "u1", -3)).toHaveLength(1);
+		expect(await listNotifications(db, "u1", -Infinity)).toHaveLength(1);
+		expect(await listNotifications(db, "u1", Number.NaN)).toHaveLength(LIST_DEFAULT_LIMIT);
+		expect(await listNotifications(db, "u1")).toHaveLength(LIST_DEFAULT_LIMIT);
+		expect(await listNotifications(db, "u1", 2.9)).toHaveLength(2);
+	});
+
 	it("counts unread and marks read per user", async () => {
 		expect(await countUnreadNotifications(db, "u1")).toBe(2);
 		const [first] = await listNotifications(db, "u1");
@@ -92,6 +110,64 @@ type AppServices =
 	| EventBus
 	| Query.Registered<typeof NotificationsQueries>
 	| Command.Registered<typeof NotificationsCommands>;
+
+/**
+ * Wrap a DbClient so the NEXT awaited `select` query parks inside its
+ * `then` until `release()` is called — `reached` resolves at that
+ * moment, proving the consumer is inside the read. Drizzle builders
+ * are thenables that execute on await, so gating `then` holds the
+ * SELECT snapshot open while live publishes land in between.
+ */
+const gateNextSelect = (db: DbClient) => {
+	let armed = false;
+	let releaseFn: (() => void) | null = null;
+	let reachedFn: (() => void) | null = null;
+	const gate = new Promise<void>((resolve) => {
+		releaseFn = resolve;
+	});
+	const reached = new Promise<void>((resolve) => {
+		reachedFn = resolve;
+	});
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
+	const wrap = (obj: any): any =>
+		new Proxy(obj, {
+			get(target, prop) {
+				if (prop === "then") {
+					return (onFulfilled: unknown, onRejected: unknown) => {
+						if (!armed) return target.then(onFulfilled, onRejected);
+						armed = false;
+						reachedFn?.();
+						return gate.then(() => target.then(onFulfilled, onRejected));
+					};
+				}
+				const value = Reflect.get(target, prop);
+				if (typeof value === "function") {
+					return (...args: unknown[]) => {
+						const out = value.apply(target, args);
+						return out !== null && typeof out === "object" ? wrap(out) : out;
+					};
+				}
+				return value;
+			},
+		});
+	const gated = new Proxy(db, {
+		get(target, prop) {
+			const value = Reflect.get(target, prop);
+			if (prop === "select" && typeof value === "function") {
+				return (...args: unknown[]) => wrap(value.apply(target, args));
+			}
+			return typeof value === "function" ? value.bind(target) : value;
+		},
+	}) as DbClient;
+	return {
+		db: gated,
+		arm: () => {
+			armed = true;
+		},
+		release: () => releaseFn?.(),
+		reached,
+	};
+};
 
 describe("NotificationsLive", () => {
 	let runtime: ManagedRuntime.ManagedRuntime<AppServices, never>;
@@ -154,7 +230,7 @@ describe("NotificationsLive", () => {
 		});
 	});
 
-	it("stores metadata-only rows for ZK tenants (T-149)", async () => {
+	it("stores metadata-only rows for ZK tenants", async () => {
 		await runtime.runPromise(
 			Effect.gen(function* () {
 				const bus = yield* EventBus;
@@ -422,6 +498,112 @@ describe("NotificationsLive", () => {
 		expect(out.rows).toHaveLength(1);
 		expect(out.rows[0]?.readAt).toBeNull();
 		expect(out.after[0]?.readAt).toBeInstanceOf(Date);
+	});
+
+	it("buffers and delivers frames published while the backlog SELECT is in flight", async () => {
+		// Dedicated runtime on a gated db: the stream subscribes to the
+		// live PubSub BEFORE its backlog SELECT, so publishes landing in
+		// that window are drained from the subscription instead of lost.
+		const db = makeDb(makeTestD1(DDL));
+		const gated = gateNextSelect(db);
+		const infra = Layer.mergeAll(
+			Layer.succeed(Db, gated.db),
+			makeEventBus(),
+			Layer.succeed(
+				NotificationIngestions,
+				makeNotificationIngestions([
+					patientsServicesPlugin,
+					consultationsServicesPlugin,
+					agendaServicesPlugin,
+				]),
+			),
+		);
+		const services = Layer.mergeAll(NotificationsQueriesLive, NotificationsCommandsLive).pipe(
+			Layer.provideMerge(NotificationsLive),
+			Layer.provideMerge(infra),
+		);
+		const rt = ManagedRuntime.make(
+			services as Layer.Layer<AppServices, never, never>,
+		) as ManagedRuntime.ManagedRuntime<AppServices, never>;
+		try {
+			const descriptions = await rt.runPromise(
+				Effect.provideService(
+					Effect.gen(function* () {
+						const n = yield* Notifications;
+						const bus = yield* EventBus;
+						yield* bus.dispatch([
+							PatientCreated.make({ id: 40, ownerId: "u1", name: "Seeded" }),
+							PatientCreated.make({ id: 41, ownerId: "u2", name: "OtherUser" }),
+						]);
+						// Park the NEXT select (the stream's backlog read), then
+						// fork the stream — it subscribes, then blocks inside
+						// the gated SELECT.
+						gated.arm();
+						const fiber = yield* Stream.runCollect(Stream.take(3)(n.stream("u1"))).pipe(
+							Effect.forkChild,
+						);
+						yield* Effect.promise(() => gated.reached);
+						// Both frames publish while the SELECT is parked: u1's
+						// lands in the drain buffer, u2's exercises the
+						// userId filter on buffered items.
+						yield* bus.dispatch([
+							PatientCreated.make({ id: 42, ownerId: "u1", name: "InGap" }),
+							PatientCreated.make({ id: 43, ownerId: "u2", name: "NotMine" }),
+						]);
+						gated.release();
+						const items = yield* Fiber.join(fiber);
+						return items.map((i) => i.description);
+					}),
+					Principal,
+					{ userId: "u1" },
+				),
+			);
+			// Backlog (InGap + Seeded, newest first) then the drained live
+			// frame — InGap may appear twice (backlog row + live frame);
+			// clients converge by id.
+			expect(descriptions).toContain("InGap");
+			expect(descriptions).toContain("Seeded");
+			expect(descriptions).not.toContain("NotMine");
+			expect(descriptions).not.toContain("OtherUser");
+		} finally {
+			await rt.dispose();
+		}
+	});
+
+	it("CQRS queries fail closed for a mismatched principal and stay open for system contexts", async () => {
+		// Seed one unread row for u1 via the service path.
+		await asUser(
+			"u1",
+			call((n) => n.markAllRead("u1")),
+		);
+		const mismatched = await runtime.runPromise(
+			Effect.provideService(
+				Effect.gen(function* () {
+					const queries = yield* Query.dispatcher(NotificationsQueries);
+					const list = yield* queries["notifications.list"]({ userId: "u1" });
+					const count = yield* queries["notifications.unreadCount"]({ userId: "u1" });
+					return { list, count };
+				}).pipe(Effect.scoped),
+				Principal,
+				{ userId: "u2" },
+			),
+		);
+		// u2 asking for u1's data gets the empty page / zero count —
+		// indistinguishable from "no notifications", never an error.
+		expect(mismatched.list).toEqual([]);
+		expect(mismatched.count).toBe(0);
+		// No bound principal (system context) keeps raw repo access.
+		const system = await runtime.runPromise(
+			Effect.provideService(
+				Effect.gen(function* () {
+					const queries = yield* Query.dispatcher(NotificationsQueries);
+					return yield* queries["notifications.unreadCount"]({ userId: "u1" });
+				}).pipe(Effect.scoped),
+				Principal,
+				null,
+			),
+		);
+		expect(system).toBeGreaterThanOrEqual(0);
 	});
 
 	it("markRead fans the updated row out so other streams see it read", async () => {

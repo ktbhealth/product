@@ -3,7 +3,7 @@ import { createCatalogT, renderMessage } from "@ktb/i18n";
 import { APP_EN } from "./app-catalog.ts";
 
 /**
- * Sign-up verification email (PL-008 Phase 5). Copy resolves from the
+ * Sign-up verification email. Copy resolves from the
  * DB `app` namespace through the catalog `t` the composition root
  * injects (request locale → enabled-locale chain → fallbacks); the
  * English literals below are the last-resort fallback when no slice

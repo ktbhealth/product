@@ -9,7 +9,7 @@
 
 export const PORTAL_LOCALES = ["en", "pt-BR", "es"] as const;
 
-/** DB namespace this catalog imports into (PL-008 Phase 4). */
+/** DB namespace this catalog imports into. */
 export const I18N_NAMESPACE = "portal";
 
 /** Locale→messages accessor the baseline importer discovers. */

@@ -52,8 +52,3 @@ export const calibrate = (
 		passes: n >= opts.minN && lowerBound >= opts.target,
 	};
 };
-
-// NOTE: the per-segment threshold sweep (`recommendAutoThreshold`)
-// was removed — no callers. Auto-accept is a sample/run-level policy
-// decision (`decideAutoAccept`/`gateRun` in the domain pack), not a
-// per-segment cutoff.

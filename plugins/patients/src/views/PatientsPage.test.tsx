@@ -238,7 +238,7 @@ describe("PatientsPage", () => {
 		expect(screen.getByText("Maria Silva")).toBeTruthy();
 	});
 
-	describe("PatientsPage under ZK (T-144)", () => {
+	describe("PatientsPage under ZK", () => {
 		const zkApi = (over: Partial<PatientZkApi> = {}): PatientZkApi => ({
 			devices: vi.fn(async () => []),
 			dekEnvelopes: vi.fn(async () => ({})),

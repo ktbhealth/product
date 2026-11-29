@@ -9,7 +9,7 @@
 /** Locales with a catalog; the host asserts it covers every app locale. */
 export const DOCTOR_LOCALES = ["en", "pt-BR", "es"] as const;
 
-/** DB namespace this catalog imports into (PL-008 Phase 4). */
+/** DB namespace this catalog imports into (Phase 4). */
 export const I18N_NAMESPACE = "doctors";
 
 /** Locale→messages accessor the baseline importer discovers. */

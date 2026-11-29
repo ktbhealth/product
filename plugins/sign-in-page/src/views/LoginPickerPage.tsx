@@ -21,20 +21,18 @@ export interface LoginPickerPageProps {
 }
 
 /**
- * /login — front door role picker (moved from the host file route
- * apps/web/src/routes/login.tsx). The header's single "Sign in" entry
+ * /login — front door role picker. The header's single "Sign in" entry
  * lands here and the visitor picks which sign-in form to use. The
- * tiles are plugin-contributed (P-099): each sign-in flow's owning
+ * tiles are plugin-contributed: each sign-in flow's owning
  * plugin declares a `loginTile` into `app.login.tiles` and
  * `visibleLoginTiles` (local reimplementation — see login-tiles.ts)
- * renders whatever is live per P-058 plugin_state. /portal/login and
+ * renders whatever is live per plugin_state. /portal/login and
  * /secretaries/login stay as legacy redirects for access emails and
  * bookmarks already sent.
  *
  * Tile labels are `app.<labelKey>` lookups resolved from the route's
  * DB catalog slice — tiles declare their own English `fallback`, which
- * wins when even the baseline lacks the key (same contract the host
- * route applied).
+ * wins when even the baseline lacks the key.
  */
 export function LoginPickerPage({ ctx }: LoginPickerPageProps) {
 	const t = sliceMessages(ctx.i18n, I18N_NAMESPACE, signInMessages(ctx.locale));

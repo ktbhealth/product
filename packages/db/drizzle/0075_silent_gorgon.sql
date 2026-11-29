@@ -1,0 +1,2 @@
+ALTER TABLE `relation_tuples` ADD `tenant_key` text GENERATED ALWAYS AS (coalesce("tenant_id", '')) VIRTUAL;--> statement-breakpoint
+CREATE UNIQUE INDEX `relation_tuples_natural_key_idx` ON `relation_tuples` (`object_type`,`object_id`,`relation`,`subject_kind`,`subject_id`,`tenant_key`);

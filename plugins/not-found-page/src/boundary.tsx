@@ -5,7 +5,7 @@ import { SearchXIcon } from "lucide-react";
 import { I18N_NAMESPACE, notFoundPageMessages } from "./i18n.ts";
 
 /**
- * Replaceable 404 surface (P-boundaries): renders when no route matches
+ * Replaceable 404 surface: renders when no route matches
  * and this plugin wins the `notFound` boundary slot. Copy resolves from
  * the plugin catalog overlaid with the host's DB i18n slice
  * (`ctx.i18n`); the call-to-action row renders the host-collected

@@ -50,12 +50,12 @@ export const newConsultationApi: NewConsultationApi = {
 		const res = await invitePatientFn({ data: { ...input.data, relation: "self" } });
 		return res.ok ? { ok: true as const, emailed: res.emailed } : res;
 	},
-	// T-148: save wraps the record DEK to the patient's portal devices.
+	// save wraps the record DEK to the patient's portal devices.
 	portalReaders: (input: { data: number }) => portalReadersFn(input),
 };
 
 /**
- * ZK surface for the doctor views (T-145): device listing, own DEK
+ * ZK surface for the doctor views: device listing, own DEK
  * envelopes and grant writes — all bound-tenant scoped inside the
  * vault fns. Identical shape to `patientsZkApi`; only ever receives
  * pubkeys/`w1.` envelopes.

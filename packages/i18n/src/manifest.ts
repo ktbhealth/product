@@ -1,7 +1,7 @@
 import { I18N_MANIFEST } from "./manifest.gen.ts";
 
 /**
- * Code-side contract hash for one i18n namespace (PL-008 manifest
+ * Code-side contract hash for one i18n namespace (manifest
  * drift). `i18n_namespaces.manifest_hash` stores the hash captured at
  * baseline (re)import; the i18n admin compares it against
  * `i18nManifestHash(namespace)` to flag namespaces whose key/param

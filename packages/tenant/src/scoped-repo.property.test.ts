@@ -12,7 +12,7 @@ import { scopedRepo, type ScopedRepo } from "./scoped-repo.ts";
 import { tenantIdColumn, tenantTable } from "./schema.ts";
 
 /**
- * Property-style tests for the tenant-isolation invariant (P-053).
+ * Property-style tests for the tenant-isolation invariant.
  *
  * The unit tests in `scoped-repo.test.ts` pin specific scenarios; this
  * suite fuzzes them: a deterministic seeded RNG generates randomized

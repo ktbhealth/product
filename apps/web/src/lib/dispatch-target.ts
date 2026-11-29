@@ -1,3 +1,3 @@
-// Root-splat dispatch classification moved to @ktb/app-host/client
-// (E.17) — re-exported bound to this app's portal-instance registry.
+// Root-splat dispatch classification lives in @ktb/app-host/client —
+// re-exported bound to this app's portal-instance registry.
 export { dispatchTarget } from "@ktb/app-host/client";

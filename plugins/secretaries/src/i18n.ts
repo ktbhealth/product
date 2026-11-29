@@ -12,7 +12,7 @@ import type { DoctorAccessStatus } from "./schema.ts";
 /** Locales with a catalog; the host asserts it covers every app locale. */
 export const SECRETARY_LOCALES = ["en", "pt-BR", "es"] as const;
 
-/** DB namespace this catalog imports into (PL-008 Phase 4). */
+/** DB namespace this catalog imports into. */
 export const I18N_NAMESPACE = "secretaries";
 
 /** Locale→messages accessor the baseline importer discovers. */

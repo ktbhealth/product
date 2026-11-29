@@ -15,7 +15,7 @@ import { ColorSchemeToggle } from "./views/ColorSchemeToggle.tsx";
 import { ThemeHeaderAction } from "./views/ThemeHeaderAction.tsx";
 
 /**
- * Theme plugin (P-082 / PL-006): white-label tokens, brand assets and
+ * Theme plugin: white-label tokens, brand assets and
  * accessible palettes.
  *
  * - `theme.services` registers the `Theme` port (theme_definitions
@@ -36,9 +36,9 @@ import { ThemeHeaderAction } from "./views/ThemeHeaderAction.tsx";
  *
  * SSR resolution itself lives in the host route loaders via
  * `themeScopeFn` — the plugin owns data + admin surface, not the
- * shells. Phase 4 (R2/queue asset uploads, font files, image
- * derivatives) is intentionally absent: theme_assets is a stub and
- * brand/font asset fields carry URLs only.
+ * shells. Asset uploads, font files and image derivatives live in
+ * the routes/jobs layers; `theme_definitions` carries seeds, tokens,
+ * fonts and brand refs.
  */
 export const themeServicesPlugin = definePlugin({
 	id: "theme.services",
@@ -116,10 +116,9 @@ export const themeHeaderPlugin = definePlugin({
 	],
 });
 
-/** App-shell brand block (PL-006 phase 7): renders the resolved theme's
+/** App-shell brand block: renders the resolved theme's
  * brand mark in `app.header.brand` — the theme arrives via the
- * host-injected `ChromeProps.theme`, so this replaces the retired
- * hardcoded site brand. */
+ * host-injected `ChromeProps.theme`. */
 export const themeBrandPlugin = definePlugin({
 	id: "theme.brand",
 	meta: { keywords: ["theme", "ui"] },
@@ -134,7 +133,7 @@ export const themeBrandPlugin = definePlugin({
 });
 
 /**
- * Asset pipeline routes (Phase 4): /api/theme/assets (upload + serve)
+ * Asset pipeline routes: /api/theme/assets (upload + serve)
  * and /api/theme/fonts (Google Fonts enqueue) live in this package's
  * src/api-routes/ and mount under the shared "/api" prefix via a
  * physical() scan — same convention as jobs.routes/consultations.

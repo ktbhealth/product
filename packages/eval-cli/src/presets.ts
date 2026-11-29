@@ -1,5 +1,5 @@
 /**
- * presets.ts — gate preset expansion (P-078).
+ * presets.ts — gate preset expansion.
  *
  * A manifest `gates` entry is either an `id` invocation
  * (`{id, config?|params?}`) or a `preset` reference

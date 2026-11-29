@@ -3,6 +3,7 @@ import * as Layer from "effect/Layer";
 import { physical } from "@tanstack/virtual-file-routes";
 
 import { Db } from "@ktb/db";
+import { Principal } from "@ktb/authz";
 import { definePlugin, type Plugin } from "@ktb/kernel";
 import { platformPanelPlugin } from "@ktb/platform";
 import { platformHeaderPlugin } from "@ktb/platform-header";
@@ -47,9 +48,8 @@ export const notificationsHeaderPlugin = definePlugin({
 });
 
 /**
- * /platform dashboard slot (T-125): the console-activity card the
- * dashboard shell used to own, contributed via the
- * portal.dashboard.sections region. Rows arrive through
+ * /platform dashboard slot: the console-activity card, contributed
+ * via the portal.dashboard.sections region. Rows arrive through
  * NotificationsDataContext and the exact unread count through
  * NotificationsUnreadContext — both provided by the /platform layout.
  */
@@ -75,18 +75,26 @@ export const notificationsTablesPlugin = definePlugin({
 
 /** Cross-plugin query surface — registered on the app query bus so other
  * plugins can `Query.dispatcher(NotificationsQueries)` against it.
- * Raw repo reads like `patients.ownerOf`: query handlers cannot fail, so
- * authz is the caller's concern — user-facing reads MUST go through the
- * `Notifications` service (or these commands), which enforce
+ * Query handlers cannot fail, so instead of `Forbidden` they fail
+ * CLOSED: when a `Principal` is bound the read is pinned to
+ * `principal.userId` (a mismatched `userId` returns an empty page /
+ * zero count — indistinguishable from "no notifications"). Unbound
+ * (system) contexts keep raw access, matching repo-read conventions
+ * like `patients.ownerOf`. User-facing reads MUST still go through the
+ * `Notifications` service (or the commands), which enforce
  * `requirePrincipalUser`. */
 export const NotificationsQueriesLive = Query.handlersOf(NotificationsQueries, {
 	"notifications.list": ({ userId, limit }) =>
 		Effect.gen(function* () {
+			const principal = yield* Principal;
+			if (principal !== null && principal.userId !== userId) return [];
 			const db = yield* Db;
 			return yield* Effect.promise(() => listNotifications(db, userId, limit));
 		}),
 	"notifications.unreadCount": ({ userId }) =>
 		Effect.gen(function* () {
+			const principal = yield* Principal;
+			if (principal !== null && principal.userId !== userId) return 0;
 			const db = yield* Db;
 			return yield* Effect.promise(() => countUnreadNotifications(db, userId));
 		}),
@@ -128,7 +136,7 @@ export const notificationsCqrsPlugin = definePlugin({
 	cqrs: { queries: [NotificationsQueries], commands: [NotificationsCommands] },
 });
 
-// Route subtree composed into the host's virtualRouteConfig (P-033):
+// Route subtree composed into the host's virtualRouteConfig:
 // the SSE route module lives in THIS package (src/api-routes/**) and is
 // discovered by a physical() directory scan mounted under the shared
 // "/api" prefix, alongside the host's own api directory. The directory
@@ -158,6 +166,8 @@ export const plugins: readonly Plugin[] = [
 export {
 	Notifications,
 	NotificationsLive,
+	LIST_DEFAULT_LIMIT,
+	LIST_MAX_LIMIT,
 	STREAM_BACKLOG,
 	countUnreadNotifications,
 	insertNotification,

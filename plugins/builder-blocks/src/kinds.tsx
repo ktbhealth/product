@@ -42,7 +42,7 @@ import {
 import { schemaEditor } from "./schema-editor.tsx";
 
 /**
- * The `builder-blocks` element kinds (P-108): core site-builder
+ * The `builder-blocks` element kinds: core site-builder
  * primitives contributed through the `elementKinds` manifest — the same
  * entries ./index.ts (server parity) and ./client.ts (browser bundle)
  * carry, so keep this module free of server-only imports.
@@ -55,9 +55,9 @@ import { schemaEditor } from "./schema-editor.tsx";
  * ignores the empty services record and `resolve` is the identity.
  *
  * `kind` strings are the stable ids consumers store; `fields` is the
- * prop schema builder palettes compile (PL-014) and the catalog page
+ * prop schema builder palettes compile and the catalog page
  * documents. `rich-text` and `image` are deliberately absent — they are
- * owned by plugins/rich-text and plugins/image (P-111).
+ * owned by plugins/rich-text and plugins/image.
  */
 
 interface BlockSpec {

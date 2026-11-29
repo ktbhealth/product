@@ -451,7 +451,7 @@ describe("AgendaPage", () => {
 	});
 });
 
-describe("AgendaPage calendar views (T-259)", () => {
+describe("AgendaPage calendar views", () => {
 	type ListFn = NonNullable<AgendaApi["list"]>;
 	const tab = (name: string) => screen.getByRole("tab", { name });
 	/** Today at hh:mm, local time. */

@@ -140,7 +140,7 @@ export type {
 export const definePlugin = <const P extends Plugin>(plugin: P): P => plugin;
 
 /** Client-registry marker for a plugin whose contributions are
- * entirely server-side (T-149): `plugins/<pkg>/src/client.ts` mirrors
+ * entirely server-side: `plugins/<pkg>/src/client.ts` mirrors
  * must carry every server plugin id — dep edges and package-granular
  * enable-state filtering resolve membership from them — but nothing
  * else is client-consumed, so each stub degenerates to a bare-id

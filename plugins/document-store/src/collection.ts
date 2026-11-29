@@ -7,7 +7,7 @@ import type { Fields } from "./fields.ts";
 import { checkValue } from "./validate.ts";
 
 /**
- * Collection declarations as DATA (P-089). A plugin contributes a
+ * Collection declarations as DATA. A plugin contributes a
  * document collection by putting a `documentCollectionContribution(def)`
  * entry in its manifest's generic `contributions` array — the payload
  * is plain JSON (`PluginContribution.meta` is `JsonObject`), so no
@@ -23,7 +23,7 @@ import { checkValue } from "./validate.ts";
  */
 
 /** Declared secondary indexes — dotted field paths, ADVISORY ONLY
- * (T-129): stored in `schema_json` for tooling/future DB-side indexes.
+ * stored in `schema_json` for tooling/future DB-side indexes.
  * Records live in one shared `document_records` table with JSON
  * payloads, so these do NOT create SQL indexes and do not change
  * query behavior — `find` filtering stays JS-side (see the scale
@@ -39,7 +39,7 @@ export type CollectionIndex = string;
  * → resource `"i18n"`, action `"messages.read"`), so collection names
  * containing dots stay inside the action segment.
  *
- * Tenant-scoped grants (P-084) compose automatically: the service
+ * Tenant-scoped grants compose automatically: the service
  * passes the ambient `Tenant` id to `Permissions.can`, whose grant
  * resolution already unions global (`tenant_id NULL`) and
  * tenant-pinned rows — a global grant satisfies tenant-scoped checks,
@@ -57,7 +57,7 @@ export interface CollectionFieldPermissions {
 }
 
 /**
- * Optional collection-level RBAC gate (T-128). When ABSENT the
+ * Optional collection-level RBAC gate. When ABSENT the
  * collection keeps the original contract: owner/tenant row fencing
  * only, no grant checks. When PRESENT the service checks
  * `Permissions.can(...)` for the bound `Principal` on every record
@@ -77,7 +77,7 @@ export interface CollectionPermissions {
 }
 
 /**
- * One schema-migration step (T-130): upgrades a stored document from
+ * One schema-migration step: upgrades a stored document from
  * `from` to `to`. `migrate` must be a PURE doc→doc function — same
  * input, same output, no I/O — because the store re-runs it on every
  * read of a not-yet-swept row. It receives the raw stored `data`
@@ -122,14 +122,14 @@ export interface DocumentCollection<F extends Fields = Fields> {
 	readonly permissions?: CollectionPermissions;
 	/**
 	 * Ordered schema-migration steps for evolving STORED documents
-	 * when `version` bumps (T-130). These are functions — code, not
+	 * when `version` bumps. These are functions — code, not
 	 * JSON — so they ride the contributed def object in-process but
 	 * are deliberately stripped before `schema_json` persistence
 	 * (ensureCollection): a def reconstructed from a DB row alone has
 	 * no migrations, and its documents stay at their stored versions
 	 * until a contributing def (or an explicit sweep) brings them
 	 * forward. Omit entirely when a version bump needs no document
-	 * transform — version stays advisory, exactly like before T-130.
+	 * transform — version stays advisory, exactly like before
 	 */
 	readonly migrations?: readonly CollectionMigration[];
 	/** Owning plugin id — stamped from the contributing plugin when the
@@ -178,7 +178,7 @@ const FIELD_NAME_RE = /^[A-Za-z_][A-Za-z0-9_]*$/;
  * `FORBIDDEN_PATH_SEGMENTS`. */
 const FORBIDDEN_FIELD_NAMES = FORBIDDEN_PATH_SEGMENTS;
 
-/** Runtime shape check for `kind: "ref"` descriptors (T-149):
+/** Runtime shape check for `kind: "ref"` descriptors:
  * `collection` and `entity` are mutually exclusive (a targetless ref
  * stays legal — writes fail it as "missing target collection"), and
  * `onDelete` must be a known policy — entity targets additionally
@@ -260,7 +260,7 @@ export const assertCollectionDef = (value: unknown, source: string): DocumentCol
 	return def as unknown as DocumentCollection;
 };
 
-/** Runtime shape check for `migrations` (T-130): an array of
+/** Runtime shape check for `migrations`: an array of
  * `{ from, to, migrate }` steps — `from`/`to` positive-version
  * integers with `from < to`, `migrate` a function. Stored
  * `schema_json` never carries this key (ensureCollection strips it —

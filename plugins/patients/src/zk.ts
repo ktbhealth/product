@@ -6,7 +6,7 @@ import { patientCipher } from "./cipher.ts";
 import { TEXT_FIELDS, type PatientDraft, type TextField } from "./record.ts";
 
 /**
- * Client-side patient cipher orchestration (PL-007 F3, T-144): under a
+ * Client-side patient cipher orchestration: under a
  * ZK tenant, PII fields are AES-256-GCM envelopes (`v1.<iv>.<ct>`) keyed
  * by a per-patient DEK that `entity_deks` holds wrapped to each
  * authorized device pubkey. The server stores and validates shape only —
@@ -90,7 +90,7 @@ export async function encryptPatientDraft(
 /**
  * Fresh per-patient DEK plus the grant list to persist: wrapped to
  * every APPROVED clinic device (pending devices gain access when
- * admins re-wrap — T-150) — the creating device's own envelope comes
+ * admins re-wrap —) — the creating device's own envelope comes
  * from `mintDek`, the rest from `wrapKeyFor`.
  */
 export const newPatientDek = (

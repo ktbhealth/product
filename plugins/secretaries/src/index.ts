@@ -255,7 +255,7 @@ export const secretariesRoutesPlugin = definePlugin({
 		// host's /login redirect route.
 		route("login/secretary", "../../../../plugins/secretaries/src/routes-login/secretary.tsx"),
 	],
-	// Route-registry defs (PL-011) for the file routes above — the
+	// Route-registry defs for the file routes above — the
 	// portal pages self-register from their descriptors.
 	contributions: [
 		routeContribution("secretaries.index", { path: "/secretaries" }),
@@ -265,11 +265,10 @@ export const secretariesRoutesPlugin = definePlugin({
 });
 
 /**
- * Portal page loader (P-081): the signed-in account's own
+ * Portal page loader: the signed-in account's own
  * secretaries. `subject: "doctor"` binds the ACTING doctor — which
  * the service would deny as a delegated caller — so the list runs
- * under the SESSION principal (`actorId`, never the acted profile),
- * the same semantics the retired app route had.
+ * under the SESSION principal (`actorId`, never the acted profile).
  */
 const secretariesPortalLoader = (_path: string) =>
 	Effect.gen(function* () {
@@ -286,7 +285,7 @@ const secretariesPortalLoader = (_path: string) =>
 		);
 	});
 
-// Portal page (P-081): management lives inside the doctor portal —
+// Portal page: management lives inside the doctor portal —
 // the service denies delegated principals, so the page is scoped to
 // the doctor portal alone. The app route /secretaries redirects here.
 export const secretariesPagesPlugin = definePlugin({
@@ -303,7 +302,7 @@ export const secretariesPagesPlugin = definePlugin({
 	],
 });
 
-// Chrome contribution (P-060): the sidebar entry points at the
+// Chrome contribution: the sidebar entry points at the
 // in-portal page above. The dep edge orders it after the portal
 // shell anchor.
 export const secretariesChromePlugin = definePlugin({
@@ -331,7 +330,7 @@ export const secretariesChromePlugin = definePlugin({
 				},
 			},
 		},
-		// /login picker tile (P-099): the secretary sign-in flow also
+		// /login picker tile: the secretary sign-in flow also
 		// needs the doctors package (invite claims via doctorContextFn)
 		// and the clinician portal live — the same gates the route
 		// loader and the old host-side role list applied. The
@@ -376,7 +375,7 @@ declare module "@ktb/kernel" {
 	}
 }
 
-// Route-registry keys (PL-011): the path literal must match the
+// Route-registry keys: the path literal must match the
 // `routeContribution` meta above — `Routes.route()` types params off it.
 declare module "@ktb/platform/routes" {
 	interface RouteRegistry {

@@ -9,7 +9,7 @@ import { PlatformAdmin } from "@ktb/platform";
 import { Machines, type MachineCard } from "./machines.ts";
 import type { MachineKind } from "./schema.ts";
 
-// Machine registry server functions (P-098 D1/D2): platform-scope CRUD
+// Machine registry server functions (/D2): platform-scope CRUD
 // plus health probes. Every fn calls the Machines service, which
 // enforces PlatformAdmin for platform scope — denials collapse to
 // `{ ok: false }` / `[]` like the other admin surfaces.

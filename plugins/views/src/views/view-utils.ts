@@ -156,7 +156,7 @@ export const replaceFilterSearch = (search: string): void => {
 
 /**
  * Resolve a def-supplied title/label: when the string matches a key
- * in the route's DB catalog slice (`ctx.i18n.catalog`, PL-008) the
+ * in the route's DB catalog slice (`ctx.i18n.catalog`) the
  * catalog template wins; anything else renders literally. Catalog
  * templates here are plain strings — `renderMessage` is applied by
  * the slice layer upstream, so a raw lookup is enough for

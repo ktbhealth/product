@@ -1,7 +1,7 @@
 import type { Page, Plugin, PortalInstance } from "@ktb/kernel";
 
 /**
- * Unified page registry (P-059/P-081): every page a plugin contributes —
+ * Unified page registry: every page a plugin contributes —
  * `panel.pages` portal descriptors AND generic `pages` entries — keyed
  * by absolute path, split by the shell that dispatches them. "portal"
  * pages live under a portal instance (/platform, /portal/<id>) behind
@@ -126,7 +126,7 @@ export const collectPages = (registry: readonly Plugin[]): PageRegistry => {
 		(context === "app" ? appPages : portalPages).set(page.path, entry);
 	};
 	for (const plugin of registry) {
-		// panel.pages are portal pages by definition (P-050) — they all
+		// panel.pages are portal pages by definition — they all
 		// live under /platform today, the platform instance.
 		for (const page of plugin.panel?.pages ?? []) add(plugin, page, "portal");
 		for (const page of plugin.pages ?? []) {

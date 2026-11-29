@@ -74,7 +74,7 @@ describe("passthroughCipherDriver", () => {
 	});
 });
 
-describe("stub keyring (T-141)", () => {
+describe("stub keyring", () => {
 	it("resolves a working ephemeral keyring through the layer", async () => {
 		const runtime = ManagedRuntime.make(KeyringStubLive);
 		const keys = await runtime.runPromise(

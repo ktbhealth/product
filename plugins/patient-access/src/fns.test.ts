@@ -59,7 +59,7 @@ INSERT INTO portal_keys (user_id, wrap_public_key, sign_public_key, created_at) 
 INSERT INTO consultations (id, patient_id, transcript, anamnesis, created_at) VALUES
   (10, 1, 'v1.ct', NULL, 0), (11, 1, 'plain', '{}', 0), (12, 1, 'plain', 'v1.ct', 0);
 -- ZK tenant (group 8) and an unresolvable tenantId (999, fail-closed):
--- both store ciphertext names the server cannot read (T-149).
+-- both store ciphertext names the server cannot read.
 INSERT INTO patients (id, owner_id, name, email, tenant_id, created_at) VALUES
   (4, 'doc', 'v1.aXYz.cipheredAna', 'zk@ktb.test', 8, 0),
   (5, 'doc', 'v1.bYZa.cipheredGhost', 'ghost@ktb.test', 999, 0);
@@ -263,7 +263,7 @@ describe("invitePatientFn", () => {
 		expect(sent[0]!.subject).toContain("bia@ktb.test");
 	});
 
-	it("sends metadata-only copy for a ZK tenant's patient (T-149)", async () => {
+	it("sends metadata-only copy for a ZK tenant's patient", async () => {
 		await expect(
 			invitePatientFn({ data: { patientId: 4, email: "zk@ktb.test", relation: "self" } }),
 		).resolves.toMatchObject({ ok: true, emailed: true });

@@ -40,7 +40,7 @@ export interface RichTextAdminPageProps {
 	/** Discovered plugin registry — feeds the delete dialog's
 	 * `dialogAction` chrome collection. */
 	readonly plugins?: readonly Plugin[];
-	/** DB catalog slice for this route's namespaces (PL-008). */
+	/** DB catalog slice for this route's namespaces. */
 	i18n?: PageI18nSlice;
 	readonly locale?: string;
 }

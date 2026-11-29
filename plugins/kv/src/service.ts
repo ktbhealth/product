@@ -14,7 +14,7 @@ import { tenantIdAccessible, Tenant, tenantScopeId } from "@ktb/tenant";
 import { kvEntries, type KvEntryRow } from "./schema.ts";
 
 /**
- * Kv — the TTL'd, namespaced key/value state service (P-090). Plugins
+ * Kv — the TTL'd, namespaced key/value state service. Plugins
  * use it for durable small state (cursors, flags, counters, cached
  * lookups) instead of growing bespoke tables. Values are JSON; each
  * entry additionally carries a scope slice (`tenantId`/`ownerId`, see
@@ -33,7 +33,7 @@ import { kvEntries, type KvEntryRow } from "./schema.ts";
  * carry `owner_id` (owner scoping is personal-only), so an explicit
  * `ownerId` alongside `tenantId` is ignored.
  *
- * Fencing mirrors the patients plugin (P-053-B): a non-NULL resolved
+ * Fencing mirrors the patients plugin: a non-NULL resolved
  * `tenantId` must be in the caller's accessible tenant set
  * (`Tenant`/`TenantAccess` — `tenantIdAccessible`), otherwise the
  * call fails `Forbidden`; a personal-scope `ownerId` that differs from
@@ -192,7 +192,7 @@ export const DEFAULT_KEYS_LIMIT = 200;
 export const MAX_KEYS_LIMIT = 1000;
 /** Serialized-value size cap (UTF-8 bytes) enforced by `serialize` —
  * bounds every `set`/`setIfAbsent` write so a single entry can't grow
- * an unbounded JSON blob (T-128 parity with document-store's
+ * an unbounded JSON blob (parity with document-store's
  * MAX_DOCUMENT_BYTES). */
 export const MAX_VALUE_BYTES = 256 * 1024;
 
@@ -401,7 +401,7 @@ export const KvLive = Layer.effect(
 				: Effect.void;
 		};
 
-		// ---------- telemetry (T-131) ----------
+		// ---------- telemetry ----------
 
 		/** One `kv.<method>` span + op metrics per public call — mirrors
 		 * the document-store/app-host instrumentation: the span carries
@@ -783,7 +783,7 @@ export const KvLive = Layer.effect(
 								.orderBy(asc(kvEntries.key))
 								.limit(limit),
 						);
-						// Listing-size signal (T-131): live keys returned.
+						// Listing-size signal: live keys returned.
 						yield* recordSafe(tagged(kvRows, { op: "keys", kind: "listed" }), rows.length);
 						return rows.map((r) => r.key);
 					}),
@@ -800,7 +800,7 @@ export const KvLive = Layer.effect(
 								.where(and(isNotNull(kvEntries.expiresAt), lte(kvEntries.expiresAt, Date.now())))
 								.returning({ id: kvEntries.id }),
 						);
-						// Sweep signal (T-131): expired rows actually removed.
+						// Sweep signal: expired rows actually removed.
 						yield* recordSafe(tagged(kvRows, { op: "sweepExpired", kind: "deleted" }), rows.length);
 						return rows.length;
 					}),

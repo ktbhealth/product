@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 /**
- * ktb — the platform CLI composition root (P-098 A1).
+ * ktb — the platform CLI composition root.
  *
  * The CLI-side counterpart of apps/web: a thin shell that mounts
  * command packs contributed by packages/plugins. Today the only pack

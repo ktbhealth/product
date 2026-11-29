@@ -100,7 +100,7 @@ async function doLoad() {
 	let lastErr: unknown = null;
 	for (const d of devices) {
 		// Model files are large and come from a remote CDN — a single
-		// dropped fetch used to kill the whole load. transformers.js
+		// dropped fetch would kill the whole load. transformers.js
 		// caches each completed file, so retries resume where they
 		// stopped instead of restarting the download.
 		for (let attempt = 1; attempt <= 3; attempt++) {

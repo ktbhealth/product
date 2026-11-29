@@ -73,7 +73,7 @@ const draftToInput = (d: Draft) => ({
 });
 
 /**
- * Machine registry view (P-098 D1/D2): platform-admin CRUD + health
+ * Machine registry view (/D2): platform-admin CRUD + health
  * probes over `Machines`. Registry only — no execution; `secretRef`
  * stays a `vault:` pointer and never carries material.
  *

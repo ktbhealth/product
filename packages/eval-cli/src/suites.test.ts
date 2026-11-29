@@ -35,7 +35,7 @@ beforeAll(() => {
 	// `suite` field must be ignored by the loader (evals/ convention).
 	write("helpers.ts", `export const suite = { nope: true };`);
 	write("notes.txt", "not a suite");
-	// P-075: manifests colocate with their domain pack — the loader
+	// manifests colocate with their domain pack — the loader
 	// scans subdirectories recursively.
 	fs.mkdirSync(path.join(dir, "pack"));
 	fs.writeFileSync(
@@ -149,7 +149,7 @@ describe("repo manifests", () => {
 	test("the real evals/consultation/consult-asr.suite.ts loads through the same path", async () => {
 		// exercises the defineSuite'd manifest end-to-end (dynamic import
 		// of a workspace .ts under the repo root) — colocated inside its
-		// domain pack since P-075.
+		// domain pack since
 		const repoEvals = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../evals");
 		const suites = await loadSuites(repoEvals);
 		expect(suites.map((s) => s.manifest.id)).toContain("consult-asr");

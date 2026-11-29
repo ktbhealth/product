@@ -98,7 +98,7 @@ describe("patient record query and delete cascade", () => {
 			.returning({ id: patientsTable.id });
 		ana = a!.id;
 		bia = b!.id;
-		// T-182: record authz reads owner tuples, not owner_id — the raw
+		// record authz reads owner tuples, not owner_id — the raw
 		// inserts above bypass createPatient's tuple write, so mirror it.
 		for (const id of [ana, bia]) {
 			await writeRelationTuple(db, {
@@ -198,7 +198,7 @@ describe("patient record query and delete cascade", () => {
 		});
 
 		it("fails Forbidden on a personal row when the Permissions port is absent", async () => {
-			// T-182: the per-row authz resolves owner tuples through
+			// the per-row authz resolves owner tuples through
 			// @ktb/rbac's Permissions service — with the rbac plugin not
 			// composed the check must fail closed, never allow.
 			const [p] = await db

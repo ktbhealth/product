@@ -109,7 +109,7 @@ export const ViewsLive = Layer.effect(
 			if (def.permission === undefined) return Effect.succeed(true);
 			if (Option.isNone(permissions)) return Effect.succeed(false);
 			const { resource, action } = splitPermission(def.permission);
-			// P-084: views serve tenant-scoped document data, so the
+			// views serve tenant-scoped document data, so the
 			// grant check binds the ambient tenant under "strict" —
 			// global (tenant_id NULL) grants do not bleed in. No bound
 			// Tenant (personal/system scope) → tenant-less check,

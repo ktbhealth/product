@@ -7,7 +7,7 @@ import { ptBR } from "./locales/pt-BR.ts";
 import { DEFAULT_MATRIX } from "./personas.ts";
 
 /**
- * domain.ts consistency (P-079): the definition is data, but it must
+ * domain.ts consistency: the definition is data, but it must
  * not drift from the code it names — every provides id maps to a
  * registered consultContributions entry (metrics/gates/presets/
  * conditions) or the capability-plugin stage vocabulary.

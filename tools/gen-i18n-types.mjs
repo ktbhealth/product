@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 /**
  * gen:i18n-types — emits typed t() contracts from the generated
- * manifest (PL-008 Phase 1). The DB holds runtime values; THIS file is
+ * manifest. The DB holds runtime values; THIS file is
  * the compile-time contract: closed key union + per-key param shapes.
  * CI regenerates and diffs — drift fails the build.
  *

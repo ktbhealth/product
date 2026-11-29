@@ -5,10 +5,10 @@ import { exportSignPublicKey, sign } from "./sign.ts";
 import { exportWrapPublicKey, importWrapPublicKey, unwrapDek, wrapDek } from "./wrap.ts";
 
 /**
- * Client vault (PL-007 F2, T-141): the browser-side key hierarchy.
+ * Client vault: the browser-side key hierarchy.
  *
- * - **Device identity** — a non-extractable ECDH P-256 wrap pair plus a
- *   non-extractable ECDSA P-256 sign pair generated per browser and
+ * - **Device identity** — a non-extractable ECDH wrap pair plus a
+ * non-extractable ECDSA sign pair generated per browser and
  *   persisted as CryptoKey objects in IndexedDB (structured clone keeps
  *   them opaque — the raw key material never leaves `crypto.subtle`).
  * - **Key unwrap** — `w1.` envelopes (master key wrapped to this
@@ -88,7 +88,7 @@ export const memoryStore = (): DeviceStore => {
 const defaultStore = (): DeviceStore =>
 	typeof indexedDB === "undefined" ? memoryStore() : idbStore();
 
-// ---------- device-sealed secrets (T-146: clinic BYOK key) ----------
+// ---------- device-sealed secrets (clinic BYOK key) ----------
 
 /**
  * A small secret sealed to THIS device: the value is AES-256-GCM
@@ -192,7 +192,7 @@ const generateIdentity = async (): Promise<DeviceIdentity> => ({
 export interface KeyringService {
 	/**
 	 * Ensure the device identity exists (generate+persist on first
-	 * call) and return the publishable public keys, b64url raw P-256.
+	 * call) and return the publishable public keys, b64url raw
 	 * `wrapPublicKey` is what clinic membership wraps keys TO;
 	 * `signPublicKey` is what verifies client-signed versions.
 	 */
@@ -217,7 +217,7 @@ export interface KeyringService {
 	/** ECDSA over a content hash hex — device-bound version signing. */
 	readonly signHash: (contentHashHex: string) => Promise<string>;
 	/**
-	 * Seal a small secret to this device (T-146: the clinic BYOK
+	 * Seal a small secret to this device (the clinic BYOK
 	 * provider key is the first consumer). The value is AES-GCM
 	 * encrypted under a DEK wrapped to the device's own pubkey — only
 	 * this device can open it, and the plaintext never reaches the
@@ -310,7 +310,7 @@ export const makeKeyring = (
 };
 
 /**
- * Keyring port (T-141): the client vault as an Effect service so panel
+ * Keyring port: the client vault as an Effect service so panel
  * loaders and view code `yield*` it like any other port. The real impl
  * is `makeKeyring` (IndexedDB); `@ktb/crypto-stub` binds the memory
  * variant for non-ZK tenants and tests.

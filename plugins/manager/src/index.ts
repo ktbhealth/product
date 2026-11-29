@@ -10,7 +10,7 @@ import { ManagerPage, RoutesAdminPage } from "./platform-page.tsx";
 import { managerConfig, managerConfigSchema } from "./config.tsx";
 
 /**
- * Plugin manager chrome (P-058): the /platform/plugins sidebar entry in
+ * Plugin manager chrome: the /platform/plugins sidebar entry in
  * the console.chrome region, "Runtime" group. Mirrors ./client.ts; parity
  * is asserted by apps/web/src/plugins.test.ts.
  */
@@ -50,7 +50,7 @@ export const managerChromePlugin = definePlugin({
 });
 
 /**
- * Plugin manager page (P-058): /platform/plugins lists every discovered
+ * Plugin manager page: /platform/plugins lists every discovered
  * plugin — meta, contribution kinds, dep status, enabled state and
  * `meta.config` forms. The loader returns ONLY the state half
  * (PluginStates.entries); structure/meta/deps come from the client
@@ -87,7 +87,7 @@ export const managerPanelPlugin = definePlugin({
 					}),
 			},
 			{
-				// Read-only route registry (PL-011 phase 3): every
+				// Read-only route registry: every
 				// registered route key — explicit `route` contributions
 				// plus defs derived from page descriptors.
 				id: "manager.routes",
@@ -119,7 +119,7 @@ declare module "@ktb/kernel" {
 	}
 }
 
-// Route-registry key (PL-011): the path literal must match the page
+// Route-registry key: the path literal must match the page
 // descriptor's `path`/`routeKey` above.
 declare module "@ktb/platform/routes" {
 	interface RouteRegistry {

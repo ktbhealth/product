@@ -7,7 +7,7 @@ import { AsrPort, PortError } from "./ports.ts";
 import type { AsrResult, BlobMeta, SampleOrigin } from "./schema.ts";
 
 /**
- * TranscriptPhiPolicy — the domain-owned PHI egress policy (P-074
+ * TranscriptPhiPolicy — the domain-owned PHI egress policy (
  * hardening). ONE implementation, applied structurally by the
  * pipeline, not re-implemented per adapter:
  *

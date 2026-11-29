@@ -10,7 +10,7 @@ import { getServerRuntime, pluginHandler, sessionHandler } from "@ktb/server-fns
 import { ImageDeleteHooks, type ImageUsageOwner } from "./delete-hooks.ts";
 import { Images, type ImageRecord } from "./service.ts";
 
-// Media-library server functions (P-111): every admin method is
+// Media-library server functions: every admin method is
 // PlatformAdmin-gated (the /platform layout already 404s non-admins;
 // the service re-checks inside runAs — defense in depth, same pattern
 // as the rich-text plugin). Handled domain failures (Forbidden /

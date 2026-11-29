@@ -2,7 +2,7 @@ import type { KeyringService } from "@ktb/crypto/keyring";
 import { generateMasterKey, importRecoveryPhrase } from "@ktb/crypto/recovery";
 
 /**
- * Browser-side clinic-vault onboarding flows (PL-007 F2, T-143): pure
+ * Browser-side clinic-vault onboarding flows: pure
  * orchestration over a `KeyringService` — the pubkeys/envelopes these
  * helpers produce are exactly what the vault server fns persist. All
  * key material stays in `crypto.subtle`; the helpers are UI-agnostic so

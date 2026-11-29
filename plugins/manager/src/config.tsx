@@ -3,7 +3,7 @@ import { Schema } from "effect";
 import type { PluginConfigSchema } from "@ktb/kernel";
 
 /**
- * Config contract for `manager.panel` (P-058) — dogfooded by the
+ * Config contract for `manager.panel` — dogfooded by the
  * /platform/plugins console itself.
  *
  * NOTE the `.tsx` extension: `src/client.ts` may only value-import

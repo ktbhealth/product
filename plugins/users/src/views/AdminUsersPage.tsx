@@ -54,7 +54,7 @@ export function AdminUsersPage({
 }: {
 	users: AdminUserRow[];
 	/** Active UI locale, injected by the host via the panel page ctx. */
-	/** DB catalog slice for this route's namespaces (PL-008). */
+	/** DB catalog slice for this route's namespaces. */
 	i18n?: PageI18nSlice;
 	locale?: string;
 }) {

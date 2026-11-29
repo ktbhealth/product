@@ -13,7 +13,7 @@ import { makePlatformAdminGate, parsePlatformAdminEmails, PlatformAdmin } from "
 import { installServerFnRuntime, resetServerFnRuntime, stubAuth } from "@ktb/server-fns/testing";
 import type { JobsEnqueuer } from "@ktb/server-fns";
 
-import { QueueAdmin, QueueAdminLive } from "./admin.ts";
+import { QueueAdmin, QueueAdminLive } from "./queue-admin.ts";
 
 const db = makeDb(makeTestD1());
 

@@ -9,7 +9,8 @@ import { PlatformAdmin } from "@ktb/platform";
 import { runtimeProbe, type QueueInfo } from "@ktb/server-fns";
 
 /**
- * Queue console port: the read/enqueue side of /platform/queue.
+ * Jobs console queue port: the queue-side read/enqueue surface of
+ * /platform/jobs (consolidated from the retired plugins/queue console).
  *
  * - `queues`: the host-published registry probe (every bound transport
  *   with best-effort depth) — null when the runtime cannot report.
@@ -22,7 +23,7 @@ import { runtimeProbe, type QueueInfo } from "@ktb/server-fns";
  *   (writes job_runs, then sends on the bound transport).
  *
  * Every method re-checks PlatformAdmin — defense in depth on top of
- * the page guard, same contract as plugins/jobs Ops.
+ * the page guard, same contract as the Ops port.
  */
 export interface QueueRunFilter {
 	readonly kind?: string;
@@ -49,7 +50,7 @@ export class QueueAdmin extends Context.Service<
 			payload?: unknown,
 		) => Effect.Effect<EnqueueJobResult, Forbidden>;
 	}
->()("@ktb/queue/QueueAdmin") {}
+>()("@ktb/jobs/QueueAdmin") {}
 
 /** Registered consumer kinds + the built-in smoke kind, sorted.
  * `registered` is the host-published `jobKinds` capability — the

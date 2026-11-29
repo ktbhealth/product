@@ -9,7 +9,7 @@ import { PluginStates } from "@ktb/platform/plugin-states";
 
 import { Pages, type PageRow, type PageInput, type PageUpdate } from "./service.ts";
 
-// Pages server functions (T-083): admin CRUD is PlatformAdmin-
+// Pages server functions: admin CRUD is PlatformAdmin-
 // gated (the /platform layout already 404s non-admins; the service
 // re-checks inside runAs — defense in depth, same pattern as the
 // plugin manager). The public nav listing is session-optional: app

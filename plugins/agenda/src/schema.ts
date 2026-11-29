@@ -32,7 +32,7 @@ export const APPOINTMENT_TRANSITIONS: Readonly<
 };
 
 /**
- * External-calendar mirror state (P-008): `local` rows never left the
+ * External-calendar mirror state: `local` rows never left the
  * DB; `pending_push` has local changes awaiting the next sync pass;
  * `synced` matches the provider copy; `conflict` means the provider
  * changed underneath us — KTB never silently overwrites an external
@@ -42,14 +42,14 @@ export const APPOINTMENT_SYNC_STATES = ["local", "pending_push", "synced", "conf
 export type AppointmentSyncState = (typeof APPOINTMENT_SYNC_STATES)[number];
 
 /**
- * Doctor agenda (P-008): every row is a consultation slot owned by a
+ * Doctor agenda: every row is a consultation slot owned by a
  * doctor (`ownerId` = the doctor's `user.id` — same scoping convention
  * as `consultations.user_id`/`patients.owner_id`, so a secretary acting
  * as the doctor sees the same agenda through the bound Principal).
  * `patientId` is required — an appointment IS a scheduled consult, not
  * a generic calendar block.
  *
- * `tenantId` (P-053): NULL = personal row scoped by `ownerId`; a
+ * `tenantId`: NULL = personal row scoped by `ownerId`; a
  * `groups.id` = clinic-shared row. Same `sqliteTable` rationale as
  * patients — tenant fencing happens through `tenantScopeCondition` +
  * service authz. SET NULL keeps the row if the clinic group is deleted.

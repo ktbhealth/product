@@ -23,8 +23,8 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
 		useNavigate: () => vi.fn(),
 		getRouteApi: () => ({
 			useLoaderData: () => ({
-				// Resolved theme for the MissingLanding brand (PL-006
-				// phase 7) — tests vary it to cover the no-theme path.
+				// Resolved theme for the MissingLanding brand —
+				// tests vary it to cover the no-theme path.
 				theme: state.theme,
 				pluginStates: {
 					enabled: (state.plugins ?? state.realPlugins)
@@ -99,7 +99,7 @@ describe("Landing dispatch", () => {
 		expect(screen.getByTestId("landing-locale").textContent).toBe("pt-BR|pt-BR");
 	});
 
-	it("skips a disabled landing plugin and renders the fallback (P-058)", () => {
+	it("skips a disabled landing plugin and renders the fallback", () => {
 		state.disabledIds = ["audience.landing"];
 		render(createElement(Landing));
 		expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("KTB Health");

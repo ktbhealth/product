@@ -93,7 +93,7 @@ describe("diffExperiments", () => {
 		});
 	});
 
-	test("derivedFrom lineage renders as a joined diff row (P-077)", () => {
+	test("derivedFrom lineage renders as a joined diff row", () => {
 		const d = diffExperiments(
 			exp({ derivedFrom: ["run-a", "run-b"] }),
 			exp({ derivedFrom: ["run-c", "run-d"] }),

@@ -19,7 +19,7 @@ import * as ManagedRuntime from "effect/ManagedRuntime";
 
 import { Forbidden } from "@ktb/authz";
 
-import { QueueAdmin, type EnqueueJobResult } from "./admin.ts";
+import { QueueAdmin, type EnqueueJobResult } from "./queue-admin.ts";
 import { enqueueJobFn } from "./fns.ts";
 
 let currentEmail: string | null = "admin@x.com";

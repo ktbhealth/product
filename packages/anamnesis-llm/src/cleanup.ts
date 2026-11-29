@@ -12,7 +12,7 @@ export interface CorrectedTranscript {
 }
 
 /**
- * Prompt contract (P-017): surface correction only — fix ASR errors,
+ * Prompt contract: surface correction only — fix ASR errors,
  * punctuation and speaker-flow artifacts. Never summarize, reorder, or
  * invent clinical content; clinical terms stay verbatim; PT-BR output.
  * Delivered through the env LlmPort's `generate` — the TaskEnvelope is
@@ -31,7 +31,7 @@ Rules:
 - If the transcript is already clean, return it unchanged.`;
 
 /**
- * LLM transcript cleanup (P-017): produces a corrected PT-BR transcript
+ * LLM transcript cleanup: produces a corrected PT-BR transcript
  * alongside the raw server transcript through the env-derived
  * {@link LlmPort} — provider precedence mirrors AnamnesisEngineLive
  * (anthropic > openai > workers-ai). This is the ENV corrector only:

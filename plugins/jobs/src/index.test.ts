@@ -3,18 +3,22 @@ import { describe, expect, it } from "vitest";
 import * as Effect from "effect/Effect";
 
 import { Forbidden, Principal } from "@ktb/authz";
+import type { JobRecord } from "@ktb/jobs-port";
 import { makePlatformAdminGate, parsePlatformAdminEmails, PlatformAdmin } from "@ktb/platform";
-import type { QueueDepth, AudioStorageStats } from "@ktb/server-fns";
+import type { QueueInfo, QueueDepth, AudioStorageStats } from "@ktb/server-fns";
 
 import {
+	jobsChromePlugin,
 	jobsHeaderPlugin,
-	opsChromePlugin,
-	opsPanelPlugin,
+	jobsPanelPlugin,
+	jobsRoutesPlugin,
 	opsServicesPlugin,
 	plugins,
+	queueServicesPlugin,
 } from "./index.ts";
 import { Ops } from "./ops.ts";
-import type { OpsPageData } from "./platform-page.tsx";
+import { QueueAdmin } from "./queue-admin.ts";
+import type { JobsPageData } from "./platform-page.tsx";
 import {
 	isAudioRetryable,
 	jobFromAudioRow,
@@ -36,26 +40,37 @@ describe("jobs.header plugin", () => {
 	});
 });
 
-describe("ops plugins", () => {
-	it("declares the ops services contribution behind consultations + admin deps", () => {
+describe("jobs console plugins", () => {
+	it("declares both service contributions behind the admin gate", () => {
 		expect(opsServicesPlugin.id).toBe("jobs.ops.services");
 		expect(opsServicesPlugin.requiredDeps).toEqual(["consultations.services", "platform.admin"]);
+		expect(queueServicesPlugin.id).toBe("jobs.queue.services");
+		expect(queueServicesPlugin.requiredDeps).toEqual(["platform.admin"]);
 	});
 
-	it("declares the /platform/ops sidebar entry and page", () => {
-		expect(opsChromePlugin.id).toBe("jobs.chrome");
-		expect(opsChromePlugin.requiredDeps).toEqual(["platform.panel"]);
-		expect(opsChromePlugin.chrome?.[0]).toMatchObject({
+	it("declares the routes contribution for the SSE feed", () => {
+		expect(jobsRoutesPlugin.id).toBe("jobs.routes");
+		expect(jobsRoutesPlugin.routes).toHaveLength(1);
+	});
+
+	it("declares the /platform/jobs sidebar entry and page", () => {
+		expect(jobsChromePlugin.id).toBe("jobs.chrome");
+		expect(jobsChromePlugin.requiredDeps).toEqual(["platform.panel"]);
+		expect(jobsChromePlugin.chrome?.[0]).toMatchObject({
 			region: "portal.sidebar",
 			content: {
 				kind: "sidebarItem",
-				item: { to: "/platform/ops", label: "Ops", group: "Runtime" },
+				item: { to: "/platform/jobs", label: "Jobs", group: "Concurrency" },
 			},
 		});
-		expect(opsPanelPlugin.id).toBe("jobs.panel");
-		expect(opsPanelPlugin.requiredDeps).toEqual(["platform.panel", "jobs.ops.services"]);
-		const page = opsPanelPlugin.panel?.pages?.[0];
-		expect(page).toMatchObject({ id: "jobs.ops", path: "/platform/ops" });
+		expect(jobsPanelPlugin.id).toBe("jobs.panel");
+		expect(jobsPanelPlugin.requiredDeps).toEqual([
+			"platform.panel",
+			"jobs.ops.services",
+			"jobs.queue.services",
+		]);
+		const page = jobsPanelPlugin.panel?.pages?.[0];
+		expect(page).toMatchObject({ id: "jobs.console", path: "/platform/jobs" });
 		expect(typeof page?.guard).toBe("function");
 		expect(typeof page?.loader).toBe("function");
 	});
@@ -65,14 +80,15 @@ describe("ops plugins", () => {
 			"jobs.header",
 			"jobs.routes",
 			"jobs.ops.services",
+			"jobs.queue.services",
 			"jobs.chrome",
 			"jobs.panel",
 		]);
 	});
 });
 
-describe("ops panel page guard", () => {
-	const guard = opsPanelPlugin.panel!.pages![0]!.guard as () => Effect.Effect<
+describe("jobs panel page guard", () => {
+	const guard = jobsPanelPlugin.panel!.pages![0]!.guard as () => Effect.Effect<
 		boolean,
 		never,
 		PlatformAdmin
@@ -106,11 +122,11 @@ describe("ops panel page guard", () => {
 	});
 });
 
-describe("ops panel page loader", () => {
-	const loader = opsPanelPlugin.panel!.pages![0]!.loader as () => Effect.Effect<
-		OpsPageData,
+describe("jobs panel page loader", () => {
+	const loader = jobsPanelPlugin.panel!.pages![0]!.loader as () => Effect.Effect<
+		JobsPageData,
 		never,
-		Ops
+		Ops | QueueAdmin
 	>;
 	const ROW = {
 		id: 3,
@@ -121,6 +137,23 @@ describe("ops panel page loader", () => {
 	};
 	const DEPTH: QueueDepth = { pending: 1, processing: 2, done: 3, failed: 4 };
 	const STATS: AudioStorageStats = { objects: 5, bytes: 6, truncated: false };
+	const QUEUE: QueueInfo = {
+		id: "jobs",
+		name: "ktb:jobs",
+		transport: "redis",
+		consumer: "jobs-worker",
+		depth: { pending: 2, processing: 0, done: 9, failed: 1 },
+	};
+	const RUN: JobRecord = {
+		id: "run-1",
+		kind: "jobs.ping",
+		status: "done",
+		payloadRef: null,
+		error: null,
+		tenantId: null,
+		createdAt: 1700000000000,
+		updatedAt: 1700000001000,
+	};
 	const opsStub = (overrides: Partial<Ops["Service"]> = {}) =>
 		({
 			audioJobs: () => Effect.succeed([ROW]),
@@ -128,10 +161,30 @@ describe("ops panel page loader", () => {
 			storageStats: () => Effect.succeed(STATS),
 			...overrides,
 		}) as unknown as Ops["Service"];
+	const queueStub = (overrides: Partial<QueueAdmin["Service"]> = {}) =>
+		({
+			queues: () => Effect.succeed([QUEUE]),
+			jobRuns: () => Effect.succeed([RUN]),
+			kinds: () => Effect.succeed(["jobs.ping"]),
+			enqueue: () => Effect.succeed({ ok: true as const }),
+			...overrides,
+		}) as unknown as QueueAdmin["Service"];
 
-	it("returns all three signals", async () => {
-		const result = await Effect.runPromise(loader().pipe(Effect.provideService(Ops, opsStub())));
-		expect(result).toEqual({ jobs: [ROW], queue: DEPTH, storage: STATS });
+	it("returns all six signals", async () => {
+		const result = await Effect.runPromise(
+			loader().pipe(
+				Effect.provideService(Ops, opsStub()),
+				Effect.provideService(QueueAdmin, queueStub()),
+			),
+		);
+		expect(result).toEqual({
+			jobs: [ROW],
+			queue: DEPTH,
+			storage: STATS,
+			queues: [QUEUE],
+			runs: [RUN],
+			kinds: ["jobs.ping"],
+		});
 	});
 
 	it("collapses Forbidden sections to null independently", async () => {
@@ -139,9 +192,17 @@ describe("ops panel page loader", () => {
 		const result = await Effect.runPromise(
 			loader().pipe(
 				Effect.provideService(Ops, opsStub({ queueDepth: forbidden, storageStats: forbidden })),
+				Effect.provideService(QueueAdmin, queueStub({ queues: forbidden, jobRuns: forbidden })),
 			),
 		);
-		expect(result).toEqual({ jobs: [ROW], queue: null, storage: null });
+		expect(result).toEqual({
+			jobs: [ROW],
+			queue: null,
+			storage: null,
+			queues: null,
+			runs: null,
+			kinds: ["jobs.ping"],
+		});
 	});
 });
 

@@ -12,7 +12,7 @@ import { images, type Image } from "./schema.ts";
 export type { Image } from "./schema.ts";
 
 /**
- * Media-library domain service (P-111): DB-backed `images` rows whose
+ * Media-library domain service: DB-backed `images` rows whose
  * bytes live in the deployment's image object store (the api route owns
  * the bucket — this service never touches storage). Admin methods
  * re-check the `PlatformAdmin` gate inside the service (defense in

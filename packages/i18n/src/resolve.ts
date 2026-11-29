@@ -1,7 +1,7 @@
 import type { MessageKind, MessageParam } from "./message.ts";
 
 /**
- * Scoped catalog resolution (P-083 / PL-008 Phase 2 core):
+ * Scoped catalog resolution (Phase 2 core):
  * portal instance → tenant → global scope, then the locale fallback
  * chain, then the default locale, then the `namespace.key` sentinel.
  * Pure functions over already-loaded rows — no I/O, no DB.
@@ -39,7 +39,7 @@ export const tenantScope = (tenantId: string): ScopeChain => ({
 	],
 });
 
-/** Portal-instance scope without a tenant binding (PL-008 Phase 6):
+/** Portal-instance scope without a tenant binding (Phase 6):
  * portal copy overrides global; tenant slot lands when request context
  * carries a tenant id. */
 export const portalInstanceScope = (portalId: string): ScopeChain => ({
@@ -76,7 +76,7 @@ export interface EnabledLocale {
 }
 
 /**
- * Request locale resolution (PL-008 Phase 2): the requested locale
+ * Request locale resolution (Phase 2): the requested locale
  * (cookie/portal default) wins only when enabled; otherwise the
  * default locale serves. The chain is `requested → its fallbacks →
  * default`, deduped — e.g. pt-BR → ["pt-BR","en"].
@@ -125,7 +125,7 @@ export const indexMessages = (rows: readonly MessageRow[]): ReadonlyMap<string, 
 
 /**
  * Resolve `namespace.key` for a request down to the winning ROW.
- * Scope is the OUTER dimension (ADR-0003: scope → locale → default →
+ * Scope is the OUTER dimension (scope → locale → default →
  * sentinel): every locale in the chain is tried at portal scope before
  * tenant, then global — so a tenant's own override beats generic copy
  * in another locale. Returns undefined on a total miss.

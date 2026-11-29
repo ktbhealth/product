@@ -1,5 +1,5 @@
 /**
- * tts.ts — local TtsPort backed by the edge-tts CLI + ffmpeg (T-100).
+ * tts.ts — local TtsPort backed by the edge-tts CLI + ffmpeg.
  *
  * Side effects (documented): this is a LOCAL adapter with a NETWORK
  * call — edge-tts speaks to a hosted TTS endpoint, no credentials

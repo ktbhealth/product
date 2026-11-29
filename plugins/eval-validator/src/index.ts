@@ -32,10 +32,13 @@ import { evalRun, evalRunRecord, evalRunSample, type EvalRunSample } from "./sch
 export { evalRun, evalRunRecord, evalRunSample } from "./schema.ts";
 export {
 	evalRunMachine,
+	evalRunSampleMachine,
 	EVAL_RUN_FAIL_SOURCES,
 	EVAL_RUN_FINALIZE_SOURCES,
+	EVAL_RUN_SAMPLE_SOURCES,
 	EVAL_RUN_START_SOURCES,
 	type EvalRunEvent,
+	type EvalRunSampleStatus,
 	type EvalRunStatus,
 } from "./status-machine.ts";
 export {
@@ -136,7 +139,7 @@ export interface RunProgress {
 	readonly summary: JsonValue | null;
 	readonly aggregates: readonly AxisAggregate[];
 	readonly samples: readonly RunSampleProgress[];
-	/** Honest capability signals (WS-E): whether an EvalRunner driver
+	/** Honest capability signals: whether an EvalRunner driver
 	 * is bound (runs can execute at all) and whether the jobs queue is
 	 * bound (runs dispatch to the eval.run consumer instead of the
 	 * inline fork). The UI warns before startRun when runnerBound is
@@ -313,7 +316,7 @@ export const EvalValidatorLive = Layer.effect(
 	Effect.gen(function* () {
 		const db = yield* Db;
 		const runner = yield* Effect.serviceOption(EvalRunner);
-		// WS-E: the generic jobs port — bound by app-host when the
+		// the generic jobs port — bound by app-host when the
 		// deploy wires a queue transport (AUDIO_QUEUE). Absent →
 		// startRun keeps the inline forkDetach path.
 		const jobs = yield* Effect.serviceOption(Jobs);
@@ -418,7 +421,7 @@ export const EvalValidatorLive = Layer.effect(
 							.where(eq(evalInstanceItem.id, input.itemId)),
 						...(input.decision === "rejected"
 							? [
-									// WS-F: the item's synthetic consultations row
+									// the item's synthetic consultations row
 									// goes with the corpus — its patientId FK
 									// would block the patient delete below.
 									db.delete(consultations).where(eq(consultations.evalItemId, input.itemId)),
@@ -487,7 +490,7 @@ export const EvalValidatorLive = Layer.effect(
 						})),
 					),
 				);
-				// WS-E: with the jobs queue bound the run is handed to the
+				// with the jobs queue bound the run is handed to the
 				// eval.run consumer — it flips queued→running and drives
 				// executeEvalRun, which resumes pending samples so a
 				// redelivery after a crash picks up where it stopped.
@@ -635,7 +638,7 @@ export const evalValidatorServicesPlugin = definePlugin({
 	meta: { keywords: ["eval", "validator", "services"] },
 	requiredDeps: [evalValidatorTablesPlugin.id],
 	services: EvalValidatorLive,
-	// P-094: capability declaration — eval.run is a real job kind but
+	// capability declaration — eval.run is a real job kind but
 	// NOT schedulable: its payload requires a specific eval_run row id,
 	// so cron-style scheduling cannot produce a valid envelope.
 	contributions: [
@@ -700,7 +703,7 @@ export const evalValidatorPanelPlugin = definePlugin({
 	},
 });
 
-// API subtree (T-133): /api/eval/:sampleId/audio streams synthesized
+// API subtree: /api/eval/:sampleId/audio streams synthesized
 // audio through the EvalArtifacts driver. Route modules live in
 // src/api-routes/ — the generator scans the mounted directory.
 export const evalValidatorRoutesPlugin = definePlugin({
@@ -709,7 +712,7 @@ export const evalValidatorRoutesPlugin = definePlugin({
 	routes: [physical("/api", "../../../../plugins/eval-validator/src/api-routes")],
 });
 
-// WS-E: the eval.run consumer registration lives in ./run-job.ts as a
+// the eval.run consumer registration lives in ./run-job.ts as a
 // plain JobRegistration value — apps/web's composition root
 // (lib/platform.ts) registers it into its job-handler registry. There
 // is no module-scope mutation: plugin manifests stay data-only.

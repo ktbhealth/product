@@ -13,7 +13,7 @@ import { requireTenantRole, Tenant, TenantForbidden } from "@ktb/tenant";
 import { aiModel, type AiModel, type AiModelKind } from "./schema.ts";
 
 /**
- * AiModels — the platform model catalog (P-098 WS-B).
+ * AiModels — the platform model catalog.
  *
  * Owns model records: the provider-side `modelId`, the serving
  * `endpointId` (soft ref into plugins/ai-provider), capability tags,
@@ -23,7 +23,7 @@ import { aiModel, type AiModel, type AiModelKind } from "./schema.ts";
  * capability reads like `Secrets.resolve`/`Machines.resolve`: the row
  * id is the capability, user-facing surfaces use the gated
  * `get`/`list`. Disabled rows resolve to null so callers fall back
- * honestly instead of dialing a retired model.
+ * honestly instead of dialing a disabled model.
  *
  * Authz mirrors `Machines`: platform scope → `PlatformAdmin`; tenant
  * scope → bound tenant (members read, admins write). Mutations and

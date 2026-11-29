@@ -1,7 +1,7 @@
 import type { LlmConfig } from "@ktb/anamnesis-llm/services";
 
 /**
- * llm-config.ts — env → {@link LlmConfig} resolution, extracted from
+ * llm-config.ts — env → {@link LlmConfig} resolution, factored out of
  * createApp so the provider-precedence rules are unit-testable.
  *
  * AI_BASE_URL (the apps/web dev shim's OpenAI-compatible server,

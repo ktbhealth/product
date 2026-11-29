@@ -1,4 +1,4 @@
-// E2E coverage for the consultation audio path (P-015/P-016):
+// E2E coverage for the consultation audio path:
 //
 //   POST /api/consultations/:id/audio  → R2 put + queue send + audio_status
 //   queue consumer (src/server.ts)     → Workers AI whisper → server_transcript

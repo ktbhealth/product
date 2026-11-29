@@ -44,7 +44,7 @@ const asPayload = (value: unknown): ImageViewPayload | null => {
 };
 
 /**
- * `elementKinds` renderer for kind `"image"` (P-111): a responsive
+ * `elementKinds` renderer for kind `"image"`: a responsive
  * `<img>` fed by the resolved payload. `src` is the plugin's public
  * serve URL (`/api/images/:id`); intrinsic `width`/`height` become
  * attributes plus an aspect-ratio hint so layout doesn't jump while

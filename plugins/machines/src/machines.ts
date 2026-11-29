@@ -14,7 +14,7 @@ import { requireTenantRole, Tenant, TenantForbidden } from "@ktb/tenant";
 import { machine, type Machine, type MachineKind, type MachineStatus } from "./schema.ts";
 
 /**
- * Machines — the platform machine registry (P-098 D1/D2).
+ * Machines — the platform machine registry (/D2).
  *
  * Owns machine records (shells, VMs, GPU nodes, remote endpoints) and
  * passive health signals. This is a REGISTRY, not a connection:
@@ -201,7 +201,7 @@ const requireScopeAccess = (admin: PlatformAdminShape, scope: string, min: "admi
 	});
 };
 
-/** `secretRef` hygiene (P-098 C4): `vault:` refs must be well-formed
+/** `secretRef` hygiene: `vault:` refs must be well-formed
  * (`vault:<positive int>` — same spelling `Secrets.parseSecretRef`
  * accepts). Other schemes (`env:`, future brokers) pass through
  * untouched — the registry stores pointers, consumers resolve them. */
@@ -509,13 +509,14 @@ export const MachinesLive = Layer.effect(
 			checkAll: Effect.fn("Machines.checkAll")(function* (input) {
 				const { scope } = yield* visibleScope(input);
 				const rows = yield* Effect.promise(() => listMachines(db, scope));
-				const results: MachineCard[] = [];
-				for (const row of rows) {
-					results.push(
-						yield* runCheck(row).pipe(Effect.catch(() => Effect.succeed(toCardLive(row, now())))),
-					);
-				}
-				return results;
+				// Bounded concurrency: each probe can block up to
+				// HEALTH_TIMEOUT_MS, so a sequential loop would pin the
+				// request for ~5s × machine count.
+				return yield* Effect.forEach(
+					rows,
+					(row) => runCheck(row).pipe(Effect.catch(() => Effect.succeed(toCardLive(row, now())))),
+					{ concurrency: 4 },
+				);
 			}),
 		});
 	}),

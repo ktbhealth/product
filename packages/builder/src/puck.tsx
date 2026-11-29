@@ -14,7 +14,7 @@ import type { JsonSchema, JsonSchemaObject } from "@ktb/json-schema";
 import { migrateBuilderDoc, normalizeBuilderData, parseBuilderDoc } from "./doc.ts";
 
 /**
- * Registry → Puck adapter (PL-014 / P-109): compiles the client
+ * Registry → Puck adapter: compiles the client
  * `elementKinds` manifest into a Puck `Config` and renders stored
  * `builderJson` documents through Puck's `<Render>`.
  *

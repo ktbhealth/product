@@ -445,8 +445,8 @@ describe("pages page effects", () => {
 		);
 		try {
 			const loader = pagesRenderPlugin.pages![0]!.loader!;
-			// "bad" is stripped, "q" survives — same cleaning the retired
-			// client-side fn produced, now inside the loader.
+			// "bad" is stripped, "q" survives — the loader cleans the
+			// search params.
 			const cleaned = (await asPrincipalIn(
 				rt,
 				null,
@@ -651,7 +651,7 @@ describe("pages page effects", () => {
 	});
 
 	it("wildcard loader prefers a layout builder document over legacy section slots", async () => {
-		// PL-014: a layout authored in the site builder stores builderJson —
+		// a layout authored in the site builder stores builderJson —
 		// the page loader must skip resolveForPage entirely.
 		const now = new Date();
 		await sharedDb.insert(page).values({

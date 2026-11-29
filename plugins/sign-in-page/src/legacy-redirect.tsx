@@ -5,7 +5,5 @@ export const LegacyPortalLoginPage = () => null;
 
 /** Legacy patient sign-in redirect: /portal/login predates the
  * /login role picker — access emails and bookmarks already sent land
- * here. Kept as a plugin page (was the host file route
- * apps/web/src/routes/portal-login.tsx) so app pages stay
- * plugin-owned. */
+ * here. Kept as a plugin page so app pages stay plugin-owned. */
 export const legacyPortalLoginBeforeLoad = () => ({ redirectTo: "/login/patient" }) as const;

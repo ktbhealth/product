@@ -503,7 +503,7 @@ describe("VaultSettingsPage", () => {
 		expect(screen.queryByText("Revoke")).toBeNull();
 	});
 
-	it("seals a BYOK provider key on this device (T-146)", async () => {
+	it("seals a BYOK provider key on this device", async () => {
 		const k = keyring();
 		render(<VaultSettingsPage data={baseData()} api={api()} keyring={k} />);
 		await screen.findByText("No provider key", { exact: false });

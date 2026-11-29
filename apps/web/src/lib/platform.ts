@@ -67,7 +67,7 @@ const aiBinding = resolveAi(env as unknown as AiEnv);
 
 const appEnv = { ...env, AI: aiBinding, SMTP_CONNECT: socketConnect } as Record<string, unknown>;
 
-// Tenant resolution (P-053, phase A): the directory reads the groups
+// Tenant resolution: the directory reads the groups
 // plugin's membership tables directly (edge adapter — the groups
 // service is PlatformAdmin-gated); resolution runs per request inside
 // runAs. Fallback stays "personal" so requests without a tenant
@@ -81,7 +81,7 @@ const tenantResolver = makeTenantResolver({
 });
 
 // Transactional email resolves its copy from the DB `app` namespace at
-// send time (PL-008): request locale → enabled-locale chain → catalog
+// send time: request locale → enabled-locale chain → catalog
 // slice. `run` is defined below — the callback only fires per send,
 // long after module init. A resolution failure falls back to the
 // English literals inside the email composers (email must not break
@@ -111,7 +111,7 @@ const resolveEmailCatalogT = () =>
 
 const app = createApp(appEnv as unknown as typeof env, {
 	tenantResolver,
-	// PL-015: the page-dispatch middleware chain — the admin view
+	// the page-dispatch middleware chain — the admin view
 	// (MiddlewareStages service) lists these alongside plugin stages.
 	middleware: builtinMiddlewareStages,
 	verificationEmail: async ({ name, url }) =>
@@ -120,7 +120,7 @@ const app = createApp(appEnv as unknown as typeof env, {
 		passwordResetEmail({ name, url }, await resolveEmailCatalogT()),
 });
 
-// T-105: hand the request middleware (start.ts — outside the Effect
+// hand the request middleware (start.ts — outside the Effect
 // runtime, and client-safe so it can't import this module) a way to
 // emit `http.access` through the configured logger set, OTLP included.
 setAccessLogSink(app.logAccess);
@@ -148,7 +148,7 @@ export const run = <A, E>(effect: Effect.Effect<A, E, unknown>): Promise<A> =>
 	requestTelemetryContext().then((telemetry) => app.run(effect, telemetry));
 
 /**
- * `runAs` with tenant-selector extraction (P-053): when the caller does
+ * `runAs` with tenant-selector extraction: when the caller does
  * not pass a selector, the request's tenant headers
  * (`x-tenant-id`/`x-tenant-slug`/`x-tenant-kind`/`x-tenant`) are read and
  * forwarded to the app's TenantResolver, which binds `Tenant` inside
@@ -197,15 +197,15 @@ const recordExporters: Record<ExportFormat, RecordExporter> = {
 
 // Queue transports (QueueTransport port, @ktb/queues-port): every bound
 // endpoint adapts structurally — `send` always, `stats` only when the
-// binding carries a probe (T-035 ops probes). The same adapted
-// transports feed the jobs enqueuers here and the /platform/queue
+// binding carries a probe (ops probes). The same adapted
+// transports feed the jobs enqueuers here and the /platform/jobs
 // registry inside makeServerRuntime.
 const audioQueue =
 	env.AUDIO_QUEUE === undefined
 		? undefined
 		: asQueueTransport(env.AUDIO_QUEUE as QueueBindingLike, { name: AUDIO_QUEUE_NAME });
 
-// PL-007: the generic jobs port rides the same AUDIO_QUEUE transport —
+// the generic jobs port rides the same AUDIO_QUEUE transport —
 // enqueue writes the job_runs projection (via `db`) then sends the
 // kind-dispatched envelope. Undefined when the queue is unbound; the
 // consumer side lives in @ktb/consultations/audio-consumer (kind →
@@ -215,19 +215,19 @@ const audioQueue =
 // not `audioQueue.send`: asQueueTransport's send drops the options
 // argument, so envelope `runAt` (delayed orchestrator.step deliveries)
 // would be silently ignored. `audioQueue` still feeds the
-// /platform/queue registry via makeServerRuntime below.
+// /platform/jobs registry via makeServerRuntime below.
 const jobsQueue = env.AUDIO_QUEUE as unknown as QueueSendBinding | undefined;
 const jobs = jobsQueue === undefined ? undefined : makeJobs({ send: queueSend(jobsQueue), db });
 
 // Composition-built kind → handler registry for this process's queue
-// consumers (PL-007). Every kind the web consumer dispatches is
+// consumers. Every kind the web consumer dispatches is
 // registered here at module init — builtin kinds plus plugin-owned
 // kinds wired through their edge modules (eval.run below; the audio
 // consumer merges its own registration in lib/audio-jobs.ts). Exported
 // for that wiring and for tests that recompose this module.
 export const jobHandlerRegistry = makeJobHandlerRegistry();
 
-// The /platform/queue console's smoke kind. Registered
+// The /platform/jobs console's smoke kind. Registered
 // unconditionally — a no-op handler is harmless when AUDIO_QUEUE is
 // unbound.
 jobHandlerRegistry.register("jobs.ping", { handle: async () => {} });
@@ -243,7 +243,7 @@ jobHandlerRegistry.register(EVAL_RUN_JOB_KIND, evalRunJobRegistration());
 // this registry + the outbox-drain cron sweep are the durable side.
 registerOutboxDeliverers(run);
 
-// Durable orchestration runner (P-120 phase 2): `orchestrator.step`
+// Durable orchestration runner: `orchestrator.step`
 // rides the same AUDIO_QUEUE transport — start() persists the run and
 // enqueues step 1; each step job advances one bounded batch and
 // re-enqueues the next (or marks the run terminal). The runner builds
@@ -255,7 +255,7 @@ registerOutboxDeliverers(run);
 const orchestration = jobs === undefined ? undefined : makeOrchestrationHost({ run, db, jobs });
 orchestration?.registerStepHandler(jobHandlerRegistry);
 
-// PL-006 phase 4: theme asset uploads ride a DEDICATED queue
+// Theme asset uploads ride a DEDICATED queue
 // (THEME_ASSETS_QUEUE_NAME) — image derivatives and font downloads
 // never contend with transcription. Same jobs-port shape: job_runs
 // projection + kind-dispatched envelope; the consumer lives in
@@ -278,7 +278,7 @@ const themeJobs =
 // routines, i18n scope resolution, AI/auth/bridge capabilities).
 
 /**
- * Request scope chain for the i18n capability (PL-008): the same
+ * Request scope chain for the i18n capability: the same
  * pipeline `i18nRouteFn` uses — tenant headers + session account →
  * TenantResolver → tenantScope; anonymous/selector-less requests stay
  * global. Portal scope is NOT derivable here: plugin server fns run on
@@ -360,7 +360,7 @@ const aiBridgeCli = resolveAiBridgeCli({
 	cliPath: repoCliPath,
 });
 
-// P-033: publish the runtime to @ktb/server-fns so plugin-owned server
+// publish the runtime to @ktb/server-fns so plugin-owned server
 // functions (plugins/*/src/**) reach run/runAs, audio purge and locale
 // without importing this module. The generic console-capability block
 // (queues, crons, schedules, job kinds, pub/sub, plugin-state) is
@@ -417,7 +417,7 @@ const serverRuntime = makeServerRuntime({
 			};
 		},
 	}),
-	// P-120 phase 2: the orchestration host is app-bound (it builds the
+	// The orchestration host is app-bound (it builds the
 	// runner lazily inside `run`); only its start surface crosses into
 	// the runtime capability.
 	orchestration:
@@ -427,7 +427,7 @@ const serverRuntime = makeServerRuntime({
 					startRun: (defId, input, tenantId) =>
 						orchestration.startRun(defId, input, undefined, tenantId),
 				},
-	// PL-008: DB-canonical i18n capability — resolves enabled locales +
+	// DB-canonical i18n capability — resolves enabled locales +
 	// scope chain inside the app runtime (I18nRuntime cache + Db) and
 	// returns the request-bound I18n shape. Locale defaults to the
 	// request-scoped UI locale (locale-context ALS); scope defaults to
@@ -454,7 +454,7 @@ const serverRuntime = makeServerRuntime({
 				return i18n;
 			}),
 		),
-	// P-062: the auth plugin's /api/auth/* catch-all reaches the
+	// the auth plugin's /api/auth/* catch-all reaches the
 	// better-auth instance through this capability — plugins never
 	// import the adapter.
 	authHandler: (request) => auth.handler(request),

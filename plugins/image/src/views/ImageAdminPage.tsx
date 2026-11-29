@@ -34,7 +34,7 @@ export interface ImageAdminPageProps {
 	/** Discovered plugin registry — feeds the delete dialog's
 	 * `dialogAction` chrome collection (`image.delete.actions`). */
 	readonly plugins?: readonly Plugin[];
-	/** DB catalog slice for this route's namespaces (PL-008). */
+	/** DB catalog slice for this route's namespaces. */
 	i18n?: PageI18nSlice;
 	readonly locale?: string;
 }
@@ -47,7 +47,7 @@ interface EditTarget {
 }
 
 /**
- * /platform/images console view (P-111): the media library — a grid of
+ * /platform/images console view: the media library — a grid of
  * uploaded images with upload, metadata edit and referencer-aware
  * delete. Uploads POST multipart to `/api/images` (the api route owns
  * validation + object storage); meta edits and deletes go through the

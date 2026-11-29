@@ -8,9 +8,8 @@ import { routeContribution } from "@ktb/platform/routes";
 import { SessionMenu } from "./chrome.tsx";
 
 /**
- * Auth plugin (P-062 pilot): owns the credential surface that used to
- * live in the host — the better-auth catch-all `/api/auth/*` (moved
- * from apps/web/src/routes/api/auth.$.ts) and the `/login/doctor` page. Both
+ * Auth plugin (pilot): owns the credential surface — the
+ * better-auth catch-all `/api/auth/*` and the `/login/doctor` page. Both
  * route modules live in THIS package and are mounted into the host's
  * virtual route tree here; the provider instance and the Captcha port
  * reach the api route through @ktb/server-fns (ServerRuntime
@@ -19,7 +18,7 @@ import { SessionMenu } from "./chrome.tsx";
  *
  * `system: true` on every entry: auth is foundational — a disabled
  * auth plugin would strand every session — so PluginStates reports it
- * enabled unconditionally and rejects disable writes (P-062).
+ * enabled unconditionally and rejects disable writes.
  */
 export const authRoutesPlugin = definePlugin({
 	id: "auth.routes",
@@ -47,7 +46,7 @@ export const authRoutesPlugin = definePlugin({
 		// shared "/api" prefix (auth.$.ts → /api/auth/$).
 		physical("/api", "../../../../plugins/auth/src/api-routes"),
 	],
-	// Route-registry defs (PL-011) for the page routes above — the
+	// Route-registry defs for the page routes above — the
 	// /login/* and recovery paths the sign-in chrome links to.
 	contributions: [
 		routeContribution("auth.login.doctor", { path: "/login/doctor" }),
@@ -58,8 +57,7 @@ export const authRoutesPlugin = definePlugin({
 });
 
 /**
- * Session chrome (merged from the retired plugins/session, P-062):
- * the app-shell session menu in `app.header.session` — sign-in link or
+ * Session chrome: the app-shell session menu in `app.header.session` — sign-in link or
  * the account dropdown. System like the routes: the menu is part of
  * the auth surface and must never be disableable.
  */
@@ -73,7 +71,7 @@ export const authChromePlugin = definePlugin({
 			region: "app.header.session",
 			content: { kind: "component", component: SessionMenu },
 		},
-		// /login picker tile (P-099): the doctor sign-in flow needs the
+		// /login picker tile: the doctor sign-in flow needs the
 		// doctors package (profile creation) and the clinician portal
 		// live — same gates the old host-side role list applied.
 		{
@@ -105,7 +103,7 @@ declare module "@ktb/kernel" {
 	}
 }
 
-// Route-registry keys (PL-011): the path literal must match the
+// Route-registry keys: the path literal must match the
 // `routeContribution` meta above — `Routes.route()` types params off it.
 declare module "@ktb/platform/routes" {
 	interface RouteRegistry {

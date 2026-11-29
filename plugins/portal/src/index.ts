@@ -112,8 +112,7 @@ export const portalServicesPlugin = definePlugin({
 });
 
 /** Dependency anchor for portal chrome contributions (`portal.*`
- * regions) — orders them after the audience service like the retired
- * console.* entries ordered after `platform.panel`. */
+ * regions) — orders them after the audience service. */
 export const portalShellPlugin = definePlugin({
 	id: "portal.shell",
 	meta: { keywords: ["portal", "shell", "ui"] },

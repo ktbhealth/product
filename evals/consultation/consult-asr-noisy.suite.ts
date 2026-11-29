@@ -2,7 +2,7 @@ import { defineSuite } from "@ktb/eval-core";
 
 /**
  * consult-asr-noisy — the pinned pt-BR noisy multi-specialty cohort
- * (T-042).
+ *.
  *
  * Same pipeline vocabulary as consult-asr.suite.ts; the difference is
  * the DATASET PIN: `dataset {id, version}` is the DatasetManifest

@@ -5,7 +5,7 @@ import { canonicalize } from "./digest.ts";
 import { CryptoFormatError } from "./encoding.ts";
 
 /**
- * Declarative entity cipher spec (PL-007 F2): which fields of a record
+ * Declarative entity cipher spec: which fields of a record
  * are ciphertext at rest (`fields`) and which stay plaintext
  * (`plaintext` — the columns authz/metadata need: ids, owners, status,
  * timestamps). The contract is fail-closed: a key present on a row but
@@ -126,11 +126,11 @@ export const encryptPatch = async (
 ): Promise<CipherRow> => encryptRow(spec, dek, patch);
 
 /**
- * EntityCipher port (PL-007 F2, T-140): the row-level crypto boundary
+ * EntityCipher port: the row-level crypto boundary
  * every entity plugin writes through. Promise-shaped like the other
  * ports — impls live in sibling packages: `@ktb/crypto-stub` is the
  * non-ZK passthrough (rows persist plaintext exactly as today); the
- * real per-tenant DEK impl lands with the vault plugin (T-142+).
+ * real per-tenant DEK impl lands with the vault plugin (+).
  *
  * Consumers resolve it via `Effect.serviceOption(EntityCipher)` —
  * non-ZK deployments may bind nothing and keep plaintext paths.

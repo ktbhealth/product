@@ -5,7 +5,7 @@ import type { DatasetManifest } from "@ktb/eval-core";
 import type { EvalInstance, EvalInstanceItem } from "./schema.ts";
 
 /**
- * Dataset-manifest projection (WS-D / PL-009): maps a finished
+ * Dataset-manifest projection: maps a finished
  * generation instance onto the eval-core `DatasetManifest` artifact —
  * the same shape `eval generate` writes for CLI cohorts, so platform
  * runs and CLI runs share one registry vocabulary.

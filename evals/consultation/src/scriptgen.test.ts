@@ -158,7 +158,7 @@ describe("anamnesis pt-BR honorifics", () => {
 	});
 });
 
-describe("anamnesis variant (T-128/T-129)", () => {
+describe("anamnesis variant", () => {
 	it("renders a multi-turn dialogue with both speakers and entities", () => {
 		const r = renderScript({
 			template: TEMPLATE,

@@ -2,7 +2,7 @@ import { defineSuite } from "@ktb/eval-core";
 
 /**
  * consult-ptbr-synthetic — the AUTHORED pt-BR multi-specialty cohort
- * (T-042), pinned as `consult-ptbr-synthetic@v2`.
+ *, pinned as `consult-ptbr-synthetic@v2`.
  *
  * Unlike consult-asr-noisy (template-rendered synthetic scripts),
  * this dataset is hand-authored clinical dialogue: 24 consultations
@@ -31,7 +31,7 @@ import { defineSuite } from "@ktb/eval-core";
  *   bun apps/cli/src/main.ts eval run consult-ptbr-synthetic \
  *     --workdir ~/tmp/eval-ptbr-synthetic
  *
- * Audio (T-164): render real TTS per consult — per-speaker voices,
+ * Audio: render real TTS per consult — per-speaker voices,
  * clinic noise — and rewrite each sample's audio.uri to the
  * produced file:// ref:
  *

@@ -8,7 +8,7 @@ import type { JobHandlers, JobRegistration } from "@ktb/jobs-port";
 import type { EventTopicInfo, JsonValue, JobKindInfo, SchedulableKindInfo } from "@ktb/server-fns";
 
 /**
- * Pure projections over the P-094 capability declarations — kept out of
+ * Pure projections over the capability declarations — kept out of
  * platform.ts so the merge/validation branches are unit-testable
  * without composing the app runtime.
  */

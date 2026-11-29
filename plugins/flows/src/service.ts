@@ -227,7 +227,7 @@ export const FlowsLive = Layer.effect(
 				return Effect.fail(new FlowPermissionDenied({ flow: def.id, permission }));
 			}
 			const { resource, action } = splitPermission(permission);
-			// P-084: flows govern tenant-scoped document records, so the
+			// flows govern tenant-scoped document records, so the
 			// grant check binds the ambient tenant under "strict" —
 			// global (tenant_id NULL) grants do not bleed in. No bound
 			// Tenant → tenant-less check, global grants only.

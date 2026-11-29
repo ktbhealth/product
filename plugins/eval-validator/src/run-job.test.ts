@@ -17,7 +17,7 @@ import { EVAL_RUN_JOB_KIND, evalRunJobRegistration, executeEvalRun } from "./run
 import { evalRun, evalRunSample } from "./schema.ts";
 import * as Fiber from "effect/Fiber";
 
-/** WS-E: eval.run job kind — payload decode, the DB-driven
+/** eval.run job kind — payload decode, the DB-driven
  * executeEvalRun (pending-only resume), and the consumer handler's
  * ServerRuntime hop. */
 

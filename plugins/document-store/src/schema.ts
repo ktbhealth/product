@@ -3,7 +3,7 @@ import { index, integer, sqliteTable, text, uniqueIndex } from "@ktb/db/table";
 import { groups } from "@ktb/groups/schema";
 
 /**
- * Document store tables (P-089): plugin-contributed data collections
+ * Document store tables: plugin-contributed data collections
  * as DATA, not drizzle tables. `document_collections` is the registry
  * row per contributed collection (name → JSON field schema); every
  * record of every collection lives in `document_records` with its
@@ -48,11 +48,11 @@ export const documentRecords = sqliteTable(
 		/** JSON-serialized validated field data. */
 		data: text().notNull(),
 		/** Def `version` the stored `data` was written/migrated under
-		 * (T-130). Pre-existing rows default to 1 = "unversioned"; the
+		 *. Pre-existing rows default to 1 = "unversioned"; the
 		 * service migrates lazily on read and stamps the current def
 		 * version on write. */
 		schemaVersion: integer("schema_version").notNull().default(1),
-		/** Row version for optimistic concurrency (T-127): starts at 1
+		/** Row version for optimistic concurrency: starts at 1
 		 * and bumps on every committed record write (each merged batch
 		 * write counts once). Distinct from `schema_version`, which
 		 * versions the FIELD SCHEMA the payload was written under —
@@ -66,7 +66,7 @@ export const documentRecords = sqliteTable(
 		tenantId: integer("tenant_id").references(() => groups.id, {
 			onDelete: "set null",
 		}),
-		/** Caller-supplied idempotency key (T-127): unique per
+		/** Caller-supplied idempotency key: unique per
 		 * (collection_id, key) when non-NULL — SQLite treats NULLs as
 		 * distinct, so keyless inserts never collide. A repeated insert
 		 * with the same key replays the existing record. */

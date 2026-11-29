@@ -2,7 +2,7 @@ import type { BoundaryContribution, Plugin, PluginPriority } from "@ktb/kernel";
 import { entryEnabled } from "@ktb/kernel";
 
 /**
- * Router-boundary registry helpers (P-100): plugins contribute
+ * Router-boundary registry helpers: plugins contribute
  * `boundaries` entries (`notFound`/`error` components); the host picks
  * ONE winner per kind — highest plugin `priority`, ties by plugin topo
  * order — after applying the same package-granular enabled-state gate

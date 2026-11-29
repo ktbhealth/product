@@ -22,14 +22,14 @@ import { I18N_NAMESPACE, siteBuilderMessages, type SiteBuilderMessages } from ".
 
 /**
  * `/platform/pages/<id>/edit` and `/platform/layouts/<id>/edit` — the
- * Puck editor host (PL-014 / P-109). The panel loader resolves the
+ * Puck editor host. The panel loader resolves the
  * wildcard path to `{kind, id}` and returns the entity's stored
  * `builderJson`; this component compiles the client `elementKinds`
  * manifest into the Puck config (same adapter `<Render>` uses on the
  * public page path, so canvas and published output share components)
  * and publishes saves through `saveBuilderDocumentFn`.
  *
- * `<Puck>` SSRs to its shell safely (verified in the P-105 spike); the
+ * `<Puck>` SSRs to its shell safely (verified in the spike); the
  * interactive canvas hydrates on the client. Unsaved edits live only
  * in Puck's internal state — `onPublish` is the single write path, so
  * a stray render never persists partial documents.

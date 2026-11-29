@@ -9,7 +9,7 @@ import type { I18nMessage } from "./schema.ts";
 import type { MessageFilter } from "./store.ts";
 
 /**
- * Client-safe contract for the i18n admin surface (PL-008 Phase 3):
+ * Client-safe contract for the i18n admin surface (Phase 3):
  * the `I18nAdmin` tag, wire types and error classes live here so
  * `fns.ts` and panel views can import them without pulling the
  * server graph (Db, Permissions, drizzle) into the browser bundle.
@@ -167,7 +167,7 @@ export interface I18nAdminShape {
 	) => Effect.Effect<{ readonly imported: number }, Forbidden | I18nValidationError>;
 }
 
-/** Wire format for namespace JSON import/export (PL-008 Phase 3). */
+/** Wire format for namespace JSON import/export (Phase 3). */
 export interface I18nExportPayload {
 	readonly version: 1;
 	readonly namespace: string;

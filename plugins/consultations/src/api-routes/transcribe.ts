@@ -15,7 +15,7 @@ import { bytesToBase64, MAX_AUDIO_BYTES, whisperInputs } from "../audio-consumer
  * virtual route tree by `consultationsRoutesPlugin`
  * (physical("/api", "src/api-routes")); the AI binding arrives through
  * the @ktb/server-fns runtime registry (host-resolved, incl. dev
- * stand-ins), so no host imports are needed (P-033). The size ceiling
+ * stand-ins), so no host imports are needed. The size ceiling
  * and the whisper payload shape are shared with the queued pipeline
  * (../audio-consumer.ts) — one definition, two entry points.
  */
@@ -26,7 +26,7 @@ export const Route = createPluginApiRoute("consultations.routes")("/api/transcri
 			POST: async ({ request }) => {
 				const user = await getDoctorUser();
 				if (!user) return Response.json({ error: "unauthorized" }, { status: 401 });
-				// T-146: a ZK tenant's audio/transcript is client-side content —
+				// a ZK tenant's audio/transcript is client-side content —
 				// the server Whisper endpoint must never see it (browser
 				// transcription is the only path there).
 				const zk = await runAs(

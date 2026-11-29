@@ -32,7 +32,7 @@ describe("definePlugin", () => {
 		expect("tables" in tables && tables.tables.t).toBe(t);
 	});
 
-	it("carries pages contributions with an optional shell context (P-059)", () => {
+	it("carries pages contributions with an optional shell context", () => {
 		const Page = () => null;
 		const pages = definePlugin({
 			id: "x",
@@ -74,7 +74,7 @@ describe("definePlugin", () => {
 		).toBe("/a");
 	});
 
-	it("carries elementKinds contributions (P-102)", () => {
+	it("carries elementKinds contributions", () => {
 		const Renderer = () => null;
 		const Editor = () => null;
 		const p = definePlugin({

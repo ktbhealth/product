@@ -43,12 +43,12 @@ export interface LayoutsAdminPageProps {
 	 * `SaveAsTemplateDialog` so `templates.save.actions` chrome
 	 * contributions resolve. */
 	readonly plugins: readonly Plugin[];
-	/** DB catalog slice for this route's namespaces (PL-008). */
+	/** DB catalog slice for this route's namespaces. */
 	i18n?: PageI18nSlice;
 	readonly locale?: string;
 	/** True when the site-builder package is installed and enabled —
 	 * rows gain an "Open in builder" action linking to the Puck editor
-	 * (PL-014). */
+	 *. */
 	readonly builderEnabled?: boolean;
 }
 
@@ -124,7 +124,7 @@ export function LayoutsAdminPage({
 		showToast(ok ? t.deleted : t.deleteFailed);
 	};
 
-	/** "Save as template" (P-107): fetch the full doc (the list only
+	/** "Save as template": fetch the full doc (the list only
 	 * carries meta), then open the shared dialog — the `"layout"`
 	 * template kind serializes `{name, description, config}` into the
 	 * stored payload. */

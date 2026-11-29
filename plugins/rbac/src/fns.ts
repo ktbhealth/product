@@ -8,7 +8,7 @@ import { forbiddenTo, runAs, sessionHandler } from "@ktb/server-fns";
 
 import { RbacCommands, RoleRow, SubjectRoleRow } from "./api.ts";
 
-// RBAC admin server functions (P-054): the /platform/rbac console mutates
+// RBAC admin server functions: the /platform/rbac console mutates
 // through these — every command re-checks the PlatformAdmin gate inside
 // the handler (defense in depth on top of the layout guard). `Forbidden`
 // collapses to `{ ok: false }` like the other admin fns.

@@ -3,7 +3,7 @@ import { lazy, Suspense } from "react";
 import type { PanelPageContext } from "@ktb/kernel";
 
 /**
- * Lazy boundary for the Puck editor (PL-014 / P-109). `editor-page.tsx`
+ * Lazy boundary for the Puck editor. `editor-page.tsx`
  * statically imports `@puckeditor/core`, whose dnd-kit dependency
  * touches `ResizeObserver` at module-eval time — importing it from the
  * plugin manifests (`index.ts`/`client.ts`) would drag Puck into every

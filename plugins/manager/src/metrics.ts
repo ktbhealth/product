@@ -5,7 +5,7 @@
  * rows the UI renders — the wire payload stays small and the parsing
  * stays pure/unit-testable.
  *
- * Series consumed (emitted by #100 in packages/observability):
+ * Series consumed (emitted by in packages/observability):
  * - `ktb_server_fn_requests_total{fn,status}` — counter; `status` is
  *   absent when no Response resolved.
  * - `ktb_server_fn_request_duration_ms_{sum,count}{fn}` — histogram

@@ -31,9 +31,9 @@ export interface AudioStore extends AudioDeleter {
 	): Promise<unknown>;
 }
 
-/** Message enqueued for async transcription (P-016). `tenantId` is the
+/** Message enqueued for async transcription. `tenantId` is the
  * owning tenant (`groups.id`) or null/absent for personal scope — the
- * consumer re-binds tenant scope from it (P-053 phase D); messages
+ * consumer re-binds tenant scope from it; messages
  * enqueued before tenancy carry no field and stay personal. */
 export interface AudioJobMessage {
 	readonly consultationId: number;
@@ -47,7 +47,7 @@ export interface AudioQueueSender {
 	send(message: AudioJobMessage): Promise<unknown>;
 }
 
-/** Options accepted by the generic jobs enqueue port (PL-007).
+/** Options accepted by the generic jobs enqueue port.
  * Structural mirror of `@ktb/jobs-port`'s EnqueueJobOptions. */
 export interface JobEnqueueOptions {
 	/** Owning tenant (@ktb/tenant TenantId) or null/absent for personal
@@ -59,7 +59,7 @@ export interface JobEnqueueOptions {
 }
 
 /**
- * Generic job enqueue capability (PL-007): plugins enqueue
+ * Generic job enqueue capability: plugins enqueue
  * `{kind, payload}` jobs without touching the queue binding — the host
  * adapter writes the `job_runs` projection and sends the envelope on the
  * shared transport. Structural mirror of `@ktb/jobs-port`'s
@@ -103,7 +103,7 @@ export type QueueTransportKind = "cloudflare-queue" | "redis" | "sqlite" | "unkn
 export type QueueConsumer = "in-app" | "jobs-worker" | "external" | "none";
 
 /**
- * One queue as the /platform/queue console sees it — identity plus
+ * One queue as the /platform/jobs console sees it — identity plus
  * best-effort broker depth. `depth` is null when the transport cannot
  * report it (prod Cloudflare Queues have no query API); the page
  * renders the honest unavailable state, never a fabricated zero.
@@ -262,7 +262,7 @@ export interface ScheduleEntryInfo {
 }
 
 /** One job kind as consoles see it: handler registration merged with
- * plugin `jobs.kind`/`jobs.schedulable` declarations (P-094).
+ * plugin `jobs.kind`/`jobs.schedulable` declarations.
  * `registered` is the live job-handler registry state — a declared-but-
  * unregistered kind is catalog data, not dispatchable. */
 export interface JobKindInfo {
@@ -401,7 +401,7 @@ export interface AiRunner {
  * Host capabilities plugin server functions may reach. Populated once by
  * the composition root (apps/web `lib/platform.ts`) — plugins never read
  * env or platform bindings themselves; the env read stays host-side
- * behind this registry (P-033).
+ * behind this registry.
  */
 export interface ServerRuntime {
 	/** Run an Effect program against the composed app runtime (system paths). */
@@ -422,16 +422,16 @@ export interface ServerRuntime {
 	/** Queue producer for async transcription jobs; undefined when unbound. */
 	readonly audioQueue?: AudioQueueSender;
 	/** Theme asset object storage (R2) for brand images/fonts — the
-	 * same store shape as `audio`; undefined when unbound (P-082). */
+	 * same store shape as `audio`; undefined when unbound. */
 	readonly themeAssets?: AudioStore;
-	/** Media-library object storage (R2) for site images (P-111) — the
+	/** Media-library object storage (R2) for site images — the
 	 * same store shape as `audio`; undefined when unbound. */
 	readonly images?: AudioStore;
 	/** Generic job enqueue port bound to the DEDICATED theme-assets
-	 * queue (PL-006 phase 4 — decided over sharing the transcription
+	 * queue (phase 4 — decided over sharing the transcription
 	 * transport). Undefined when unbound. */
 	readonly themeJobs?: JobsEnqueuer;
-	/** Generic job enqueue port (PL-007) — kind-dispatched jobs on the
+	/** Generic job enqueue port — kind-dispatched jobs on the
 	 * same queue transport as audioQueue. Undefined when unbound. */
 	readonly jobs?: JobsEnqueuer;
 	/** Queue depth probe — present only when the bound queue exposes
@@ -441,11 +441,11 @@ export interface ServerRuntime {
 	/** Audio bucket aggregate stats (object count + bytes, capped
 	 * pagination); undefined when no bucket binding is published. */
 	readonly audioStorageStats?: () => Promise<AudioStorageStats | null>;
-	/** Queue registry probe (PL-007 follow-up): every transport the
+	/** Queue registry probe (follow-up): every transport the
 	 * deployment binds, with best-effort depth. Undefined outside the
 	 * composed app; an empty list means no queues are bound. */
 	readonly queues?: () => Promise<readonly QueueInfo[]>;
-	/** Cron registry capability (PL-007 follow-up): the scheduled-job
+	/** Cron registry capability (follow-up): the scheduled-job
 	 * registry the worker's `scheduled` handler dispatches through.
 	 * `list` joins each job with its latest `cron.<id>` job_runs row;
 	 * `runNow` fires one job by id (console trigger — same code path
@@ -456,7 +456,7 @@ export interface ServerRuntime {
 		readonly runNow: (id: string) => Promise<CronRunResult | null>;
 		readonly runSchedule: (schedule: string) => Promise<readonly CronRunResult[]>;
 	};
-	/** Runtime scheduler capability (P-094): the `scheduled_jobs`
+	/** Runtime scheduler capability: the `scheduled_jobs`
 	 * table behind /platform/cron's dynamic-schedules section. `list`
 	 * reads every row; `create`/`update` validate the schedule fields
 	 * server-side; `runNow` claims and dispatches one row immediately
@@ -478,7 +478,7 @@ export interface ServerRuntime {
 	 * picker's source of truth (the composition-built registry's keys). Undefined
 	 * outside the composed app. */
 	readonly jobKinds?: () => readonly string[];
-	/** Durable orchestration runner (P-120 phase 2): `startRun`
+	/** Durable orchestration runner: `startRun`
 	 * persists a run for `defId` and enqueues its first
 	 * `orchestrator.step` job through the shared queue transport.
 	 * Undefined when the jobs transport is unbound — orchestration
@@ -496,7 +496,7 @@ export interface ServerRuntime {
 		) => Promise<string>;
 	};
 	/** Enriched job-kind view: registered handler state merged with
-	 * `jobs.kind`/`jobs.schedulable` plugin declarations (P-094).
+	 * `jobs.kind`/`jobs.schedulable` plugin declarations.
 	 * Undefined outside the composed app. */
 	readonly jobKindInfo?: () => readonly JobKindInfo[];
 	/** `jobs.schedulable` declarations — the kind picker for schedule
@@ -528,7 +528,7 @@ export interface ServerRuntime {
 	/** Active UI locale — the host's request-scoped UI locale (locale-context ALS). */
 	readonly getLocale: () => string;
 	/**
-	 * DB-canonical i18n (P-083/PL-008): resolves the request's scope chain
+	 * DB-canonical i18n: resolves the request's scope chain
 	 * + locale chain into a bound `I18n` shape over the isolate catalog
 	 * cache. `locale` defaults to the active UI locale; `scopeChain`
 	 * defaults to global scope until tenant/portal wiring lands. Absent
@@ -539,7 +539,7 @@ export interface ServerRuntime {
 		readonly scopeChain?: ScopeChain;
 	}) => Promise<I18nShape>;
 	/**
-	 * Plugin enable-state check (P-058) backing `pluginEnabledFn` and the
+	 * Plugin enable-state check backing `pluginEnabledFn` and the
 	 * `createPluginFileRoute`/`createPluginApiRoute` gates. The
 	 * composition root wires it PACKAGE-granular (live while any member
 	 * plugin id of the owning `plugins/<pkg>` is enabled); absent
@@ -549,7 +549,7 @@ export interface ServerRuntime {
 	readonly pluginEnabled?: (pluginId: string) => Promise<boolean>;
 	/**
 	 * Credential-provider request handler for the auth plugin's
-	 * `/api/auth/*` catch-all (P-062): the composition root owns the
+	 * `/api/auth/*` catch-all: the composition root owns the
 	 * provider instance (apps/web deliberately builds it outside the
 	 * driver registry — see @ktb/app-host), so plugin routes reach it
 	 * through this capability instead of importing the adapter. Absent
@@ -633,7 +633,7 @@ export const runAs = <A, E>(
 /** Active locale for the current request (SSR ALS / client cookie). */
 export const getLocale = (): string => getServerRuntime().getLocale();
 
-/** Bound i18n shape for the current request (PL-008). Throws when the
+/** Bound i18n shape for the current request. Throws when the
  * composition root did not wire the capability (tests, bare runtimes). */
 export const getI18n = (input?: {
 	readonly locale?: string;

@@ -1,5 +1,5 @@
 /**
- * resolve.ts — manifest → contribution/adapter resolution (P-074
+ * resolve.ts — manifest → contribution/adapter resolution (
  * phase 4).
  *
  * A suite manifest references stages/metrics/gates/capabilities BY
@@ -9,7 +9,7 @@
  *   2. For each capability, which adapter key does the selected
  *      profile resolve to — and does that adapter exist in the
  *      contribution's `meta.adapters` map?
- *   3. (P-078) Do entry `config` objects pass the contribution's
+ * 3. Do entry `config` objects pass the contribution's
  *      declared `validateConfig`, and do `preset` gate refs expand
  *      against registered `eval.gatepreset` contributions?
  *
@@ -42,7 +42,7 @@ interface ResolvedRef {
 }
 
 /** A contribution config that failed its declared validator
- * (P-078) — distinct from `unresolved` (missing contributions): the
+ * — distinct from `unresolved` (missing contributions): the
  * ref EXISTS, its config is malformed. Commands fail on these;
  * `eval list` prints them and counts them toward --strict. */
 interface ConfigErrorRef {
@@ -57,18 +57,18 @@ export interface SuiteResolution {
 	/** capability id → adapter key chosen for the profile (absent
 	 * when the capability or its adapter is unresolved). */
 	readonly adapters: Readonly<Record<string, string>>;
-	/** Stage-graph validation failure (P-077) — duplicate ids,
+	/** Stage-graph validation failure — duplicate ids,
 	 * unknown/self needs, or a cycle. Absent when the manifest's
 	 * `stages` form a valid DAG. */
 	readonly dagError?: string;
-	/** Concrete gate invocations after preset expansion (P-078) —
+	/** Concrete gate invocations after preset expansion —
 	 * `id` entries normalized (`params`→`config`) plus every gate a
 	 * referenced `eval.gatepreset` declares, with `overrides`
 	 * merged. Commands consume THIS list, never `manifest.gates`
 	 * raw. */
 	readonly gates: readonly ExpandedGate[];
 	/** Config objects that failed their contribution's declared
-	 * `validateConfig` (P-078). */
+	 * `validateConfig`. */
 	readonly configErrors: readonly ConfigErrorRef[];
 }
 
@@ -267,7 +267,7 @@ export const resolveSuite = (
 		return false;
 	};
 
-	// Config validation (P-078): every ref's `config` runs through the
+	// Config validation: every ref's `config` runs through the
 	// contribution's declared `validateConfig`. A contribution with
 	// NO validator rejects any declared config — unverifiable config
 	// is a manifest bug, never silently accepted. Validators also
@@ -289,8 +289,8 @@ export const resolveSuite = (
 
 	// Stage entries are StageEntry = id string | StageNode — resolve
 	// every node id plus each `when.condition` guard ref, then
-	// validate the graph shape itself (P-077). Node `config` and
-	// condition `params` validate against their contributions (P-078).
+	// validate the graph shape itself. Node `config` and
+	// condition `params` validate against their contributions.
 	for (const node of stageNodesOf(manifest.stages)) {
 		// Config validation only when the contribution exists — a
 		// missing ref is already `unresolved`; piling a config error
@@ -309,12 +309,12 @@ export const resolveSuite = (
 		const err = e as StageGraphError;
 		dagError = err.detail !== undefined ? `${err.message} (${err.detail})` : err.message;
 	}
-	// Metric entries are string | {id, config} (P-078).
+	// Metric entries are string | {id, config}.
 	for (const m of manifest.metrics) {
 		const id = refIdOf(m);
 		if (check("eval.metric", id)) checkConfig("eval.metric", id, refConfigOf(m));
 	}
-	// Gate entries expand presets first (P-078): `{preset}` refs
+	// Gate entries expand presets first: `{preset}` refs
 	// become concrete `{id, config}` invocations; expansion problems
 	// surface as unresolved `eval.gatepreset` refs. Valid presets
 	// still resolve as contributions for the list counts.

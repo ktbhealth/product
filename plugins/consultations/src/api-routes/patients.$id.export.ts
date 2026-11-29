@@ -17,7 +17,7 @@ import { createPluginApiRoute, getDoctorUser, getServerRuntime, runAs } from "@k
  * patients plugin because it reads the Consultations service (patients
  * cannot depend on consultations — that would be a package cycle). The
  * standard-specific exporters stay host-side behind the @ktb/server-fns
- * runtime registry (P-033).
+ * runtime registry.
  */
 export const Route = createPluginApiRoute("consultations.routes")("/api/patients/$id/export")({
 	server: {

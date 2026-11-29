@@ -15,7 +15,7 @@ export type { RecordVersion };
 export { recordVersions } from "./schema.ts";
 
 /**
- * One material change to a versioned document (T-138, PL-007 F1).
+ * One material change to a versioned document.
  * `payload` is the stored snapshot — canonical JSON for non-ZK tenants
  * today, an opaque AEAD envelope for ZK tenants later. `contentHash`
  * and `signature` are optional because ZK rows carry CLIENT-computed
@@ -82,7 +82,7 @@ export interface IntegrityIssue {
 		| "head-diverged";
 }
 
-/** Outcome of walking an entity's version chain (T-139). */
+/** Outcome of walking an entity's version chain. */
 export interface IntegrityVerification {
 	/** "verified" = every check passed; "tampered" = at least one issue;
 	 * "unversioned" = the entity has no version rows. */
@@ -93,7 +93,7 @@ export interface IntegrityVerification {
 	 * ciphertext under ZK tenants; blob_hash still covers corruption). */
 	readonly unverifiableContent: number;
 	/** Rows carrying a client signature (not yet VERIFIED — clinic
-	 * public keys land with the keyring, PL-007 F2). */
+	 * public keys land with the keyring). */
 	readonly signed: number;
 	readonly issues: readonly IntegrityIssue[];
 	/** The chain head (latest version) — the value an entity row's
@@ -102,7 +102,7 @@ export interface IntegrityVerification {
 }
 
 /**
- * Re-verify an entity's whole version chain (T-139): version sequence,
+ * Re-verify an entity's whole version chain: version sequence,
  * the `prev_hash` links, `blob_hash` over each stored payload, and
  * `content_hash` re-derived for canonical-JSON payloads (opaque
  * payloads — ZK ciphertext — count toward `unverifiableContent`). A
@@ -210,13 +210,13 @@ export async function appendRecordVersion(
 
 /**
  * Record-versioning domain port — the generic tamper-evident history
- * every entity plugin writes through (PL-007 F1). Authz lives in the
+ * every entity plugin writes through. Authz lives in the
  * CALLER (the mutation's own service already authorized the change);
  * this service only appends facts.
  *
  * Consumers SHOULD go through `recordVersion()` below — the integrity
  * plugin may be absent and mutations must still succeed. `verify` is
- * the read side (T-139): entity services expose it as
+ * the read side: entity services expose it as
  * `verifyIntegrity(entity, id)` behind their own read authz.
  */
 export class Integrity extends Context.Service<
@@ -228,7 +228,7 @@ export class Integrity extends Context.Service<
 			entityId: string | number,
 		) => Effect.Effect<readonly RecordVersion[]>;
 		/**
-		 * Re-verify an entity's version chain (T-139). Read-only and
+		 * Re-verify an entity's version chain. Read-only and
 		 * unauthenticated at this layer — callers gate it behind the
 		 * entity's own read authz (`verifyIntegrity(entity, id)` in each
 		 * domain service).
@@ -270,7 +270,7 @@ export const IntegrityLive = Layer.effect(
  * integrity plugin is absent — and swallows write failures into a
  * logged warning: a version write must never take down the mutation it
  * describes (same contract as `audit()`). Gaps are visible to readers
- * via verifyIntegrity's "unversioned"/"unverified" states (T-139).
+ * via verifyIntegrity's "unversioned"/"unverified" states.
  */
 export const recordVersion = (input: RecordVersionInput): Effect.Effect<RecordVersion | null> =>
 	Effect.flatMap(Effect.serviceOption(Integrity), (option) =>

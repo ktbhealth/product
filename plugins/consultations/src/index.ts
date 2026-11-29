@@ -121,7 +121,7 @@ export const consultationsServicesPlugin = definePlugin({
 	// serviceOption and read clinic_keys through tenantIsZk, while the
 	// views call patient-access/vault server fns (invite, portal
 	// readers, DEK envelopes, grants) that degrade to hidden/failed
-	// features when those plugins are absent. PortalAccess (T-141) is
+	// features when those plugins are absent. PortalAccess is
 	// the same again: the portal* reads gate on the patient-access
 	// plugin's active-link port, absent → fail closed. rbac.services
 	// orders first so the Permissions port record authz consumes is
@@ -154,7 +154,7 @@ export const consultationsServicesPlugin = definePlugin({
 		PatientRecordConsultationsLive,
 		PatientDeleteCascadeLive,
 	),
-	// P-094: capability declaration — transcription.audio rides the
+	// capability declaration — transcription.audio rides the
 	// dedicated audio consumer normalizer (not the generic
 	// job-handler registry), so `registered` stays false in
 	// jobKindInfo while the kind remains dispatchable through the
@@ -179,7 +179,7 @@ export const consultationsCqrsPlugin = definePlugin({
 	cqrs: { queries: [ConsultationsQueries] },
 });
 
-// Route subtree composed into the host's virtualRouteConfig (P-033):
+// Route subtree composed into the host's virtualRouteConfig:
 // the route modules live in THIS package (src/routes/**) and are
 // discovered by a physical() directory scan. The directory path is
 // resolved relative to the host's routes directory
@@ -197,7 +197,7 @@ export const consultationsRoutesPlugin = definePlugin({
 		// scans every file in the mounted directory.
 		physical("/api", "../../../../plugins/consultations/src/api-routes"),
 	],
-	// Route-registry defs (PL-011) for the file-route subtree above —
+	// Route-registry defs for the file-route subtree above —
 	// page descriptors (e.g. /platform/consultations) self-register.
 	contributions: [
 		routeContribution("consultations.list", { path: "/consultations" }),
@@ -209,9 +209,8 @@ export const consultationsRoutesPlugin = definePlugin({
 	],
 });
 
-// Chrome contributions (P-060): the console sidebar entry lives in a
-// `chrome` region; the dep edge orders it after the platform shell
-// like the retired panel entry.
+// Chrome contributions: the console sidebar entry lives in a
+// `chrome` region; the dep edge orders it after the platform shell.
 export const consultationsChromePlugin = definePlugin({
 	i18nKeys: {
 		labels: {
@@ -237,7 +236,7 @@ export const consultationsChromePlugin = definePlugin({
 				},
 			},
 		},
-		// Boundary CTAs (P-100): the replaceable 404/error surfaces render
+		// Boundary CTAs: the replaceable 404/error surfaces render
 		// host-collected `app.*.actions` chrome — this plugin owns the
 		// clinical destination they point at.
 		{
@@ -250,7 +249,7 @@ export const consultationsChromePlugin = definePlugin({
 			region: "app.error.actions",
 			content: { kind: "link", to: "/consultations", label: "Consultations" },
 		},
-		// /platform dashboard slots (T-125): the console landing page is a
+		// /platform dashboard slots: the console landing page is a
 		// generic shell — this plugin contributes its stat cells and the
 		// consultations section through the portal.dashboard.* regions.
 		// Rows arrive via ConsultationsDashboardContext, which the
@@ -296,7 +295,7 @@ export const consultationsPanelPlugin = definePlugin({
 					Effect.gen(function* () {
 						const consultations = yield* Consultations;
 						const patientsSvc = yield* Patients;
-						// T-138 backfill: each admin console visit materializes a
+						// backfill: each admin console visit materializes a
 						// batch of version-1 hashes for pre-versioning anamneses —
 						// idempotent, self-draining, no runbook step.
 						yield* consultations
@@ -355,7 +354,7 @@ declare module "@ktb/kernel" {
 	}
 }
 
-// Route-registry keys (PL-011): the path literal must match the
+// Route-registry keys: the path literal must match the
 // `routeContribution` meta above — `Routes.route()` types params off it.
 declare module "@ktb/platform/routes" {
 	interface RouteRegistry {

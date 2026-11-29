@@ -2,8 +2,8 @@ import { Option, Schema } from "effect";
 import type { JsonObject } from "effect/Schema";
 
 /**
- * suite.ts — the eval suite manifest contract (P-074, DAG + inputs
- * by P-077).
+ * suite.ts — the eval suite manifest contract (, DAG + inputs
+ * by).
  *
  * A suite manifest is PURE DATA: it pins a dataset, names the
  * registered stages/metrics/gates/capabilities/conditions the run
@@ -32,7 +32,7 @@ import type { JsonObject } from "effect/Schema";
  * decoders (packages/eval-cli policy.ts). `meta.fn` on a contribution stays a
  * human/ops pointer, not a callable key.
  *
- * CONFIG EXPRESSIVENESS (P-078): stage/metric/gate/condition entries
+ * CONFIG EXPRESSIVENESS: stage/metric/gate/condition entries
  * may carry a `config` JSON object (gates also accept legacy `params`,
  * normalized to `config` at resolution). The config SHAPE is owned by
  * the contribution: each contribution may declare a `validateConfig`
@@ -45,7 +45,7 @@ import type { JsonObject } from "effect/Schema";
  * that expands to concrete `{id, config}` invocations, with
  * `overrides` shallow-merging per gate id.
  *
- * `inputs` (P-077) declares cross-suite composition: refs to other
+ * `inputs` declares cross-suite composition: refs to other
  * suites' persisted SampleResult artifacts (`{suite, stage?, field?,
  * runId?, datasetVersion?}`). packages/eval-cli resolves them against the
  * shared workdir store before the run; the domain runner decides
@@ -66,7 +66,7 @@ export const SuiteDataset = Schema.Struct({
 export type SuiteDataset = typeof SuiteDataset.Type;
 
 /** One named reference to a registered contribution with optional
- * config (P-078): `config` is a JSON object validated against the
+ * config: `config` is a JSON object validated against the
  * contribution's own `validateConfig` at resolution time
  * (packages/eval-cli resolve.ts) — the config SHAPE is contributor-owned,
  * eval-core stays domain-blind. Metric entries use this; stage
@@ -98,7 +98,7 @@ export const SuiteGateEntry = Schema.Struct({
 	id: Schema.optionalKey(Schema.String),
 	preset: Schema.optionalKey(Schema.String),
 	config: Schema.optionalKey(Schema.JsonObject),
-	/** @deprecated legacy alias for `config` — kept so pre-P-078
+	/** @deprecated legacy alias for `config` — kept so pre-
 	 * manifests keep working; setting both is rejected. */
 	params: Schema.optionalKey(Schema.JsonObject),
 	overrides: Schema.optionalKey(Schema.Record(Schema.String, Schema.JsonObject)),
@@ -135,7 +135,7 @@ export const gateEntryConfig = (entry: SuiteGateEntry): JsonObject | undefined =
 	entry.id !== undefined ? (entry.config ?? entry.params) : undefined;
 
 /** Declared payload of an `eval.gatepreset` contribution's `meta`
- * (P-078): a named, versioned bundle of gate refs — the same
+ * a named, versioned bundle of gate refs — the same
  * `{id, config}` shape manifests use, pure JSON data. packages/eval-cli
  * validates `meta` against this before expanding. */
 export const GatePresetPayload = Schema.Struct({
@@ -143,7 +143,7 @@ export const GatePresetPayload = Schema.Struct({
 });
 export type GatePresetPayload = typeof GatePresetPayload.Type;
 
-/** Conditional-stage guard (P-077): `condition` is a registered
+/** Conditional-stage guard: `condition` is a registered
  * `eval.condition` contribution id; `params` is a JSON object —
  * condition evaluators are data-in/data-out, never closures. The
  * scheduler (dag.ts) evaluates `when` once all of the node's `needs`
@@ -169,7 +169,7 @@ export const StageNode = Schema.Struct({
 	needs: Schema.optionalKey(Schema.Array(Schema.String)),
 	optional: Schema.optionalKey(Schema.Boolean),
 	when: Schema.optionalKey(StageCondition),
-	/** Optional stage config (P-078) — validated against the stage
+	/** Optional stage config — validated against the stage
 	 * contribution's `validateConfig` at resolution time. */
 	config: Schema.optionalKey(Schema.JsonObject),
 });
@@ -179,7 +179,7 @@ export type StageNode = typeof StageNode.Type;
 export const StageEntry = Schema.Union([Schema.String, StageNode]);
 export type StageEntry = typeof StageEntry.Type;
 
-/** Cross-suite input ref (P-077): consume another suite's persisted
+/** Cross-suite input ref: consume another suite's persisted
  * artifacts as this run's inputs. `suite` is a suite manifest id in
  * the same evals/ tree; `stage`+`field` select the artifact (field
  * defaults from stage — see packages/eval-cli inputs.ts); `runId` pins an
@@ -208,21 +208,21 @@ export const EvalSuiteManifest = Schema.Struct({
 	dataset: SuiteDataset,
 	stages: Schema.Array(StageEntry),
 	caps: Schema.Record(Schema.String, Schema.String),
-	/** Metric refs — bare id string or `{id, config}` (P-078);
+	/** Metric refs — bare id string or `{id, config}`;
 	 * `config` validates against the metric contribution's
 	 * `validateConfig` at resolution. */
 	metrics: Schema.Array(Schema.Union([Schema.String, ContributionRef])),
 	/** Gate entries — `{id, config?|params?}` or `{preset, overrides?}`
-	 * (P-078); presets expand to concrete gate refs at resolution. */
+	 *; presets expand to concrete gate refs at resolution. */
 	gates: Schema.Array(SuiteGateEntry),
 	schemaVersion: Schema.Number,
 	/** Optional adapter profile selector — which adapter set resolves
 	 * the suite's ports (e.g. "stub", "local", "cloud"). */
 	adapterProfile: Schema.optionalKey(Schema.String),
-	/** Cross-suite composition refs (P-077) — resolved by packages/eval-cli
+	/** Cross-suite composition refs — resolved by packages/eval-cli
 	 * against the shared workdir store before the run. */
 	inputs: Schema.optionalKey(Schema.Array(SuiteInput)),
-	/** Domain-param overrides (P-079) — a partial domain definition
+	/** Domain-param overrides — a partial domain definition
 	 * (`locale`/`templates`/`personas`/`phi`/`params` sections only;
 	 * see DomainOverrides in domain.ts). packages/eval-cli validates the shape
 	 * and merges it over the resolved domain definition; the merged

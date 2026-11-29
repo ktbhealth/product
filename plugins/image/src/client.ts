@@ -57,7 +57,7 @@ export const imagePanelPlugin = definePlugin({
 	},
 });
 
-/** Element-kind manifest (P-111): `imageElement.manifest` is the SAME
+/** Element-kind manifest: `imageElement.manifest` is the SAME
  * object imageElementsPlugin carries in ./index.ts — the kind is
  * declared once in ./kind.tsx via `defineElementKind`, so client and
  * server manifests cannot drift (ImageView is a plain <img>;

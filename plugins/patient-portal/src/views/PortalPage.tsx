@@ -67,7 +67,7 @@ export function PortalPage({
 	/** Consultations of the open record, newest first — read-only. */
 	consultations: readonly PortalConsultationItem[];
 	/** Active UI locale, injected by the host. */
-	/** DB catalog slice for this route's namespaces (PL-008). */
+	/** DB catalog slice for this route's namespaces. */
 	i18n?: PageI18nSlice;
 	locale: string;
 	api: PortalApi;

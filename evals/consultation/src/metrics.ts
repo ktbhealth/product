@@ -54,7 +54,7 @@ export const normalize = (s: string, opts: NormalizeOpts = {}): string => {
 	// Anonymization tokens ("[CPF]", "[PHONE]"…) carry no clinical
 	// content — strip them WHOLE before punctuation splitting, or
 	// "[CPF]" would survive as the word "cpf" and pollute WER/entity
-	// checks (L12). Same bracket pattern gateTranscript excludes from
+	// checks. Same bracket pattern gateTranscript excludes from
 	// its residual-PHI scan.
 	if (o.stripPunct) out = out.replace(/\[[^\]\s]*\]/g, " ");
 	// Decimal guard BEFORE punctuation strip: "2,5 mg" must not
@@ -222,8 +222,7 @@ export const bucketByConfidence = (segments: readonly ConfSegment[], size = 0.05
 	return out;
 };
 
-// NOTE: the per-segment "which confidence cutoff may skip review"
-// sweep that used to live here (`recommendThreshold`) was removed —
-// it had no callers. The single auto-accept entry point is
+// NOTE: the single auto-accept entry point is
 // `decideAutoAccept`/`gateRun` in accept.ts (sample/run-level gate);
-// `bucketByConfidence` above remains its per-band veto primitive.
+// `bucketByConfidence` above is its per-band veto primitive — a
+// "which segments may skip review" question gets designed against it.

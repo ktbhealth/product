@@ -228,7 +228,7 @@ a stricter cohort or an entity-category subset) adds a
 consultation specialization is a new `domain.ts` (optionally
 `extends: "eval.consultation"`) — no pipeline fork.
 
-## Pinned datasets (T-042)
+## Pinned datasets
 
 A suite's `dataset {id, version}` IS the pin: `eval generate`
 registers a `DatasetManifest` under that key whose `contentHash`

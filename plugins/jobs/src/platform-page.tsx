@@ -1,28 +1,35 @@
 import type { PanelPageContext } from "@ktb/kernel";
-import type { AudioStorageStats, QueueDepth } from "@ktb/server-fns";
+import type { JobRecord } from "@ktb/jobs-port";
+import type { QueueInfo, AudioStorageStats, QueueDepth } from "@ktb/server-fns";
 
 import type { AudioJobRow } from "./jobs.ts";
-import { OpsPage } from "./views/OpsPage.tsx";
+import { JobsConsolePage } from "./views/JobsConsolePage.tsx";
 
-/** Loader payload for /platform/ops — each section is null when its
+/** Loader payload for /platform/jobs — each section is null when its
  * signal cannot be read (the view renders the unavailable state). */
-export interface OpsPageData {
+export interface JobsPageData {
+	readonly queues: readonly QueueInfo[] | null;
+	readonly runs: readonly JobRecord[] | null;
+	readonly kinds: readonly string[] | null;
 	readonly jobs: readonly AudioJobRow[] | null;
 	readonly queue: QueueDepth | null;
 	readonly storage: AudioStorageStats | null;
 }
 
 /**
- * `panel.pages` component for /platform/ops (T-035): the host
- * dispatcher hands the loader Effect's result as `data`; this wrapper
- * narrows it back into the view's props (the admin gate already ran in
- * the page `guard`, the layout's beforeLoad and inside every service
- * call). `ctx.locale` feeds the view's catalog.
+ * `panel.pages` component for /platform/jobs: the host dispatcher
+ * hands the loader Effect's result as `data`; this wrapper narrows it
+ * back into the view's props (the admin gate already ran in the page
+ * `guard`, the layout's beforeLoad and inside every service call).
+ * `ctx.locale`/`ctx.i18n` feed the view's catalogs.
  */
-export function OpsPlatformPage({ data, ctx }: { data: unknown; ctx: PanelPageContext }) {
-	const d = (data ?? {}) as Partial<OpsPageData>;
+export function JobsPlatformPage({ data, ctx }: { data: unknown; ctx: PanelPageContext }) {
+	const d = (data ?? {}) as Partial<JobsPageData>;
 	return (
-		<OpsPage
+		<JobsConsolePage
+			queues={d.queues ?? null}
+			runs={d.runs ?? null}
+			kinds={d.kinds ?? null}
 			jobs={d.jobs ?? null}
 			queue={d.queue ?? null}
 			storage={d.storage ?? null}

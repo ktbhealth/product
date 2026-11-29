@@ -5,7 +5,7 @@
 // The worker verifies X-Hub-Signature-256 against GITHUB_WEBHOOK_SECRET
 // and, on failed workflow runs, pushes a notification to ntfy.
 // Everything else is acknowledged and dropped — this is a signal
-// collector, not a CI orchestrator (that's peregrin's job, T-026).
+// collector, not a CI orchestrator (that's peregrin's job).
 
 export interface Env {
 	GITHUB_WEBHOOK_SECRET: string;

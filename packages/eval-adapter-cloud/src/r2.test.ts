@@ -142,7 +142,7 @@ describe("r2 store adapter", () => {
 		expect(out.missing).toBeNull();
 	});
 
-	it("putBlobMeta records provenance without bytes (M1)", async () => {
+	it("putBlobMeta records provenance without bytes", async () => {
 		const out = await withStore(
 			Effect.gen(function* () {
 				const store = yield* DatasetStorePort;
@@ -420,7 +420,7 @@ const evalCalibration = {
 const withEvalStore = <A>(e: Effect.Effect<A, unknown, EvalStorePort>, bucket: BucketLike) =>
 	Effect.runPromise(e.pipe(Effect.provide(makeR2EvalStore(bucket))));
 
-describe("r2 eval store (P-076)", () => {
+describe("r2 eval store", () => {
 	it("experiments round-trip + suiteId filter", async () => {
 		const bucket = memBucket();
 		const out = await withEvalStore(

@@ -34,7 +34,7 @@ export {
 } from "./resolve.ts";
 export { createCatalogT, flattenCatalog, sliceMessages } from "./catalog.ts";
 export { I18n, bindNamespace, type I18nShape, type TParams } from "./service.ts";
-// I18N_BASELINE is deliberately NOT re-exported here (P-088): the
+// I18N_BASELINE is deliberately NOT re-exported here: the
 // ~24k-line seed dataset must stay out of the worker bundle — consumers
 // that need it import the "@ktb/i18n/baseline.gen" subpath so bundlers
 // can code-split/lazy-load it.

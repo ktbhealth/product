@@ -1,5 +1,5 @@
 /**
- * Job-kind registrations for the local jobs worker (P-098 B2).
+ * Job-kind registrations for the local jobs worker.
  *
  * The worker's job-handler registry (@ktb/jobs-port
  * `makeJobHandlerRegistry`) is built at composition time in main.ts —

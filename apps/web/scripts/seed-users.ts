@@ -67,7 +67,7 @@ const ensurePatient = async (
 			.returning({ id: patients.id });
 		id = row!.id;
 	}
-	// T-182: record authz reads the `owner` relation tuple, not
+	// record authz reads the `owner` relation tuple, not
 	// patients.owner_id — upsert it for seeded rows too (rows created
 	// before the tuple write shipped have none).
 	await writeRelationTuple(db, {
@@ -188,8 +188,8 @@ try {
 		grantedBy: doctorId,
 	});
 
-	// T-092: one demo-ready consultation for the judge walkthrough —
-	// authored pt-BR synthetic dialogue lifted verbatim from the T-042
+	// one demo-ready consultation for the judge walkthrough —
+	// authored pt-BR synthetic dialogue lifted verbatim from the
 	// eval cohort (@ktb/eval-consultation/ptbr), never generated prose.
 	// The anamnesis comes from the app's own deterministic fallback
 	// extractor so the stored shape matches a real save, and the row
@@ -238,7 +238,7 @@ try {
 		console.log(`[seed] demo consultation #${existingConsult.id} already exists — skipped`);
 	}
 
-	// Eval validator (P-081): the validator login is a regular user
+	// Eval validator: the validator login is a regular user
 	// carrying the eval-validator role → the eval.validator grant. No
 	// bypass — the same RBAC path the admin UI uses.
 	const [existingRole] = await db
@@ -249,7 +249,7 @@ try {
 		existingRole?.id ??
 		(await createRole(db, {
 			name: "eval-validator",
-			description: "Reviews persona cohorts and runs evals (P-081)",
+			description: "Reviews persona cohorts and runs evals",
 		}))!.id;
 	// The login router sends 0-profile accounts to the patient portal —
 	// the validator needs a doctor profile to reach the console.

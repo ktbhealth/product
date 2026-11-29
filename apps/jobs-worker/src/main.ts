@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 /**
  * ktb jobs worker — local-dev consumer for the Redis jobs transport
- * (P-098 B2). Production queue consumption stays in the Cloudflare
+ *. Production queue consumption stays in the Cloudflare
  * Worker (apps/web queue consumer); this process exists so `bun run
  * dev` + `docker compose up -d` gives a real enqueue→consume loop
  * across processes.

@@ -40,7 +40,7 @@ export function ResetPasswordPage({
 	token,
 	invalid,
 }: {
-	/** DB catalog slice for this route's namespaces (PL-008). */
+	/** DB catalog slice for this route's namespaces. */
 	i18n?: PageI18nSlice;
 	readonly locale: string;
 	/** Reset token from the search params, when the link validated. */

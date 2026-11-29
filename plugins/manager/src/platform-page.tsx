@@ -16,7 +16,7 @@ const configObject = (config: unknown): Record<string, unknown> =>
 		: {};
 
 /**
- * `panel.pages` component for /platform/plugins (P-058): the host
+ * `panel.pages` component for /platform/plugins: the host
  * dispatcher hands the loader Effect's result as `data`; this wrapper
  * narrows it into the view's props. `ctx.plugins` is the FULL client
  * registry — the manager must see disabled plugins to re-enable them.
@@ -56,7 +56,7 @@ const asRouteRows = (data: unknown): readonly RouteRow[] =>
 			)
 		: [];
 
-/** `panel.pages` component for /platform/routes (PL-011 phase 3):
+/** `panel.pages` component for /platform/routes:
  * read-only table of the route registry — the loader returns the
  * serializable `RouteDefinition` list, this wrapper narrows it. */
 export function RoutesAdminPage({ data }: { data: unknown; ctx: PanelPageContext }) {

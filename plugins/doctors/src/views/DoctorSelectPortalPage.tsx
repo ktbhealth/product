@@ -10,7 +10,7 @@ interface DoctorSelectData {
 }
 
 /**
- * The profile chooser mounted inside the clinical portals (P-081):
+ * The profile chooser mounted inside the clinical portals:
  * the same view the app route renders, wired to this plugin's fns.
  * Picking a profile still reloads into the portal of the picked
  * role — every loader re-runs under the new acting doctor.

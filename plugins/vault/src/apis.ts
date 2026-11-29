@@ -10,7 +10,7 @@ import {
 import type { VaultApi } from "./views/index.ts";
 
 /**
- * View-facing API adapter for the vault page (T-143): the view speaks a
+ * View-facing API adapter for the vault page: the view speaks a
  * small interface; this binds it to the plugin's server fns. Kept in
  * one module so the wiring is testable without a router.
  */

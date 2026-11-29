@@ -111,7 +111,7 @@ interface Editing {
 	readonly cell: Cell | undefined;
 }
 
-/** Sample value per param hint for the live preview (PL-008): real
+/** Sample value per param hint for the live preview: real
  * `Intl.*` formatting so number/date/list hints render as they will
  * in the app. */
 const sampleParam = (param: {
@@ -181,7 +181,7 @@ function MessagePreview({
 }
 
 /**
- * /platform/i18n matrix (PL-008 Phase 3 v1 + Phase 6 scope editing):
+ * /platform/i18n matrix (Phase 3 v1 + Phase 6 scope editing):
  * rows = message keys of the selected namespace, columns = enabled
  * locales (qps excluded — it's derived at slice time, not stored).
  * A scope selector picks which scope rows the matrix edits; tenant /
@@ -468,7 +468,7 @@ export function I18nPage({
 	};
 
 	/** Re-target the dialog at another scope's cell for the same
-	 * namespace/key/locale (PL-008 Phase 6 scope editing). */
+	 * namespace/key/locale (Phase 6 scope editing). */
 	const retarget = (scope: MessageScope, nextScopeId: string) => {
 		/* v8 ignore next -- retarget is only reachable from the open dialog's controls */
 		if (editing === null) return;

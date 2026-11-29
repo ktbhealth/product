@@ -9,6 +9,23 @@
 # (compose reads .env too — cuora run injects the var into the compose
 # process env, which takes precedence over .env for interpolation.)
 
+# Prod secrets live in the dedicated prod vault (ktbhealth-vault-prod) —
+# unreachable from the dev vault. See ../../cuora.toml for the split.
+[vaults.ktbprod]
+kind = "cf"
+url = "https://ktbhealth-vault-prod.ktbhealth.workers.dev"
+token_env = "CUORA_CF_TOKEN"
+
+[vaults.ktbprod.tokens]
+dev = "cuora://ktb/cf-token-prod"
+preview = "cuora://ktb/cf-token-prod"
+prod = "cuora://ktb/cf-token-prod"
+
+[envs]
+dev = { vault = "ktb" }
+preview = { vault = "ktb" }
+prod = { vault = "ktbprod" }
+
 [vaults.ktb]
 kind = "cf"
 url = "https://cuora.ktbhealth.workers.dev"
@@ -18,12 +35,6 @@ cache = ["dev", "preview"]
 [vaults.ktb.tokens]
 dev = "cuora://ktb/cf-token-dev"
 preview = "cuora://ktb/cf-token-dev"
-prod = "cuora://ktb/cf-token-prod"
-
-[envs]
-dev = { vault = "ktb" }
-preview = { vault = "ktb" }
-prod = { vault = "ktb" }
 
 [secrets]
 GF_SECURITY_ADMIN_PASSWORD = "cuora://ktb/grafana-admin-password"

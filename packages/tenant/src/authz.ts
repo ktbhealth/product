@@ -4,7 +4,7 @@ import * as Effect from "effect/Effect";
 import { Tenant, type TenantRole } from "./context.ts";
 
 /**
- * Tenant role semantics (P-053): the rank table and role assertions
+ * Tenant role semantics: the rank table and role assertions
  * every tenant-gated guard shares. The package owns the role ordering
  * (owner > admin > member); fine-grained grants live in @ktb/rbac
  * tuples.

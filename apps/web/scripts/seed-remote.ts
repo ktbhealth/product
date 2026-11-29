@@ -293,7 +293,7 @@ try {
 			.insert(roles)
 			.values({
 				name: "eval-validator",
-				description: "Reviews persona cohorts and runs evals (P-081)",
+				description: "Reviews persona cohorts and runs evals",
 				meta: null,
 				createdAt: new Date(),
 				updatedAt: new Date(),

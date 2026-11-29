@@ -5,7 +5,7 @@ import * as Effect from "effect/Effect";
 import type { TenantSelector } from "./selector.ts";
 
 /**
- * Request-scoped tenancy primitives (P-053) — the dependency-free core
+ * Request-scoped tenancy primitives — the dependency-free core
  * shared by the resolver, scoped-repo and authz helpers. Kept separate
  * from `index.ts` so those modules never import the package entry point
  * (no import cycles).
@@ -83,7 +83,7 @@ const normalizeTenantId = (id: string | number): string | number =>
 /**
  * Re-bind tenant scope in system flows from a bare tenant id — the
  * shape queue messages, webhook row lookups and event payloads carry
- * (P-053 phase D). Binds {@link TenantAccess} to `[id]` so scoped
+ *. Binds {@link TenantAccess} to `[id]` so scoped
  * reads/writes fence to that tenant plus personal rows; `Tenant`
  * itself stays `null` because a system flow has no acting member or
  * role — `requireTenantRole` denies tenant-gated actions either way, and

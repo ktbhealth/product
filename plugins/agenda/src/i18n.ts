@@ -55,7 +55,7 @@ export interface AgendaMessages {
 		 * read on this device (ZK tenant, no grant). */
 		readonly lockedName: string;
 	};
-	/** Calendar views (T-259). */
+	/** Calendar views. */
 	readonly views: {
 		readonly list: string;
 		readonly week: string;
@@ -232,7 +232,7 @@ export const isAgendaLocale = (locale: string): locale is AgendaLocale =>
 export const agendaMessages = (locale: string): AgendaMessages =>
 	CATALOGS[isAgendaLocale(locale) ? locale : BASE_LOCALE];
 
-/** DB namespace this catalog imports into (PL-008 Phase 4). */
+/** DB namespace this catalog imports into (Phase 4). */
 export const I18N_NAMESPACE = "agenda";
 
 /** Locale→catalog accessor the baseline importer discovers. */

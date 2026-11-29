@@ -57,21 +57,21 @@ export interface PortalShellProps {
 	 * `portal.header.actions` chrome. */
 	readonly headerActions?: ReactNode;
 	/** Optional brand slot rendered in the SidebarHeader fixed box
-	 * (P-082/PL-006): the host composes the resolved theme's brand
+	 * the host composes the resolved theme's brand
 	 * mark plus any `portal.brand` chrome components. Absent → the
 	 * slot renders empty — brand lives in theme data only, there is
 	 * no hardcoded wordmark. The instance badge below it is always
 	 * host-rendered. */
 	readonly brand?: ReactNode;
 	/** Optional banner strip above the header — the host uses it for
-	 * the theme-preview marker (P-082). */
+	 * the theme-preview marker. */
 	readonly banner?: ReactNode;
-	/** Theme override CSS (`:root`/`.dark` custom properties, P-082):
+	/** Theme override CSS (`:root`/`.dark` custom properties):
 	 * the host route injects the resolved theme's block here so the
 	 * portal shell owns exactly one style emitter per page. */
 	readonly themeCss?: string | null;
 	/** Active UI locale — injected by the host route. */
-	/** DB catalog slice for this route's namespaces (PL-008). */
+	/** DB catalog slice for this route's namespaces. */
 	i18n?: PageI18nSlice;
 	readonly locale?: string;
 	readonly userEmail?: string;
@@ -88,7 +88,7 @@ const isItemActive = (pathname: string, item: PanelSidebarItem) =>
 	item.exact ? pathname === item.to : pathname === item.to || pathname.startsWith(`${item.to}/`);
 
 /**
- * Portal chrome (P-081): the generalized console shell — fixed sidebar
+ * Portal chrome: the generalized console shell — fixed sidebar
  * aggregating the instance's `portal.sidebar` chrome items (grouped by
  * `group`, ungrouped pinned first), dense breadcrumb top bar, footer
  * with the portal switcher and sign-out. Purely presentational — the
@@ -157,7 +157,7 @@ export function PortalShell({
 	}
 	return (
 		<SidebarProvider className="h-dvh min-h-0">
-			{/* Exactly one theme style block per portal page (P-082):
+			{/* Exactly one theme style block per portal page:
 			    :root + .dark overrides resolved server-side by the route
 			    loader. .dark stays user-preference driven — the block only
 			    redefines the custom properties inside it. */}
@@ -167,7 +167,7 @@ export function PortalShell({
 			<Sidebar collapsible="none" className="border-sidebar-border border-r">
 				<SidebarHeader>
 					<div className="flex items-center gap-2 px-2 pt-1">
-						{/* Fixed-height brand slot (P-082): brand content
+						{/* Fixed-height brand slot: brand content
 						    (logo/wordmark) must size itself — never intrinsic
 						    image size — so a theme swap can't shift layout.
 						    Empty when the theme carries no brand; the

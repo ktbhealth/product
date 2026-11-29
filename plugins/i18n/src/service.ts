@@ -15,8 +15,8 @@ import { renderMessage, resolveMessage } from "@ktb/i18n";
 import type { I18nRuntimeShape } from "./runtime.ts";
 
 /**
- * Missing-key telemetry (P-M5): `ResolvedMessage.source.kind ===
- * "missing"` used to be discarded. One log line per isolate per
+ * Missing-key telemetry: `ResolvedMessage.source.kind ===
+ * "missing"` is logged. One log line per isolate per
  * (namespace, key, locale) — a capped Set keeps hostile key floods
  * from growing memory or spamming logs.
  */

@@ -112,7 +112,7 @@ export const pipelineCorePlugin = definePlugin({
 });
 
 // ---------------------------------------------------------------------------
-// Pipelines admin (P-120 phase 4)
+// Pipelines admin
 // ---------------------------------------------------------------------------
 
 /** Kind ids for the editor palette — the live OrchestratorRegistry when

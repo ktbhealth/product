@@ -2,7 +2,22 @@ import * as Context from "effect/Context";
 import * as Data from "effect/Data";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
-import { and, asc, eq, gt, gte, isNull, lt, lte, ne, inArray, sql, type SQL } from "drizzle-orm";
+import {
+	and,
+	asc,
+	eq,
+	gt,
+	gte,
+	isNull,
+	lt,
+	lte,
+	ne,
+	notInArray,
+	inArray,
+	or,
+	sql,
+	type SQL,
+} from "drizzle-orm";
 
 import { EventBus, Query } from "@effect-server-utils/cqrs";
 import { Forbidden, Principal, requirePrincipalUser } from "@ktb/authz";
@@ -10,7 +25,7 @@ import { Permissions } from "@ktb/rbac";
 import { Option } from "effect";
 import { Consultations, deleteConsultationRow } from "@ktb/consultations";
 import { Db, type DbClient } from "@ktb/db";
-import { appointments, patients } from "@ktb/db/schema";
+import { appointments, groups, patients } from "@ktb/db/schema";
 import { PatientsQueries } from "@ktb/patients/api";
 import { tenantIdAccessible, tenantRowScope, Tenant, tenantScopeId } from "@ktb/tenant";
 
@@ -48,7 +63,7 @@ export interface AppointmentPatch {
 
 /**
  * The owner already has a live appointment overlapping the requested
- * slot (P-119-A). Carries the clashing row id so the view can point at
+ * slot. Carries the clashing row id so the view can point at
  * it; a double-booking is a logistics error, never a silent write.
  */
 export class AppointmentConflict extends Data.TaggedError("AppointmentConflict")<{
@@ -63,7 +78,7 @@ export const DEFAULT_DURATION_MIN = 30;
 export const REMINDER_LEAD_MS = 15 * 60 * 1000;
 
 /**
- * Tenant visibility fence (P-053-B), same contract as
+ * Tenant visibility fence, same contract as
  * `patientScope` (@ktb/patients): a row is visible when the
  * `tenantScopeCondition` fence admits it AND it is either a personal
  * row the caller owns or a tenant-owned row (membership already proved
@@ -209,6 +224,12 @@ export async function listDueAppointments(
 ): Promise<AppointmentListItem[]> {
 	const horizon = new Date(now.getTime() + leadMs);
 	const stale = new Date(now.getTime() - leadMs);
+	// ZK tenants store `patients.name` as a `v1.` AEAD envelope the sweep
+	// cannot decrypt — shipping it on AppointmentReminderDue would put
+	// ciphertext (or an opaque blob) into notification channels, so those
+	// rows never enter the due set. Personal patients (tenant_id NULL)
+	// and non-ZK clinics keep plaintext names and still remind.
+	const zkTenantIds = db.select({ id: groups.id }).from(groups).where(eq(groups.zk, true));
 	const rows = await db
 		.select({ appointment: appointments, patientName: patients.name })
 		.from(appointments)
@@ -219,6 +240,7 @@ export async function listDueAppointments(
 				isNull(appointments.reminderSentAt),
 				lte(appointments.startsAt, horizon),
 				gte(appointments.startsAt, stale),
+				or(isNull(patients.tenantId), notInArray(patients.tenantId, zkTenantIds)),
 			),
 		)
 		.orderBy(asc(appointments.startsAt));
@@ -287,8 +309,10 @@ export class Appointments extends Context.Service<
 		/**
 		 * Reminder sweep (SYSTEM — no Principal): claims every pending
 		 * appointment inside the lead window and dispatches
-		 * `AppointmentReminderDue` per claimed row. Idempotent via the
-		 * `reminderSentAt` claim; returns how many reminders fired.
+		 * `AppointmentReminderDue` per claimed row. ZK-tenant patients are
+		 * skipped — their name is an undecryptable envelope the event
+		 * cannot carry. Idempotent via the `reminderSentAt` claim;
+		 * returns how many reminders fired.
 		 */
 		readonly dispatchDueReminders: (options?: {
 			readonly now?: Date;

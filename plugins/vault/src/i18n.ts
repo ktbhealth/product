@@ -55,7 +55,7 @@ export interface VaultMessages {
 	readonly phrasePlaceholder: string;
 	readonly restore: string;
 	readonly actionFailed: string;
-	/** BYOK card (T-146): clinic-configured provider key for ZK
+	/** BYOK card: clinic-configured provider key for ZK
 	 * anamnesis extraction — sealed to this device. */
 	readonly byokTitle: string;
 	readonly byokDescription: string;
@@ -66,7 +66,7 @@ export interface VaultMessages {
 	readonly byokApiKeyLabel: string;
 	readonly byokSave: string;
 	readonly byokClear: string;
-	/** Server-side secrets panel (P-098 C2): tenant credential store —
+	/** Server-side secrets panel: tenant credential store —
 	 * values are write-only; the table shows metadata only. */
 	readonly secretsTitle: string;
 	readonly secretsDescription: string;

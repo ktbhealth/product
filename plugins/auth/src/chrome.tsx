@@ -13,8 +13,8 @@ import {
 import type { ChromeProps } from "@ktb/kernel";
 
 /**
- * Session chrome contributed to `app.header.session` (P-060, merged
- * into the auth plugin by P-062): a single sign-in entry when
+ * Session chrome contributed to `app.header.session` (part of the
+ * auth plugin): a single sign-in entry when
  * anonymous — /login is the role picker that routes the visitor to
  * the patient, doctor or secretary form — otherwise the account menu
  * (avatar + name/email + portal links + sign out). A patient account

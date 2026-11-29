@@ -4,7 +4,7 @@ import { CryptoFormatError } from "./encoding.ts";
 import type { KeyringService } from "./keyring.ts";
 
 /**
- * Entity ZK kit (PL-007 F3): the client-side orchestration every
+ * Entity ZK kit: the client-side orchestration every
  * ciphered entity plugin shares. Under a ZK tenant, record fields are
  * AES-256-GCM envelopes (`v1.<iv>.<ct>`) keyed by a per-record DEK that
  * `entity_deks` holds wrapped (`w1.` envelopes) to each authorized

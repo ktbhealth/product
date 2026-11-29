@@ -1,7 +1,7 @@
 import type { KeyringService } from "@ktb/crypto/keyring";
 
 /**
- * Clinic BYOK extraction config (PL-007 F3, T-146): under a ZK tenant
+ * Clinic BYOK extraction config: under a ZK tenant
  * the server never sees the transcript, so anamnesis extraction runs
  * in the browser — either the zero-config heuristic or the clinic's
  * own LLM provider key (BYOK). The key is "held in the clinic

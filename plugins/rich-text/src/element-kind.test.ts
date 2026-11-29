@@ -16,7 +16,7 @@ import { RichTextElementKindLive, RICH_TEXT_ELEMENT_KIND } from "./element-kind.
 import { RichTextsLive } from "./service.ts";
 
 /**
- * Element-kind registration (P-102): `RichTextElementKindLive` registers
+ * Element-kind registration: `RichTextElementKindLive` registers
  * the "rich-text" descriptor into the shared `ElementKinds` registry at
  * layer build — when the registry is provided (the app-host `core`
  * contract) — and builds cleanly without it (serviceOption absent

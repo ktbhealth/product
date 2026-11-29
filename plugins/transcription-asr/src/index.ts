@@ -3,7 +3,7 @@ import type { Contribution } from "@ktb/eval-core";
 import { AsrPort } from "@ktb/eval-consultation/ports";
 
 /**
- * transcription.asr — ASR capability plugin (P-074 phase 3, P-070).
+ * transcription.asr — ASR capability plugin.
  *
  * DATA-ONLY registrar, same contract as transcription.tts: declares
  * the eval-core contributions (on the manifest's `contributions`

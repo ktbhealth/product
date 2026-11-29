@@ -52,7 +52,7 @@ const DocumentIdInput = Schema.Struct({ collection: Schema.String, id: Schema.Nu
 const CreateInput = Schema.Struct({
 	collection: Schema.String,
 	data: Schema.Unknown,
-	/** Optional idempotent-insert key (T-127) — a retry replays the
+	/** Optional idempotent-insert key — a retry replays the
 	 * stored record instead of duplicating. */
 	idempotencyKey: Schema.optionalKey(Schema.String),
 });
@@ -60,7 +60,7 @@ const UpdateInput = Schema.Struct({
 	collection: Schema.String,
 	id: Schema.Number,
 	data: Schema.Unknown,
-	/** Optional If-Match guard (T-127): the patch lands only when the
+	/** Optional If-Match guard: the patch lands only when the
 	 * stored row `version` equals this — mismatch fails the save. */
 	expectedVersion: Schema.optionalKey(Schema.Number),
 });
@@ -89,7 +89,7 @@ const asData = (value: unknown): Record<string, unknown> =>
 const HANDLED_TAGS = [
 	"Forbidden",
 	"UnknownCollection",
-	// Corrupt registry rows (T-147) surface as denied/null like an
+	// Corrupt registry rows surface as denied/null like an
 	// unknown collection — the console lists the row with empty
 	// fields via listCollections, so the corruption stays visible
 	// without a 500 on every documents call.
@@ -318,7 +318,7 @@ export type MigrateCollectionResult =
 	| { readonly status: "migrated"; readonly report: CollectionMigrationReport }
 	| { readonly status: "denied" };
 
-/** Eager schema-migration sweep (T-130): rewrite every stored document
+/** Eager schema-migration sweep: rewrite every stored document
  * of the collection whose `schema_version` is behind the current def.
  * Per-document failures come back inside `report.failed` — the call
  * itself only fails `denied` for non-admins/unknown collections. */

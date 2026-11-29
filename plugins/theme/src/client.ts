@@ -103,7 +103,7 @@ export const themeChromePlugin = definePlugin({
 	],
 });
 
-/** Server-only route plugin (Phase 4 asset pipeline) — mirrored as a
+/** Server-only route plugin (asset pipeline) — mirrored as a
  * stub like jobs.routes/consultations.routes so registry parity holds. */
 const themeRoutesPlugin = definePlugin({
 	id: "theme.routes",

@@ -8,8 +8,7 @@ import { VerifyEmailPage } from "./views/VerifyEmailPage.tsx";
 
 /**
  * Verify-email page plugin: the public `/verify-email` resend surface,
- * migrated from the host file route (apps/web/src/routes/verify-email.tsx)
- * into a `pages` descriptor — app context, no guard (the page is public;
+ * contributed as a `pages` descriptor — app context, no guard (the page is public;
  * anonymous visitors resend to a typed address). The `loader` Effect
  * reports whether this deployment can send email (`Email` resolves to
  * null on the disabled driver) so the view can swap the form for an

@@ -410,6 +410,51 @@ describe("Machines", () => {
 		}
 	});
 
+	it("checkAll probes machines with bounded concurrency", async () => {
+		const rt = makeRuntime(db);
+		// Track probe overlap: sequential probing would cap at 1.
+		let inFlight = 0;
+		let maxInFlight = 0;
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(async () => {
+				inFlight += 1;
+				maxInFlight = Math.max(maxInFlight, inFlight);
+				await new Promise((resolve) => setTimeout(resolve, 10));
+				inFlight -= 1;
+				return new Response("ok", { status: 200 });
+			}),
+		);
+		try {
+			// Enough fresh machines to exceed the concurrency bound of 1
+			// even if earlier tests left rows behind.
+			for (let i = 0; i < 6; i += 1) {
+				await run(
+					rt,
+					Effect.flatMap(Machines, (m) =>
+						m.create({
+							name: `probe-${i}`,
+							host: "127.0.0.1",
+							healthUrl: `http://127.0.0.1:9/${i}`,
+						}),
+					),
+					asAdmin,
+				);
+			}
+			const cards = await run(
+				rt,
+				Effect.flatMap(Machines, (m) => m.checkAll({ scope: "platform" })),
+				asAdmin,
+			);
+			expect(cards.length).toBeGreaterThan(0);
+			expect(maxInFlight).toBeGreaterThan(1);
+			expect(maxInFlight).toBeLessThanOrEqual(4);
+		} finally {
+			vi.unstubAllGlobals();
+			await rt.dispose();
+		}
+	});
+
 	it("tenant scope reads enforce tenant match and member role", async () => {
 		const rt = makeRuntime(db);
 		// No bound tenant → tenant-mismatch.

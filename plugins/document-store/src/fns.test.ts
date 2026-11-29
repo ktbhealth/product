@@ -287,7 +287,7 @@ describe("document-store fns", () => {
 		expect(del).toEqual({ status: "in-use", referencedBy: ["fns.refs.target"] });
 	});
 
-	it("migrates a collection and reports the sweep (T-130)", async () => {
+	it("migrates a collection and reports the sweep", async () => {
 		currentEmail = "admin@x.com";
 		const res = await migrateCollectionFn({ data: { collection: "fns.notes" } });
 		expect(res.status).toBe("migrated");

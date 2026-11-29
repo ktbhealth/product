@@ -5,7 +5,7 @@
  * Composition root for the eval platform: discovers suite manifests
  * under evals/, resolves their contribution refs through the
  * ContributionRegistry collected from the eval plugins' manifest
- * `contributions` (P-070), and wires Effect Layers per adapter
+ * `contributions`, and wires Effect Layers per adapter
  * profile (stub | local | cloud).
  *
  * CLI surface: `effect/cli` — the command framework that ships inside

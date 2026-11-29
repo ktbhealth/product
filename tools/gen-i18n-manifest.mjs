@@ -1,9 +1,9 @@
 #!/usr/bin/env bun
 /**
  * gen:i18n-manifest — builds the i18n key/param manifest from baseline
- * sources (PL-008 Phase 1). Baseline app copy: apps/web/messages/*.json under
- * the `app` namespace. Plugin catalogs join as their own adapters land
- * (Phase 4). Output is GENERATED — never hand-edit:
+ * sources. Baseline app copy: apps/web/messages/*.json under
+ * the `app` namespace. Plugin catalogs join as their own adapters land.
+ * Output is GENERATED — never hand-edit:
  *
  *   packages/i18n/src/manifest.gen.ts
  *   packages/i18n/src/baseline.gen.ts
@@ -101,7 +101,7 @@ const toParams = (params) =>
 		...(p.plural ? { plural: true } : {}),
 	}));
 
-// Plugin catalogs (Phase 4): src/i18n.ts exports I18N_NAMESPACE +
+// Plugin catalogs: src/i18n.ts exports I18N_NAMESPACE +
 // i18nMessagesFor(locale). Nested catalogs flatten to dot paths — the
 // same keys the baseline importer writes and sliceMessages reads.
 // String leaves and paramMessage leaves (template + params carried as

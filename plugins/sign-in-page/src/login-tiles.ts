@@ -7,7 +7,7 @@ import { collectChrome, packageLive, type ChromeContribution, type Plugin } from
  * importing `@ktb/app-host` (IMPL_IMPORT_PATTERNS), so the same gate
  * is reproduced here over @ktb/kernel primitives: each sign-in flow's
  * owning plugin declares a `loginTile` into `app.login.tiles` and this
- * module collects the live ones under the P-058 plugin_state enabled
+ * module collects the live ones under the plugin_state enabled
  * set, honoring each tile's `requires` list.
  *
  * Input contract: `plugins` may be the FULL registry (tests, host

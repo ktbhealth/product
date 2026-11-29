@@ -1,5 +1,5 @@
 /**
- * App-bound re-export for the theme asset queue consumer (T-137): the
+ * App-bound re-export for the theme asset queue consumer: the
  * pipeline itself lives in `@ktb/theme/jobs` — this module keeps the
  * composition edge's stable specifier for server.ts (which partitions
  * queue batches by envelope kind), the dev:node

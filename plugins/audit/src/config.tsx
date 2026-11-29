@@ -3,7 +3,7 @@ import { Schema } from "effect";
 import type { PluginConfigSchema } from "@ktb/kernel";
 
 /**
- * Config contract for `audit.services` (P-087 D5) — runtime knobs for
+ * Config contract for `audit.services` — runtime knobs for
  * the Audit write path, editable from /platform/plugins.
  *
  * NOTE the `.tsx` extension: `src/client.ts` may only value-import

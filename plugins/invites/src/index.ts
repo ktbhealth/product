@@ -10,7 +10,7 @@ import { Accounts } from "@ktb/auth";
 import { EMAIL_OUTBOX_KIND, Email, type EmailMessage } from "@ktb/email";
 import { Outbox } from "@ktb/outbox";
 import { DoctorProfiles, PatientProfiles, run } from "@ktb/server-fns";
-import { Db, type DbClient } from "@ktb/db";
+import { Db, tx, type DbClient } from "@ktb/db";
 import { user } from "@ktb/db/schema";
 import { definePlugin, type Plugin } from "@ktb/kernel";
 import { routeContribution } from "@ktb/platform/routes";
@@ -70,23 +70,29 @@ export async function issueInvite(
 	now: Date,
 ): Promise<string> {
 	const token = newInviteToken();
-	await db
-		.delete(inviteTokens)
-		.where(
-			and(
-				eq(inviteTokens.email, input.email),
-				eq(inviteTokens.kind, input.kind),
-				isNull(inviteTokens.consumedAt),
+	const tokenHash = await hashInviteToken(token);
+	// Delete+insert in ONE tx() batch — atomic on every dialect. Two
+	// separate statements could interleave (two live tokens for one
+	// invite) or a crash between them could drop the invite entirely.
+	await tx(db, [
+		db
+			.delete(inviteTokens)
+			.where(
+				and(
+					eq(inviteTokens.email, input.email),
+					eq(inviteTokens.kind, input.kind),
+					isNull(inviteTokens.consumedAt),
+				),
 			),
-		);
-	await db.insert(inviteTokens).values({
-		tokenHash: await hashInviteToken(token),
-		email: input.email,
-		kind: input.kind,
-		inviterName: input.inviterName,
-		expiresAt: new Date(now.getTime() + INVITE_TTL_MS),
-		createdAt: now,
-	});
+		db.insert(inviteTokens).values({
+			tokenHash,
+			email: input.email,
+			kind: input.kind,
+			inviterName: input.inviterName,
+			expiresAt: new Date(now.getTime() + INVITE_TTL_MS),
+			createdAt: now,
+		}),
+	]);
 	return token;
 }
 
@@ -355,7 +361,7 @@ export const invitesRoutesPlugin = definePlugin({
 	id: "invites.routes",
 	meta: { keywords: ["invites", "routes"] },
 	routes: [physical("/invite", "../../../../plugins/invites/src/routes")],
-	// Route-registry def (PL-011) for the file-route subtree above.
+	// Route-registry def for the file-route subtree above.
 	contributions: [routeContribution("invites.index", { path: "/invite" })],
 });
 
@@ -377,7 +383,7 @@ declare module "@ktb/kernel" {
 	}
 }
 
-// Route-registry key (PL-011): the path literal must match the
+// Route-registry key: the path literal must match the
 // `routeContribution` meta above — `Routes.route()` types params off it.
 declare module "@ktb/platform/routes" {
 	interface RouteRegistry {

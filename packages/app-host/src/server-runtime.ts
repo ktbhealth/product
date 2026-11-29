@@ -69,8 +69,7 @@ import {
 } from "./platform-capabilities.ts";
 
 /**
- * server-runtime.ts — the generic ServerRuntime capability block,
- * extracted from the app composition root (apps/web lib/platform.ts).
+ * server-runtime.ts — the generic ServerRuntime capability block.
  * Everything here is host machinery any composition root needs
  * identically: queue/cron/schedule/pubsub console probes, job-kind and
  * capability-declaration views, the plugin-state probe, and the
@@ -113,7 +112,7 @@ export interface ServerRuntimeDeps {
 	readonly themeJobs?: JobsEnqueuer;
 	/** QueueTransport instances the app edge adapted from its env
 	 * bindings (names are app-bound — queue-names.ts lives there).
-	 * The /platform/queue registry describes these; REDIS_JOBS_QUEUE
+	 * The /platform/jobs registry describes these; REDIS_JOBS_QUEUE
 	 * is read off the env bag directly. */
 	readonly queueTransports?: {
 		readonly audio?: QueueTransport;
@@ -169,7 +168,7 @@ export const makeServerRuntime = (deps: ServerRuntimeDeps): ServerRuntimeBundle 
 	// the page shows "unavailable", never a fake zero.
 	const audioBucketLister = env.AUDIO_BUCKET as unknown as AudioObjectLister | undefined;
 
-	// Queue registry for /platform/queue: every queue transport this
+	// Queue registry for /platform/jobs: every queue transport this
 	// deployment binds, described FROM the bound transports
 	// themselves — names and depth probes come off the QueueTransport
 	// instances, never hardcoded probe tables. The app edge adapts its
@@ -234,7 +233,7 @@ export const makeServerRuntime = (deps: ServerRuntimeDeps): ServerRuntimeBundle 
 	];
 	const pubSubTopics = mergePubSubSources(pubsubSources);
 
-	// P-094: plugin capability declarations — `jobs.kind` metadata,
+	// plugin capability declarations — `jobs.kind` metadata,
 	// `jobs.schedulable` schedule-ability, `events.topic` catalog.
 	// Collected once at composition like the other definition
 	// registries; invalid entries or duplicate ids fail boot loudly
@@ -249,7 +248,7 @@ export const makeServerRuntime = (deps: ServerRuntimeDeps): ServerRuntimeBundle 
 	const jobs = deps.jobs;
 	const jobHandlers = deps.jobHandlers;
 
-	// Scheduler dispatch (P-094): a claimed scheduled_jobs row becomes
+	// Scheduler dispatch: a claimed scheduled_jobs row becomes
 	// a job envelope on the shared transport — queue retry, payload
 	// validation and the job_runs projection all come from jobs-port.
 	// When no queue is bound (exotic dev setups), fall back to the
@@ -371,7 +370,7 @@ export const makeServerRuntime = (deps: ServerRuntimeDeps): ServerRuntimeBundle 
 		return latest;
 	};
 
-	// P-094: the SchedulerDo durable-object namespace — precision
+	// the SchedulerDo durable-object namespace — precision
 	// backstop for one-off scheduled_jobs run_at times. The
 	// * * * * * heartbeat sweeps at minute granularity; the DO's alarm
 	// fires the same sweep at the exact instant. Absent binding (dev
@@ -406,7 +405,7 @@ export const makeServerRuntime = (deps: ServerRuntimeDeps): ServerRuntimeBundle 
 		audio: env.AUDIO_BUCKET as AudioStore | undefined,
 		audioQueue: env.AUDIO_QUEUE as AudioQueueSender | undefined,
 		themeAssets: env.THEME_ASSETS_BUCKET as unknown as AudioStore | undefined,
-		// Media library (P-111): dedicated image bucket — same store
+		// Media library: dedicated image bucket — same store
 		// shape; the plugin's /api/images routes resolve rows through
 		// Images and stream objects through this capability.
 		images: env.IMAGES_BUCKET as unknown as AudioStore | undefined,
@@ -461,7 +460,7 @@ export const makeServerRuntime = (deps: ServerRuntimeDeps): ServerRuntimeBundle 
 					error: r.outcome.error,
 				})),
 		},
-		// Runtime scheduler capability (P-094): the scheduled_jobs
+		// Runtime scheduler capability: the scheduled_jobs
 		// table behind /platform/cron's dynamic-schedules section.
 		// Writes go through @ktb/scheduler-port validation; runNow
 		// claims the row (schedule advances — no double-fire) and
@@ -558,12 +557,12 @@ export const makeServerRuntime = (deps: ServerRuntimeDeps): ServerRuntimeBundle 
 			},
 		},
 		jobKinds: () => jobHandlers.kinds(),
-		// P-120 phase 2: durable orchestration start surface — plugin
+		// phase 2: durable orchestration start surface — plugin
 		// fns (pipeline admin) reach runner.start through this
 		// capability; the consumer side is the orchestrator.step
 		// registration on the app's job-handler registry.
 		orchestration: deps.orchestration,
-		// P-094: capability-declaration views — handler registration
+		// capability-declaration views — handler registration
 		// merged with jobs.kind/jobs.schedulable declarations, plus
 		// the events.topic catalog for the pub/sub console.
 		jobKindInfo: () => jobKindInfos(jobHandlers.handlers(), jobKindDecls, schedulableDecls),
@@ -603,7 +602,7 @@ export const makeServerRuntime = (deps: ServerRuntimeDeps): ServerRuntimeBundle 
 		recordExporters: deps.recordExporters,
 		getLocale: deps.getLocale,
 		i18n: deps.i18n,
-		// P-058: backs `pluginEnabledFn` / `createPluginFileRoute` /
+		// backs `pluginEnabledFn` / `createPluginFileRoute` /
 		// `createPluginApiRoute`. Package-granular like every other
 		// enable-state surface: the route stays live while ANY plugin
 		// of the owning package (`plugins/<pkg>`) is enabled —
@@ -620,7 +619,7 @@ export const makeServerRuntime = (deps: ServerRuntimeDeps): ServerRuntimeBundle 
 					return packageLive(deps.plugins, yield* states.enabledIds(), plugin.pkg);
 				}),
 			),
-		// P-062: the auth plugin's /api/auth/* catch-all reaches the
+		// the auth plugin's /api/auth/* catch-all reaches the
 		// better-auth instance through this capability — plugins never
 		// import the adapter.
 		authHandler: deps.authHandler,

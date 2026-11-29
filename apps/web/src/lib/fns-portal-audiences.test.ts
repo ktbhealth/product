@@ -26,7 +26,7 @@ vi.mock("#/lib/auth.ts", () => ({
 	ensureDoctorUser: async () => state.user,
 }));
 
-// The migrated handlers resolve session + the app runtime through
+// These handlers resolve session + the app runtime through
 // @ktb/server-fns (not #/lib/auth.ts) — mirror state.user there and
 // rebuild the wrappers on top of the mock so `run` reaches the same
 // service overrides as the #/lib/platform.ts mock below.

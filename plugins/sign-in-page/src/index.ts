@@ -10,11 +10,10 @@ import { PortalSignInPage } from "./views/PortalSignInPage.tsx";
 
 /**
  * Sign-in pages plugin: the public `/login` role picker and the
- * patient sign-in `/login/patient`, migrated from the host file
- * routes (apps/web/src/routes/login.tsx, login-patient.tsx) into
+ * patient sign-in `/login/patient`, contributed as
  * `pages` descriptors — app context, no guard (both surfaces are
  * public; anonymous visitors sign in/up). The picker renders whatever
- * `app.login.tiles` chrome is live per P-058 plugin_state; the patient
+ * `app.login.tiles` chrome is live per plugin_state; the patient
  * page's loader Effect reports whether this deployment can send email
  * (`Email` resolves to null on the disabled driver) so the sign-up
  * flow can skip the verification step — same signal the auth

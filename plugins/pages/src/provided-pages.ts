@@ -2,7 +2,7 @@ import { entryEnabled, type Plugin } from "@ktb/kernel";
 
 /**
  * Inventory of plugin-contributed pages for the /platform/pages console
- * (P-104): the table lists `pages` DB rows AND every page
+ * the table lists `pages` DB rows AND every page
  * descriptor plugins ship via `pages`/`panel.pages`, tagged with the
  * owning plugin id. This mirrors `collectPages` in @ktb/app-host —
  * plugins cannot import app-host (the client registry glob would
@@ -75,7 +75,7 @@ export const collectProvidedPages = (
 		});
 	};
 	for (const plugin of plugins) {
-		// panel.pages are portal pages by definition (P-050).
+		// panel.pages are portal pages by definition.
 		if ("panel" in plugin && plugin.panel?.pages) {
 			for (const page of plugin.panel.pages) add(plugin, page.id, page.path, "portal");
 		}

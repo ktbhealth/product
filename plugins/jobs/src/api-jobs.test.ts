@@ -37,7 +37,7 @@ const get = () =>
 		request: new Request("http://x/api/jobs"),
 	} as never);
 
-// In-plugin harness (P-033): the route reaches the app runtime through
+// In-plugin harness: the route reaches the app runtime through
 // @ktb/server-fns, so the test publishes its own ManagedRuntime — a
 // stub Auth port (cookie → session, no better-auth) over an in-memory
 // D1 + the real ConsultationsLive (with the patients CQRS handlers it

@@ -4,7 +4,7 @@ import type { MessageParam } from "./message.ts";
 import type { LocaleChain, MessageScope, ScopeChain } from "./resolve.ts";
 
 /**
- * The i18n port (P-083): an Effect service every consumer resolves.
+ * The i18n port: an Effect service every consumer resolves.
  * `t()` is synchronous over an already-loaded catalog — implementations
  * load published rows once per (scope-chain × locale) into an immutable
  * map behind a version stamp, so lookups never touch the DB.

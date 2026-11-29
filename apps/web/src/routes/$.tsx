@@ -43,7 +43,7 @@ export const Route = createFileRoute("/$")({
 		const target = dispatchTarget(pagePath(ctx.params._splat));
 		if (target.kind === "app") return appHead(ctx) as never;
 		// platform/portal: theme head projection from the resolved
-		// instance theme (P-082); landing has no head.
+		// instance theme; landing has no head.
 		const theme = (ctx.loaderData as { theme?: Parameters<typeof themeHeadResult>[0] } | undefined)
 			?.theme;
 		return themeHeadResult(theme) as never;

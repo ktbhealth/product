@@ -1,7 +1,7 @@
 import { defineSuite } from "@ktb/eval-core";
 
 /**
- * consult-asr — the consultation ASR eval suite (P-074 phase 4).
+ * consult-asr — the consultation ASR eval suite.
  *
  * Pure data: pins the dataset, names the registered stage/metric/gate/
  * capability contributions the run composes, and selects the default
@@ -22,7 +22,7 @@ import { defineSuite } from "@ktb/eval-core";
  * evals/consultation/src/pipeline.ts (RUN_STAGE_FNS) and
  * evals/README.md.
  *
- * `gates` uses the contributed `consult.standard` preset (P-078):
+ * `gates` uses the contributed `consult.standard` preset:
  * an `eval.gatepreset` bundle that expands to the auto-accept gate
  * with the AcceptPolicy params this suite always declared — same
  * gate semantics as the pre-preset `params` object, now named and
@@ -32,7 +32,7 @@ import { defineSuite } from "@ktb/eval-core";
  *
  * Stage/metric entries may carry `config` validated by the
  * contribution's own schema (evals/consultation/src/config.ts,
- * P-078) — this suite keeps bare ids because the consultation
+ *) — this suite keeps bare ids because the consultation
  * runner computes one StageMetrics record per produced stage
  * (pipeline.ts): metric `config` is validated at resolution but no
  * runner consumes it yet, so declaring it here would imply behavior

@@ -1,5 +1,5 @@
 /**
- * suites.ts — evals/ manifest discovery (P-074 phase 4).
+ * suites.ts — evals/ manifest discovery.
  *
  * Suite manifests are pure data validated by `defineSuite` at
  * definition time; this loader re-validates through
@@ -8,7 +8,7 @@
  * dynamic import of .ts are legal here (type stripping on both Bun
  * and Node ≥ 23.6).
  *
- * Convention (P-075): ONLY `*.suite.ts` files are manifests, discovered
+ * Convention: ONLY `*.suite.ts` files are manifests, discovered
  * RECURSIVELY under evals/ so a manifest stays colocated with its
  * domain pack (`evals/<domain>/<name>.suite.ts`). Any other `.ts`
  * file is a shared helper module (schemas, fixtures, builders) or
@@ -33,7 +33,7 @@ const SUITE_EXPORT = "suite";
 
 /** Sorted `*.suite.ts` manifest files under `dir`, recursively —
  * domain packs colocate their suites (`evals/<domain>/<name>.suite.ts`,
- * P-075). `node_modules` and dot-directories are skipped; plain `.ts`
+ *). `node_modules` and dot-directories are skipped; plain `.ts`
  * helpers are ignored by convention — see module header. */
 export const listSuiteFiles = (dir: string): readonly string[] => {
 	if (!fs.existsSync(dir)) {

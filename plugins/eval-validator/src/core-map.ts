@@ -4,7 +4,7 @@ import type { JsonObject } from "effect/Schema";
 import { evalRunRecord, type EvalRun, type EvalRunRecord, type EvalRunSample } from "./schema.ts";
 
 /**
- * Platform-run → eval-core artifact mapping (WS-D / PL-009): the
+ * Platform-run → eval-core artifact mapping: the
  * validator's `eval_run` row becomes an eval-core `Experiment`, its
  * per-stage `RunRecord`s land in `eval_run_record`, and the cohort's
  * stored `DatasetManifest` resolves to the `DatasetPin` the

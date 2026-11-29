@@ -6,7 +6,7 @@ import { RichTextView } from "@ktb/rich-text/views";
  * `pages` row plus `content`, the resolved rich-text document
  * value (Plate node array) or null, `layoutSections`, the resolved
  * layout sections (ordered `{id, title, content}` records) or null,
- * `layoutBuilderJson`, the bound layout's Puck document (PL-014) or
+ * `layoutBuilderJson`, the bound layout's Puck document or
  * null, and `builderJson`, the page's own Puck document or null.
  * Only the rendered fields are required; the rest (id, flags,
  * timestamps) rides along unused. `search` is the loader-cleaned URL
@@ -83,7 +83,7 @@ const asPage = (
 };
 
 /**
- * `pages` component for DB-stored pages (T-083): every DB
+ * `pages` component for DB-stored pages: every DB
  * page renders through this single component — the wildcard descriptor
  * at "/*" supplies per-path `data` from the loader. The body is either
  * the layout's ordered sections (each a title + the rich-text document
@@ -103,7 +103,7 @@ const asPage = (
 export function PageView({ data, ctx }: { data: unknown; ctx: PageContext }) {
 	const page = asPage(data);
 	if (page === null) return null;
-	// Builder precedence (PL-014): the page's own Puck document wins;
+	// Builder precedence: the page's own Puck document wins;
 	// then the bound layout's Puck document; then the legacy
 	// layout-sections / single-document path. `collectElementKinds`
 	// reads the client elementKinds manifest off ctx.plugins — the

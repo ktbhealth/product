@@ -291,7 +291,7 @@ describe("rbac repo", () => {
 		).toBe(false);
 	});
 
-	it("pins grant mirrors to member tenants and keeps them in sync (T-188)", async () => {
+	it("pins grant mirrors to member tenants and keeps them in sync", async () => {
 		const role = (await createRole(db, { name: "tenant-auditor" }))!;
 		const grantRows = async () =>
 			(await db.select().from(relationTuplesTable)).filter(
@@ -386,7 +386,7 @@ describe("rbac repo", () => {
 		expect(await grantRows()).toHaveLength(0);
 	});
 
-	it("updateRole rename rewrites tuple role references (P-101)", async () => {
+	it("updateRole rename rewrites tuple role references", async () => {
 		const role = (await createRole(db, { name: "old-name" }))!;
 		await setRolePermission(db, {
 			roleId: role.id,
@@ -652,7 +652,7 @@ describe("rbac services + CQRS", () => {
 		});
 		const env = Layer.mergeAll(Layer.succeed(Db, db), Layer.succeed(PlatformAdmin, adminGate));
 		// Provide the real audit service so admin commands write
-		// admin_audit rows (T-037); the empty-driver describes below
+		// admin_audit rows; the empty-driver describes below
 		// intentionally omit it to cover the optional-absent path.
 		const envWithAudit = Layer.mergeAll(env, AuditLive.pipe(Layer.provide(env)));
 		// The plugin's services layer is type-erased (Layer.Any) — same

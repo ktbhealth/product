@@ -8,7 +8,7 @@ import { i18nMessages, i18nNamespaces } from "./schema.ts";
 import { bumpCatalogRevision } from "./store.ts";
 
 /**
- * Baseline sync (PL-008 Phase 1): imports code-side catalogs
+ * Baseline sync (Phase 1): imports code-side catalogs
  * (`messages/*.json`, plugin `i18n.ts`) into `global`/`published` rows.
  * Idempotent — re-running with the same baseline is a no-op, and it
  * NEVER overwrites an existing row: the DB is canonical, so panel edits

@@ -159,7 +159,7 @@ export function PersonasPage({
 	locale,
 }: {
 	defs: readonly PersonaDefCard[];
-	/** DB catalog slice for this route's namespaces (PL-008). */
+	/** DB catalog slice for this route's namespaces. */
 	i18n?: PageI18nSlice;
 	locale: string;
 }) {

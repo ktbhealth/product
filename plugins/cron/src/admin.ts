@@ -33,7 +33,7 @@ export type { ScheduleDeleteResult, ScheduleWriteResult };
  *   worker's `scheduled` handler uses — projection included.
  *
  * Every method re-checks PlatformAdmin — defense in depth on top of
- * the page guard, same contract as plugins/queue.
+ * the page guard, same contract as plugins/jobs.
  */
 export type CronRunNowResult =
 	| { readonly ok: true; readonly summary?: string }
@@ -59,7 +59,7 @@ export class CronAdmin extends Context.Service<
 		readonly entries: () => Effect.Effect<readonly ScheduleEntryInfo[] | null, Forbidden>;
 		readonly scheduleKinds: () => Effect.Effect<readonly string[] | null, Forbidden>;
 		/** `jobs.schedulable` declarations — kind picker metadata with
-		 * params schemas and suggested defaults (P-094). */
+		 * params schemas and suggested defaults. */
 		readonly schedulableKinds: () => Effect.Effect<
 			readonly SchedulableKindInfo[] | null,
 			Forbidden

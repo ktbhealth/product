@@ -2,7 +2,7 @@
  * panel page ctx (same contract as eval-validator's i18n). */
 export const EVAL_LOCALES = ["en", "pt-BR", "es"] as const;
 
-/** DB namespace this catalog imports into (PL-008 Phase 4). */
+/** DB namespace this catalog imports into (Phase 4). */
 export const I18N_NAMESPACE = "eval.persona";
 
 /** Locale→messages accessor the baseline importer discovers. */
