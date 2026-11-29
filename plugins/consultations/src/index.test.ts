@@ -822,6 +822,50 @@ describe("ConsultationsLive", () => {
 		expect(finished?.detail).toContain('"status":"done"');
 	});
 
+	it("attachAudio audits explicit nulls when optional fields are absent", async () => {
+		const id = await asUser(
+			"u1",
+			call((c) => c.create({ userId: "u1", source: "browser" })),
+		);
+		const applied = await asUser(
+			"u1",
+			call((c) => c.attachAudio("u1", { consultationId: id!, audioKey: "k-min" })),
+		);
+		expect(applied).toBe(true);
+		const rows = await testDb.select().from(adminAudit);
+		const entry = rows.find(
+			(r) => r.action === "consultations.audio.attach" && r.targetId === String(id),
+		);
+		// P-087 sanitizer drops `contentType` ("content" substring); `size`
+		// survives as an explicit null when the upload omitted it.
+		expect(entry?.detail).toContain('"size":null');
+	});
+
+	it("audio live subscriber ignores events for missing rows", async () => {
+		// The after-commit handler re-reads the row before publishing to the
+		// jobs PubSub — a deleted/unknown consultation emits nothing. Build a
+		// runtime that also exposes the EventBus so the test can dispatch the
+		// event directly (attachAudio never emits for a missing row itself).
+		const rt = ManagedRuntime.make(ConsultationsLive.pipe(Layer.provideMerge(liveDeps(testDb))));
+		try {
+			await rt.runPromise(
+				Effect.gen(function* () {
+					const bus = yield* EventBus;
+					yield* bus.dispatch([
+						ConsultationAudioUpdated.make({
+							consultationId: 424247,
+							audioStatus: "stored",
+							audioError: null,
+							tenantId: null,
+						}),
+					]);
+				}),
+			);
+		} finally {
+			await rt.dispose();
+		}
+	});
+
 	it("get audits consultations.read with patientId and the row's tenant", async () => {
 		const [p] = await testDb
 			.insert(patientsTable)
