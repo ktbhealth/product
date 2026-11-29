@@ -1,4 +1,4 @@
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as ManagedRuntime from "effect/ManagedRuntime";
@@ -14,6 +14,7 @@ import {
 	accountByEmail,
 	accountExists,
 	consumeInvite,
+	encodeInviteToken,
 	findInvite,
 	hashInviteToken,
 	INVITE_DESTINATIONS,
@@ -50,8 +51,6 @@ const secretaryInvite = {
 } as const;
 
 describe("invite tokens", () => {
-	afterEach(() => vi.restoreAllMocks());
-
 	it("mints 43 URL-safe characters with no padding, fresh on every call", () => {
 		const first = newInviteToken();
 		const second = newInviteToken();
@@ -61,20 +60,12 @@ describe("invite tokens", () => {
 	});
 
 	it("swaps the base64 characters that are unsafe in a URL and drops the padding", () => {
-		let pattern = [0xff];
-		const random = vi.spyOn(crypto, "getRandomValues").mockImplementation((bytes) => {
-			const view = bytes as unknown as Uint8Array;
-			view.forEach((_, i) => {
-				view[i] = pattern[i % pattern.length]!;
-			});
-			return bytes;
-		});
+		const bytes = (pattern: readonly number[]) =>
+			new Uint8Array(32).map((_, i) => pattern[i % pattern.length]!);
 		// 32 bytes of 0xff are all "/" in base64, ending in "8=".
-		expect(newInviteToken()).toBe(`${"_".repeat(42)}8`);
+		expect(encodeInviteToken(bytes([0xff]))).toBe(`${"_".repeat(42)}8`);
 		// fb ef be repeats as "++++"; the trailing fb ef is "++8=".
-		pattern = [0xfb, 0xef, 0xbe];
-		expect(newInviteToken()).toBe(`${"-".repeat(42)}8`);
-		expect(random.mock.calls[0]![0]).toHaveLength(32);
+		expect(encodeInviteToken(bytes([0xfb, 0xef, 0xbe]))).toBe(`${"-".repeat(42)}8`);
 	});
 
 	it("hashes a token to its hex SHA-256", async () => {

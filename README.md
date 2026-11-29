@@ -108,7 +108,7 @@ bun run dev         # http://localhost:3000 — stub auth/captcha, no secrets ne
 bun run dev:node    # same app on plain Node + SQLite file (no workerd)
 bun run dev:secrets # real secrets via cuora vault (needs access)
 bun run check       # fmt + lint + typecheck
-bun run test        # vitest, per-package
+bun run test        # full vitest suite (capped at 4 workers for stable UI tests)
 bun run build       # production build
 bun run deploy      # Cloudflare via alchemy (needs vault access)
 ```

@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
 	installServerFnRuntime,
+	multipartRequest,
 	reactStartServerMock,
 	serverFnRequestHeaders,
 } from "@ktb/server-fns/testing";
@@ -150,17 +151,10 @@ const pngBytes = () =>
 
 const png = (name = "pic.png", type = "image/png") => new File([pngBytes()], name, { type });
 
-const postImage = (fields: Record<string, string>, file?: File) => {
-	const form = new FormData();
-	for (const [k, v] of Object.entries(fields)) form.set(k, v);
-	if (file !== undefined) form.set("file", file);
-	return handlersOf(UploadRoute).POST!({
-		request: new Request("http://x/api/images", {
-			method: "POST",
-			body: form,
-		}),
+const postImage = async (fields: Record<string, string>, file?: File) =>
+	handlersOf(UploadRoute).POST!({
+		request: await multipartRequest("http://x/api/images", fields, file),
 	} as never);
-};
 
 const getImage = (id: string | number) =>
 	handlersOf(ServeRoute).GET!({

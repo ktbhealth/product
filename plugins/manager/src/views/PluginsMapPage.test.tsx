@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, configure, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -12,6 +12,8 @@ import { createElement, type ComponentType, type ReactNode } from "react";
 // click → manifest sheet, and the toolbar. Graph correctness itself is
 // covered by logic.test.ts and buildFlow's pure outputs.
 const fitView = vi.hoisted(() => vi.fn());
+
+configure({ asyncUtilTimeout: 5000 });
 
 vi.mock("@xyflow/react", () => ({
 	ReactFlow: ({

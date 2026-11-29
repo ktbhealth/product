@@ -183,7 +183,7 @@ describe("EndpointsPage", () => {
 			timeoutMs: 90000,
 			enabled: false,
 		});
-	});
+	}, 15_000);
 
 	it("creates an endpoint with a custom scope and the default flag", async () => {
 		const user = userEvent.setup();

@@ -5,6 +5,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 
 import {
 	installServerFnRuntime,
+	multipartRequest,
 	reactStartServerMock,
 	serverFnRequestHeaders,
 } from "@ktb/server-fns/testing";
@@ -332,17 +333,10 @@ const withRuntime = async <T>(patch: Partial<ServerRuntime>, fn: () => Promise<T
 	}
 };
 
-const postAsset = (fields: Record<string, string>, file?: File) => {
-	const form = new FormData();
-	for (const [k, v] of Object.entries(fields)) form.set(k, v);
-	if (file !== undefined) form.set("file", file);
-	return handlersOf(AssetsRoute).POST!({
-		request: new Request("http://x/api/theme/assets", {
-			method: "POST",
-			body: form,
-		}),
+const postAsset = async (fields: Record<string, string>, file?: File) =>
+	handlersOf(AssetsRoute).POST!({
+		request: await multipartRequest("http://x/api/theme/assets", fields, file),
 	} as never);
-};
 
 const png = () =>
 	new File([new Uint8Array([137, 80, 78, 71])], "logo.png", {
@@ -704,17 +698,10 @@ describe("POST /api/theme/fonts — edge branches", () => {
 });
 
 describe("POST /api/theme/catalog-fonts", () => {
-	const postCatalog = (fields: Record<string, string>, file?: File) => {
-		const form = new FormData();
-		for (const [k, v] of Object.entries(fields)) form.set(k, v);
-		if (file !== undefined) form.set("file", file);
-		return handlersOf(CatalogFontsRoute).POST!({
-			request: new Request("http://x/api/theme/catalog-fonts", {
-				method: "POST",
-				body: form,
-			}),
+	const postCatalog = async (fields: Record<string, string>, file?: File) =>
+		handlersOf(CatalogFontsRoute).POST!({
+			request: await multipartRequest("http://x/api/theme/catalog-fonts", fields, file),
 		} as never);
-	};
 
 	const woff2 = () =>
 		new File([new Uint8Array([0x77, 0x4f, 0x46, 0x32])], "Inter.woff2", {
