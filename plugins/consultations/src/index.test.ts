@@ -36,7 +36,7 @@ import {
 	platformPanelPlugin,
 } from "@physal/framework/platform";
 import { PortalAccess } from "@ktb/patient-access";
-import { ConsultationAudioUpdated, ConsultationsQueries } from "./api.ts";
+import { ConsultationAudioUpdated, ConsultationCreated, ConsultationsQueries } from "./api.ts";
 import { patientHistory, patientHistoryRows } from "./anamnesis.ts";
 import { deletePatientConsultations } from "./queries.ts";
 import {
@@ -2117,6 +2117,21 @@ describe("plugins", () => {
 		expect(consultationsPanelPlugin.id).toBe("consultations.panel");
 		expect(consultationsPanelPlugin.requiredDeps).toEqual([platformPanelPlugin.id]);
 		expect(consultationsPanelPlugin.panel?.pages?.[0]?.path).toBe("/platform/consultations");
+	});
+
+	it("projects ConsultationCreated into a notification draft", () => {
+		const ingestion = consultationsServicesPlugin.notificationIngestions?.[0];
+		expect(ingestion?.event).toBe(ConsultationCreated);
+		const event = { id: 3, userId: "u1", source: "browser" };
+		const draft = ingestion!.project(event, { zk: false, locale: "en" });
+		expect(draft).toMatchObject({
+			userId: "u1",
+			kind: "consultation.created",
+			title: "Consultation started",
+			body: "browser",
+		});
+		// ZK tenants drop the body — `source` is record content.
+		expect(ingestion!.project(event, { zk: true, locale: "en" }).body).toBeUndefined();
 	});
 
 	it("declares the /consultations route subtree", () => {

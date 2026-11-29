@@ -34,6 +34,7 @@ const physalClientModules: Record<string, unknown> = (() => {
 				eager: true,
 			}),
 		).map(([path, mod]) => {
+			// v8 ignore next -- glob paths always match the packages/<pkg>/src/client.ts shape
 			const pkg = /\/packages\/([^/]+)\/src\/client\.ts$/.exec(path)?.[1] ?? "";
 			return [pkg, mod] as const;
 		}),
@@ -44,6 +45,7 @@ const physalClientModules: Record<string, unknown> = (() => {
 	return Object.fromEntries(
 		[...PHYSAL_CLIENT_PKGS].flatMap(([legacy, pkg]) => {
 			const mod = byPkg.get(pkg);
+			// v8 ignore next -- every configured plugin ships a client.ts; the empty arm guards a manifest that drops one
 			return mod === undefined ? [] : [[`physal/plugins/${legacy}/src/client.ts`, mod] as const];
 		}),
 	);

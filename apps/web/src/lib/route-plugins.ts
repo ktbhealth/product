@@ -85,7 +85,9 @@ const physalRouteDir = (directory: string): string =>
 			`${prefix}node_modules/@physal/framework/packages/${PHYSAL_LEGACY_DIRS[dir] ?? dir}`,
 	);
 
-const rewritePhysalRoutes = (entry: (typeof routePluginEntries)[number]): readonly Plugin[] =>
+export const rewritePhysalRoutes = (
+	entry: (typeof routePluginEntries)[number],
+): readonly Plugin[] =>
 	entry.pkg.startsWith("@physal/")
 		? entry.plugins.map((plugin): Plugin =>
 				"routes" in plugin && plugin.routes !== undefined

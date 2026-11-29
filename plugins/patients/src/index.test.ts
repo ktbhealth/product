@@ -735,6 +735,35 @@ describe("plugins", () => {
 		]);
 	});
 
+	it("projects patient lifecycle events into notification drafts", () => {
+		const ingestions = patientsServicesPlugin.notificationIngestions ?? [];
+		expect(ingestions.map((i) => i.event)).toEqual([PatientCreated, PatientDeleted]);
+
+		const created = ingestions[0]!.project(
+			{ id: 5, ownerId: "u1", name: "Ana" },
+			{ zk: false, locale: "en" },
+		);
+		expect(created).toMatchObject({
+			userId: "u1",
+			kind: "patient.created",
+			title: "Patient created",
+			body: "Ana",
+		});
+		// ZK tenants drop the body — `name` is ciphertext.
+		expect(
+			ingestions[0]!.project({ id: 5, ownerId: "u1", name: "v1.abc" }, { zk: true, locale: "en" })
+				.body,
+		).toBeUndefined();
+
+		const deleted = ingestions[1]!.project({ id: 5, ownerId: "u1" }, { zk: false, locale: "en" });
+		expect(deleted).toMatchObject({
+			userId: "u1",
+			kind: "patient.deleted",
+			title: "Patient deleted",
+		});
+		expect(deleted.body).toBeUndefined();
+	});
+
 	it("keeps routes and chrome out of the tables, services and panel plugins", () => {
 		expect("routes" in patientsTablesPlugin).toBe(false);
 		expect("chrome" in patientsServicesPlugin).toBe(false);
