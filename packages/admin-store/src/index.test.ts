@@ -411,9 +411,9 @@ describe("defineAdminStore generated-write guard", () => {
 			toMeta,
 			toDoc,
 		});
-		await expect(
-			Effect.runPromise(broken.build.pipe(Effect.provide(deps))),
-		).rejects.toThrow("payloadField and defaultPayload are required");
+		await expect(Effect.runPromise(broken.build.pipe(Effect.provide(deps)))).rejects.toThrow(
+			"payloadField and defaultPayload are required",
+		);
 	});
 });
 
