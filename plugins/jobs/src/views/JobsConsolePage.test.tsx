@@ -376,6 +376,8 @@ describe("JobsConsolePage", () => {
 					job({ id: 3, audioStatus: "done", audioError: null }),
 					job({ id: 4, audioStatus: "processing", audioError: null }),
 					job({ id: 5, audioStatus: "stored", audioError: null }),
+					// Covers the statusLabel "queued" arm in OpsSections.
+					job({ id: 6, audioStatus: "queued", audioError: null }),
 				],
 			}),
 		);
@@ -385,6 +387,7 @@ describe("JobsConsolePage", () => {
 		// "Stored"/"Processing" also appear as queue stat labels — assert presence.
 		expect(screen.getAllByText("Stored").length).toBeGreaterThan(0);
 		expect(screen.getAllByText("Processing").length).toBeGreaterThan(0);
+		expect(screen.getAllByText("Queued").length).toBeGreaterThan(0);
 	});
 
 	it("searches rows with missing patient names and shows the no-match row", () => {
