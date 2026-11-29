@@ -1012,8 +1012,7 @@ describe("agenda plugins", () => {
 			title: "Appointment starting soon",
 			payload: JSON.stringify({ appointmentId: 7 }),
 		});
-		expect(draft.body).toContain("Ana");
-		expect(draft.body).toMatch(/11:30|14:30/);
+		expect(draft.body).toMatch(/^Ana — \d{1,2}:\d{2}/);
 
 		// ZK tenants get the metadata-only body — the patient name never lands.
 		const zkDraft = ingestion!.project(event, { zk: true, locale: "pt-BR" });
