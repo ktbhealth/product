@@ -106,6 +106,23 @@ describe("accessibleTenantIds", () => {
 			),
 		).resolves.toEqual([4, 5]);
 	});
+
+	it("keeps explicit TenantAccess ids verbatim", async () => {
+		// System flows bind the exact set — non-numeric ids pass through
+		// (runAsTenantId already normalized numeric-looking strings).
+		await expect(
+			Effect.runPromise(withTenantAccess(["4", "bogus", 7], accessibleTenantIds)),
+		).resolves.toEqual(["4", "bogus", 7]);
+	});
+
+	it("resolves a non-numeric Tenant.id to an empty accessible set", async () => {
+		// tenantScopeId contract: ids that cannot be stamped into the
+		// integer tenant_id column scope like personal, not as raw text.
+		const weird: Tenant = { id: "clinic-a", kind: "clinic", slug: "w", role: "member" };
+		await expect(
+			Effect.runPromise(Effect.provideService(accessibleTenantIds, Tenant, weird)),
+		).resolves.toEqual([]);
+	});
 });
 
 describe("tenantScopeCondition", () => {
@@ -325,6 +342,22 @@ describe("scopedRepo writes", () => {
 	it("insert in personal scope stamps NULL", async () => {
 		const f = await makeFixture();
 		const row = await repo(f, null, (r) => r.insert({ body: "new-p" }));
+		expect(row?.tenantId).toBeNull();
+	});
+
+	it("insert normalizes a numeric-string Tenant.id to the integer form", async () => {
+		const f = await makeFixture();
+		const strTenant: Tenant = { id: "1", kind: "clinic", slug: "s", role: "member" };
+		const row = await repo(f, strTenant, (r) => r.insert({ body: "new-s" }));
+		expect(row?.tenantId).toBe(1);
+	});
+
+	it("insert stamps NULL for a non-numeric Tenant.id", async () => {
+		// tenantScopeId resolves unstorable ids to NULL — the same value
+		// every other stamping path writes for this tenant.
+		const f = await makeFixture();
+		const weird: Tenant = { id: "clinic-a", kind: "clinic", slug: "w", role: "member" };
+		const row = await repo(f, weird, (r) => r.insert({ body: "new-w" }));
 		expect(row?.tenantId).toBeNull();
 	});
 

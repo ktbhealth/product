@@ -83,6 +83,9 @@ const HEADER_VALUES = [
 	"null",
 	"undefined",
 	"a".repeat(500),
+	// Beyond MAX_SAFE_INTEGER — must stay a string, not a rounded number.
+	"9".repeat(30),
+	"-" + "9".repeat(30),
 ] as const;
 
 const genHeaders = (rng: Rng): Headers => {
@@ -136,8 +139,9 @@ describe("tenantSelectorFromHeaders (property fuzz)", () => {
 				const field = FIELD_FOR_HEADER[name];
 				const raw = headers.get(name)!;
 				if (field === "id") {
-					if (/^-?\d+$/.test(raw)) {
-						check(typeof s.id === "number" && s.id === Number(raw), `${tag}: id=${String(s.id)}`);
+					const numeric = Number(raw);
+					if (/^-?\d+$/.test(raw) && Number.isSafeInteger(numeric)) {
+						check(typeof s.id === "number" && s.id === numeric, `${tag}: id=${String(s.id)}`);
 					} else {
 						check(s.id === raw, `${tag}: id=${String(s.id)} != ${raw}`);
 					}

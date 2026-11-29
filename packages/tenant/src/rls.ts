@@ -39,11 +39,25 @@ export interface TenantRlsOptions {
 
 const quoteIdent = (ident: string) => `"${ident.replaceAll('"', '""')}"`;
 
+/** GUC names are interpolated into a SQL string literal (not a bound
+ * parameter), so they must be validated — `current_setting('…')` cannot
+ * take a placeholder. Same character set Postgres allows in custom
+ * GUC names (`<prefix>.<name>`). */
+const SETTING_RE = /^[A-Za-z_][A-Za-z0-9_.]*$/;
+
+const checkSetting = (setting: string): string => {
+	if (!SETTING_RE.test(setting)) {
+		throw new Error(`tenantRlsStatements: invalid setting name ${JSON.stringify(setting)}`);
+	}
+	return setting;
+};
+
 /**
  * The SQL statements enabling tenant RLS on one table:
  *
  * ```sql
  * ALTER TABLE "patients" ENABLE ROW LEVEL SECURITY;
+ * DROP POLICY IF EXISTS "patients_tenant_isolation" ON "patients";
  * CREATE POLICY "patients_tenant_isolation" ON "patients"
  *   USING ("tenant_id" = ANY (current_setting('app.tenant_ids', true)::bigint[])
  *          OR "tenant_id" IS NULL);
@@ -53,6 +67,10 @@ const quoteIdent = (ident: string) => `"${ident.replaceAll('"', '""')}"`;
  * the `= ANY` arm is NULL/false → only personal rows pass: fail closed.
  * The `IS NULL` arm mirrors the `scopedRepo` baseline — personal rows
  * are visible to every scope; tenant rows require membership.
+ *
+ * Postgres has no `CREATE POLICY IF NOT EXISTS`, so the policy is
+ * dropped first — re-applying is idempotent (boot + migration can both
+ * call this) and converges the definition to the emitted one.
  */
 export const tenantRlsStatements = (
 	table: string | TenantRlsTable,
@@ -66,10 +84,11 @@ export const tenantRlsStatements = (
 		typeof table === "string"
 			? `${name}_tenant_isolation`
 			: (table.policyName ?? `${name}_tenant_isolation`);
-	const setting = options.setting ?? "app.tenant_ids";
+	const setting = checkSetting(options.setting ?? "app.tenant_ids");
 	const idType = options.idType ?? "bigint";
 	return [
 		`ALTER TABLE ${quoteIdent(name)} ENABLE ROW LEVEL SECURITY`,
+		`DROP POLICY IF EXISTS ${quoteIdent(policy)} ON ${quoteIdent(name)}`,
 		`CREATE POLICY ${quoteIdent(policy)} ON ${quoteIdent(name)} ` +
 			`USING (${quoteIdent(column)} = ANY (current_setting('${setting}', true)::${idType}[]) ` +
 			`OR ${quoteIdent(column)} IS NULL)`,
