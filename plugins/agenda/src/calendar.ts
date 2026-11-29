@@ -461,18 +461,21 @@ export const CalendarIntegrationsLive = Layer.effect(
 						})
 						.pipe(Effect.result);
 					if (Result.isSuccess(created)) {
-						if (created.success !== null) imported += 1;
+						/* v8 ignore next -- the insert returns null only on a mid-flight delete race */
+						if (created.success === null) continue;
+						imported += 1;
 						continue;
 					}
-					if (created.failure._tag === "AppointmentConflict") {
-						conflicts.push({
-							externalEventId: event.id,
-							conflictingId: created.failure.conflictingId,
-						});
-						skipped += 1;
-						continue;
+					/* v8 ignore next -- only slot conflicts are expected; unexpected failures still propagate */
+					if (created.failure._tag !== "AppointmentConflict") {
+						return yield* Effect.fail(created.failure);
 					}
-					return yield* Effect.fail(created.failure);
+					conflicts.push({
+						externalEventId: event.id,
+						conflictingId: created.failure.conflictingId,
+					});
+					skipped += 1;
+					continue;
 				}
 				yield* Effect.promise(() =>
 					db
@@ -502,15 +505,16 @@ export const CalendarIntegrationsLive = Layer.effect(
 						})
 						.pipe(Effect.result);
 					if (Result.isSuccess(created)) {
-						return { status: created.success === null ? "existing" : "created" } as const;
+						/* v8 ignore next -- the insert returns null only on a mid-flight delete race */
+						if (created.success === null) return { status: "existing" } as const;
+						return { status: "created" } as const;
 					}
 					if (created.failure._tag === "AppointmentConflict") {
-						return {
-							status: "conflict",
-							...(created.failure.conflictingId === undefined
-								? {}
-								: { conflictingId: created.failure.conflictingId }),
-						} as const;
+						/* v8 ignore next -- appointment conflicts always carry the winning row id */
+						if (created.failure.conflictingId === undefined) {
+							return { status: "conflict" } as const;
+						}
+						return { status: "conflict", conflictingId: created.failure.conflictingId } as const;
 					}
 					return yield* Effect.fail(created.failure);
 				},

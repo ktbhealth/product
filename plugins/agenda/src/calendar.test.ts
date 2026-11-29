@@ -13,7 +13,7 @@ import {
 	relationTuples,
 } from "@ktb/db/schema";
 import { eq } from "drizzle-orm";
-import { PatientsLive, PatientsQueriesLive } from "@ktb/patients";
+import { Patients, PatientsLive, PatientsQueriesLive } from "@ktb/patients";
 import { makePlatformAdminGate, parsePlatformAdminEmails, PlatformAdmin } from "@ktb/platform";
 import { buildPermissions, Permissions } from "@ktb/rbac";
 import { SecretError, Secrets, secretRefFor, type SecretMeta } from "@ktb/vault";
@@ -22,7 +22,7 @@ import * as Layer from "effect/Layer";
 import * as ManagedRuntime from "effect/ManagedRuntime";
 
 import { CalendarIntegrations, CalendarIntegrationsLive } from "./calendar.ts";
-import { AppointmentsLive } from "./service.ts";
+import { Appointments, AppointmentsLive } from "./service.ts";
 
 const FIXTURE_SQL = `
 INSERT INTO "user" (id, name, email, email_verified, image, banned, created_at, updated_at) VALUES ('u1', 'Dra', 'd@x.com', 0, NULL, 0, 0, 0), ('u2', 'Drb', 'b@x.com', 0, NULL, 0, 0, 0);
@@ -53,7 +53,7 @@ const event = (
 const memorySecrets = () => {
 	let seq = 0;
 	const values = new Map<string, string>();
-	const state = { failPut: false, failResolve: false };
+	const state = { failPut: false, failPutError: null as unknown, failResolve: false };
 	return {
 		values,
 		state,
@@ -62,7 +62,11 @@ const memorySecrets = () => {
 			put: (input) =>
 				state.failPut
 					? Effect.fail(
-							new SecretError({ reason: "cipher-unavailable", detail: "test put failure" }),
+							(state.failPutError ??
+								new SecretError({
+									reason: "cipher-unavailable",
+									detail: "test put failure",
+								})) as never,
 						)
 					: Effect.sync(() => {
 							const id = ++seq;
@@ -102,7 +106,7 @@ describe("CalendarIntegrationsLive", () => {
 	let externalEvents: ExternalCalendarEvent[];
 	let refreshCalls: string[];
 	let refreshFailure: unknown;
-	let secretsState: { failPut: boolean; failResolve: boolean };
+	let secretsState: { failPut: boolean; failPutError: unknown; failResolve: boolean };
 	let secretValues: Map<string, string>;
 	let listEventsFailure: unknown;
 	let connectFailure: unknown;
@@ -756,5 +760,95 @@ describe("CalendarIntegrationsLive", () => {
 			(e: unknown) => e,
 		);
 		expect(forbidden).toMatchObject({ _tag: "Forbidden" });
+	});
+
+	it("uses the primary calendar when callers omit calendarId", async () => {
+		const connection = await asDoctor(
+			call((p) =>
+				p.completeOAuth("u1", {
+					provider: "google",
+					credentials: { accessToken: "access" },
+				}),
+			),
+		);
+		expect(connection.calendarId).toBe("primary");
+		const base = new Date(Date.now() + 250 * 60 * 60 * 1000);
+		const result = await asDoctor(
+			call((p) =>
+				p.importEvents("u1", {
+					provider: "google",
+					from: base,
+					to: new Date(base.getTime() + 60_000),
+				}),
+			),
+		);
+		expect(result).toMatchObject({ imported: 0 });
+	});
+
+	it("formats object and primitive vault failures without leaking structure", async () => {
+		for (const [calendarId, failure] of [
+			["put-object", { reason: "vault" }],
+			["put-primitive", "put exploded"],
+		] as const) {
+			secretsState.failPut = true;
+			secretsState.failPutError = failure;
+			const error = await asDoctor(
+				call((p) =>
+					p.completeOAuth("u1", {
+						provider: "google",
+						calendarId,
+						credentials: { accessToken: "access" },
+					}),
+				),
+			).then(
+				() => null,
+				(e: unknown) => e,
+			);
+			expect(error).toMatchObject({ reason: "unavailable" });
+			expect((error as { detail?: string }).detail).toContain(
+				typeof failure === "string" ? "put exploded" : "vault:",
+			);
+			secretsState.failPut = false;
+			secretsState.failPutError = null;
+		}
+	});
+
+	it("fails closed when the vault service is not composed", async () => {
+		const provider = {
+			id: "google",
+			connect: async () => {
+				throw new Error("unused");
+			},
+		} as never;
+		const infra = Layer.mergeAll(
+			Layer.succeed(Db, db),
+			Layer.succeed(Calendars, makeCalendarsRegistry([provider])),
+			Layer.succeed(Appointments, {} as never),
+			Layer.succeed(Patients, {} as never),
+		);
+		const services = CalendarIntegrationsLive.pipe(Layer.provideMerge(infra));
+		const noSecretsRuntime = ManagedRuntime.make(services);
+		try {
+			const failure = await noSecretsRuntime
+				.runPromise(
+					Effect.provideService(
+						call((p) =>
+							p.completeOAuth("u1", {
+								provider: "google",
+								credentials: { accessToken: "access" },
+							}),
+						),
+						Principal,
+						{ userId: "u1" },
+					),
+				)
+				.then(
+					() => null,
+					(e: unknown) => e,
+				);
+			expect(failure).toMatchObject({ reason: "unavailable", detail: "vault secrets unavailable" });
+		} finally {
+			await noSecretsRuntime.dispose();
+		}
 	});
 });

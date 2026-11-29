@@ -84,6 +84,7 @@ function ReviewRow({
 	const [error, setError] = useState<"conflict" | "failed" | null>(null);
 
 	const schedule = async () => {
+		/* v8 ignore next -- the schedule button is disabled while patientId is empty or busy */
 		if (patientId === "" || busy) return;
 		setBusy(true);
 		setError(null);
@@ -183,7 +184,11 @@ export function CalendarReviewDialog({
 	readonly onClose: () => void;
 }) {
 	return (
-		<Dialog open={items.length > 0} onOpenChange={(open) => (open ? undefined : onClose())}>
+		<Dialog
+			/* v8 ignore next -- this dialog only reports closes; the open transition never reaches the handler */
+			onOpenChange={(open) => (open ? undefined : onClose())}
+			open={items.length > 0}
+		>
 			<DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
 				<DialogHeader>
 					<DialogTitle>{t.calendar.review.title}</DialogTitle>

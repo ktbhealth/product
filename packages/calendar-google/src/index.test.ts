@@ -349,7 +349,7 @@ describe("google external calendar", () => {
 		const cal = await connect(
 			fetcher((url) => {
 				urls.push(url);
-				return json({ items: [{ id: "broken" }] });
+				return json(urls.length === 1 ? { items: [{ id: "broken" }], nextPageToken: "p2" } : {});
 			}),
 		);
 		await expect(cal.syncEvents("primary", null)).resolves.toEqual({
