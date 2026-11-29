@@ -603,10 +603,7 @@ describe("AppointmentsLive", () => {
 	const runtimeWithDb = (dbClient: unknown) => {
 		const infra = Layer.mergeAll(
 			Layer.succeed(Db, dbClient as never),
-			Layer.succeed(
-				PlatformAdmin,
-				makePlatformAdminGate(parsePlatformAdminEmails("admin@x.com")),
-			),
+			Layer.succeed(PlatformAdmin, makePlatformAdminGate(parsePlatformAdminEmails("admin@x.com"))),
 			Layer.succeed(Permissions, buildPermissions(db)),
 			Layer.succeed(EventBus, bus),
 		);
@@ -636,9 +633,7 @@ describe("AppointmentsLive", () => {
 						.set({
 							consultationId: sql`(SELECT MAX(id) FROM consultations)`,
 						})
-						.where(
-							and(eq(appointments.id, appointmentId), isNull(appointments.consultationId)),
-						),
+						.where(and(eq(appointments.id, appointmentId), isNull(appointments.consultationId))),
 				) as Promise<unknown>,
 		);
 		const rt = runtimeWithDb(winnerDb);
