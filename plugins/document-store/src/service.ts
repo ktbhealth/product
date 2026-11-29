@@ -560,7 +560,7 @@ const canonicalJson = (value: unknown): string => {
 	if (typeof value === "object" && value !== null) {
 		const entries = Object.entries(value as Record<string, unknown>)
 			.filter(([, v]) => v !== undefined)
-			.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+			.sort(([a], [b]) => (a < b ? -1 : 1))
 			.map(([k, v]) => `${JSON.stringify(k)}:${canonicalJson(v)}`);
 		return `{${entries.join(",")}}`;
 	}
