@@ -65,8 +65,8 @@ import {
 import { packageLive } from "@physal/framework/app-host/client";
 import { Bot, stubBotDriver } from "@ktb/bot";
 import { recallDriver } from "@ktb/bot-recall";
-import { Calendars } from "@ktb/calendar";
-import { googleCalendarsDriver } from "@ktb/calendar-google";
+import { Calendars } from "@physal/framework/calendar";
+import { googleCalendarsDriver } from "@physal/framework/calendar-google";
 import {
 	EvalArtifacts,
 	EvalRunner,

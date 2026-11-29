@@ -54,7 +54,7 @@ import type { AppointmentStatus } from "../schema.ts";
 import { agendaApi } from "../apis.ts";
 import { AGENDA_WINDOW } from "../window.ts";
 import { MonthGrid, monthGridDays, WeekGrid } from "./-calendar.tsx";
-import type { FilterExpr } from "@ktb/filters";
+import type { FilterExpr } from "@physal/framework/filters";
 
 import { CalendarImportDialog } from "./CalendarImportDialog.tsx";
 import { CalendarReviewDialog, type CalendarReviewItem } from "./CalendarReviewDialog.tsx";

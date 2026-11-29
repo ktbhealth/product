@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 
 import * as Effect from "effect/Effect";
 import { Schema } from "effect";
-import { FilterExprSchema, type FilterExpr } from "@ktb/filters";
+import { FilterExprSchema, type FilterExpr } from "@physal/framework/filters";
 
 import { doctorHandler, ensureDoctorUser, forbiddenTo, runAs } from "@physal/framework/server-fns";
 
@@ -227,7 +227,7 @@ export const calendarConnectionFn = createServerFn({ method: "GET" }).handler(
 );
 
 const ImportCalendarInput = Schema.Struct({
-	/** Provider-agnostic filter AST (@ktb/filters) — dates ride inside as
+	/** Provider-agnostic filter AST (@physal/framework/filters) — dates ride inside as
 	 * ISO strings, so the wire needs no coercion. Absent → the domain
 	 * imports the current month. */
 	filter: Schema.optionalKey(FilterExprSchema),

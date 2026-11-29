@@ -12,8 +12,8 @@ import {
 	overlapWindowFilter,
 	type CalendarCredentials,
 	type ExternalCalendarEvent,
-} from "@ktb/calendar";
-import type { FilterExpr } from "@ktb/filters";
+} from "@physal/framework/calendar";
+import type { FilterExpr } from "@physal/framework/filters";
 import { Db, type DbClient } from "@physal/framework/db";
 import { appointments, calendarConnections } from "@ktb/app-db/schema";
 import { Patients, type Patient } from "@ktb/patients";
@@ -196,7 +196,7 @@ export class CalendarIntegrations extends Context.Service<
 			input: {
 				readonly provider: string;
 				readonly calendarId?: string;
-				/** Provider-agnostic filter (@ktb/filters AST) — the date
+				/** Provider-agnostic filter (@physal/framework/filters AST) — the date
 				 * range rides inside it as `endsAt gt`/`startsAt lt` overlap
 				 * conditions. Absent → the current month (UTC) is imported. */
 				readonly filter?: FilterExpr;

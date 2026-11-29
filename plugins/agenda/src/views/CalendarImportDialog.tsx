@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { overlapWindowFilter } from "@ktb/calendar";
-import type { FilterExpr } from "@ktb/filters";
+import { overlapWindowFilter } from "@physal/framework/calendar";
+import type { FilterExpr } from "@physal/framework/filters";
 import { Button } from "@physal/framework/ui/components/button";
 import { Checkbox } from "@physal/framework/ui/components/checkbox";
 import {
@@ -84,7 +84,7 @@ const typeLabel = (key: EventTypeKey, t: AgendaMessages): string =>
 /** Pre-import filter dialog: the doctor frames what comes in — date
  * range (defaulting to the current month), free text, location,
  * participant, event types and a tag key=value pair. Everything composes
- * conjunctively into the @ktb/filters AST the server hands to the
+ * conjunctively into the @physal/framework/filters AST the server hands to the
  * provider adapter. */
 export function CalendarImportDialog({
 	open,

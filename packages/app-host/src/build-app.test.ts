@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { heuristicAnamnesisDriver } from "@ktb/anamnesis-llm/drivers";
 import { stubBotDriver } from "@ktb/bot";
-import { nullCalendarsDriver } from "@ktb/calendar";
+import { nullCalendarsDriver } from "@physal/framework/calendar";
 import { nullCaptchaDriver } from "@physal/framework/captcha";
 import { passthroughCipherDriver } from "@physal/framework/crypto-stub";
 import { makeTestD1 } from "@ktb/app-db/testing";

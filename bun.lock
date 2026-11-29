@@ -9,7 +9,7 @@
         "@better-auth/api-key": "1.7.25",
         "@cf-wasm/photon": "^0.4.0",
         "@cfworker/json-schema": "4.1.6",
-        "@physal/framework": "github:9aia/physal#v0.3.2",
+        "@physal/framework": "github:9aia/physal#v0.3.3",
         "@platejs/basic-nodes": "53.0.0",
         "@platejs/link": "53.3.5",
         "@platejs/list": "53.3.13",
@@ -319,8 +319,6 @@
         "@ktb/app-db": "workspace:*",
         "@ktb/bot": "workspace:*",
         "@ktb/bot-recall": "workspace:*",
-        "@ktb/calendar": "workspace:*",
-        "@ktb/calendar-google": "workspace:*",
         "@ktb/eval-adapter-local": "workspace:*",
         "@ktb/eval-consultation": "workspace:*",
         "@ktb/plugin-pipeline-transcript": "workspace:*",
@@ -343,21 +341,6 @@
       "name": "@ktb/bot-recall",
       "dependencies": {
         "@ktb/bot": "workspace:*",
-        "effect": "4.1.2",
-      },
-    },
-    "packages/calendar": {
-      "name": "@ktb/calendar",
-      "dependencies": {
-        "@ktb/filters": "workspace:*",
-        "effect": "4.1.2",
-      },
-    },
-    "packages/calendar-google": {
-      "name": "@ktb/calendar-google",
-      "dependencies": {
-        "@ktb/calendar": "workspace:*",
-        "@ktb/filters": "workspace:*",
         "effect": "4.1.2",
       },
     },
@@ -420,12 +403,6 @@
       "dependencies": {
         "@ktb/anamnesis": "workspace:*",
         "pdf-lib": "^1.17.1",
-      },
-    },
-    "packages/filters": {
-      "name": "@ktb/filters",
-      "dependencies": {
-        "effect": "4.1.2",
       },
     },
     "packages/i18n-catalog": {
@@ -496,10 +473,8 @@
       "dependencies": {
         "@effect-server-utils/cqrs": "0.1.0-beta.10",
         "@ktb/app-db": "workspace:*",
-        "@ktb/calendar": "workspace:*",
         "@ktb/clinician": "workspace:*",
         "@ktb/consultations": "workspace:*",
-        "@ktb/filters": "workspace:*",
         "@ktb/patients": "workspace:*",
         "@tanstack/react-router": "1.170.46",
         "@tanstack/react-start": "1.169.5",
@@ -1261,10 +1236,6 @@
 
     "@ktb/bot-recall": ["@ktb/bot-recall@workspace:packages/bot-recall"],
 
-    "@ktb/calendar": ["@ktb/calendar@workspace:packages/calendar"],
-
-    "@ktb/calendar-google": ["@ktb/calendar-google@workspace:packages/calendar-google"],
-
     "@ktb/clinician": ["@ktb/clinician@workspace:plugins/clinician"],
 
     "@ktb/consultations": ["@ktb/consultations@workspace:plugins/consultations"],
@@ -1288,8 +1259,6 @@
     "@ktb/eval-validator": ["@ktb/eval-validator@workspace:plugins/eval-validator"],
 
     "@ktb/export-pdf": ["@ktb/export-pdf@workspace:packages/export-pdf"],
-
-    "@ktb/filters": ["@ktb/filters@workspace:packages/filters"],
 
     "@ktb/i18n-catalog": ["@ktb/i18n-catalog@workspace:packages/i18n-catalog"],
 
@@ -1549,7 +1518,7 @@
 
     "@pdf-lib/upng": ["@pdf-lib/upng@1.0.1", "", { "dependencies": { "pako": "^1.0.10" } }, "sha512-dQK2FUMQtowVP00mtIksrlZhdFXQZPC+taih1q4CvPZ5vqdxR/LKBaFg0oAfzd1GlHZXXSPdQfzQnt+ViGvEIQ=="],
 
-    "@physal/framework": ["@physal/framework@github:9aia/physal#6d126a1", { "peerDependencies": { "vite": ">=6" } }, "9aia-physal-6d126a1", "sha512-Q3hjbToO73Bwgv5rjV0fdNwvXAgbxkVUUAx6F2aooMBQlfnWDLNsYM+wpV/nRQxa/blkBbnMiY8GO4NHjcqNjQ=="],
+    "@physal/framework": ["@physal/framework@github:9aia/physal#43cdfac", { "peerDependencies": { "vite": ">=6" } }, "9aia-physal-43cdfac", "sha512-JTtgIMbl28sdJZKBaH0+OxkZzIbhAQUw6rb3cL5FVti0RdmmbASbE71uLNh7uJ1rRWoYcGT0jGWo9Gg0yA0uaA=="],
 
     "@platejs/basic-nodes": ["@platejs/basic-nodes@53.0.0", "", { "dependencies": { "react-compiler-runtime": "^1.0.0" }, "peerDependencies": { "platejs": ">=53.0.0", "react": ">=18.0.0", "react-dom": ">=18.0.0" } }, "sha512-ZL5ULASsWVTcKfBgIHoloh5aa8ZmFKEFef+j9fN2/CSCElU4nadndv9uxb7gor+RowzCBfxH8cLT9RGV7Z6b6A=="],
 
