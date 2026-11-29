@@ -31,13 +31,15 @@ export type AudioRouteStatus = (typeof AUDIO_ROUTE_STATUSES)[number];
  */
 export const AUDIO_TRANSCRIPTION_JOB_KIND = "transcription.audio";
 
-/** Record the R2 object link after a successful upload (status "stored"). */
+/** Record the R2 object link after a successful upload (status "stored").
+ * Returns whether the consultation row exists — a missing row makes the
+ * write a no-op the caller must not report as success. */
 export async function attachAudioRecord(
 	db: DbClient,
 	consultationId: number,
 	fields: AudioJobFields,
 ) {
-	await db
+	const rows = await db
 		.update(consultations)
 		.set({
 			audioKey: fields.audioKey,
@@ -46,24 +48,29 @@ export async function attachAudioRecord(
 			audioSize: fields.size ?? null,
 			audioError: null,
 		})
-		.where(eq(consultations.id, consultationId));
+		.where(eq(consultations.id, consultationId))
+		.returning({ id: consultations.id });
+	return rows.length > 0;
 }
 
 /** stored → queued once the transcription job was enqueued. */
 export async function markAudioQueued(db: DbClient, consultationId: number) {
-	await markAudioRouteStatus(db, consultationId, "queued");
+	return markAudioRouteStatus(db, consultationId, "queued");
 }
 
-/** Route-set audio status ("queued" after enqueue, "zk" for ciphertext). */
+/** Route-set audio status ("queued" after enqueue, "zk" for ciphertext).
+ * Returns whether the consultation row exists. */
 export async function markAudioRouteStatus(
 	db: DbClient,
 	consultationId: number,
 	status: AudioRouteStatus,
 ) {
-	await db
+	const rows = await db
 		.update(consultations)
 		.set({ audioStatus: status, audioError: null })
-		.where(eq(consultations.id, consultationId));
+		.where(eq(consultations.id, consultationId))
+		.returning({ id: consultations.id });
+	return rows.length > 0;
 }
 
 export interface AudioJobRecord {

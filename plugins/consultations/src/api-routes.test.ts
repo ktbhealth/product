@@ -38,6 +38,7 @@ import { Route as AudioRoute } from "./api-routes/consultations.$id.audio.ts";
 import { Route as PdfRoute } from "./api-routes/consultations.$id.pdf.ts";
 import { Route as ExportRoute } from "./api-routes/patients.$id.export.ts";
 import { Route as TranscribeRoute } from "./api-routes/transcribe.ts";
+import { Route as WebhookRoute } from "./api-routes/bots.webhook.ts";
 
 const handlersOf = (r: unknown) =>
 	(r as { options: { server: { handlers: Record<string, (a: never) => Promise<Response>> } } })
@@ -724,5 +725,111 @@ describe("sensitive-read audit emissions (P-086)", () => {
 		expect(exp).toMatchObject({ targetType: "patient", tenantId: null });
 		expect(exp?.detail).toContain('"format":"fhir-r4"');
 		expect(exp?.detail).not.toContain("Audit Export");
+	});
+});
+
+describe("POST /api/bots/webhook", () => {
+	const post = (url: string, body: unknown) =>
+		handlersOf(WebhookRoute).POST!({
+			request: new Request(url, {
+				method: "POST",
+				headers: { "content-type": "application/json" },
+				body: JSON.stringify(body),
+			}),
+		} as never);
+
+	const botConsultation = (botId: string) =>
+		createConsultation(db, { userId: "u-owner", source: "bot", status: "live", botId });
+
+	it("binds writes to the per-bot capability token", async () => {
+		// POST /api/bots stores "<providerBotId>:<token>" — the token only
+		// ever travels inside the webhook URL given to the provider.
+		const id = (await botConsultation("bot-9:tok-9"))!;
+		// The (consultationId, botId) pair alone no longer authorizes.
+		expect(
+			(
+				await post("http://x/api/bots/webhook", {
+					consultationId: id,
+					botId: "bot-9",
+					text: "forged",
+				})
+			).status,
+		).toBe(403);
+		// A wrong token fails the same way.
+		expect(
+			(
+				await post("http://x/api/bots/webhook?token=wrong", {
+					consultationId: id,
+					botId: "bot-9",
+					text: "forged",
+				})
+			).status,
+		).toBe(403);
+		// The provider's token completes the binding — transcript lands
+		// and end finishes the consultation (idempotent on repeat).
+		expect(
+			(
+				await post("http://x/api/bots/webhook?token=tok-9", {
+					consultationId: id,
+					botId: "bot-9",
+					speaker: "MD",
+					text: "Bom dia",
+				})
+			).status,
+		).toBe(200);
+		expect(
+			(
+				await post("http://x/api/bots/webhook?token=tok-9", {
+					consultationId: id,
+					botId: "bot-9",
+					end: true,
+				})
+			).status,
+		).toBe(200);
+		expect(
+			(
+				await post("http://x/api/bots/webhook?token=tok-9", {
+					consultationId: id,
+					botId: "bot-9",
+					end: true,
+				})
+			).status,
+		).toBe(200);
+		const [row] = await db.select().from(consultationsTable).where(eq(consultationsTable.id, id));
+		expect(row?.transcript).toContain("MD: Bom dia");
+		expect(row?.status).toBe("done");
+	});
+
+	it("keeps the legacy bare-botId binding for pre-token rows", async () => {
+		const id = (await botConsultation("bot-legacy"))!;
+		const res = await post("http://x/api/bots/webhook", {
+			consultationId: id,
+			botId: "bot-legacy",
+			text: "linha",
+		});
+		expect(res.status).toBe(200);
+	});
+
+	it("rejects oversized transcript fields before any lookup", async () => {
+		const id = (await botConsultation("bot-big:tok-big"))!;
+		expect(
+			(
+				await post("http://x/api/bots/webhook?token=tok-big", {
+					consultationId: id,
+					botId: "bot-big",
+					text: "x".repeat(100_001),
+				})
+			).status,
+		).toBe(413);
+		expect(
+			(
+				await post("http://x/api/bots/webhook?token=tok-big", {
+					consultationId: id,
+					botId: "bot-big",
+					speaker: "s".repeat(1_001),
+					text: "ok",
+				})
+			).status,
+		).toBe(413);
 	});
 });

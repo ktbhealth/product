@@ -109,6 +109,31 @@ describe("createAppointmentFn", () => {
 		await expect(createAppointmentFn({ data: { patientId: 1 } })).rejects.toThrow(/./);
 	});
 
+	it("rejects out-of-bounds durationMin and oversized notes", async () => {
+		runEffects({ create: () => Effect.succeed(row as never) });
+		for (const durationMin of [0, -30, 1.5, 1441, 1e9]) {
+			await expect(
+				createAppointmentFn({ data: { patientId: 1, startsAt: new Date(0), durationMin } }),
+			).rejects.toThrow(/./);
+		}
+		await expect(
+			createAppointmentFn({
+				data: { patientId: 1, startsAt: new Date(0), note: "x".repeat(2001) },
+			}),
+		).rejects.toThrow(/./);
+		// Boundary values still decode and reach the service.
+		expect(
+			await createAppointmentFn({
+				data: {
+					patientId: 1,
+					startsAt: new Date(0),
+					durationMin: 1440,
+					note: "x".repeat(2000),
+				},
+			}),
+		).toEqual({ ok: true, appointment: row });
+	});
+
 	it("passes non-object wire values through the normalizer untouched", async () => {
 		await expect(createAppointmentFn({ data: "junk" })).rejects.toThrow(/./);
 	});

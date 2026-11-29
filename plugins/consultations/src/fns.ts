@@ -424,9 +424,12 @@ export const attachAnamnesisFn = createServerFn({ method: "POST" })
 									: false;
 							if (!granted) return { ok: false };
 						}
+						// The service reports whether the UPDATE applied —
+						// a missing/out-of-scope row answers { ok: false },
+						// never a silent success.
 						const ok = yield* consultations
 							.attachAnamnesis(user.id, { ...rest, version })
-							.pipe(Effect.as(true), forbiddenTo(false));
+							.pipe(forbiddenTo(false));
 						return { ok };
 					}),
 				);
@@ -538,9 +541,8 @@ export const recordConsentFn = createServerFn({ method: "POST" })
 				return run(
 					Effect.gen(function* () {
 						const consultations = yield* Consultations;
-						const ok = yield* consultations
-							.recordConsent(id, user.id)
-							.pipe(Effect.as(true), forbiddenTo(false));
+						// Same applied-reporting contract as attachAnamnesisFn.
+						const ok = yield* consultations.recordConsent(id, user.id).pipe(forbiddenTo(false));
 						return { ok };
 					}),
 				);

@@ -2,7 +2,7 @@ import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
-import { asc, desc, eq, type SQL } from "drizzle-orm";
+import { asc, desc, eq, inArray, type SQL } from "drizzle-orm";
 import { physical } from "@tanstack/virtual-file-routes";
 import { UsersIcon } from "lucide-react";
 
@@ -182,7 +182,14 @@ export async function getPatient(db: DbClient, id: number) {
  * Cross-owner listing for the /platform console. Callers MUST have
  * passed the `PlatformAdmin` gate first — this repo function itself is
  * unauthenticated, like the other `*Patients` helpers.
+ *
+ * Identifiers are fetched per chunk of patient ids (`inArray` scope)
+ * rather than unscoped: an unfiltered read transfers every
+ * patient_documents row joined to patients on each console load. The
+ * chunk stays under D1's 100-bound-parameter cap.
  */
+const ADMIN_IDENTIFIER_CHUNK = 90;
+
 export async function listAllPatients(db: DbClient): Promise<AdminPatientRow[]> {
 	const rows = await db
 		.select({
@@ -193,14 +200,26 @@ export async function listAllPatients(db: DbClient): Promise<AdminPatientRow[]> 
 		.from(patients)
 		.leftJoin(users, eq(patients.ownerId, users.id))
 		.orderBy(desc(patients.id));
-	return withIdentifiers(
-		db,
-		rows.map(({ patient, ownerEmail, ownerName }) => ({
-			...patient,
-			ownerEmail,
-			ownerName,
-		})),
-	);
+	const mapped = rows.map(({ patient, ownerEmail, ownerName }) => ({
+		...patient,
+		ownerEmail,
+		ownerName,
+	}));
+	const out: AdminPatientRow[] = [];
+	for (let i = 0; i < mapped.length; i += ADMIN_IDENTIFIER_CHUNK) {
+		const chunk = mapped.slice(i, i + ADMIN_IDENTIFIER_CHUNK);
+		out.push(
+			...(await withIdentifiers(
+				db,
+				chunk,
+				inArray(
+					patientDocuments.patientId,
+					chunk.map((row) => row.id),
+				),
+			)),
+		);
+	}
+	return out;
 }
 
 /** Owner-picker options for admin create forms — id + display label. */

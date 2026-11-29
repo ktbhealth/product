@@ -168,10 +168,12 @@ export class Consultations extends Context.Service<
 			id: number,
 			userId: string,
 		) => Effect.Effect<{ transcript: string; status: string } | null, Forbidden>;
+		/** Applies the anamnesis write — false when the row is missing or
+		 * outside the caller's scope (the UPDATE matched nothing). */
 		readonly attachAnamnesis: (
 			userId: string,
 			input: AttachAnamnesisInput,
-		) => Effect.Effect<void, Forbidden>;
+		) => Effect.Effect<boolean, Forbidden>;
 		/**
 		 * Materialize version-1 integrity rows for anamneses written
 		 * before record_versions existed (T-138 backfill) — idempotent,
@@ -192,18 +194,21 @@ export class Consultations extends Context.Service<
 			id: number,
 			userId: string,
 		) => Effect.Effect<ConsultationIntegrityReport | null, Forbidden>;
-		readonly recordConsent: (id: number, userId: string) => Effect.Effect<void, Forbidden>;
-		/** Link a stored R2 audio object to the consultation (status "stored"). */
+		/** False when the row is missing or outside the caller's scope. */
+		readonly recordConsent: (id: number, userId: string) => Effect.Effect<boolean, Forbidden>;
+		/** Link a stored R2 audio object to the consultation (status "stored").
+		 * False when the row is missing or outside the caller's scope. */
 		readonly attachAudio: (
 			userId: string,
 			input: { consultationId: number } & AudioJobFields,
-		) => Effect.Effect<void, Forbidden>;
-		/** Owner-facing status transition (stored | queued only). */
+		) => Effect.Effect<boolean, Forbidden>;
+		/** Owner-facing status transition (stored | queued only).
+		 * False when the row is missing or outside the caller's scope. */
 		readonly updateAudioStatus: (
 			userId: string,
 			consultationId: number,
 			status: AudioRouteStatus,
-		) => Effect.Effect<void, Forbidden>;
+		) => Effect.Effect<boolean, Forbidden>;
 		readonly history: (
 			patientId: number,
 			userId: string,
@@ -720,6 +725,7 @@ export const ConsultationsLive = Layer.effect(
 						detail: { engine: input.engine, patientId: input.patientId ?? null },
 					});
 				}
+				return applied;
 			}),
 			adminBackfillVersions: Effect.fn("Consultations.adminBackfillVersions")(function* () {
 				yield* platformAdmin.requireAdmin();
@@ -800,14 +806,17 @@ export const ConsultationsLive = Layer.effect(
 				const scope = yield* consultationScope(userId);
 				yield* Effect.annotateCurrentSpan({ consultationId: id, userId });
 				yield* Effect.logInfo("consultation consent recorded", { consultationId: id, userId });
-				yield* Effect.promise(() => recordConsent(db, id, scope));
-				// ids only — the consent timestamp itself is metadata.
-				yield* audit({
-					action: "consultations.consent.record",
-					targetType: "consultation",
-					targetId: id,
-					tenantId: owner?.tenantId ?? null,
-				});
+				const applied = yield* Effect.promise(() => recordConsent(db, id, scope));
+				if (applied) {
+					// ids only — the consent timestamp itself is metadata.
+					yield* audit({
+						action: "consultations.consent.record",
+						targetType: "consultation",
+						targetId: id,
+						tenantId: owner?.tenantId ?? null,
+					});
+				}
+				return applied;
 			}),
 			attachAudio: Effect.fn("Consultations.attachAudio")(function* (
 				userId: string,
@@ -827,7 +836,13 @@ export const ConsultationsLive = Layer.effect(
 					userId,
 					consultationId: input.consultationId,
 				});
-				yield* Effect.promise(() => attachAudioRecord(db, input.consultationId, input));
+				const applied = yield* Effect.promise(() =>
+					attachAudioRecord(db, input.consultationId, input),
+				);
+				// A missing/out-of-scope row is a no-op — report it as such
+				// instead of emitting events and audit for a write that
+				// never landed.
+				if (!applied) return false;
 				yield* events.dispatch([
 					ConsultationAudioUpdated.make({
 						consultationId: input.consultationId,
@@ -847,6 +862,7 @@ export const ConsultationsLive = Layer.effect(
 					tenantId: owner?.tenantId ?? null,
 					detail: { contentType: input.contentType ?? null, size: input.size ?? null },
 				});
+				return true;
 			}),
 			updateAudioStatus: Effect.fn("Consultations.updateAudioStatus")(function* (
 				userId: string,
@@ -859,7 +875,12 @@ export const ConsultationsLive = Layer.effect(
 					yield* authorizeConsultationRow(platformAdmin, permissions, owner, "consultation.update");
 				}
 				yield* Effect.annotateCurrentSpan({ userId, consultationId, audioStatus: status });
-				yield* Effect.promise(() => markAudioRouteStatus(db, consultationId, status));
+				const applied = yield* Effect.promise(() =>
+					markAudioRouteStatus(db, consultationId, status),
+				);
+				// Same no-op honesty as attachAudio — no event/audit for a
+				// row that does not exist.
+				if (!applied) return false;
 				yield* events.dispatch([
 					ConsultationAudioUpdated.make({
 						consultationId,
@@ -875,6 +896,7 @@ export const ConsultationsLive = Layer.effect(
 					tenantId: owner?.tenantId ?? null,
 					detail: { status },
 				});
+				return true;
 			}),
 			history: Effect.fn("Consultations.history")(function* (
 				patientId: number,
