@@ -50,7 +50,7 @@ export interface PlatformFeedBag {
 	readonly unreadCount: number | undefined;
 }
 
-export interface PlatformFeedSpec {
+interface PlatformFeedSpec {
 	readonly id: keyof PlatformFeedBag;
 	/** Package whose liveness gates the load. */
 	readonly pkg: string;
@@ -61,7 +61,7 @@ export interface PlatformFeedSpec {
 	readonly load: () => Promise<unknown>;
 }
 
-export const PLATFORM_FEEDS: readonly PlatformFeedSpec[] = [
+const PLATFORM_FEEDS: readonly PlatformFeedSpec[] = [
 	{
 		id: "audioJobs",
 		pkg: "consultations",
@@ -97,7 +97,7 @@ export const PLATFORM_FEEDS: readonly PlatformFeedSpec[] = [
 
 /** Whether a feed's load runs: owning package live + every `present`
  * package registered. */
-export const platformFeedLive = (
+const platformFeedLive = (
 	plugins: readonly Plugin[],
 	enabled: ReadonlySet<string>,
 	spec: PlatformFeedSpec,
