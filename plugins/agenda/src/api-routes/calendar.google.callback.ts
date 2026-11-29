@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 
-import { Calendars } from "@ktb/calendar";
+import { Calendars } from "@physal/framework/calendar";
 import { createPluginApiRoute, getDoctorUser, runAs } from "@physal/framework/server-fns";
 
 import { CalendarIntegrations } from "../calendar.ts";

@@ -8,8 +8,8 @@ import {
 	makeCalendarsRegistry,
 	overlapWindowFilter,
 	type ExternalCalendarEvent,
-} from "@ktb/calendar";
-import type { FilterExpr } from "@ktb/filters";
+} from "@physal/framework/calendar";
+import type { FilterExpr } from "@physal/framework/filters";
 import { ConsultationsLive } from "@ktb/consultations";
 import { Db } from "@physal/framework/db";
 import { makeDb } from "@ktb/app-db/db";

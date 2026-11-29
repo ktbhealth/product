@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { Calendars, type CalendarCredentials } from "@ktb/calendar";
+import { Calendars, type CalendarCredentials } from "@physal/framework/calendar";
 import { Principal } from "@physal/framework/authz";
 import {
 	installServerFnRuntime,

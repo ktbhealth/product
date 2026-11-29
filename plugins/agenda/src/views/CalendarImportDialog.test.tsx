@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { FilterExpr } from "@ktb/filters";
+import type { FilterExpr } from "@physal/framework/filters";
 
 import { agendaMessages } from "../i18n.ts";
 import { buildImportFilter, CalendarImportDialog } from "./CalendarImportDialog.tsx";

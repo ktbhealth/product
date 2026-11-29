@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { overlapWindowFilter } from "@ktb/calendar";
+import { overlapWindowFilter } from "@physal/framework/calendar";
 
 type Fn = (arg: { data: unknown }) => Promise<unknown>;
 
