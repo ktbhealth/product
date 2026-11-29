@@ -427,6 +427,12 @@ describe("JobsConsolePage", () => {
 		expect(screen.getByText(/lower bound/)).toBeTruthy();
 	});
 
+	it("formats sub-kilobyte storage totals", () => {
+		render(page({ storage: { objects: 1, bytes: 512, truncated: false } }));
+		openTab("Runtime");
+		expect(screen.getByText(/512 B/)).toBeTruthy();
+	});
+
 	it("localizes the console in pt-BR", () => {
 		render(page({ locale: "pt-BR" }));
 		expect(screen.getByText("Tarefas")).toBeTruthy();
