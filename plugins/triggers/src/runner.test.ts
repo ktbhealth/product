@@ -277,19 +277,27 @@ describe("dispatchTriggerEvent", () => {
 		await Effect.runPromise(dispatchTriggerEvent([writeDef], hooks, ev()));
 	});
 
-	it("isolates match defects per def — a poison `when` doesn't mask siblings", async () => {
+	it("isolates match defects per def — a poison def doesn't mask siblings", async () => {
 		const { hooks, invoked } = hooksStub();
-		// Hand-built def bypassing assertTriggerDef: `when` is not a
-		// condition object, so evaluateCondition defects inside
-		// triggerMatches. Matching must isolate it, not the whole event.
+		// Hand-built defs bypassing assertTriggerDef. `ops: 42` makes
+		// triggerMatches defect on `.includes` inside Effect.sync —
+		// matching must isolate it, not the whole event. A malformed
+		// `when` fails closed in evaluateCondition (no defect) and
+		// simply doesn't match.
 		const poison = {
 			id: "poison",
+			collection: "src",
+			ops: 42,
+			action: { kind: "hook", hook: "bad" },
+		} as unknown as TriggerDef;
+		const badWhen = {
+			id: "bad-when",
 			collection: "src",
 			when: "not-a-condition",
 			action: { kind: "hook", hook: "bad" },
 		} as unknown as TriggerDef;
 		const good = def({ id: "good" });
-		await Effect.runPromise(dispatchTriggerEvent([poison, good], hooks, ev()));
+		await Effect.runPromise(dispatchTriggerEvent([poison, badWhen, good], hooks, ev()));
 		expect(invoked).toHaveLength(1);
 		expect(invoked[0]?.handle.trigger.id).toBe("good");
 	});
