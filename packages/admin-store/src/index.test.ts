@@ -396,6 +396,24 @@ describe("defineAdminStore custom writes", () => {
 	});
 });
 
+/** No `orderBy` and no `updatedAt` column — exercises the empty
+ * ordering fallback in adminList. */
+const noOrderStore = defineAdminStore({
+	serviceName: "NoOrder",
+	table: widgets,
+	columns: { id: widgets.id, name: widgets.name },
+	payloadField: "payload",
+	defaultPayload: "",
+	errors: {
+		notFound: "NoOrderNotFound",
+		invalidName: "NoOrderInvalidName",
+		nameTaken: "NoOrderNameTaken",
+		invalidPayload: "NoOrderInvalid",
+	},
+	toMeta,
+	toDoc,
+});
+
 describe("defineAdminStore generated-write guard", () => {
 	it("dies at build when payloadField/defaultPayload are missing", async () => {
 		const broken = defineAdminStore({
@@ -414,6 +432,21 @@ describe("defineAdminStore generated-write guard", () => {
 		await expect(Effect.runPromise(broken.build.pipe(Effect.provide(deps)))).rejects.toThrow(
 			"payloadField and defaultPayload are required",
 		);
+	});
+});
+
+describe("defineAdminStore unordered store", () => {
+	it("adminList works with no orderBy and no updatedAt column", async () => {
+		const built = await Effect.runPromise(noOrderStore.build.pipe(Effect.provide(deps)));
+		await Effect.runPromise(
+			built.methods
+				.adminCreate({ name: "unordered" })
+				.pipe(Effect.provideService(Principal, ADMIN)),
+		);
+		const list = await Effect.runPromise(
+			built.methods.adminList().pipe(Effect.provideService(Principal, ADMIN)),
+		);
+		expect(list.some((m) => m.name === "unordered")).toBe(true);
 	});
 });
 
