@@ -36,19 +36,28 @@ const normalizeStartsAt = (input: unknown): unknown => {
 	return o;
 };
 
+/** Slot length bounds: at least a minute, at most a day — anything
+ * outside corrupts the half-open overlap math (non-positive durations
+ * produce endsAt <= startsAt; huge ones hog the agenda forever). */
+const DurationMin = Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 1440 }));
+/** `note` is administrative metadata — bounded so a write cannot carry
+ * an unbounded blob into every calendar mirror. */
+const MAX_NOTE_LENGTH = 2000;
+const Note = Schema.NullishOr(Schema.String.check(Schema.isMaxLength(MAX_NOTE_LENGTH)));
+
 const CreateInput = Schema.Struct({
 	patientId: Schema.Number,
 	startsAt: Schema.Date,
-	durationMin: Schema.optionalKey(Schema.Number),
-	note: Schema.optionalKey(Schema.NullishOr(Schema.String)),
+	durationMin: Schema.optionalKey(DurationMin),
+	note: Schema.optionalKey(Note),
 });
 
 const UpdateInput = Schema.Struct({
 	id: Schema.Number,
 	patientId: Schema.optionalKey(Schema.Number),
 	startsAt: Schema.optionalKey(Schema.Date),
-	durationMin: Schema.optionalKey(Schema.Number),
-	note: Schema.optionalKey(Schema.NullishOr(Schema.String)),
+	durationMin: Schema.optionalKey(DurationMin),
+	note: Schema.optionalKey(Note),
 });
 
 const StatusInput = Schema.Struct({

@@ -86,7 +86,7 @@ const runEffects = (
 beforeEach(() => {
 	vi.clearAllMocks();
 	mocks.save.mockReturnValue(Effect.succeed({ id: 1 }));
-	mocks.attachAnamnesis.mockReturnValue(Effect.succeed(undefined));
+	mocks.attachAnamnesis.mockReturnValue(Effect.succeed(true));
 	mocks.grantAccess.mockReturnValue(Effect.succeed([]));
 });
 

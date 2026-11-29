@@ -48,8 +48,15 @@ export const Route = createPluginApiRoute("consultations.routes")("/api/bots")({
 					);
 					return Response.json({ error: "meeting bot is not configured" }, { status: 503 });
 				}
-				const webhookUrl = new URL("/api/bots/webhook", request.url).toString();
-				const session = await provider.join(body.meetUrl, webhookUrl);
+				// Per-bot webhook capability: an unguessable token rides the
+				// webhook URL (only the provider ever sees it) and is stored
+				// on the row as "<botId>:<token>" — /api/bots/webhook binds
+				// all three, so a leaked (consultationId, botId) pair alone
+				// cannot inject transcript events or force-finish a record.
+				const webhookToken = crypto.randomUUID();
+				const webhookUrl = new URL("/api/bots/webhook", request.url);
+				webhookUrl.searchParams.set("token", webhookToken);
+				const session = await provider.join(body.meetUrl, webhookUrl.toString());
 
 				const created = await runAs(
 					user,
@@ -60,7 +67,7 @@ export const Route = createPluginApiRoute("consultations.routes")("/api/bots")({
 							userId: user.id,
 							source: "bot",
 							status: "live",
-							botId: session.botId,
+							botId: `${session.botId}:${webhookToken}`,
 						});
 						// Tenant id stamped on the row travels with the
 						// simulated call so its system-path appends re-bind

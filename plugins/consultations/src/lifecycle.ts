@@ -177,9 +177,13 @@ export async function saveConsultation(
 	return { id };
 }
 
+/** Returns whether the row existed and was updated — a missing row is
+ * a no-op the caller must not report as success. */
 export async function recordConsent(db: DbClient, id: number, scope?: SQL) {
-	await db
+	const rows = await db
 		.update(consultations)
 		.set({ consentAt: new Date() })
-		.where(and(eq(consultations.id, id), scope));
+		.where(and(eq(consultations.id, id), scope))
+		.returning({ id: consultations.id });
+	return rows.length > 0;
 }
