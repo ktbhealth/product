@@ -1351,6 +1351,29 @@ describe("relation tuple writes", () => {
 		expect(rows).toHaveLength(2);
 	});
 
+	it("writeRelationTuple update fallback matches a tenant-scoped natural key", async () => {
+		// Second write on the same tenant-scoped natural key conflicts
+		// on the unique index and falls through to the UPDATE, whose
+		// WHERE uses tupleTenant's eq() arm (tenantId !== null).
+		const base = {
+			objectType: "patient",
+			objectId: "pt",
+			relation: "read",
+			subjectKind: "user" as const,
+			subjectId: "u-tenant",
+			tenantId: "t5",
+		};
+		await writeRelationTuple(db, { ...base, effect: "allow" });
+		await writeRelationTuple(db, { ...base, effect: "deny", grantedBy: "admin" });
+		const rows = await db
+			.select()
+			.from(relationTuples)
+			.where(and(eq(relationTuples.objectId, "pt"), eq(relationTuples.tenantId, "t5")));
+		expect(rows).toHaveLength(1);
+		expect(rows[0]?.effect).toBe("deny");
+		expect(rows[0]?.grantedBy).toBe("admin");
+	});
+
 	it("writeRelationTuple keeps a single row under concurrent writes", async () => {
 		// The natural-key unique index makes the insert-first upsert
 		// atomic: a racing writer conflicts, falls through to the
