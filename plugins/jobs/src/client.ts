@@ -1,19 +1,16 @@
-import { ActivityIcon } from "lucide-react";
+import { ListTodoIcon } from "lucide-react";
 
 import { definePlugin, type Plugin } from "@ktb/kernel";
 
-import { OpsPlatformPage } from "./platform-page.tsx";
+import { JobsPlatformPage } from "./platform-page.tsx";
 import { JobsHeaderAction } from "./views/JobsHeaderAction.tsx";
 
 /**
  * Client-safe mirror of ./index.ts — discovered by the browser bundle
  * through `@ktb/app-host/client` (import.meta.glob on
- * `plugins/<name>/src/client.ts`). Both entries are already client-safe
- * (header action component + route subtree marker); the routes
- * contribution is only consumed by route typegen and degrades to a
- * marker here. Dep ids are literals: importing ./index.ts would pull
- * the server graph into the client bundle. Keep in sync — parity is
- * asserted by apps/web/src/plugins.test.ts.
+ * `plugins/<name>/src/client.ts`). Dep ids are literals: importing
+ * ./index.ts would pull the server graph into the client bundle. Keep
+ * in sync — parity is asserted by apps/web/src/plugins.test.ts.
  */
 export const jobsHeaderPlugin = definePlugin({
 	id: "jobs.header",
@@ -45,15 +42,25 @@ export const opsServicesPlugin = definePlugin({
 });
 
 /**
- * Client mirror of opsChromePlugin — the console sidebar entry lives in
- * the `portal.sidebar` chrome region.
+ * Client mirror of queueServicesPlugin — services degrade to a marker;
+ * requiredDeps stay literal.
  */
-export const opsChromePlugin = definePlugin({
+export const queueServicesPlugin = definePlugin({
+	id: "jobs.queue.services",
+	meta: { keywords: ["jobs", "services"] },
+	requiredDeps: ["platform.admin"],
+});
+
+/**
+ * Client mirror of jobsChromePlugin — the console sidebar entry lives
+ * in the `portal.sidebar` chrome region under the Concurrency group.
+ */
+export const jobsChromePlugin = definePlugin({
 	i18nKeys: {
 		labels: {
-			"/platform/ops": "panel_nav_ops",
+			"/platform/jobs": "panel_nav_jobs",
 		},
-		groups: { Runtime: "panel_group_runtime" },
+		groups: { Concurrency: "panel_group_concurrency" },
 	},
 	id: "jobs.chrome",
 	meta: { keywords: ["jobs", "ui"] },
@@ -65,10 +72,10 @@ export const opsChromePlugin = definePlugin({
 			content: {
 				kind: "sidebarItem",
 				item: {
-					to: "/platform/ops",
-					label: "Ops",
-					icon: ActivityIcon,
-					group: "Runtime",
+					to: "/platform/jobs",
+					label: "Jobs",
+					icon: ListTodoIcon,
+					group: "Concurrency",
 				},
 			},
 		},
@@ -76,16 +83,16 @@ export const opsChromePlugin = definePlugin({
 });
 
 /**
- * Client mirror of opsPanelPlugin — `panel.pages` keep id/path/component
- * only; the guard/loader Effects run server-side and stay in
- * ./index.ts.
+ * Client mirror of jobsPanelPlugin — `panel.pages` keep
+ * id/path/component only; the guard/loader Effects run server-side and
+ * stay in ./index.ts.
  */
-export const opsPanelPlugin = definePlugin({
+export const jobsPanelPlugin = definePlugin({
 	id: "jobs.panel",
 	meta: { keywords: ["jobs", "ui"] },
-	requiredDeps: ["platform.panel", "jobs.ops.services"],
+	requiredDeps: ["platform.panel", "jobs.ops.services", "jobs.queue.services"],
 	panel: {
-		pages: [{ id: "jobs.ops", path: "/platform/ops", component: OpsPlatformPage }],
+		pages: [{ id: "jobs.console", path: "/platform/jobs", component: JobsPlatformPage }],
 	},
 });
 
@@ -95,6 +102,7 @@ export const plugins: readonly Plugin[] = [
 	jobsHeaderPlugin,
 	definePlugin({ id: "jobs.routes", meta: { keywords: ["jobs", "routes"] } }),
 	opsServicesPlugin,
-	opsChromePlugin,
-	opsPanelPlugin,
+	queueServicesPlugin,
+	jobsChromePlugin,
+	jobsPanelPlugin,
 ];

@@ -24,7 +24,7 @@ import {
  *   never a thrown wire error for expected cases.
  *
  * Every method re-checks PlatformAdmin — defense in depth on top of
- * the page guard, same contract as plugins/queue and plugins/cron.
+ * the page guard, same contract as plugins/jobs and plugins/cron.
  */
 export type { PubSubPublishResult } from "@ktb/server-fns";
 

@@ -1,4 +1,4 @@
-import { ActivityIcon } from "lucide-react";
+import { ListTodoIcon } from "lucide-react";
 import { physical } from "@tanstack/virtual-file-routes";
 import * as Effect from "effect/Effect";
 
@@ -9,7 +9,8 @@ import { platformHeaderPlugin } from "@ktb/platform-header";
 import { platformAdminPlugin, platformPanelPlugin, adminConsolePage } from "@ktb/platform";
 
 import { Ops, OpsLive } from "./ops.ts";
-import { OpsPlatformPage } from "./platform-page.tsx";
+import { QueueAdmin, QueueAdminLive } from "./queue-admin.ts";
+import { JobsPlatformPage } from "./platform-page.tsx";
 import { JobsHeaderAction } from "./views/JobsHeaderAction.tsx";
 
 /**
@@ -55,11 +56,12 @@ export const jobsRoutesPlugin = definePlugin({
 });
 
 /**
- * Ops console services: the `Ops` port aggregates the signals
- * behind /platform/ops — the audio-pipeline job projection (delegated
- * to Consultations, which re-checks PlatformAdmin) and the host-published
- * queue/storage probes. The dep edge orders it after the consultations
- * services it consumes and the env-composed admin gate.
+ * Ops console services: the `Ops` port aggregates the
+ * audio-pipeline/runtime signals behind /platform/jobs — the
+ * audio-pipeline job projection (delegated to Consultations, which
+ * re-checks PlatformAdmin) and the host-published queue/storage
+ * probes. The dep edge orders it after the consultations services it
+ * consumes and the env-composed admin gate.
  */
 export const opsServicesPlugin = definePlugin({
 	id: "jobs.ops.services",
@@ -68,15 +70,30 @@ export const opsServicesPlugin = definePlugin({
 	services: OpsLive,
 });
 
+/**
+ * Queue console services: the `QueueAdmin` port aggregates the
+ * queue-side signals behind /platform/jobs — the bound-transport
+ * registry probe, the job_runs projection and the enqueue path (ported
+ * from the retired plugins/queue console). The dep edge orders it
+ * after the env-composed admin gate.
+ */
+export const queueServicesPlugin = definePlugin({
+	id: "jobs.queue.services",
+	meta: { keywords: ["jobs", "services"] },
+	requiredDeps: [platformAdminPlugin.id],
+	services: QueueAdminLive,
+});
+
 // Chrome contribution: the console sidebar entry lives in the
-// `portal.sidebar` chrome region; the dep edge orders it after the
-// shell.
-export const opsChromePlugin = definePlugin({
+// `portal.sidebar` chrome region under the Concurrency group (the jobs
+// console subsumes the retired /platform/queue entry); the dep edge
+// orders it after the shell.
+export const jobsChromePlugin = definePlugin({
 	i18nKeys: {
 		labels: {
-			"/platform/ops": "panel_nav_ops",
+			"/platform/jobs": "panel_nav_jobs",
 		},
-		groups: { Runtime: "panel_group_runtime" },
+		groups: { Concurrency: "panel_group_concurrency" },
 	},
 	id: "jobs.chrome",
 	meta: { keywords: ["jobs", "ui"] },
@@ -88,45 +105,53 @@ export const opsChromePlugin = definePlugin({
 			content: {
 				kind: "sidebarItem",
 				item: {
-					to: "/platform/ops",
-					label: "Ops",
-					icon: ActivityIcon,
-					group: "Runtime",
+					to: "/platform/jobs",
+					label: "Jobs",
+					icon: ListTodoIcon,
+					group: "Concurrency",
 				},
 			},
 		},
 	],
 });
 
-// Panel (system console) contribution: /platform/ops is mounted by the
+// Panel (system console) contribution: /platform/jobs is mounted by the
 // platform plugin's physical route subtree; this plugin declares the
-// page descriptor. The dep edge orders it after the shell and the ops
-// services its loader consumes.
-export const opsPanelPlugin = definePlugin({
+// page descriptor. The dep edge orders it after the shell and both
+// service ports its loader consumes.
+export const jobsPanelPlugin = definePlugin({
 	id: "jobs.panel",
 	meta: { keywords: ["jobs", "ui"] },
-	requiredDeps: [platformPanelPlugin.id, opsServicesPlugin.id],
+	requiredDeps: [platformPanelPlugin.id, opsServicesPlugin.id, queueServicesPlugin.id],
 	panel: {
 		pages: [
 			adminConsolePage({
-				id: "jobs.ops",
-				path: "/platform/ops",
-				component: OpsPlatformPage,
+				id: "jobs.console",
+				path: "/platform/jobs",
+				component: JobsPlatformPage,
 				// Hard 404 for non-admins — same contract as the /platform
 				// layout guard; every service call re-checks anyway.
 				loader: () =>
 					Effect.gen(function* () {
 						const ops = yield* Ops;
+						const queue = yield* QueueAdmin;
 						// Each section degrades independently: a Forbidden or a
 						// missing runtime probe yields null → the view renders
 						// the unavailable state, never a fabricated zero.
 						const section = <A>(effect: Effect.Effect<A, Forbidden>) =>
 							effect.pipe(Effect.catchTag("Forbidden", () => Effect.succeed(null as A | null)));
-						const [jobs, queue, storage] = yield* Effect.all(
-							[section(ops.audioJobs()), section(ops.queueDepth()), section(ops.storageStats())],
+						const [jobs, queueDepth, storage, queues, runs, kinds] = yield* Effect.all(
+							[
+								section(ops.audioJobs()),
+								section(ops.queueDepth()),
+								section(ops.storageStats()),
+								section(queue.queues()),
+								section(queue.jobRuns()),
+								section(queue.kinds()),
+							],
 							{ concurrency: "unbounded" },
 						);
-						return { jobs, queue, storage };
+						return { jobs, queue: queueDepth, storage, queues, runs, kinds };
 					}),
 			}),
 		],
@@ -139,8 +164,9 @@ export const plugins: readonly Plugin[] = [
 	jobsHeaderPlugin,
 	jobsRoutesPlugin,
 	opsServicesPlugin,
-	opsChromePlugin,
-	opsPanelPlugin,
+	queueServicesPlugin,
+	jobsChromePlugin,
+	jobsPanelPlugin,
 ];
 
 export { JobsDataContext, type ConsoleJob } from "./context.ts";
@@ -153,7 +179,10 @@ export {
 	type AudioJobRow,
 } from "./jobs.ts";
 export { Ops } from "./ops.ts";
-export type { OpsPageData } from "./platform-page.tsx";
+export { QueueAdmin, knownJobKinds } from "./queue-admin.ts";
+export type { EnqueueJobResult, QueueRunFilter } from "./queue-admin.ts";
+export { enqueueJobFn, retryAudioJobFn } from "./fns.ts";
+export type { JobsPageData } from "./platform-page.tsx";
 
 // Compile-time dep registry: ids declared here are referenceable in
 // requiredDeps/optionalDeps of any plugin that imports this module.
@@ -162,6 +191,7 @@ declare module "@ktb/kernel" {
 		"jobs.header": true;
 		"jobs.routes": true;
 		"jobs.ops.services": true;
+		"jobs.queue.services": true;
 		"jobs.chrome": true;
 		"jobs.panel": true;
 	}

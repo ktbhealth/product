@@ -2,12 +2,21 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+const invalidate = vi.fn(async () => {});
+vi.mock("@tanstack/react-router", () => ({
+	useRouter: () => ({ invalidate }),
+}));
+
+const retryAudioJobFn = vi.fn(async (_arg?: { data?: { consultationId: number } }) => ({
+	ok: true as const,
+}));
 const enqueueJobFn = vi.fn<
 	(_arg?: { data?: { kind: string; payload: unknown } }) => Promise<{ ok: boolean }>
 >(async (_arg) => ({
 	ok: true,
 }));
 vi.mock("../fns.ts", () => ({
+	retryAudioJobFn: (arg?: { data?: { consultationId: number } }) => retryAudioJobFn(arg),
 	enqueueJobFn: (arg?: { data?: { kind: string; payload: unknown } }) => enqueueJobFn(arg),
 }));
 
@@ -59,9 +68,10 @@ vi.mock("@ktbhealth/ui/components/select", async () => {
 });
 
 import type { JobRecord } from "@ktb/jobs-port";
-import type { QueueInfo } from "@ktb/server-fns";
+import type { AudioStorageStats, QueueDepth, QueueInfo } from "@ktb/server-fns";
 
-import { QueuePage } from "./QueuePage.tsx";
+import type { AudioJobRow } from "../jobs.ts";
+import { JobsConsolePage } from "./JobsConsolePage.tsx";
 
 const queue = (over: Partial<QueueInfo> = {}): QueueInfo => ({
 	id: "jobs",
@@ -72,8 +82,20 @@ const queue = (over: Partial<QueueInfo> = {}): QueueInfo => ({
 	...over,
 });
 
-const openTab = (name: string) => {
-	fireEvent.click(screen.getByRole("tab", { name }));
+const job = (over: Partial<AudioJobRow> = {}): AudioJobRow => ({
+	id: 1,
+	audioStatus: "failed",
+	audioError: "whisper exploded",
+	createdAt: "2025-01-01T00:00:00.000Z",
+	patientName: "Maria Silva",
+	...over,
+});
+
+const queueDepth: QueueDepth = { pending: 2, processing: 1, done: 40, failed: 3 };
+const storage: AudioStorageStats = {
+	objects: 12,
+	bytes: 5 * 1024 * 1024,
+	truncated: false,
 };
 
 const run = (over: Partial<JobRecord> = {}): JobRecord => ({
@@ -88,54 +110,89 @@ const run = (over: Partial<JobRecord> = {}): JobRecord => ({
 	...over,
 });
 
+const page = (over: Partial<Parameters<typeof JobsConsolePage>[0]> = {}) => (
+	<JobsConsolePage
+		queues={[queue()]}
+		runs={[run()]}
+		kinds={["jobs.ping"]}
+		jobs={[job()]}
+		queue={queueDepth}
+		storage={storage}
+		locale="en"
+		{...over}
+	/>
+);
+
+const openTab = (name: string) => {
+	fireEvent.click(screen.getByRole("tab", { name }));
+};
+
 afterEach(() => {
 	cleanup();
 	vi.clearAllMocks();
 });
 
-describe("QueuePage", () => {
-	it("renders all three sections with data", () => {
-		render(<QueuePage queues={[queue()]} runs={[run()]} kinds={["jobs.ping"]} locale="en" />);
-		expect(screen.getByRole("heading", { name: "Queue" })).toBeTruthy();
-		expect(screen.getAllByText("Bound queues").length).toBeGreaterThan(0);
+describe("JobsConsolePage", () => {
+	it("renders the header and the default queues tab", () => {
+		render(page());
+		expect(screen.getByText("Jobs")).toBeTruthy();
 		expect(screen.getByText("ktb:jobs")).toBeTruthy();
 		expect(screen.getByText("Redis")).toBeTruthy();
+	});
+
+	it("renders all tabs' sections with data", () => {
+		render(page());
 		openTab("Job runs");
 		expect(screen.getAllByText("jobs.ping").length).toBeGreaterThan(0);
 		openTab("Enqueue test job");
 		expect(screen.getByText("Send a job envelope", { exact: false })).toBeTruthy();
+		openTab("Audio pipeline jobs");
+		expect(screen.getByText("#1")).toBeTruthy();
+		expect(screen.getByText("Maria Silva")).toBeTruthy();
+		expect(screen.getByText("whisper exploded")).toBeTruthy();
+		openTab("Runtime");
+		expect(screen.getByText("Transcription queue")).toBeTruthy();
+		expect(screen.getByText("40")).toBeTruthy();
+		expect(screen.getByText("Audio storage")).toBeTruthy();
+		expect(screen.getByText(/12 objects/)).toBeTruthy();
+		expect(screen.getByText("Bot webhooks")).toBeTruthy();
 	});
 
 	it("renders unavailable states for null signals", () => {
-		render(<QueuePage queues={null} runs={null} kinds={null} locale="en" />);
+		render(page({ queues: null, runs: null, kinds: null, jobs: null, queue: null, storage: null }));
 		expect(screen.getAllByText("Signal unavailable").length).toBeGreaterThan(0);
 		openTab("Job runs");
 		expect(screen.getAllByText("Signal unavailable").length).toBeGreaterThan(0);
 		openTab("Enqueue test job");
 		expect(screen.getAllByText(/cannot be read/).length).toBeGreaterThan(0);
+		openTab("Audio pipeline jobs");
+		expect(screen.getAllByText("Signal unavailable").length).toBeGreaterThan(0);
+		openTab("Runtime");
+		expect(screen.getAllByText("Signal unavailable").length).toBeGreaterThan(0);
+		expect(screen.getByText(/not instrumented/)).toBeTruthy();
 	});
 
 	it("renders honest empty states", () => {
-		render(<QueuePage queues={[]} runs={[]} kinds={[]} locale="en" />);
+		render(page({ queues: [], runs: [], kinds: [], jobs: [] }));
 		expect(screen.getByText(/No queues bound/)).toBeTruthy();
 		openTab("Job runs");
 		expect(screen.getByText(/No job runs/)).toBeTruthy();
 		openTab("Enqueue test job");
 		expect(screen.getByText("No job kinds registered.")).toBeTruthy();
+		openTab("Audio pipeline jobs");
+		expect(screen.getByText("No audio jobs")).toBeTruthy();
 	});
 
 	it("renders null depth as a dash, not a fabricated zero", () => {
-		render(
-			<QueuePage queues={[queue({ depth: null })]} runs={[]} kinds={["jobs.ping"]} locale="en" />,
-		);
+		render(page({ queues: [queue({ depth: null })] }));
 		// depth cells render "—" for all four counters
 		expect(screen.getAllByText("—").length).toBeGreaterThanOrEqual(4);
 	});
 
 	it("renders every transport and consumer label", () => {
 		render(
-			<QueuePage
-				queues={[
+			page({
+				queues: [
 					queue({
 						id: "cf",
 						name: "cf-q",
@@ -144,11 +201,8 @@ describe("QueuePage", () => {
 					}),
 					queue({ id: "sq", name: "sq-q", transport: "sqlite", consumer: "external" }),
 					queue({ id: "uk", name: "uk-q", transport: "unknown", consumer: "none" }),
-				]}
-				runs={[]}
-				kinds={["jobs.ping"]}
-				locale="en"
-			/>,
+				],
+			}),
 		);
 		expect(screen.getByText("Cloudflare Queue")).toBeTruthy();
 		expect(screen.getByText("SQLite (dev)")).toBeTruthy();
@@ -160,9 +214,9 @@ describe("QueuePage", () => {
 
 	it("filters runs by kind and status, deriving kind options when kinds is null", () => {
 		render(
-			<QueuePage
-				queues={[]}
-				runs={[
+			page({
+				kinds: null,
+				runs: [
 					run({
 						id: "aaaa1111-0000",
 						kind: "jobs.ping",
@@ -177,10 +231,8 @@ describe("QueuePage", () => {
 						// nullish timestamp → fmt renders a dash, never crashes.
 						createdAt: null as unknown as number,
 					}),
-				]}
-				kinds={null}
-				locale="en"
-			/>,
+				],
+			}),
 		);
 		openTab("Job runs");
 		// kind options derived from the runs themselves when kinds is null.
@@ -206,7 +258,7 @@ describe("QueuePage", () => {
 	});
 
 	it("enqueues with an empty payload defaulting to {}", async () => {
-		render(<QueuePage queues={[]} runs={[]} kinds={["jobs.ping"]} locale="en" />);
+		render(page());
 		openTab("Enqueue test job");
 		fireEvent.change(screen.getByRole("combobox"), { target: { value: "jobs.ping" } });
 		fireEvent.click(screen.getByRole("button", { name: "Enqueue" }));
@@ -224,7 +276,7 @@ describe("QueuePage", () => {
 					resolveEnqueue = resolve;
 				}),
 		);
-		render(<QueuePage queues={[]} runs={[]} kinds={["jobs.ping"]} locale="en" />);
+		render(page());
 		openTab("Enqueue test job");
 		const submit = screen.getByRole("button", { name: "Enqueue" }) as HTMLButtonElement;
 		expect(submit.disabled).toBe(true);
@@ -243,7 +295,7 @@ describe("QueuePage", () => {
 	});
 
 	it("rejects invalid JSON without calling the server fn", async () => {
-		render(<QueuePage queues={[]} runs={[]} kinds={["jobs.ping"]} locale="en" />);
+		render(page());
 		openTab("Enqueue test job");
 		fireEvent.change(screen.getByRole("combobox"), { target: { value: "jobs.ping" } });
 		fireEvent.change(screen.getByPlaceholderText('{"key": "value"}'), {
@@ -258,7 +310,7 @@ describe("QueuePage", () => {
 		enqueueJobFn
 			.mockResolvedValueOnce({ ok: false })
 			.mockRejectedValueOnce(new Error("transport down"));
-		render(<QueuePage queues={[]} runs={[]} kinds={["jobs.ping"]} locale="en" />);
+		render(page());
 		openTab("Enqueue test job");
 		fireEvent.change(screen.getByRole("combobox"), { target: { value: "jobs.ping" } });
 		fireEvent.click(screen.getByRole("button", { name: "Enqueue" }));
@@ -266,5 +318,116 @@ describe("QueuePage", () => {
 		fireEvent.click(screen.getByRole("button", { name: "Enqueue" }));
 		await waitFor(() => expect(enqueueJobFn).toHaveBeenCalledTimes(2));
 		expect(screen.getByText("Enqueue failed — the job could not be sent.")).toBeTruthy();
+	});
+
+	it("filters audio jobs by the search box", () => {
+		render(
+			page({
+				jobs: [
+					job(),
+					job({
+						id: 2,
+						patientName: "João",
+						audioStatus: "done",
+						audioError: null,
+					}),
+				],
+			}),
+		);
+		openTab("Audio pipeline jobs");
+		fireEvent.change(screen.getByLabelText("Filter jobs"), {
+			target: { value: "joão" },
+		});
+		expect(screen.queryByText("Maria Silva")).toBeNull();
+		expect(screen.getByText("João")).toBeTruthy();
+	});
+
+	it("runs the audio retry flow: confirm → fn → invalidate", async () => {
+		render(page());
+		openTab("Audio pipeline jobs");
+		fireEvent.click(screen.getByText("Retry"));
+		expect(screen.getByText("Retry transcription?")).toBeTruthy();
+		fireEvent.click(screen.getByText("Retry job"));
+		await waitFor(() =>
+			expect(retryAudioJobFn).toHaveBeenCalledWith({
+				data: { consultationId: 1 },
+			}),
+		);
+		await waitFor(() => expect(invalidate).toHaveBeenCalled());
+	});
+
+	it("shows an error when the retry fn fails", async () => {
+		retryAudioJobFn.mockResolvedValueOnce({
+			ok: false,
+			reason: "enqueue-failed",
+		} as never);
+		render(page());
+		openTab("Audio pipeline jobs");
+		fireEvent.click(screen.getByText("Retry"));
+		fireEvent.click(screen.getByText("Retry job"));
+		await waitFor(() => expect(screen.getByText(/could not be re-enqueued/)).toBeTruthy());
+		expect(invalidate).not.toHaveBeenCalled();
+	});
+
+	it("does not offer retry for non-retryable statuses", () => {
+		render(
+			page({
+				jobs: [
+					job({ id: 3, audioStatus: "done", audioError: null }),
+					job({ id: 4, audioStatus: "processing", audioError: null }),
+					job({ id: 5, audioStatus: "stored", audioError: null }),
+				],
+			}),
+		);
+		openTab("Audio pipeline jobs");
+		// Only the "stored" row is retryable — exactly one Retry button.
+		expect(screen.getAllByText("Retry")).toHaveLength(1);
+		// "Stored"/"Processing" also appear as queue stat labels — assert presence.
+		expect(screen.getAllByText("Stored").length).toBeGreaterThan(0);
+		expect(screen.getAllByText("Processing").length).toBeGreaterThan(0);
+	});
+
+	it("searches rows with missing patient names and shows the no-match row", () => {
+		render(
+			page({
+				jobs: [
+					job({
+						id: 8,
+						audioStatus: "done",
+						audioError: null,
+						patientName: null,
+					}),
+					job({
+						id: 9,
+						patientName: "Ana",
+						audioStatus: "done",
+						audioError: null,
+					}),
+				],
+			}),
+		);
+		openTab("Audio pipeline jobs");
+		fireEvent.change(screen.getByLabelText("Filter jobs"), {
+			target: { value: "ana" },
+		});
+		expect(screen.queryByText("#8")).toBeNull();
+		expect(screen.getByText("#9")).toBeTruthy();
+		fireEvent.change(screen.getByLabelText("Filter jobs"), {
+			target: { value: "zzz" },
+		});
+		expect(screen.getByText("No jobs match the filter.")).toBeTruthy();
+	});
+
+	it("marks truncated storage listings as lower bounds", () => {
+		render(page({ storage: { objects: 1000, bytes: 2048, truncated: true } }));
+		openTab("Runtime");
+		expect(screen.getByText(/lower bound/)).toBeTruthy();
+	});
+
+	it("localizes the console in pt-BR", () => {
+		render(page({ locale: "pt-BR" }));
+		expect(screen.getByText("Tarefas")).toBeTruthy();
+		openTab("Tarefas do pipeline de áudio");
+		expect(screen.getByText("Falhou")).toBeTruthy();
 	});
 });

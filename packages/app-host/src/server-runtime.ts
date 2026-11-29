@@ -112,7 +112,7 @@ export interface ServerRuntimeDeps {
 	readonly themeJobs?: JobsEnqueuer;
 	/** QueueTransport instances the app edge adapted from its env
 	 * bindings (names are app-bound — queue-names.ts lives there).
-	 * The /platform/queue registry describes these; REDIS_JOBS_QUEUE
+	 * The /platform/jobs registry describes these; REDIS_JOBS_QUEUE
 	 * is read off the env bag directly. */
 	readonly queueTransports?: {
 		readonly audio?: QueueTransport;
@@ -168,7 +168,7 @@ export const makeServerRuntime = (deps: ServerRuntimeDeps): ServerRuntimeBundle 
 	// the page shows "unavailable", never a fake zero.
 	const audioBucketLister = env.AUDIO_BUCKET as unknown as AudioObjectLister | undefined;
 
-	// Queue registry for /platform/queue: every queue transport this
+	// Queue registry for /platform/jobs: every queue transport this
 	// deployment binds, described FROM the bound transports
 	// themselves — names and depth probes come off the QueueTransport
 	// instances, never hardcoded probe tables. The app edge adapts its

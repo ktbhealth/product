@@ -101,7 +101,7 @@ describe("platform theme-jobs enqueuer", () => {
 	});
 });
 
-describe("platform queue registry (/platform/queue)", () => {
+describe("platform queue registry (/platform/jobs)", () => {
 	it("lists bound queues with honest depth per transport", { timeout: 30_000 }, async () => {
 		const { runtime } = await compose((env) => {
 			env.AUDIO_QUEUE = {

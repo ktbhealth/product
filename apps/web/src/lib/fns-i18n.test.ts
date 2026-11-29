@@ -136,7 +136,7 @@ describe("i18nRouteFn portal scope gating", () => {
 
 	it("treats /platform paths as the console shell, not a portal instance", async () => {
 		hoisted.scopeChains.length = 0;
-		const res = await i18nRouteFn({ data: "/platform/ops" });
+		const res = await i18nRouteFn({ data: "/platform/jobs" });
 		expect(res.locale).toBeTruthy();
 		expect(hoisted.scopeChains).toHaveLength(1);
 		expect(hoisted.scopeChains[0]!.scopes.every((s) => s.scope === "global")).toBe(true);

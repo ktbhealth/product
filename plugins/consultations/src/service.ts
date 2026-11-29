@@ -530,7 +530,7 @@ export const ConsultationsLive = Layer.effect(
 						tenantId,
 					}),
 				]);
-				// covers the /platform/ops audio-job retry, which
+				// covers the /platform/jobs audio-job retry, which
 				// re-enqueues then lands here.
 				yield* audit({
 					action: "consultations.audio.requeue",

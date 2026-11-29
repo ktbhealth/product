@@ -226,11 +226,10 @@ export type I18nKey =
 	| "app.panel_nav_cron"
 	| "app.panel_nav_dashboard"
 	| "app.panel_nav_groups"
+	| "app.panel_nav_jobs"
 	| "app.panel_nav_layouts"
-	| "app.panel_nav_ops"
 	| "app.panel_nav_plugins"
 	| "app.panel_nav_pubsub"
-	| "app.panel_nav_queue"
 	| "app.panel_nav_rich_text"
 	| "app.panel_nav_schemas"
 	| "app.panel_nav_templates"
@@ -1271,6 +1270,10 @@ export type I18nKey =
 	| "jobs.colPatient"
 	| "jobs.colStatus"
 	| "jobs.consultationRef"
+	| "jobs.consumerExternal"
+	| "jobs.consumerInApp"
+	| "jobs.consumerJobsWorker"
+	| "jobs.consumerNone"
 	| "jobs.description"
 	| "jobs.emptyAllDescription"
 	| "jobs.emptyAllTitle"
@@ -1278,26 +1281,69 @@ export type I18nKey =
 	| "jobs.emptyFilteredTitle"
 	| "jobs.emptyJobsDescription"
 	| "jobs.emptyJobsTitle"
+	| "jobs.emptyQueuesDescription"
+	| "jobs.emptyQueuesTitle"
+	| "jobs.emptyRunsDescription"
+	| "jobs.emptyRunsTitle"
+	| "jobs.enqueueDescription"
+	| "jobs.enqueueError"
+	| "jobs.enqueueKind"
+	| "jobs.enqueueSubmit"
+	| "jobs.enqueueSuccess"
+	| "jobs.enqueueTitle"
+	| "jobs.filterKind"
+	| "jobs.filterStatus"
 	| "jobs.jobsDescription"
 	| "jobs.jobsTitle"
 	| "jobs.jobTitle"
+	| "jobs.kindAll"
 	| "jobs.label"
+	| "jobs.noKinds"
 	| "jobs.noMatch"
 	| "jobs.noPatient"
 	| "jobs.openConsultations"
+	| "jobs.payloadInvalid"
+	| "jobs.payloadLabel"
+	| "jobs.qColConsumer"
+	| "jobs.qColDone"
+	| "jobs.qColFailed"
+	| "jobs.qColPending"
+	| "jobs.qColProcessing"
+	| "jobs.qColQueue"
+	| "jobs.qColTransport"
 	| "jobs.queueDescription"
 	| "jobs.queueDone"
 	| "jobs.queueFailed"
 	| "jobs.queuePending"
 	| "jobs.queueProcessing"
+	| "jobs.queuesDescription"
+	| "jobs.queuesTitle"
 	| "jobs.queueTitle"
+	| "jobs.rColCreated"
+	| "jobs.rColError"
+	| "jobs.rColId"
+	| "jobs.rColKind"
+	| "jobs.rColPayloadRef"
+	| "jobs.rColStatus"
 	| "jobs.retry"
 	| "jobs.retryConfirm"
 	| "jobs.retryDescription"
 	| "jobs.retryError"
 	| "jobs.retryTitle"
+	| "jobs.runsDescription"
+	| "jobs.runsNoMatch"
+	| "jobs.runStatusDone"
+	| "jobs.runStatusFailed"
+	| "jobs.runStatusProcessing"
+	| "jobs.runStatusQueued"
+	| "jobs.runsTitle"
+	| "jobs.runtimeTitle"
 	| "jobs.searchLabel"
 	| "jobs.searchPlaceholder"
+	| "jobs.selectKind"
+	| "jobs.signalUnavailableDescription"
+	| "jobs.signalUnavailableTitle"
+	| "jobs.statusAll"
 	| "jobs.statusDone"
 	| "jobs.statusFailed"
 	| "jobs.statusProcessing"
@@ -1308,6 +1354,10 @@ export type I18nKey =
 	| "jobs.storageTitle"
 	| "jobs.storageTruncated"
 	| "jobs.title"
+	| "jobs.transportCloudflare"
+	| "jobs.transportRedis"
+	| "jobs.transportSqlite"
+	| "jobs.transportUnknown"
 	| "jobs.unavailableDescription"
 	| "jobs.unavailableTitle"
 	| "jobs.webhooksDescription"
@@ -1891,58 +1941,6 @@ export type I18nKey =
 	| "pubsub.topicsTitle"
 	| "pubsub.unavailableDescription"
 	| "pubsub.unavailableTitle"
-	| "queue.consumerExternal"
-	| "queue.consumerInApp"
-	| "queue.consumerJobsWorker"
-	| "queue.consumerNone"
-	| "queue.description"
-	| "queue.emptyQueuesDescription"
-	| "queue.emptyQueuesTitle"
-	| "queue.emptyRunsDescription"
-	| "queue.emptyRunsTitle"
-	| "queue.enqueueDescription"
-	| "queue.enqueueError"
-	| "queue.enqueueKind"
-	| "queue.enqueueSubmit"
-	| "queue.enqueueSuccess"
-	| "queue.enqueueTitle"
-	| "queue.filterKind"
-	| "queue.filterStatus"
-	| "queue.kindAll"
-	| "queue.noKinds"
-	| "queue.noMatch"
-	| "queue.payloadInvalid"
-	| "queue.payloadLabel"
-	| "queue.qColConsumer"
-	| "queue.qColDone"
-	| "queue.qColFailed"
-	| "queue.qColPending"
-	| "queue.qColProcessing"
-	| "queue.qColQueue"
-	| "queue.qColTransport"
-	| "queue.queuesDescription"
-	| "queue.queuesTitle"
-	| "queue.rColCreated"
-	| "queue.rColError"
-	| "queue.rColId"
-	| "queue.rColKind"
-	| "queue.rColPayloadRef"
-	| "queue.rColStatus"
-	| "queue.runsDescription"
-	| "queue.runsTitle"
-	| "queue.selectKind"
-	| "queue.statusAll"
-	| "queue.statusDone"
-	| "queue.statusFailed"
-	| "queue.statusProcessing"
-	| "queue.statusQueued"
-	| "queue.title"
-	| "queue.transportCloudflare"
-	| "queue.transportRedis"
-	| "queue.transportSqlite"
-	| "queue.transportUnknown"
-	| "queue.unavailableDescription"
-	| "queue.unavailableTitle"
 	| "rbac.assignmentsEmpty"
 	| "rbac.assignmentsTitle"
 	| "rbac.assignSubject"
@@ -2755,11 +2753,10 @@ export interface I18nTypedT {
 	(key: "app.panel_nav_cron"): Effect.Effect<string>;
 	(key: "app.panel_nav_dashboard"): Effect.Effect<string>;
 	(key: "app.panel_nav_groups"): Effect.Effect<string>;
+	(key: "app.panel_nav_jobs"): Effect.Effect<string>;
 	(key: "app.panel_nav_layouts"): Effect.Effect<string>;
-	(key: "app.panel_nav_ops"): Effect.Effect<string>;
 	(key: "app.panel_nav_plugins"): Effect.Effect<string>;
 	(key: "app.panel_nav_pubsub"): Effect.Effect<string>;
-	(key: "app.panel_nav_queue"): Effect.Effect<string>;
 	(key: "app.panel_nav_rich_text"): Effect.Effect<string>;
 	(key: "app.panel_nav_schemas"): Effect.Effect<string>;
 	(key: "app.panel_nav_templates"): Effect.Effect<string>;
@@ -4215,6 +4212,10 @@ export interface I18nTypedT {
 			id: unknown;
 		},
 	): Effect.Effect<string>;
+	(key: "jobs.consumerExternal"): Effect.Effect<string>;
+	(key: "jobs.consumerInApp"): Effect.Effect<string>;
+	(key: "jobs.consumerJobsWorker"): Effect.Effect<string>;
+	(key: "jobs.consumerNone"): Effect.Effect<string>;
 	(
 		key: "jobs.description",
 		params: {
@@ -4227,19 +4228,50 @@ export interface I18nTypedT {
 	(key: "jobs.emptyFilteredTitle"): Effect.Effect<string>;
 	(key: "jobs.emptyJobsDescription"): Effect.Effect<string>;
 	(key: "jobs.emptyJobsTitle"): Effect.Effect<string>;
+	(key: "jobs.emptyQueuesDescription"): Effect.Effect<string>;
+	(key: "jobs.emptyQueuesTitle"): Effect.Effect<string>;
+	(key: "jobs.emptyRunsDescription"): Effect.Effect<string>;
+	(key: "jobs.emptyRunsTitle"): Effect.Effect<string>;
+	(key: "jobs.enqueueDescription"): Effect.Effect<string>;
+	(key: "jobs.enqueueError"): Effect.Effect<string>;
+	(key: "jobs.enqueueKind"): Effect.Effect<string>;
+	(key: "jobs.enqueueSubmit"): Effect.Effect<string>;
+	(key: "jobs.enqueueSuccess"): Effect.Effect<string>;
+	(key: "jobs.enqueueTitle"): Effect.Effect<string>;
+	(key: "jobs.filterKind"): Effect.Effect<string>;
+	(key: "jobs.filterStatus"): Effect.Effect<string>;
 	(key: "jobs.jobsDescription"): Effect.Effect<string>;
 	(key: "jobs.jobsTitle"): Effect.Effect<string>;
 	(key: "jobs.jobTitle"): Effect.Effect<string>;
+	(key: "jobs.kindAll"): Effect.Effect<string>;
 	(key: "jobs.label"): Effect.Effect<string>;
+	(key: "jobs.noKinds"): Effect.Effect<string>;
 	(key: "jobs.noMatch"): Effect.Effect<string>;
 	(key: "jobs.noPatient"): Effect.Effect<string>;
 	(key: "jobs.openConsultations"): Effect.Effect<string>;
+	(key: "jobs.payloadInvalid"): Effect.Effect<string>;
+	(key: "jobs.payloadLabel"): Effect.Effect<string>;
+	(key: "jobs.qColConsumer"): Effect.Effect<string>;
+	(key: "jobs.qColDone"): Effect.Effect<string>;
+	(key: "jobs.qColFailed"): Effect.Effect<string>;
+	(key: "jobs.qColPending"): Effect.Effect<string>;
+	(key: "jobs.qColProcessing"): Effect.Effect<string>;
+	(key: "jobs.qColQueue"): Effect.Effect<string>;
+	(key: "jobs.qColTransport"): Effect.Effect<string>;
 	(key: "jobs.queueDescription"): Effect.Effect<string>;
 	(key: "jobs.queueDone"): Effect.Effect<string>;
 	(key: "jobs.queueFailed"): Effect.Effect<string>;
 	(key: "jobs.queuePending"): Effect.Effect<string>;
 	(key: "jobs.queueProcessing"): Effect.Effect<string>;
+	(key: "jobs.queuesDescription"): Effect.Effect<string>;
+	(key: "jobs.queuesTitle"): Effect.Effect<string>;
 	(key: "jobs.queueTitle"): Effect.Effect<string>;
+	(key: "jobs.rColCreated"): Effect.Effect<string>;
+	(key: "jobs.rColError"): Effect.Effect<string>;
+	(key: "jobs.rColId"): Effect.Effect<string>;
+	(key: "jobs.rColKind"): Effect.Effect<string>;
+	(key: "jobs.rColPayloadRef"): Effect.Effect<string>;
+	(key: "jobs.rColStatus"): Effect.Effect<string>;
 	(key: "jobs.retry"): Effect.Effect<string>;
 	(key: "jobs.retryConfirm"): Effect.Effect<string>;
 	(
@@ -4250,8 +4282,20 @@ export interface I18nTypedT {
 	): Effect.Effect<string>;
 	(key: "jobs.retryError"): Effect.Effect<string>;
 	(key: "jobs.retryTitle"): Effect.Effect<string>;
+	(key: "jobs.runsDescription"): Effect.Effect<string>;
+	(key: "jobs.runsNoMatch"): Effect.Effect<string>;
+	(key: "jobs.runStatusDone"): Effect.Effect<string>;
+	(key: "jobs.runStatusFailed"): Effect.Effect<string>;
+	(key: "jobs.runStatusProcessing"): Effect.Effect<string>;
+	(key: "jobs.runStatusQueued"): Effect.Effect<string>;
+	(key: "jobs.runsTitle"): Effect.Effect<string>;
+	(key: "jobs.runtimeTitle"): Effect.Effect<string>;
 	(key: "jobs.searchLabel"): Effect.Effect<string>;
 	(key: "jobs.searchPlaceholder"): Effect.Effect<string>;
+	(key: "jobs.selectKind"): Effect.Effect<string>;
+	(key: "jobs.signalUnavailableDescription"): Effect.Effect<string>;
+	(key: "jobs.signalUnavailableTitle"): Effect.Effect<string>;
+	(key: "jobs.statusAll"): Effect.Effect<string>;
 	(key: "jobs.statusDone"): Effect.Effect<string>;
 	(key: "jobs.statusFailed"): Effect.Effect<string>;
 	(key: "jobs.statusProcessing"): Effect.Effect<string>;
@@ -4267,6 +4311,10 @@ export interface I18nTypedT {
 	(key: "jobs.storageTitle"): Effect.Effect<string>;
 	(key: "jobs.storageTruncated"): Effect.Effect<string>;
 	(key: "jobs.title"): Effect.Effect<string>;
+	(key: "jobs.transportCloudflare"): Effect.Effect<string>;
+	(key: "jobs.transportRedis"): Effect.Effect<string>;
+	(key: "jobs.transportSqlite"): Effect.Effect<string>;
+	(key: "jobs.transportUnknown"): Effect.Effect<string>;
 	(key: "jobs.unavailableDescription"): Effect.Effect<string>;
 	(key: "jobs.unavailableTitle"): Effect.Effect<string>;
 	(key: "jobs.webhooksDescription"): Effect.Effect<string>;
@@ -5019,63 +5067,6 @@ export interface I18nTypedT {
 	(key: "pubsub.topicsTitle"): Effect.Effect<string>;
 	(key: "pubsub.unavailableDescription"): Effect.Effect<string>;
 	(key: "pubsub.unavailableTitle"): Effect.Effect<string>;
-	(key: "queue.consumerExternal"): Effect.Effect<string>;
-	(key: "queue.consumerInApp"): Effect.Effect<string>;
-	(key: "queue.consumerJobsWorker"): Effect.Effect<string>;
-	(key: "queue.consumerNone"): Effect.Effect<string>;
-	(
-		key: "queue.description",
-		params: {
-			n: number;
-		},
-	): Effect.Effect<string>;
-	(key: "queue.emptyQueuesDescription"): Effect.Effect<string>;
-	(key: "queue.emptyQueuesTitle"): Effect.Effect<string>;
-	(key: "queue.emptyRunsDescription"): Effect.Effect<string>;
-	(key: "queue.emptyRunsTitle"): Effect.Effect<string>;
-	(key: "queue.enqueueDescription"): Effect.Effect<string>;
-	(key: "queue.enqueueError"): Effect.Effect<string>;
-	(key: "queue.enqueueKind"): Effect.Effect<string>;
-	(key: "queue.enqueueSubmit"): Effect.Effect<string>;
-	(key: "queue.enqueueSuccess"): Effect.Effect<string>;
-	(key: "queue.enqueueTitle"): Effect.Effect<string>;
-	(key: "queue.filterKind"): Effect.Effect<string>;
-	(key: "queue.filterStatus"): Effect.Effect<string>;
-	(key: "queue.kindAll"): Effect.Effect<string>;
-	(key: "queue.noKinds"): Effect.Effect<string>;
-	(key: "queue.noMatch"): Effect.Effect<string>;
-	(key: "queue.payloadInvalid"): Effect.Effect<string>;
-	(key: "queue.payloadLabel"): Effect.Effect<string>;
-	(key: "queue.qColConsumer"): Effect.Effect<string>;
-	(key: "queue.qColDone"): Effect.Effect<string>;
-	(key: "queue.qColFailed"): Effect.Effect<string>;
-	(key: "queue.qColPending"): Effect.Effect<string>;
-	(key: "queue.qColProcessing"): Effect.Effect<string>;
-	(key: "queue.qColQueue"): Effect.Effect<string>;
-	(key: "queue.qColTransport"): Effect.Effect<string>;
-	(key: "queue.queuesDescription"): Effect.Effect<string>;
-	(key: "queue.queuesTitle"): Effect.Effect<string>;
-	(key: "queue.rColCreated"): Effect.Effect<string>;
-	(key: "queue.rColError"): Effect.Effect<string>;
-	(key: "queue.rColId"): Effect.Effect<string>;
-	(key: "queue.rColKind"): Effect.Effect<string>;
-	(key: "queue.rColPayloadRef"): Effect.Effect<string>;
-	(key: "queue.rColStatus"): Effect.Effect<string>;
-	(key: "queue.runsDescription"): Effect.Effect<string>;
-	(key: "queue.runsTitle"): Effect.Effect<string>;
-	(key: "queue.selectKind"): Effect.Effect<string>;
-	(key: "queue.statusAll"): Effect.Effect<string>;
-	(key: "queue.statusDone"): Effect.Effect<string>;
-	(key: "queue.statusFailed"): Effect.Effect<string>;
-	(key: "queue.statusProcessing"): Effect.Effect<string>;
-	(key: "queue.statusQueued"): Effect.Effect<string>;
-	(key: "queue.title"): Effect.Effect<string>;
-	(key: "queue.transportCloudflare"): Effect.Effect<string>;
-	(key: "queue.transportRedis"): Effect.Effect<string>;
-	(key: "queue.transportSqlite"): Effect.Effect<string>;
-	(key: "queue.transportUnknown"): Effect.Effect<string>;
-	(key: "queue.unavailableDescription"): Effect.Effect<string>;
-	(key: "queue.unavailableTitle"): Effect.Effect<string>;
 	(key: "rbac.assignmentsEmpty"): Effect.Effect<string>;
 	(key: "rbac.assignmentsTitle"): Effect.Effect<string>;
 	(key: "rbac.assignSubject"): Effect.Effect<string>;
