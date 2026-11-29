@@ -6,8 +6,8 @@ import { buildPermissions, Permissions } from "@ktb/rbac";
 import { ConsultationsLive } from "@ktb/consultations";
 import { Db, makeDb } from "@ktb/db";
 import { makeTestD1 } from "@ktb/db-testing";
-import { consultations } from "@ktb/db/schema";
-import { eq } from "drizzle-orm";
+import { appointments, consultations } from "@ktb/db/schema";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import { Patients, PatientsQueriesLive } from "@ktb/patients";
 import { makePlatformAdminGate, parsePlatformAdminEmails, PlatformAdmin } from "@ktb/platform";
 import { Tenant, type Tenant as TenantScope } from "@ktb/tenant";
@@ -555,6 +555,132 @@ describe("AppointmentsLive", () => {
 				call((p) => p.start("u1", 9999)),
 			),
 		).toBeNull();
+	});
+
+	// A Db whose appointments-claim UPDATE first runs `sentinel` —
+	// simulating a concurrent start winning the `consultation_id IS
+	// NULL` race — and whose consultations DELETE always fails, so the
+	// loser's orphan-cleanup takes its logged catchCause path.
+	const racingDb = (sentinel: () => Promise<unknown>) => {
+		const wrap = (node: object): object =>
+			new Proxy(node, {
+				get(b, p, r) {
+					const v = Reflect.get(b, p, b);
+					if (typeof v !== "function") return v;
+					return (...args: unknown[]) => {
+						const out = v.apply(b, args);
+						if (p === "returning") {
+							return (async () => {
+								await sentinel();
+								return out;
+							})();
+						}
+						return out !== null && typeof out === "object" ? wrap(out) : out;
+					};
+				},
+			});
+		return new Proxy(db, {
+			get(target, prop, receiver) {
+				if (prop === "update") {
+					return (table: unknown) => {
+						if (table !== appointments) return target.update(table as never);
+						return wrap(target.update(table as never) as object);
+					};
+				}
+				if (prop === "delete") {
+					return (table: unknown) => {
+						if (table === consultations) {
+							return { where: () => Promise.reject(new Error("consultation delete down")) };
+						}
+						return target.delete(table as never);
+					};
+				}
+				return Reflect.get(target, prop, receiver);
+			},
+		});
+	};
+
+	const runtimeWithDb = (dbClient: unknown) => {
+		const infra = Layer.mergeAll(
+			Layer.succeed(Db, dbClient as never),
+			Layer.succeed(
+				PlatformAdmin,
+				makePlatformAdminGate(parsePlatformAdminEmails("admin@x.com")),
+			),
+			Layer.succeed(Permissions, buildPermissions(db)),
+			Layer.succeed(EventBus, bus),
+		);
+		const queries = PatientsQueriesLive.pipe(Layer.provide(infra));
+		const consults = ConsultationsLive.pipe(Layer.provideMerge(queries), Layer.provideMerge(infra));
+		const services = AppointmentsLive.pipe(
+			Layer.provideMerge(consults),
+			Layer.provideMerge(queries),
+			Layer.provideMerge(infra),
+		);
+		return ManagedRuntime.make(services);
+	};
+
+	it("start reuses the winner's link when a concurrent claim wins", async () => {
+		const row = await asUser(
+			"u1",
+			call((p) => p.create("u1", input(slot()))),
+		);
+		const appointmentId = row!.id;
+		// The winner linked a consultation first — the loser's claim
+		// UPDATE matches zero rows and it must adopt the stored link.
+		const winnerDb = racingDb(
+			() =>
+				Promise.resolve(
+					db
+						.update(appointments)
+						.set({
+							consultationId: sql`(SELECT MAX(id) FROM consultations)`,
+						})
+						.where(
+							and(eq(appointments.id, appointmentId), isNull(appointments.consultationId)),
+						),
+				) as Promise<unknown>,
+		);
+		const rt = runtimeWithDb(winnerDb);
+		try {
+			const result = await rt.runPromise(
+				call((p) => p.start("u1", appointmentId)).pipe(
+					Effect.provideService(Principal, { userId: "u1" }),
+				),
+			);
+			expect(result?.consultationId).toBeTypeOf("number");
+			const stored = await getAppointment(db, appointmentId);
+			expect(stored?.consultationId).toBe(result?.consultationId);
+		} finally {
+			await rt.dispose();
+		}
+	});
+
+	it("start returns null when the appointment disappears mid-claim", async () => {
+		const row = await asUser(
+			"u1",
+			call((p) => p.create("u1", input(slot()))),
+		);
+		const appointmentId = row!.id;
+		// The row is deleted before the claim lands — the loser finds
+		// nothing to adopt and reports null.
+		const goneDb = racingDb(
+			() =>
+				Promise.resolve(
+					db.delete(appointments).where(eq(appointments.id, appointmentId)),
+				) as Promise<unknown>,
+		);
+		const rt = runtimeWithDb(goneDb);
+		try {
+			const result = await rt.runPromise(
+				call((p) => p.start("u1", appointmentId)).pipe(
+					Effect.provideService(Principal, { userId: "u1" }),
+				),
+			);
+			expect(result).toBeNull();
+		} finally {
+			await rt.dispose();
+		}
 	});
 
 	it("start refuses terminal appointments", async () => {
