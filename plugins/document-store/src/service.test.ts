@@ -724,6 +724,12 @@ describe("DocumentStoreLive", () => {
 		);
 		expect(noCode.data.code).toBeUndefined();
 
+		// A stored row lacking the field compares as JSON null —
+		// never equal to a present object value.
+		await as(
+			"u1",
+			call((s) => s.insert(uniqJson, {})),
+		);
 		// JSON unique: structural equality, not reference.
 		await as(
 			"u1",
@@ -739,6 +745,13 @@ describe("DocumentStoreLive", () => {
 			call((s) => s.insert(uniqJson, { j: null })),
 		);
 		await failWith("DuplicateFieldValue")(call((s) => s.insert(uniqJson, { j: null })));
+
+		// Canonical key order: {b,a} and {a,b} serialize identically.
+		await as(
+			"u1",
+			call((s) => s.insert(uniqJson, { j: { b: 1, a: 2 } })),
+		);
+		await failWith("DuplicateFieldValue")(call((s) => s.insert(uniqJson, { j: { a: 2, b: 1 } })));
 
 		// Tenant-scoped uniqueness buckets per tenant_id: same code in
 		// the same tenant collides, in another tenant it does not.

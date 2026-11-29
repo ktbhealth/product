@@ -16,7 +16,7 @@ import {
 } from "@ktb/rich-text/delete-hooks";
 import { Schemas } from "@ktb/schemas/service";
 
-import { page, type PageRow } from "./schema.ts";
+import { page, type PageRow, type PageRowInsert } from "./schema.ts";
 
 export type { PageRow } from "./schema.ts";
 
@@ -32,10 +32,11 @@ export type { PageRow } from "./schema.ts";
  * The list/get/remove core comes from `@ktb/admin-store`'s
  * `defineAdminStore` (ordered by `sortOrder`, `path`); the write
  * contract is plugin-owned — pages key on `path` (unique index), not
- * name/payload, and both writes fully replace the row after
- * `normalizePagePath`/duplicate/optional-id validation — so
- * `writes.create`/`writes.update` carry it behind the factory's admin
- * gate and span naming. `adminSetBuilderJson`, `publishedByPath`,
+ * name/payload, `writes.create` fully replaces on insert while
+ * `writes.update` is a true partial update (`PageUpdate` — omitted
+ * fields keep stored values) after `normalizePagePath`/duplicate/
+ * optional-id validation — both behind the factory's admin gate and
+ * span naming. `adminSetBuilderJson`, `publishedByPath`,
  * `navList` and `validatedSearch` stay hand-written below.
  */
 
@@ -89,6 +90,20 @@ export type PageError =
 export interface PageInput {
 	readonly path: string;
 	readonly title: string;
+	readonly richTextId?: number | null;
+	readonly searchSchemaId?: number | null;
+	readonly layoutId?: number | null;
+	readonly published?: boolean;
+	readonly showInNav?: boolean;
+	readonly sortOrder?: number;
+}
+
+/** Admin-facing update payload: every field optional — absent fields
+ * keep their stored value (true partial update), explicit `null` clears
+ * the id references, `false`/`0` are real writes. */
+export interface PageUpdate {
+	readonly path?: string;
+	readonly title?: string;
 	readonly richTextId?: number | null;
 	readonly searchSchemaId?: number | null;
 	readonly layoutId?: number | null;
@@ -240,34 +255,39 @@ const store = defineAdminStore({
 				);
 				return rows[0] ?? null;
 			}),
-		update: (id: number, input: PageInput, ctx) =>
+		update: (id: number, input: PageUpdate, ctx) =>
 			Effect.gen(function* () {
-				const path = yield* normalizePath(input);
-				const clash = yield* Effect.promise(() =>
-					ctx.db
-						.select({ id: page.id })
-						.from(page)
-						.where(and(byPath(path), ne(page.id, id)))
-						.limit(1),
-				);
-				if (clash.length > 0) return yield* new DuplicatePagePath({ path });
-				const refs = yield* normalizeRefs(input);
+				// Partial update: only columns present in `input` are set —
+				// `undefined` means "keep", `null` on an id ref means "clear".
+				const set: Partial<PageRowInsert> = { updatedAt: new Date() };
+				if (input.path !== undefined) {
+					const path = normalizePagePath(input.path);
+					if (path === null) return yield* new InvalidPagePath({ path: input.path });
+					const clash = yield* Effect.promise(() =>
+						ctx.db
+							.select({ id: page.id })
+							.from(page)
+							.where(and(byPath(path), ne(page.id, id)))
+							.limit(1),
+					);
+					if (clash.length > 0) return yield* new DuplicatePagePath({ path });
+					set.path = path;
+				}
+				if (input.title !== undefined) set.title = input.title;
+				if (input.richTextId !== undefined) {
+					set.richTextId = yield* normalizeOptionalId(input.richTextId, "richTextId");
+				}
+				if (input.searchSchemaId !== undefined) {
+					set.searchSchemaId = yield* normalizeOptionalId(input.searchSchemaId, "searchSchemaId");
+				}
+				if (input.layoutId !== undefined) {
+					set.layoutId = yield* normalizeOptionalId(input.layoutId, "layoutId");
+				}
+				if (input.published !== undefined) set.published = input.published;
+				if (input.showInNav !== undefined) set.showInNav = input.showInNav;
+				if (input.sortOrder !== undefined) set.sortOrder = input.sortOrder;
 				const rows = yield* Effect.promise(() =>
-					ctx.db
-						.update(page)
-						.set({
-							path,
-							title: input.title,
-							richTextId: refs.richTextId,
-							searchSchemaId: refs.searchSchemaId,
-							layoutId: refs.layoutId,
-							published: input.published ?? false,
-							showInNav: input.showInNav ?? false,
-							sortOrder: input.sortOrder ?? 0,
-							updatedAt: new Date(),
-						})
-						.where(ctx.byId(id))
-						.returning(),
+					ctx.db.update(page).set(set).where(ctx.byId(id)).returning(),
 				);
 				const row = rows[0];
 				if (row === undefined) return yield* new PageNotFound({ id });
@@ -297,8 +317,11 @@ export class Pages extends Context.Service<
 		) => Effect.Effect<PageRow, PageError>;
 		/** Insert a page; `DuplicatePagePath` when the path is taken. */
 		readonly adminCreate: (input: PageInput) => Effect.Effect<PageRow | null, PageError>;
-		/** Update a page by id; `PageNotFound` when missing. */
-		readonly adminUpdate: (id: number, input: PageInput) => Effect.Effect<PageRow, PageError>;
+		/** Update a page by id — partial semantics: only fields present in
+		 * `input` are written, so a caller sending a subset (e.g. a rename)
+		 * cannot silently unpublish the page or unbind its content.
+		 * `PageNotFound` when missing. */
+		readonly adminUpdate: (id: number, input: PageUpdate) => Effect.Effect<PageRow, PageError>;
 		/** Delete a page by id; `PageNotFound` when missing. */
 		readonly adminRemove: (id: number) => Effect.Effect<void, PageError>;
 		/** The published page at `path`, or null — public read used by

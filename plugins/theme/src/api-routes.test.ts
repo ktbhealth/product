@@ -605,6 +605,16 @@ describe("POST /api/theme/assets — edge branches", () => {
 		await withRuntime({ runAs: runAsOn(runtimeFakeDb) }, async () => {
 			expect((await postAsset({ themeId: "1", kind: "favicon" }, png())).status).toBe(500);
 		});
+		// The orphaned-object cleanup is best-effort — a failing R2
+		// delete is swallowed and the response stays 500.
+		bucketDeleteFails = true;
+		try {
+			await withRuntime({ runAs: runAsOn(runtimeFakeDb) }, async () => {
+				expect((await postAsset({ themeId: "1", kind: "favicon" }, png())).status).toBe(500);
+			});
+		} finally {
+			bucketDeleteFails = false;
+		}
 	});
 
 	it("404s the theme lookup when Db is unavailable and 403s when the gate dies", async () => {
