@@ -134,12 +134,18 @@ kind-dispatched consumer + `job_runs` projection):
   infrastructure (admin gate, console shell, plugin_state) that lives
   below the plugin system but still contributes registry entries —
   `@ktb/app-host` registers its `plugins` manifests explicitly next to
-  the `plugins/*` filesystem glob (T-088).
+  the `plugins/*` filesystem glob (T-088). `@ktb/app-host`
+  (`packages/app-host`) is the SANCTIONED composition root —
+  `buildApp`/`createApp`/`defaultDrivers` are the seam where plugin
+  manifests get registered, so it MAY import `plugins/*` packages;
+  every other package in `packages/` must not import `plugins/`.
 - Apps are composition roots: `apps/web/src/lib/` holds only
   app-bound wiring (i18n, server fns, runtime registration, deploy
   adapters). Generic logic belongs in packages — `chrome`/`pages`/
-  `plugin-state` collection lives in `@ktb/app-host/client`; the
-  page dispatchers are the remaining app-bound piece.
+  `plugin-state` collection and the generic page dispatchers live in
+  `@ktb/app-host/client` (`createAppDispatch`); the app's
+  `app-dispatch.tsx` / `platform-dispatch.tsx` / `portal-dispatch.tsx`
+  are thin bindings over them.
 - Positioning: documentation-only — the physician decides, KTB
   records. No diagnosis/treatment/recommendation copy (T-021).
 - Server fns validate wire input with effect/Schema — tolerate
