@@ -14,6 +14,25 @@ export type I18nKey =
 	| "agenda.calendar.connected"
 	| "agenda.calendar.connectGoogle"
 	| "agenda.calendar.failed"
+	| "agenda.calendar.filters.apply"
+	| "agenda.calendar.filters.cancel"
+	| "agenda.calendar.filters.dateFrom"
+	| "agenda.calendar.filters.dateTo"
+	| "agenda.calendar.filters.eventTypes"
+	| "agenda.calendar.filters.location"
+	| "agenda.calendar.filters.locationPlaceholder"
+	| "agenda.calendar.filters.participant"
+	| "agenda.calendar.filters.participantPlaceholder"
+	| "agenda.calendar.filters.tag"
+	| "agenda.calendar.filters.tagKeyPlaceholder"
+	| "agenda.calendar.filters.tagValuePlaceholder"
+	| "agenda.calendar.filters.textPlaceholder"
+	| "agenda.calendar.filters.textQuery"
+	| "agenda.calendar.filters.title"
+	| "agenda.calendar.filters.typeBirthday"
+	| "agenda.calendar.filters.typeDefault"
+	| "agenda.calendar.filters.typeFocusTime"
+	| "agenda.calendar.filters.typeOutOfOffice"
 	| "agenda.calendar.importGoogle"
 	| "agenda.calendar.importing"
 	| "agenda.calendar.result"
@@ -2519,6 +2538,25 @@ export interface I18nTypedT {
 	(key: "agenda.calendar.connected"): Effect.Effect<string>;
 	(key: "agenda.calendar.connectGoogle"): Effect.Effect<string>;
 	(key: "agenda.calendar.failed"): Effect.Effect<string>;
+	(key: "agenda.calendar.filters.apply"): Effect.Effect<string>;
+	(key: "agenda.calendar.filters.cancel"): Effect.Effect<string>;
+	(key: "agenda.calendar.filters.dateFrom"): Effect.Effect<string>;
+	(key: "agenda.calendar.filters.dateTo"): Effect.Effect<string>;
+	(key: "agenda.calendar.filters.eventTypes"): Effect.Effect<string>;
+	(key: "agenda.calendar.filters.location"): Effect.Effect<string>;
+	(key: "agenda.calendar.filters.locationPlaceholder"): Effect.Effect<string>;
+	(key: "agenda.calendar.filters.participant"): Effect.Effect<string>;
+	(key: "agenda.calendar.filters.participantPlaceholder"): Effect.Effect<string>;
+	(key: "agenda.calendar.filters.tag"): Effect.Effect<string>;
+	(key: "agenda.calendar.filters.tagKeyPlaceholder"): Effect.Effect<string>;
+	(key: "agenda.calendar.filters.tagValuePlaceholder"): Effect.Effect<string>;
+	(key: "agenda.calendar.filters.textPlaceholder"): Effect.Effect<string>;
+	(key: "agenda.calendar.filters.textQuery"): Effect.Effect<string>;
+	(key: "agenda.calendar.filters.title"): Effect.Effect<string>;
+	(key: "agenda.calendar.filters.typeBirthday"): Effect.Effect<string>;
+	(key: "agenda.calendar.filters.typeDefault"): Effect.Effect<string>;
+	(key: "agenda.calendar.filters.typeFocusTime"): Effect.Effect<string>;
+	(key: "agenda.calendar.filters.typeOutOfOffice"): Effect.Effect<string>;
 	(key: "agenda.calendar.importGoogle"): Effect.Effect<string>;
 	(key: "agenda.calendar.importing"): Effect.Effect<string>;
 	(

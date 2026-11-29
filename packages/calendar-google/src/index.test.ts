@@ -6,6 +6,7 @@ import type * as Layer from "effect/Layer";
 import { Calendars, type ExternalEventDraft } from "@ktb/calendar";
 
 import {
+	compileGooglePushdown,
 	exchangeGoogleOAuthCode,
 	GOOGLE_CALENDAR_EVENTS_READONLY_SCOPE,
 	GOOGLE_CALENDARLIST_READONLY_SCOPE,
@@ -214,6 +215,186 @@ describe("google external calendar", () => {
 		expect(first.searchParams.get("orderBy")).toBe("startTime");
 		expect(first.pathname).toBe("/calendar/v3/calendars/primary/events");
 		expect(urls).toHaveLength(2);
+	});
+
+	it("pushes date range, text, event types and properties into query params", async () => {
+		const urls: string[] = [];
+		const fetchFn = fetcher((url) => {
+			urls.push(url);
+			return json({ items: [event] });
+		});
+		const cal = await connect(fetchFn);
+		const events = await cal.listEvents("primary", {
+			filter: {
+				op: "and",
+				args: [
+					{ op: "gt", field: "endsAt", value: "2026-11-01T00:00:00.000Z" },
+					{ op: "lt", field: "startsAt", value: "2026-12-01T00:00:00.000Z" },
+					{ op: "contains", field: "text", value: "consulta" },
+					{ op: "in", field: "eventType", values: ["default", "outOfOffice"] },
+					{ op: "eq", field: "eventType", value: "focusTime" },
+					{ op: "eq", field: "property.workspace", value: "ktb" },
+				],
+			},
+		});
+		expect(events).toHaveLength(1);
+		const url = new URL(urls[0]!);
+		expect(url.searchParams.get("timeMin")).toBe("2026-11-01T00:00:00.000Z");
+		expect(url.searchParams.get("timeMax")).toBe("2026-12-01T00:00:00.000Z");
+		expect(url.searchParams.get("q")).toBe("consulta");
+		expect(url.searchParams.getAll("eventTypes")).toEqual(["default", "outOfOffice", "focusTime"]);
+		expect(url.searchParams.get("privateExtendedProperty")).toBe("workspace=ktb");
+	});
+
+	it("maps transparency, organizer and extended properties onto events", async () => {
+		const fetchFn = fetcher(() =>
+			json({
+				items: [
+					{
+						...event,
+						id: "evt-rich",
+						transparency: "transparent",
+						organizer: { email: "doc@example.com" },
+						extendedProperties: { private: { ws: "ktb" } },
+					},
+					{
+						...event,
+						id: "evt-shared",
+						organizer: { displayName: "Dra. Ana" },
+						extendedProperties: { shared: { team: "cardio" } },
+					},
+				],
+			}),
+		);
+		const cal = await connect(fetchFn);
+		const events = await cal.listEvents("primary", {});
+		expect(events[0]).toMatchObject({
+			transparency: "transparent",
+			organizer: "doc@example.com",
+			properties: { ws: "ktb" },
+		});
+		expect(events[1]).toMatchObject({
+			organizer: "Dra. Ana",
+			properties: { team: "cardio" },
+		});
+	});
+
+	it("compileGooglePushdown tightens contradictory window bounds", () => {
+		const params = new URLSearchParams();
+		compileGooglePushdown(
+			{
+				op: "and",
+				args: [
+					{ op: "gt", field: "endsAt", value: "2026-11-10T00:00:00.000Z" },
+					{ op: "gt", field: "endsAt", value: "2026-11-20T00:00:00.000Z" },
+					{ op: "gt", field: "endsAt", value: "2026-11-05T00:00:00.000Z" },
+					{ op: "lt", field: "startsAt", value: "2026-12-10T00:00:00.000Z" },
+					{ op: "lt", field: "startsAt", value: "2026-12-20T00:00:00.000Z" },
+					{ op: "lt", field: "startsAt", value: "2026-12-01T00:00:00.000Z" },
+				],
+			},
+			params,
+		);
+		// Multiple lower bounds keep the tightest (max); upper the earliest (min).
+		expect(params.get("timeMin")).toBe("2026-11-20T00:00:00.000Z");
+		expect(params.get("timeMax")).toBe("2026-12-01T00:00:00.000Z");
+	});
+
+	it("compileGooglePushdown drops non-string leaf values honestly", () => {
+		const params = new URLSearchParams();
+		compileGooglePushdown(
+			{
+				op: "and",
+				args: [
+					{ op: "eq", field: "eventType", value: 42 },
+					{ op: "in", field: "eventType", values: ["default", 7, true] },
+					{ op: "eq", field: "property.flag", value: 42 },
+					{ op: "eq", field: "property.ws", value: "ktb" },
+				],
+			},
+			params,
+		);
+		expect(params.getAll("eventTypes")).toEqual(["default"]);
+		expect(params.get("privateExtendedProperty")).toBe("ws=ktb");
+		expect(params.get("q")).toBeNull();
+		expect(params.get("timeMin")).toBeNull();
+		expect(params.get("timeMax")).toBeNull();
+	});
+
+	it("evaluates non-pushable conditions locally over rich event fields", async () => {
+		const rich = {
+			...event,
+			location: "Clínica Central",
+			attendees: [{ email: "maria@example.com", displayName: "Maria" }],
+			eventType: "default",
+		};
+		const other = { ...event, id: "evt-2", location: "Outro endereço" };
+		const urls: string[] = [];
+		const fetchFn = fetcher((url) => {
+			urls.push(url);
+			return json({ items: [rich, other] });
+		});
+		const cal = await connect(fetchFn);
+		const events = await cal.listEvents("primary", {
+			filter: {
+				op: "and",
+				args: [
+					{ op: "contains", field: "location", value: "clínica" },
+					{ op: "contains", field: "attendee", value: "maria@" },
+				],
+			},
+		});
+		expect(events.map((e) => e.id)).toEqual(["evt-1"]);
+		const url = new URL(urls[0]!);
+		expect(url.searchParams.get("q")).toBeNull();
+	});
+
+	it("never pushes disjunctions — they evaluate entirely client-side", async () => {
+		const urls: string[] = [];
+		const fetchFn = fetcher((url) => {
+			urls.push(url);
+			return json({ items: [event] });
+		});
+		const cal = await connect(fetchFn);
+		const events = await cal.listEvents("primary", {
+			filter: {
+				op: "and",
+				args: [
+					{ op: "gt", field: "endsAt", value: "2026-11-01T00:00:00.000Z" },
+					{
+						op: "or",
+						args: [
+							{ op: "contains", field: "text", value: "consulta" },
+							{ op: "contains", field: "text", value: "retorno" },
+						],
+					},
+				],
+			},
+		});
+		expect(events).toHaveLength(1);
+		const url = new URL(urls[0]!);
+		expect(url.searchParams.get("timeMin")).toBe("2026-11-01T00:00:00.000Z");
+		expect(url.searchParams.get("q")).toBeNull();
+	});
+
+	it("drops events the residual rejects even when some pushdown applied", async () => {
+		const urls: string[] = [];
+		const fetchFn = fetcher((url) => {
+			urls.push(url);
+			return json({ items: [event] });
+		});
+		const cal = await connect(fetchFn);
+		const events = await cal.listEvents("primary", {
+			filter: {
+				op: "and",
+				args: [
+					{ op: "contains", field: "text", value: "consulta" },
+					{ op: "contains", field: "location", value: "não-existe" },
+				],
+			},
+		});
+		expect(events).toHaveLength(0);
+		expect(new URL(urls[0]!).searchParams.get("q")).toBe("consulta");
 	});
 
 	it("creates, updates and cancels events", async () => {
