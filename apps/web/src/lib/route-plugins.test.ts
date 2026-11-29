@@ -71,8 +71,7 @@ describe("rewritePhysalRoutes", () => {
 		});
 		expect(nodesOf(out)[0]).toMatchObject({
 			type: "physical",
-			directory:
-				"../../../../node_modules/@physal/framework/packages/theme/src/api-routes",
+			directory: "../../../../node_modules/@physal/framework/packages/theme/src/api-routes",
 		});
 	});
 
@@ -90,8 +89,7 @@ describe("rewritePhysalRoutes", () => {
 			],
 		});
 		expect(nodesOf(out)[0]).toMatchObject({
-			directory:
-				"../../../../node_modules/@physal/framework/packages/auth-plugin/src/api-routes",
+			directory: "../../../../node_modules/@physal/framework/packages/auth-plugin/src/api-routes",
 		});
 	});
 
@@ -134,11 +132,13 @@ describe("rewritePhysalRoutes", () => {
 				directory: "../../../../plugins/theme/src/api-routes",
 			},
 		]);
-		const physal = rewritePhysalRoutes({ pkg: "@physal/framework/theme", plugins: [noRoutes, routed] });
+		const physal = rewritePhysalRoutes({
+			pkg: "@physal/framework/theme",
+			plugins: [noRoutes, routed],
+		});
 		expect(physal[0]).toBe(noRoutes);
 		expect(nodesOf(physal[1])[0]).toMatchObject({
-			directory:
-				"../../../../node_modules/@physal/framework/packages/theme/src/api-routes",
+			directory: "../../../../node_modules/@physal/framework/packages/theme/src/api-routes",
 		});
 
 		const local = rewritePhysalRoutes({ pkg: "@ktb/patients", plugins: [routed] });
