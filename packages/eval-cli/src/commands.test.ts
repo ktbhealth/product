@@ -478,14 +478,26 @@ describe("generate", () => {
 
 	test("adapter failures surface as failed outcomes (exit 1)", { timeout: 30_000 }, async () => {
 		const wd = fs.mkdtempSync(path.join(os.tmpdir(), "eval-cmd-edge-"));
+		// Hermetic failure: a stub edge-tts first on PATH exits 1 with a
+		// permanent signature (no retries) — the outcome must not depend
+		// on whether the real binary happens to be installed.
+		const bin = path.join(wd, "bin");
+		fs.mkdirSync(bin);
+		fs.writeFileSync(
+			path.join(bin, "edge-tts"),
+			'#!/bin/sh\necho "edge-tts failed: 401 Unauthorized" >&2\nexit 1\n',
+		);
+		fs.chmodSync(path.join(bin, "edge-tts"), 0o755);
+		const oldPath = process.env.PATH;
+		process.env.PATH = `${bin}${path.delimiter}${oldPath ?? ""}`;
 		vi.spyOn(console, "log").mockImplementation(() => {});
 		try {
-			// local profile → edge-tts: the binary is absent in test env,
-			// so every synthesis fails and the command reports failures.
 			expect(
 				await exec(["generate", "fx", "--profile", "local", "--n", "1", "--workdir", wd]),
 			).toBe(1);
 		} finally {
+			if (oldPath === undefined) delete process.env.PATH;
+			else process.env.PATH = oldPath;
 			vi.restoreAllMocks();
 			fs.rmSync(wd, { recursive: true, force: true });
 		}
