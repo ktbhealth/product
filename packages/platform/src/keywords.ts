@@ -20,6 +20,7 @@ export const PLUGIN_KEYWORDS = [
 	"audience",
 	"audit",
 	"auth",
+	"calendar",
 	"clinician",
 	"consultations",
 	"cron",

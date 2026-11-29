@@ -64,7 +64,7 @@ const toCard = (row: CalendarConnection): CalendarConnectionCard => ({
 	lastSyncAt: row.lastSyncAt,
 });
 
-export async function findConnection(
+async function findConnection(
 	db: DbClient,
 	ownerId: string,
 	provider: string,
@@ -84,7 +84,7 @@ export async function findConnection(
 	return rows[0] ?? null;
 }
 
-export async function upsertConnection(
+async function upsertConnection(
 	db: DbClient,
 	values: {
 		readonly ownerId: string;

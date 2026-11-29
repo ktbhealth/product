@@ -105,14 +105,14 @@ export interface AppointmentWriteResult {
 	readonly reason?: "conflict";
 }
 
-export interface CalendarConnectionState {
+interface CalendarConnectionState {
 	readonly provider: string;
 	readonly calendarId: string;
 	readonly status: string;
 	readonly lastSyncAt: Date | string | null;
 }
 
-export interface CalendarImportOutcome {
+interface CalendarImportOutcome {
 	readonly imported: number;
 	readonly existing: number;
 	readonly skipped: number;

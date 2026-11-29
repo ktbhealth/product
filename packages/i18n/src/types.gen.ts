@@ -17,6 +17,18 @@ export type I18nKey =
 	| "agenda.calendar.importGoogle"
 	| "agenda.calendar.importing"
 	| "agenda.calendar.result"
+	| "agenda.calendar.review.allDay"
+	| "agenda.calendar.review.ambiguousPatient"
+	| "agenda.calendar.review.cancelled"
+	| "agenda.calendar.review.close"
+	| "agenda.calendar.review.conflict"
+	| "agenda.calendar.review.failed"
+	| "agenda.calendar.review.ignore"
+	| "agenda.calendar.review.patientNeeded"
+	| "agenda.calendar.review.pickPatient"
+	| "agenda.calendar.review.schedule"
+	| "agenda.calendar.review.scheduling"
+	| "agenda.calendar.review.title"
 	| "agenda.calendar.unavailable"
 	| "agenda.detailsTitle"
 	| "agenda.durationMin"
@@ -2518,6 +2530,18 @@ export interface I18nTypedT {
 			conflicts: unknown;
 		},
 	): Effect.Effect<string>;
+	(key: "agenda.calendar.review.allDay"): Effect.Effect<string>;
+	(key: "agenda.calendar.review.ambiguousPatient"): Effect.Effect<string>;
+	(key: "agenda.calendar.review.cancelled"): Effect.Effect<string>;
+	(key: "agenda.calendar.review.close"): Effect.Effect<string>;
+	(key: "agenda.calendar.review.conflict"): Effect.Effect<string>;
+	(key: "agenda.calendar.review.failed"): Effect.Effect<string>;
+	(key: "agenda.calendar.review.ignore"): Effect.Effect<string>;
+	(key: "agenda.calendar.review.patientNeeded"): Effect.Effect<string>;
+	(key: "agenda.calendar.review.pickPatient"): Effect.Effect<string>;
+	(key: "agenda.calendar.review.schedule"): Effect.Effect<string>;
+	(key: "agenda.calendar.review.scheduling"): Effect.Effect<string>;
+	(key: "agenda.calendar.review.title"): Effect.Effect<string>;
 	(key: "agenda.calendar.unavailable"): Effect.Effect<string>;
 	(key: "agenda.detailsTitle"): Effect.Effect<string>;
 	(

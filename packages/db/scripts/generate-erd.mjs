@@ -308,8 +308,8 @@ const DOMAINS = [
 		title: "Agenda",
 		owner: "`plugins/agenda`",
 		description:
-			"Doctor agenda — appointments booked against patients, their lifecycle status, and consultation linkage.",
-		tables: ["appointments"],
+			"Doctor agenda — appointments booked against patients, their lifecycle status, consultation linkage, and external calendar connections.",
+		tables: ["appointments", "calendar_connections"],
 	},
 	{
 		id: "document-store",

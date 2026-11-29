@@ -867,6 +867,42 @@ export const I18N_MANIFEST = {
 		"calendar.failed": {
 			params: [],
 		},
+		"calendar.review.title": {
+			params: [],
+		},
+		"calendar.review.patientNeeded": {
+			params: [],
+		},
+		"calendar.review.ambiguousPatient": {
+			params: [],
+		},
+		"calendar.review.allDay": {
+			params: [],
+		},
+		"calendar.review.cancelled": {
+			params: [],
+		},
+		"calendar.review.pickPatient": {
+			params: [],
+		},
+		"calendar.review.schedule": {
+			params: [],
+		},
+		"calendar.review.scheduling": {
+			params: [],
+		},
+		"calendar.review.ignore": {
+			params: [],
+		},
+		"calendar.review.close": {
+			params: [],
+		},
+		"calendar.review.conflict": {
+			params: [],
+		},
+		"calendar.review.failed": {
+			params: [],
+		},
 	},
 	audience: {
 		faq1_a: {
