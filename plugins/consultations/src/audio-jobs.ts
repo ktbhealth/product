@@ -83,10 +83,7 @@ export async function markAudioRouteStatus(
 		.update(consultations)
 		.set({ audioStatus: status, audioError: null })
 		.where(
-			and(
-				eq(consultations.id, consultationId),
-				inArray(consultations.audioStatus, [...sources]),
-			),
+			and(eq(consultations.id, consultationId), inArray(consultations.audioStatus, [...sources])),
 		)
 		.returning({ id: consultations.id });
 	return rows.length > 0;
