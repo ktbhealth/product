@@ -322,6 +322,46 @@ describe("audit chain (T-139)", () => {
 		expect(third.prevHash).toBe(await auditEntryHash(second));
 	});
 
+	it("serializes concurrent appends so the chain never forks", async () => {
+		const concurrent = makeDb(makeTestD1(DDL));
+		// Without the in-process lock these could interleave read+insert
+		// and fork prev_hash; Promise.all maximizes the interleave window.
+		await Promise.all(
+			Array.from({ length: 20 }, (_, i) =>
+				insertAuditEntry(concurrent, {
+					action: `race.${i}`,
+					actorUserId: "u",
+					actorEmail: "a@x.com",
+				}),
+			),
+		);
+		const rows = await concurrent.select().from(adminAudit);
+		expect(rows).toHaveLength(20);
+		// Every row after the first must chain to its immediate
+		// predecessor — a fork would fail verification.
+		expect(await verifyAuditChain(concurrent)).toMatchObject({
+			status: "verified",
+			entries: 20,
+		});
+	});
+
+	it("a failed append does not wedge later writers", async () => {
+		// A driver failure inside the lock must not poison the mutex
+		// tail — the next append (any db) still runs.
+		const failingDb = {
+			select: () => {
+				throw new Error("db down");
+			},
+		} as unknown as DbClient;
+		await expect(
+			insertAuditEntry(failingDb, { action: "boom", actorUserId: null, actorEmail: null }),
+		).rejects.toThrow("db down");
+		const healthy = makeDb(makeTestD1(DDL));
+		expect(
+			await insertAuditEntry(healthy, { action: "ok", actorUserId: null, actorEmail: null }),
+		).not.toBeNull();
+	});
+
 	it("verifies a clean log and an empty one", async () => {
 		expect(await verifyAuditChain(db)).toMatchObject({ status: "verified" });
 		const empty = makeDb(makeTestD1(DDL));

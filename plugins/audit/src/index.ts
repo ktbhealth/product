@@ -319,15 +319,41 @@ export const auditEntryHash = (row: AdminAudit): Promise<string> =>
 	});
 
 /**
+ * Serialize hash-chain appends within this process. `DbClient` has no
+ * interactive transaction (`tx()` only batches prebuilt ops) and the
+ * chain needs a read-then-write, so the prev-row SELECT and the INSERT
+ * are separate statements: two concurrent appends could both link to
+ * the same predecessor and fork the chain — `verifyAuditChain` would
+ * then report a false tamper. A promise-chain mutex keeps same-process
+ * appends strictly ordered. Appends racing across processes/instances
+ * on shared storage can still fork; the verifier reports that honestly
+ * as `tampered` (a real limitation until the driver grows transactions
+ * or a DB-side chain column exists).
+ */
+let auditChainTail: Promise<unknown> = Promise.resolve();
+
+const withAuditChainLock = <T>(run: () => Promise<T>): Promise<T> => {
+	const result = auditChainTail.then(run);
+	// The tail must never reject — a failed append must not wedge the
+	// chain for every later writer.
+	auditChainTail = result.then(
+		() => undefined,
+		() => undefined,
+	);
+	return result;
+};
+
+/**
  * Append one audit row. Actor identity comes from the bound `Principal`
  * (null in system contexts — the columns are nullable for that case):
  * `actorUserId` records the signed-in actor (`actorId ?? userId`), so a
  * secretary acting on a doctor's behalf is attributed to themselves;
  * `actorEmail` is the session email, which `runAs` binds to the actor.
  * `prevHash` chains the new row to the latest entry (`auditEntryHash`
- * over it); concurrent inserts may interleave links — same accepted
- * trade-off as record_versions. Returns the inserted row, or null when
- * the driver yields no RETURNING row.
+ * over it); same-process appends are serialized by
+ * {@link withAuditChainLock} so concurrent writers cannot fork the
+ * chain. Returns the inserted row, or null when the driver yields no
+ * RETURNING row.
  */
 export async function insertAuditEntry(
 	db: DbClient,
@@ -336,22 +362,24 @@ export async function insertAuditEntry(
 		readonly actorEmail: string | null;
 	},
 ): Promise<AdminAudit | null> {
-	const prev = await db.select().from(adminAudit).orderBy(desc(adminAudit.id)).limit(1);
-	const rows = await db
-		.insert(adminAudit)
-		.values({
-			actorUserId: entry.actorUserId,
-			actorEmail: entry.actorEmail,
-			action: entry.action,
-			targetType: entry.targetType ?? null,
-			targetId: entry.targetId == null ? null : String(entry.targetId),
-			detail: serializeDetail(entry.detail),
-			tenantId: normalizeTenantId(entry.tenantId),
-			prevHash: prev[0] ? await auditEntryHash(prev[0]) : null,
-			createdAt: new Date(),
-		})
-		.returning();
-	return rows[0] ?? null;
+	return withAuditChainLock(async () => {
+		const prev = await db.select().from(adminAudit).orderBy(desc(adminAudit.id)).limit(1);
+		const rows = await db
+			.insert(adminAudit)
+			.values({
+				actorUserId: entry.actorUserId,
+				actorEmail: entry.actorEmail,
+				action: entry.action,
+				targetType: entry.targetType ?? null,
+				targetId: entry.targetId == null ? null : String(entry.targetId),
+				detail: serializeDetail(entry.detail),
+				tenantId: normalizeTenantId(entry.tenantId),
+				prevHash: prev[0] ? await auditEntryHash(prev[0]) : null,
+				createdAt: new Date(),
+			})
+			.returning();
+		return rows[0] ?? null;
+	});
 }
 
 /**

@@ -28,10 +28,23 @@ export type NotificationRow = typeof notifications.$inferSelect;
 
 // ---------- repo (plain async fns; authz lives in the service/handlers) ----------
 
+/** Page-size bounds for {@link listNotifications}: the CQRS query
+ * surface forwards `limit` verbatim, so the repo read clamps here —
+ * omitted → {@link LIST_DEFAULT_LIMIT}, anything larger →
+ * {@link LIST_MAX_LIMIT}, non-finite/NaN degrades to the default. */
+export const LIST_DEFAULT_LIMIT = 50;
+export const LIST_MAX_LIMIT = 200;
+
+const boundedLimit = (limit: number | undefined): number => {
+	const n = Math.trunc(limit ?? LIST_DEFAULT_LIMIT);
+	if (Number.isNaN(n)) return LIST_DEFAULT_LIMIT;
+	return Math.min(Math.max(n, 1), LIST_MAX_LIMIT);
+};
+
 export async function listNotifications(db: DbClient, userId: string, limit?: number) {
 	const where = eq(notifications.userId, userId);
 	const query = db.select().from(notifications).where(where).orderBy(desc(notifications.id));
-	return limit === undefined ? query : query.limit(limit);
+	return query.limit(boundedLimit(limit));
 }
 
 export async function countUnreadNotifications(db: DbClient, userId: string) {
@@ -221,12 +234,34 @@ export const NotificationsLive = Layer.effect(
 				Stream.unwrap(
 					Effect.gen(function* () {
 						yield* requirePrincipalUser(userId, "notification.read");
+						// Subscribe BEFORE the backlog SELECT: the subscription
+						// buffers every publish from this point on, so a row
+						// committed between the SELECT and the live half is
+						// still delivered (drained + deduped below) instead of
+						// falling into the gap. `unwrap` runs this effect in the
+						// stream's scope — the same mechanism Stream.fromPubSub
+						// relies on — so the subscription releases on stream end.
+						const subscription = yield* PubSub.subscribe(live);
 						// Backlog read happens inside the stream's first effect so
 						// construction stays cheap and authz is enforced on pull.
 						const rows = yield* Effect.promise(() => listNotifications(db, userId, STREAM_BACKLOG));
+						// Drain frames published during the backlog read — they
+						// postdate the SELECT snapshot. Dedupe by id keeping the
+						// LAST frame per id (a read-state update supersedes an
+						// earlier one). Backlog overlap is NOT filtered: clients
+						// converge by id, and the live frame carries the newest
+						// state for rows the SELECT caught mid-flight.
+						const buffered = yield* PubSub.takeUpTo(subscription, Number.MAX_SAFE_INTEGER);
+						const latest = new Map<string, LiveNotification>();
+						for (const n of buffered) {
+							if (n.userId === userId) latest.set(n.id, n);
+						}
 						return Stream.concat(
-							Stream.fromIterable(rows.map(rowToConsole)),
-							Stream.fromPubSub(live).pipe(
+							Stream.fromIterable([
+								...rows.map(rowToConsole),
+								...[...latest.values()].map(liveToConsole),
+							]),
+							Stream.fromSubscription(subscription).pipe(
 								Stream.filter((n) => n.userId === userId),
 								Stream.map(liveToConsole),
 							),

@@ -509,13 +509,14 @@ export const MachinesLive = Layer.effect(
 			checkAll: Effect.fn("Machines.checkAll")(function* (input) {
 				const { scope } = yield* visibleScope(input);
 				const rows = yield* Effect.promise(() => listMachines(db, scope));
-				const results: MachineCard[] = [];
-				for (const row of rows) {
-					results.push(
-						yield* runCheck(row).pipe(Effect.catch(() => Effect.succeed(toCardLive(row, now())))),
-					);
-				}
-				return results;
+				// Bounded concurrency: each probe can block up to
+				// HEALTH_TIMEOUT_MS, so a sequential loop would pin the
+				// request for ~5s × machine count.
+				return yield* Effect.forEach(
+					rows,
+					(row) => runCheck(row).pipe(Effect.catch(() => Effect.succeed(toCardLive(row, now())))),
+					{ concurrency: 4 },
+				);
 			}),
 		});
 	}),
