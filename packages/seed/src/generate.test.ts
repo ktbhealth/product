@@ -2062,8 +2062,10 @@ describe("generate — pattern length boundaries", () => {
 
 	it("reaches minLength beyond the default pattern output limit", () => {
 		// maxLength defaults the generator's output ceiling to 1024 —
-		// minLength must raise it or every candidate is too short.
-		const v = generate({ type: "string", pattern: "[a-z]+", minLength: 1500 } as JsonSchema, {
+		// minLength must raise it or every candidate is too short. A
+		// single-char class keeps the raw candidate below minLength so
+		// the periodic-repetition fallback always runs.
+		const v = generate({ type: "string", pattern: "[a-z]", minLength: 1500 } as JsonSchema, {
 			seed: 1,
 		}) as string;
 		expect(v.length).toBeGreaterThanOrEqual(1500);
@@ -2073,7 +2075,7 @@ describe("generate — pattern length boundaries", () => {
 		// maxLength bounds the repetition ceiling — the periodic-string
 		// fallback must still land a candidate inside [min, max].
 		const v = generate(
-			{ type: "string", pattern: "[a-z]+", minLength: 1500, maxLength: 2000 } as JsonSchema,
+			{ type: "string", pattern: "[a-z]", minLength: 1500, maxLength: 2000 } as JsonSchema,
 			{ seed: 1 },
 		) as string;
 		expect(v.length).toBeGreaterThanOrEqual(1500);

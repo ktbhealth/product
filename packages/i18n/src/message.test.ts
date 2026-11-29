@@ -635,6 +635,13 @@ describe("validateAgainstSignature", () => {
 		);
 	});
 
+	it("accepts matching case-key sets without drift issues", () => {
+		const issues = validateAgainstSignature("{n, plural, one{x} other{y}}", [
+			{ name: "n", plural: true, cases: ["one", "other"] },
+		]);
+		expect(issues).toEqual([]);
+	});
+
 	it("skips case-key comparison when either side declares no cases", () => {
 		// Template param carries no case list — nothing to compare.
 		const plain = validateAgainstSignature("Hi {name}", [
