@@ -151,6 +151,15 @@ describe("portalDekEnvelopesFn", () => {
 			portalDekEnvelopesFn({ data: { entityType: "bogus", entityIds: [], wrapPublicKey: "d" } }),
 		).rejects.toThrow();
 	});
+
+	it("rejects an unbounded entityIds batch", async () => {
+		await expect(
+			portalDekEnvelopesFn({
+				data: { ...input, entityIds: Array.from({ length: 201 }, (_, i) => i) },
+			}),
+		).rejects.toThrow();
+		expect(mocks.runAs).not.toHaveBeenCalled();
+	});
 });
 
 describe("patientActivityFn", () => {

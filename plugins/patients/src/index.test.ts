@@ -94,6 +94,34 @@ describe("patients repo", () => {
 		expect(await createPatient(stub, "u1", fields("X"))).toBeNull();
 	});
 
+	it("rolls the patient row back when the documents insert fails", async () => {
+		// The d1 driver has no interactive transaction — a mid-write
+		// failure must not leave a patient without LGPD identity docs.
+		const failing = new Proxy(db, {
+			get(target, prop, receiver) {
+				if (prop === "insert") {
+					return (table: unknown) => {
+						if (table === patientDocuments) {
+							return {
+								values: () => Promise.reject(new Error("documents insert failed")),
+							};
+						}
+						return target.insert(table as never);
+					};
+				}
+				const value = Reflect.get(target, prop, receiver);
+				return typeof value === "function" ? value.bind(target) : value;
+			},
+		});
+		await expect(
+			createPatient(failing as typeof db, "u1", fields("Rollback", { cpf: "529.982.247-25" })),
+		).rejects.toThrow("documents insert failed");
+		expect((await listPatients(db, "u1")).map((r) => r.name)).not.toContain("Rollback");
+		expect(
+			await db.select().from(patientDocuments).where(eq(patientDocuments.number, "52998224725")),
+		).toEqual([]);
+	});
+
 	it("persists the full record and gets it by id", async () => {
 		const p = await createPatient(
 			db,

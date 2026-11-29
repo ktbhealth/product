@@ -144,6 +144,24 @@ export async function consultationOwner(db: DbClient, id: number) {
 	return rows[0] ?? null;
 }
 
+/** Narrow audio-pointer read for the audio stream route — returns the
+ * storage columns plus the authz fields without the full detail parse
+ * (anamnesis decode) or its consultations.read audit. */
+export async function consultationAudioRef(db: DbClient, id: number) {
+	const rows = await db
+		.select({
+			id: consultations.id,
+			tenantId: consultations.tenantId,
+			patientId: consultations.patientId,
+			audioKey: consultations.audioKey,
+			audioContentType: consultations.audioContentType,
+		})
+		.from(consultations)
+		.where(eq(consultations.id, id))
+		.limit(1);
+	return rows[0] ?? null;
+}
+
 export async function getConsultation(
 	db: DbClient,
 	id: number,

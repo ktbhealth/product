@@ -806,6 +806,23 @@ describe("CalendarIntegrationsLive", () => {
 		expect(forbidden).toMatchObject({ _tag: "Forbidden" });
 	});
 
+	it("resolveImportItem is idempotent for the same provider event", async () => {
+		const startsAt = new Date(Date.now() + 360 * 60 * 60 * 1000);
+		const input = {
+			provider: "google",
+			externalEventId: "resolve-idem",
+			startsAt,
+			endsAt: new Date(startsAt.getTime() + 30 * 60_000),
+			patientId: 1,
+		};
+		const first = await asDoctor(call((p) => p.resolveImportItem("u1", input)));
+		expect(first).toEqual({ status: "created" });
+		// A retry/double-submit resolves to the existing row instead of
+		// minting a duplicate appointment for the same calendar event.
+		const second = await asDoctor(call((p) => p.resolveImportItem("u1", input)));
+		expect(second).toEqual({ status: "existing" });
+	});
+
 	it("uses the primary calendar when callers omit calendarId", async () => {
 		const connection = await asDoctor(
 			call((p) =>

@@ -243,6 +243,40 @@ describe("agenda repo", () => {
 		expect(await findOverlappingAppointment(db, "u1", at(0), 30)).toBeNull();
 	});
 
+	it("listAppointments returns rows overlapping the window, not only those starting inside", async () => {
+		const day = 24 * 60 * 60 * 1000;
+		const base = new Date(Date.now() + 90 * day);
+		const hour = 60 * 60 * 1000;
+		// 2h consult starting before the window but running into it.
+		const spanning = await createAppointment(db, {
+			ownerId: "u1",
+			patientId: 1,
+			tenantId: null,
+			startsAt: new Date(base.getTime() - hour),
+			durationMin: 120,
+		});
+		const inside = await createAppointment(db, {
+			ownerId: "u1",
+			patientId: 1,
+			tenantId: null,
+			startsAt: base,
+			durationMin: 30,
+		});
+		// Starts after the window closes — must not list.
+		const after = await createAppointment(db, {
+			ownerId: "u1",
+			patientId: 1,
+			tenantId: null,
+			startsAt: new Date(base.getTime() + 3 * hour),
+			durationMin: 30,
+		});
+		const rows = await listAppointments(db, undefined, base, new Date(base.getTime() + 2 * hour));
+		const ids = rows.map((r) => r.id);
+		expect(ids).toContain(spanning!.id);
+		expect(ids).toContain(inside!.id);
+		expect(ids).not.toContain(after!.id);
+	});
+
 	it("claimReminder flips the marker exactly once", async () => {
 		const row = await createAppointment(db, {
 			ownerId: "u1",

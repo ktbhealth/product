@@ -419,6 +419,18 @@ describe("audio upload edge cases", () => {
 		expect(audioBucketStore.get(row.audioKey!)?.contentType).toBe("application/octet-stream");
 	});
 
+	it("purges the previous audio object on re-upload", async () => {
+		const id = await newConsultation();
+		expect((await audioPost(id, new Uint8Array([1, 2, 3]), "audio/webm")).status).toBe(200);
+		const first = (await rowOf(id)).audioKey!;
+		expect(audioBucketStore.has(first)).toBe(true);
+		expect((await audioPost(id, new Uint8Array([4, 5, 6]), "audio/webm")).status).toBe(200);
+		const second = (await rowOf(id)).audioKey!;
+		expect(second).not.toBe(first);
+		expect(audioBucketStore.has(first)).toBe(false);
+		expect(audioBucketStore.has(second)).toBe(true);
+	});
+
 	it("accepts application/octet-stream and unknown audio types", async () => {
 		const a = await newConsultation();
 		expect((await audioPost(a, new Uint8Array([1]), "application/octet-stream")).status).toBe(200);

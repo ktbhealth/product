@@ -19,6 +19,7 @@ import {
 	type SQL,
 } from "drizzle-orm";
 
+import { audit } from "@physal/framework/audit";
 import { EventBus, Query } from "@effect-server-utils/cqrs";
 import { Forbidden, Principal, requirePrincipalUser } from "@physal/framework/authz";
 import { Permissions } from "@physal/framework/rbac";
@@ -130,7 +131,17 @@ export async function listAppointments(
 		.select({ appointment: appointments, patientName: patients.name })
 		.from(appointments)
 		.leftJoin(patients, eq(appointments.patientId, patients.id))
-		.where(and(scope, gte(appointments.startsAt, from), lte(appointments.startsAt, to)))
+		// Interval overlap, not start-in-range: an appointment that
+		// begins before `from` but is still running inside the window
+		// (long consult crossing midnight, month boundary) must list.
+		// Mirrors findOverlappingAppointment's overlap predicate.
+		.where(
+			and(
+				scope,
+				lt(appointments.startsAt, to),
+				gt(sql`${appointments.startsAt} + ${appointments.durationMin} * 60000`, from.getTime()),
+			),
+		)
 		.orderBy(asc(appointments.startsAt));
 	return rows.map(({ appointment, patientName }) => ({ ...appointment, patientName }));
 }
@@ -444,6 +455,15 @@ export const AppointmentsLive = Layer.effect(
 							tenantId,
 						}),
 					]);
+					// PHI-adjacent scheduling write — same audit contract as
+					// consultations/patients (ids + row-authoritative tenant).
+					yield* audit({
+						action: "appointments.create",
+						targetType: "appointment",
+						targetId: row.id,
+						tenantId: row.tenantId,
+						detail: { patientId: row.patientId },
+					});
 				}
 				return row;
 			}),
@@ -494,6 +514,13 @@ export const AppointmentsLive = Layer.effect(
 							tenantId: row.tenantId,
 						}),
 					]);
+					yield* audit({
+						action: "appointments.update",
+						targetType: "appointment",
+						targetId: id,
+						tenantId: row.tenantId,
+						detail: { patientId: updated.patientId },
+					});
 				}
 				return updated;
 			}),
@@ -510,6 +537,15 @@ export const AppointmentsLive = Layer.effect(
 					return yield* Effect.fail(new Forbidden({ path: "appointment.update" }));
 				}
 				const updated = yield* Effect.promise(() => updateAppointment(db, id, { status }));
+				if (updated !== null) {
+					yield* audit({
+						action: "appointments.status",
+						targetType: "appointment",
+						targetId: id,
+						tenantId: row.tenantId,
+						detail: { status, patientId: row.patientId },
+					});
+				}
 				if (updated !== null && status === "cancelled") {
 					yield* events.dispatch([
 						AppointmentCancelled.make({ id, ownerId: row.ownerId, tenantId: row.tenantId }),
@@ -548,6 +584,13 @@ export const AppointmentsLive = Layer.effect(
 				// unlinked forever), so drop it and reuse the winner's.
 				const claimed = yield* Effect.promise(() => claimConsultationLink(db, id, consultationId));
 				if (claimed !== null) {
+					yield* audit({
+						action: "appointments.start",
+						targetType: "appointment",
+						targetId: id,
+						tenantId: row.tenantId,
+						detail: { patientId: row.patientId, consultationId },
+					});
 					return { appointment: claimed, consultationId };
 				}
 				yield* Effect.promise(() => deleteConsultationRow(db, consultationId)).pipe(
@@ -563,6 +606,13 @@ export const AppointmentsLive = Layer.effect(
 				const fresh = yield* Effect.promise(() => getAppointment(db, id));
 				/* v8 ignore next -- a lost claim means a concurrent winner linked a consultation or the row was deleted mid-flight */
 				if (fresh?.consultationId != null) {
+					yield* audit({
+						action: "appointments.start",
+						targetType: "appointment",
+						targetId: id,
+						tenantId: row.tenantId,
+						detail: { patientId: row.patientId, consultationId: fresh.consultationId },
+					});
 					return { appointment: fresh, consultationId: fresh.consultationId };
 				}
 				return null;

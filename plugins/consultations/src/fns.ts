@@ -29,7 +29,7 @@ import { Tenant, tenantScopeId } from "@physal/framework/tenant";
 import { Consultations, deleteConsultationRow } from "./index.ts";
 import { consultationCipher } from "./cipher.ts";
 import { ConsultationsQueries } from "./api.ts";
-import type { AdminConsultationRow } from "./queries.ts";
+import { consultationOwner, type AdminConsultationRow } from "./queries.ts";
 
 // Consultations plugin server functions: the route modules under
 // src/routes/** are owned by this package and reach the app runtime
@@ -404,15 +404,28 @@ export const attachAnamnesisFn = createServerFn({ method: "POST" })
 						if (grants !== undefined && grants.length > 0) {
 							// Grants persist BEFORE the row update: a failed grant
 							// leaves the row readable instead of attaching content no
-							// device could unwrap.
-							const tenant = yield* Tenant;
-							const tenantId = tenantScopeId(tenant);
+							// device could unwrap. They must be written under the
+							// ROW's tenant, not the ambient scope — a member acting
+							// under tenant A may attach to a tenant-B consultation,
+							// and envelopes stored under A would be invisible to
+							// every B-scoped lookup (permanently locked record).
+							// A missing row answers { ok: false } here too — the
+							// service's UPDATE would no-op anyway, and skipping the
+							// grant avoids orphan entity_deks rows.
+							const db = yield* Db;
+							const owner = yield* Effect.promise(() => consultationOwner(db, rest.consultationId));
+							if (owner === null || owner.tenantId === null) return { ok: false };
 							const vault = yield* Effect.serviceOption(Vault);
+							// The grant tenant is the ROW's tenant. Vault asserts
+							// the bound tenant equals it, so a cross-tenant write
+							// (wider TenantAccess in system flows) fails closed
+							// with tenant-mismatch instead of persisting envelopes
+							// no row-scoped lookup could ever find.
 							const granted =
-								tenantId !== null && vault._tag === "Some"
+								vault._tag === "Some"
 									? yield* vault.value
 											.grantAccess({
-												tenantId,
+												tenantId: owner.tenantId,
 												entityType: consultationCipher.entity,
 												entityId: rest.consultationId,
 												grants,

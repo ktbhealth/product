@@ -815,6 +815,39 @@ describe("POST /api/bots/webhook", () => {
 		expect(res.status).toBe(200);
 	});
 
+	it("skips interim segments and sanitizes the speaker label", async () => {
+		const id = (await botConsultation("bot-fin:tok-fin"))!;
+		const url = "http://x/api/bots/webhook?token=tok-fin";
+		// Interim chunk (final === false) is superseded by the final one.
+		expect(
+			(
+				await post(url, {
+					consultationId: id,
+					botId: "bot-fin",
+					speaker: "MD",
+					text: "parcial",
+					final: false,
+				})
+			).status,
+		).toBe(200);
+		// A speaker string with line breaks cannot forge transcript lines.
+		expect(
+			(
+				await post(url, {
+					consultationId: id,
+					botId: "bot-fin",
+					speaker: "MD\nFORGED: fake line",
+					text: "final",
+					final: true,
+				})
+			).status,
+		).toBe(200);
+		const [row] = await db.select().from(consultationsTable).where(eq(consultationsTable.id, id));
+		expect(row?.transcript).toContain("MD FORGED: fake line: final");
+		expect(row?.transcript).not.toContain("\n");
+		expect(row?.transcript).not.toContain("parcial");
+	});
+
 	it("rejects oversized transcript fields before any lookup", async () => {
 		const id = (await botConsultation("bot-big:tok-big"))!;
 		expect(

@@ -411,6 +411,41 @@ describe("ConsultationsLive", () => {
 		});
 	});
 
+	it("getAudioRef returns audio columns with authz and no detail audit", async () => {
+		const id = await asUser(
+			"u1",
+			call((c) => c.create({ userId: "u1", transcript: "t", source: "mic" })),
+		);
+		await attachAudioRecord(testDb, id!, {
+			audioKey: "audio/u1/1/take.webm",
+			contentType: "audio/webm",
+			size: 10,
+		});
+		const ref = await asUser(
+			"u1",
+			call((c) => c.getAudioRef(id!, "u1")),
+		);
+		expect(ref).toMatchObject({
+			id: id!,
+			audioKey: "audio/u1/1/take.webm",
+			audioContentType: "audio/webm",
+		});
+		expect(
+			await asUser(
+				"u1",
+				call((c) => c.getAudioRef(9999, "u1")),
+			),
+		).toBeNull();
+		await expect(
+			asUser(
+				"u2",
+				call((c) => c.getAudioRef(id!, "u2")),
+			),
+		).rejects.toMatchObject({
+			_tag: "Forbidden",
+		});
+	});
+
 	it("adminList returns cross-owner rows for an allowlisted principal", async () => {
 		const rows = await asUser(
 			"u1",

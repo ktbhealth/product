@@ -290,30 +290,40 @@ export async function createPatient(
 		.values({ ...row, ownerId, tenantId, createdAt: new Date() })
 		.returning();
 	if (created === undefined) return null;
-	if (documents.length > 0) {
-		await db.insert(patientDocuments).values(
-			documents.map((document) => ({
-				...document,
-				patientId: created.id,
-				createdAt: new Date(),
-			})),
-		);
+	try {
+		if (documents.length > 0) {
+			await db.insert(patientDocuments).values(
+				documents.map((document) => ({
+					...document,
+					patientId: created.id,
+					createdAt: new Date(),
+				})),
+			);
+		}
+		// Mirror the patient ownership rule
+		// (`patient.*` → `owner_id === principal.userId`) into
+		// relation_tuples so the ReBAC layer can answer record-level
+		// checks. The tuple is global (tenant_id NULL) — the subject pin
+		// to the owner user id is the fence; row tenant visibility stays
+		// a separate concern. `grantedBy` is the acting principal when the
+		// caller has one (null for system/test writes).
+		await writeRelationTuple(db, {
+			objectType: "patient",
+			objectId: String(created.id),
+			relation: "owner",
+			subjectKind: "user",
+			subjectId: ownerId,
+			grantedBy,
+		});
+	} catch (error) {
+		// Compensating rollback: the d1 driver has no interactive
+		// transaction, so a mid-write failure would otherwise leave a
+		// patient row missing its LGPD identity documents. Each insert
+		// is a single atomic statement, so deleting the row (+docs+tuple)
+		// restores the pre-call state.
+		await deletePatientRow(db, created.id).catch(() => {});
+		throw error;
 	}
-	// Mirror the patient ownership rule
-	// (`patient.*` → `owner_id === principal.userId`) into
-	// relation_tuples so the ReBAC layer can answer record-level
-	// checks. The tuple is global (tenant_id NULL) — the subject pin
-	// to the owner user id is the fence; row tenant visibility stays
-	// a separate concern. `grantedBy` is the acting principal when the
-	// caller has one (null for system/test writes).
-	await writeRelationTuple(db, {
-		objectType: "patient",
-		objectId: String(created.id),
-		relation: "owner",
-		subjectKind: "user",
-		subjectId: ownerId,
-		grantedBy,
-	});
 	return { ...created, ...identifiers };
 }
 

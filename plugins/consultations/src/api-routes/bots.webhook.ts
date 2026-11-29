@@ -68,7 +68,18 @@ export const Route = createPluginApiRoute("consultations.routes")("/api/bots/web
 						if (body.end) {
 							yield* runAsTenantId(tenantId, consultations.finish(consultationId));
 						} else if (body.text) {
-							const line = body.speaker ? `${body.speaker}: ${body.text}` : body.text;
+							// Interim segments (final === false) are superseded by
+							// the provider's final chunk — appending both would
+							// duplicate the text. Providers that never set `final`
+							// keep the legacy append-everything contract.
+							if (body.final === false) {
+								return Response.json({ ok: true });
+							}
+							// The speaker label is interpolated into the transcript
+							// line — strip line breaks so a crafted speaker string
+							// cannot forge extra transcript lines.
+							const speaker = body.speaker?.replace(/[\r\n]+/g, " ").trim();
+							const line = speaker ? `${speaker}: ${body.text}` : body.text;
 							yield* runAsTenantId(tenantId, consultations.appendTranscript(consultationId, line));
 						}
 						return Response.json({ ok: true });

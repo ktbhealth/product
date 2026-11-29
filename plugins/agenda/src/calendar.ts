@@ -501,6 +501,26 @@ export const CalendarIntegrationsLive = Layer.effect(
 			resolveImportItem: Effect.fn("CalendarIntegrations.resolveImportItem")(
 				function* (ownerId, input) {
 					yield* requirePrincipalUser(ownerId, "calendar.import");
+					const calendarId = input.calendarId ?? "primary";
+					// Idempotent resolve: a UI retry or double-submit for the
+					// same provider event must not mint a second appointment —
+					// the bulk import path dedupes via existingIds, this path
+					// resolves one item at a time.
+					const existing = yield* Effect.promise(() =>
+						db
+							.select({ id: appointments.id })
+							.from(appointments)
+							.where(
+								and(
+									eq(appointments.ownerId, ownerId),
+									eq(appointments.externalProvider, input.provider),
+									eq(appointments.externalCalendarId, calendarId),
+									eq(appointments.externalEventId, input.externalEventId),
+								),
+							)
+							.limit(1),
+					);
+					if (existing.length > 0) return { status: "existing" } as const;
 					const minutes = Math.max(
 						1,
 						Math.round((input.endsAt.getTime() - input.startsAt.getTime()) / 60_000),
@@ -512,7 +532,7 @@ export const CalendarIntegrationsLive = Layer.effect(
 							durationMin: minutes,
 							external: {
 								provider: input.provider,
-								calendarId: input.calendarId ?? "primary",
+								calendarId,
 								eventId: input.externalEventId,
 							},
 						})

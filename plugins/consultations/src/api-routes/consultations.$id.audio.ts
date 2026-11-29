@@ -130,6 +130,14 @@ export const Route = createPluginApiRoute("consultations.routes")("/api/consulta
 					}),
 				);
 
+				// Re-upload replaces the stored object — purge the previous
+				// key so superseded audio (raw PHI) does not linger in R2
+				// with no delete path. Best-effort: the new attach already
+				// committed, a purge failure must not fail the upload.
+				if (detail.audioKey && detail.audioKey !== audioKey) {
+					await audioBucket.delete([detail.audioKey]).catch(() => {});
+				}
+
 				// a ZK tenant uploads ciphertext (client-side framed
 				// AES-GCM). It is stored for approved-device retrieval, but
 				// must never reach the Whisper queue — the tenant's own row
@@ -202,8 +210,19 @@ export const Route = createPluginApiRoute("consultations.routes")("/api/consulta
 					return Response.json({ error: "audio storage not configured" }, { status: 503 });
 				}
 
-				const detail = await fetchOwned(id, user.id);
-				if (!detail?.audioKey) return Response.json({ error: "not found" }, { status: 404 });
+				// Narrow read: authz + audio columns only — the full detail
+				// fetch would parse the anamnesis and emit a second
+				// consultations.read audit on top of the audio.read below.
+				const ref = await runAs(
+					{ id: user.id },
+					Effect.gen(function* () {
+						const consultations = yield* Consultations;
+						return yield* consultations
+							.getAudioRef(id, user.id)
+							.pipe(Effect.catchTag("Forbidden", () => Effect.succeed(null)));
+					}),
+				);
+				if (!ref?.audioKey) return Response.json({ error: "not found" }, { status: 404 });
 
 				// Sensitive-read audit: the audio bytes are the most sensitive
 				// payload a consultation carries — record the download after
@@ -215,19 +234,19 @@ export const Route = createPluginApiRoute("consultations.routes")("/api/consulta
 							action: "consultations.audio.read",
 							targetType: "consultation",
 							targetId: id,
-							tenantId: detail.tenantId,
-							detail: { patientId: detail.patientId, via: "audio-download" },
+							tenantId: ref.tenantId,
+							detail: { patientId: ref.patientId, via: "audio-download" },
 						});
 					}),
 				);
 
-				const object = await audioBucket.get(detail.audioKey);
+				const object = await audioBucket.get(ref.audioKey);
 				if (!object) return Response.json({ error: "not found" }, { status: 404 });
 
 				return new Response(object.body, {
 					headers: {
 						"content-type":
-							detail.audioContentType ??
+							ref.audioContentType ??
 							object.httpMetadata?.contentType ??
 							"application/octet-stream",
 						"content-length": String(object.size),

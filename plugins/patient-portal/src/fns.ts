@@ -33,7 +33,12 @@ const decodeDeviceKeys = Schema.decodeUnknownSync(
 const decodeDekEnvelopes = Schema.decodeUnknownSync(
 	Schema.Struct({
 		entityType: Schema.Literals(["patient", "consultation"]),
-		entityIds: Schema.Array(Schema.Union([Schema.Number, Schema.NonEmptyString])),
+		// Bounded batch: each id costs several sequential reads
+		// (scope/link/envelope lookups), so an unbounded array is a
+		// query-amplification vector. Clients batch well under this.
+		entityIds: Schema.Array(Schema.Union([Schema.Number, Schema.NonEmptyString])).check(
+			Schema.isMaxLength(200),
+		),
 		wrapPublicKey: Schema.NonEmptyString,
 	}),
 );

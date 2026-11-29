@@ -38,6 +38,13 @@ vi.mock("@physal/framework/server-fns", async (importOriginal) => {
 		...actual.serverFnHandlerMocks(),
 	};
 });
+/** Mutable row the fake `select` resolves — `attachAnamnesisFn`
+ * reads it through `consultationOwner` (grant tenant = row's tenant)
+ * and `deleteConsultationRow`'s rollback reads `audioKey` off it. */
+const fakeRow: { current: Record<string, unknown> | null } = {
+	current: { id: 7, userId: "u1", tenantId: 9, audioKey: null },
+};
+
 /** Minimal DbClient — `deleteConsultationRow`'s rollback reads the
  * audio key then deletes: `db.select().from().where().limit()` +
  * `db.delete().where()`; the tuple cleanup then runs
@@ -48,7 +55,9 @@ const whereResult = () =>
 const fakeDb = {
 	select: vi.fn(() => ({
 		from: vi.fn(() => ({
-			where: vi.fn(() => ({ limit: vi.fn(async () => [{ audioKey: null }]) })),
+			where: vi.fn(() => ({
+				limit: vi.fn(async () => (fakeRow.current === null ? [] : [fakeRow.current])),
+			})),
 		})),
 	})),
 	delete: vi.fn(() => ({ where: vi.fn(whereResult) })),
@@ -85,6 +94,7 @@ const runEffects = (
 
 beforeEach(() => {
 	vi.clearAllMocks();
+	fakeRow.current = { id: 7, userId: "u1", tenantId: 9, audioKey: null };
 	mocks.save.mockReturnValue(Effect.succeed({ id: 1 }));
 	mocks.attachAnamnesis.mockReturnValue(Effect.succeed(true));
 	mocks.grantAccess.mockReturnValue(Effect.succeed([]));
@@ -262,11 +272,38 @@ describe("attachAnamnesisFn — ciphered writes", () => {
 		expect(mocks.attachAnamnesis).not.toHaveBeenCalled();
 	});
 
-	it("skips the attach outside a tenant scope", async () => {
-		runEffects({ tenant: null });
+	it("writes grants under the ROW's tenant, not the ambient scope", async () => {
+		// Ambient scope is tenant 4; the consultation row lives in tenant
+		// 9 — envelopes must persist under 9 or no 9-scoped lookup finds them.
+		runEffects({ tenant: { id: 4, kind: "clinic", slug: "other", role: "member" } });
+		await expect(
+			attachAnamnesisFn({ data: cipheredAttach({ grants: [grant] }) } as never),
+		).resolves.toEqual({ ok: true });
+		expect(mocks.grantAccess).toHaveBeenCalledWith({
+			tenantId: 9,
+			entityType: "consultation",
+			entityId: 7,
+			grants: [grant],
+		});
+	});
+
+	it("skips the attach when the row has no tenant", async () => {
+		fakeRow.current = { id: 7, userId: "u1", tenantId: null, audioKey: null };
+		runEffects();
 		await expect(
 			attachAnamnesisFn({ data: cipheredAttach({ grants: [grant] }) } as never),
 		).resolves.toEqual({ ok: false });
+		expect(mocks.grantAccess).not.toHaveBeenCalled();
+		expect(mocks.attachAnamnesis).not.toHaveBeenCalled();
+	});
+
+	it("skips the attach when the consultation row is missing", async () => {
+		fakeRow.current = null;
+		runEffects();
+		await expect(
+			attachAnamnesisFn({ data: cipheredAttach({ grants: [grant] }) } as never),
+		).resolves.toEqual({ ok: false });
+		expect(mocks.grantAccess).not.toHaveBeenCalled();
 		expect(mocks.attachAnamnesis).not.toHaveBeenCalled();
 	});
 

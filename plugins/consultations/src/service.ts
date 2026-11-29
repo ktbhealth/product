@@ -57,6 +57,7 @@ import {
 	saveConsultation,
 } from "./lifecycle.ts";
 import {
+	consultationAudioRef,
 	consultationOwner,
 	getConsultation,
 	getLiveConsultation,
@@ -168,6 +169,22 @@ export class Consultations extends Context.Service<
 			id: number,
 			userId: string,
 		) => Effect.Effect<{ transcript: string; status: string } | null, Forbidden>;
+		/** Audio stream metadata (key/content-type/tenant/patient) with
+		 * authz but no anamnesis parse and no consultations.read audit —
+		 * the audio route emits its own consultations.audio.read. */
+		readonly getAudioRef: (
+			id: number,
+			userId: string,
+		) => Effect.Effect<
+			{
+				readonly id: number;
+				readonly tenantId: number | null;
+				readonly patientId: number | null;
+				readonly audioKey: string | null;
+				readonly audioContentType: string | null;
+			} | null,
+			Forbidden
+		>;
 		/** Applies the anamnesis write — false when the row is missing or
 		 * outside the caller's scope (the UPDATE matched nothing). */
 		readonly attachAnamnesis: (
@@ -652,6 +669,13 @@ export const ConsultationsLive = Layer.effect(
 				if (row === null) return null;
 				yield* authorizeConsultationRow(platformAdmin, permissions, row, "consultation.read");
 				return { transcript: row.transcript, status: row.status };
+			}),
+			getAudioRef: Effect.fn("Consultations.getAudioRef")(function* (id: number, userId: string) {
+				yield* requirePrincipalUser(userId, "consultation.read");
+				const row = yield* Effect.promise(() => consultationAudioRef(db, id));
+				if (row === null) return null;
+				yield* authorizeConsultationRow(platformAdmin, permissions, row, "consultation.read");
+				return row;
 			}),
 			attachAnamnesis: Effect.fn("Consultations.attachAnamnesis")(function* (
 				userId: string,
