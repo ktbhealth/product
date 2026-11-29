@@ -1,21 +1,26 @@
 import { useState } from "react";
 import { KeyRoundIcon, PlusIcon, Trash2Icon } from "lucide-react";
 
-import { sliceMessages } from "@ktb/i18n";
-import type { PageI18nSlice } from "@ktb/kernel";
-import { TablePage, viewsMessages, type Column } from "@ktb/views/table";
-import { Badge } from "@ktbhealth/ui/components/badge";
-import { Button } from "@ktbhealth/ui/components/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@ktbhealth/ui/components/dialog";
-import { Field, FieldLabel } from "@ktbhealth/ui/components/field";
-import { Input } from "@ktbhealth/ui/components/input";
+import { sliceMessages } from "@physal/framework/i18n";
+import type { PageI18nSlice } from "@physal/framework/kernel";
+import { TablePage, viewsMessages, type Column } from "@physal/framework/views/table";
+import { Badge } from "@physal/framework/ui/components/badge";
+import { Button } from "@physal/framework/ui/components/button";
+import {
+	Dialog,
+	DialogContent,
+	DialogHeader,
+	DialogTitle,
+} from "@physal/framework/ui/components/dialog";
+import { Field, FieldLabel } from "@physal/framework/ui/components/field";
+import { Input } from "@physal/framework/ui/components/input";
 import {
 	Select,
 	SelectContent,
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
-} from "@ktbhealth/ui/components/select";
+} from "@physal/framework/ui/components/select";
 
 import { createCredentialFn, removeCredentialFn } from "../fns.ts";
 import { credMessages, I18N_NAMESPACE } from "../i18n.ts";
@@ -26,7 +31,7 @@ const PROVIDERS = ["openai", "anthropic", "gemini", "acp", "other"] as const;
 /**
  * Credentials console view — platform-admin list of outbound provider
  * secrets (masked on the wire). Built on the shared table kit
- * (`@ktb/views/table`): `TablePage` shell + `Column` model. Mutations
+ * (`@physal/views/table`): `TablePage` shell + `Column` model. Mutations
  * stay on the plugin's server fns with a local `refresh()` (the page
  * owns its row state, so `useServerMutation`'s router invalidation
  * does not apply); the delete keeps its two-step inline confirm and

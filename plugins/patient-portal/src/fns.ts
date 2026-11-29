@@ -4,7 +4,9 @@ import * as Effect from "effect/Effect";
 import { Schema } from "effect";
 import * as Option from "effect/Option";
 
-import { Audit, type AuditFacets, type AuditListQuery, type AuditListResult } from "@ktb/audit";
+import type { AuditFacets, AuditListQuery, AuditListResult } from "@physal/framework/audit";
+
+import { PatientAudit } from "./patient-audit.ts";
 import {
 	forbiddenTo,
 	getPatientContext,
@@ -12,7 +14,7 @@ import {
 	optionalSessionHandler,
 	sessionHandler,
 	setPatientSelection,
-} from "@ktb/server-fns";
+} from "@physal/framework/server-fns";
 
 import { PatientPortal } from "./index.ts";
 
@@ -100,7 +102,7 @@ export const patientActivityFn = createServerFn({ method: "GET" })
 			async ({ data, run }): Promise<AuditListResult> => {
 				return run(
 					Effect.gen(function* () {
-						const audit = yield* Effect.serviceOption(Audit);
+						const audit = yield* Effect.serviceOption(PatientAudit);
 						if (Option.isNone(audit)) return ACTIVITY_EMPTY;
 						return yield* audit.value
 							.patientList({ patientId: data.patientId, limit: PATIENT_ACTIVITY_LIMIT })
@@ -130,7 +132,7 @@ export const patientActivityQueryFn = createServerFn({ method: "POST" })
 				if (patientId === null) return ACTIVITY_EMPTY;
 				return run(
 					Effect.gen(function* () {
-						const audit = yield* Effect.serviceOption(Audit);
+						const audit = yield* Effect.serviceOption(PatientAudit);
 						if (Option.isNone(audit)) return ACTIVITY_EMPTY;
 						return yield* audit.value
 							.patientList({ patientId, ...query })
@@ -156,7 +158,7 @@ export const patientActivityFacetsFn = createServerFn({ method: "POST" }).handle
 			if (patientId === null) return EMPTY_FACETS;
 			return run(
 				Effect.gen(function* () {
-					const audit = yield* Effect.serviceOption(Audit);
+					const audit = yield* Effect.serviceOption(PatientAudit);
 					if (Option.isNone(audit)) return EMPTY_FACETS;
 					return yield* audit.value.patientFacets({ patientId }).pipe(forbiddenTo(EMPTY_FACETS));
 				}),

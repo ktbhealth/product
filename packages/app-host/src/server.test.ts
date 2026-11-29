@@ -8,8 +8,8 @@ import {
 	type MiddlewareContext,
 	type MiddlewareStage,
 	type Plugin,
-} from "@ktb/kernel";
-import { PluginStates } from "@ktb/platform/plugin-states";
+} from "@physal/framework/kernel";
+import { PluginStates } from "@physal/framework/platform/plugin-states";
 
 import {
 	cachedEnabledIds,

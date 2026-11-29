@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { CaptchaVerifier } from "@ktb/captcha";
-import { setServerRuntime, type ServerRuntime } from "@ktb/server-fns";
+import type { CaptchaVerifier } from "@physal/framework/captcha";
+import { setServerRuntime, type ServerRuntime } from "@physal/framework/server-fns";
 
 import { Route } from "./api-routes/auth.$.ts";
 
@@ -15,7 +15,7 @@ const handlersOf = (r: unknown) =>
 	).options.server.handlers;
 
 // In-plugin harness: the route reaches the app runtime through
-// @ktb/server-fns, so the test publishes its own runtime stub — a
+// @physal/server-fns, so the test publishes its own runtime stub — a
 // mutable Captcha box behind `run` (the only effect the route runs is
 // Effect.service(Captcha)) and a mutable authHandler behind the
 // ServerRuntime capability the composition root wires to better-auth.

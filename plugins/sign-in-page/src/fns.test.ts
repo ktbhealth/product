@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { reactStartMock } from "@ktb/server-fns/testing";
+import { reactStartMock } from "@physal/framework/server-fns/testing";
 import * as Effect from "effect/Effect";
 
 const mocks = vi.hoisted(() => ({
@@ -9,14 +9,14 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("@tanstack/react-start", () => reactStartMock());
-vi.mock("@ktb/server-fns", async (importOriginal) => {
-	const actual = await importOriginal<typeof import("@ktb/server-fns")>();
+vi.mock("@physal/framework/server-fns", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@physal/framework/server-fns")>();
 	return Object.assign(mocks, actual.serverFnHandlerMocks(), {
 		forbiddenTo: actual.forbiddenTo,
 	});
 });
 
-import { PortalAudience } from "@ktb/portal";
+import { PortalAudience } from "@physal/framework/portal";
 
 import { portalAudiencesFn } from "./fns.ts";
 

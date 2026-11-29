@@ -1,7 +1,7 @@
-import { AuditPage } from "@ktb/audit/views/audit-page";
-import type { AuditListResult } from "@ktb/audit";
-import { sliceMessages } from "@ktb/i18n";
-import type { PageI18nSlice } from "@ktb/kernel";
+import { AuditPage } from "@physal/framework/audit/views/audit-page";
+import type { AuditListResult } from "@physal/framework/audit";
+import { sliceMessages } from "@physal/framework/i18n";
+import type { PageI18nSlice } from "@physal/framework/kernel";
 
 import { portalMessages, I18N_NAMESPACE } from "../i18n.ts";
 import { patientActivityFacetsFn, patientActivityQueryFn } from "../fns.ts";

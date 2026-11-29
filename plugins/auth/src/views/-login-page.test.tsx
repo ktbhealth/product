@@ -12,7 +12,7 @@ const okResult: AuthResult = { data: { user: {} }, error: null };
 const signInEmail = vi.fn(async (_arg?: unknown): Promise<AuthResult> => okResult);
 const signUpEmail = vi.fn(async (_arg?: unknown): Promise<AuthResult> => okResult);
 
-vi.mock("@ktb/auth-better/client", () => ({
+vi.mock("@physal/framework/auth-better/client", () => ({
 	authClient: {
 		useSession: () => ({ data: null, isPending: false }),
 		signIn: { email: (arg: unknown) => signInEmail(arg) },

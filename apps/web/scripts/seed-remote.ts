@@ -20,11 +20,12 @@ import { and, eq } from "drizzle-orm";
 import { getPlatformProxy } from "wrangler";
 
 import { HeuristicExtractor } from "@ktb/anamnesis";
-import { makeAuth } from "@ktb/auth-better";
-import { makeDb, type DbClient } from "@ktb/db";
-import { consultations, patientAccess, patients, roles, user } from "@ktb/db/schema";
+import { makeAuth } from "@physal/framework/auth-better";
+import { type DbClient } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
+import { consultations, patientAccess, patients, roles, user } from "@ktb/app-db/schema";
 import { doctors } from "@ktb/doctors/schema";
-import { writeRelationTuple } from "@ktb/rbac";
+import { writeRelationTuple } from "@physal/framework/rbac";
 import { doctorAccess } from "@ktb/secretaries/schema";
 import { PTBR_CONSULTATIONS } from "@ktb/eval-consultation/ptbr";
 

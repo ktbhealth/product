@@ -1,25 +1,25 @@
 import { useState } from "react";
 import { useRouter } from "@tanstack/react-router";
 
-import { Button } from "@ktbhealth/ui/components/button";
+import { Button } from "@physal/framework/ui/components/button";
 import {
 	Dialog,
 	DialogContent,
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
-} from "@ktbhealth/ui/components/dialog";
-import { Field, FieldLabel } from "@ktbhealth/ui/components/field";
-import { Input } from "@ktbhealth/ui/components/input";
+} from "@physal/framework/ui/components/dialog";
+import { Field, FieldLabel } from "@physal/framework/ui/components/field";
+import { Input } from "@physal/framework/ui/components/input";
 import {
 	Select,
 	SelectContent,
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
-} from "@ktbhealth/ui/components/select";
+} from "@physal/framework/ui/components/select";
 
-import type { PageI18nSlice } from "@ktb/kernel";
+import type { PageI18nSlice } from "@physal/framework/kernel";
 
 import { adminCreatePatientFn } from "../fns.ts";
 import type { PatientMessages } from "../i18n.ts";

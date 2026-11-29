@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { reactStartMock } from "@ktb/server-fns/testing";
+import { reactStartMock } from "@physal/framework/server-fns/testing";
 
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
-import { Db } from "@ktb/db";
-import { Tenant, type Tenant as TenantScope } from "@ktb/tenant";
-import { Vault } from "@ktb/vault";
+import { Db } from "@physal/framework/db";
+import { Tenant, type Tenant as TenantScope } from "@physal/framework/tenant";
+import { Vault } from "@physal/framework/vault";
 
 const mocks = vi.hoisted(() => ({
 	ensureDoctorUser: vi.fn(async () => ({ id: "u1" })),
@@ -21,8 +21,8 @@ const mocks = vi.hoisted(() => ({
 // Same fake as fns-attach-input.test.ts: handlers run as plain async
 // fns and the validator is applied to the incoming `data`.
 vi.mock("@tanstack/react-start", () => reactStartMock());
-vi.mock("@ktb/server-fns", async (importOriginal) => {
-	const actual = await importOriginal<typeof import("@ktb/server-fns")>();
+vi.mock("@physal/framework/server-fns", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@physal/framework/server-fns")>();
 	return {
 		...actual,
 		ensureDoctorUser: mocks.ensureDoctorUser,
@@ -55,7 +55,7 @@ const fakeDb = {
 } as unknown as Db["Service"];
 
 import { Consultations } from "./index.ts";
-import { Forbidden } from "@ktb/authz";
+import { Forbidden } from "@physal/framework/authz";
 import { adminListConsultationsFn, attachAnamnesisFn, saveConsultationFn } from "./fns.ts";
 
 const TENANT_ZK: TenantScope = { id: 9, kind: "clinic", slug: "clinica-zk", role: "member" };

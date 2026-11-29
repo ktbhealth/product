@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { PageI18nSlice } from "@ktb/kernel";
+import type { PageI18nSlice } from "@physal/framework/kernel";
 
 import { portalChromeProps } from "./chrome-props.ts";
 

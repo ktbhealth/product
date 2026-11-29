@@ -9,9 +9,7 @@ export default defineConfig({
 			),
 			// Node stand-in for the sockets contract — lets platform.ts's
 			// `cloudflare:sockets` import resolve under plain-Node vitest.
-			"cloudflare:sockets": fileURLToPath(
-				new URL("../../packages/email-smtp/src/node-connect.ts", import.meta.url),
-			),
+			"cloudflare:sockets": "@physal/framework/email-smtp/node-connect",
 		},
 	},
 	test: {

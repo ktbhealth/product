@@ -1,9 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { Effect, Option } from "effect";
 
-import { Email } from "@ktb/email";
-import { PlatformAdmin } from "@ktb/platform";
-import { getLocale, optionalSessionHandler, run } from "@ktb/server-fns";
+import { Email } from "@physal/framework/email";
+import { PlatformAdmin } from "@physal/framework/platform";
+import { getLocale, optionalSessionHandler, run } from "@physal/framework/server-fns";
 
 /** Active UI locale for the current request — route loaders attach it
  * to their data so plugin views never import the host's i18n runtime. */

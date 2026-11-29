@@ -1,10 +1,10 @@
 import { Effect } from "effect";
 
-import { audit } from "@ktb/audit";
+import { audit } from "@physal/framework/audit";
 import { Consultations } from "@ktb/consultations";
 import { Patients } from "@ktb/patients";
 import { recordSummary } from "@ktb/patients/record";
-import { createPluginApiRoute, getDoctorUser, runAs } from "@ktb/server-fns";
+import { createPluginApiRoute, getDoctorUser, runAs } from "@physal/framework/server-fns";
 
 /**
  * GET /api/consultations/:id/pdf — owner-only download of the anamnesis PDF.
@@ -12,7 +12,7 @@ import { createPluginApiRoute, getDoctorUser, runAs } from "@ktb/server-fns";
  * The route module lives in this package and is mounted into the host's
  * virtual route tree by `consultationsRoutesPlugin`
  * (physical("/api", "src/api-routes")); the session/runtime boundary is
- * @ktb/server-fns, so no host imports are needed.
+ * @physal/server-fns, so no host imports are needed.
  */
 export const Route = createPluginApiRoute("consultations.routes")("/api/consultations/$id/pdf")({
 	server: {

@@ -6,7 +6,7 @@ import {
 	reactStartServerMock,
 	resetServerFnRuntime,
 	stubAuth,
-} from "@ktb/server-fns/testing";
+} from "@physal/framework/server-fns/testing";
 
 vi.mock("@tanstack/react-start/server", () => reactStartServerMock());
 vi.mock("@tanstack/react-start", () => reactStartMock());
@@ -14,7 +14,7 @@ vi.mock("@tanstack/react-start", () => reactStartMock());
 import * as Layer from "effect/Layer";
 import * as ManagedRuntime from "effect/ManagedRuntime";
 
-import { Auth } from "@ktb/auth";
+import { Auth } from "@physal/framework/auth";
 
 import { attachAnamnesisFn } from "./fns.ts";
 

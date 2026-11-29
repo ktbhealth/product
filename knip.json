@@ -15,7 +15,7 @@
 				// script parser cannot see through the cuora wrapper).
 				"scripts/**/*.{ts,mjs}"
 			],
-			// Resolved by @tailwindcss/vite through @ktbhealth/ui's globals.css.
+			// Resolved by @tailwindcss/vite through @physal/ui's globals.css.
 			// pdfkit is pre-bundled via optimizeDeps.include in vite.config.ts
 			// (SSR cold-start fix) — referenced by name, never imported here.
 			"ignoreDependencies": ["tailwindcss", "pdfkit"]
@@ -26,7 +26,7 @@
 			// that resolve a row's spec at runtime, later ZK tasks).
 			"entry": ["src/cipher-specs.gen.ts"]
 		},
-		"packages/db": {
+		"packages/app-db": {
 			"entry": ["scripts/**/*.mjs"]
 		},
 		"evals/*": {
@@ -53,17 +53,6 @@
 			// deps are intentionally not declared on @ktb/infra-oci.
 			"ignore": ["pulumi/**"]
 		},
-		"plugins/groups": {
-			// No static source import remains after the @ktb/views/table
-			// migration, but tests vi.mock("@tanstack/react-router") for
-			// the kit's useServerMutation — the dep must stay resolvable.
-			"ignoreDependencies": ["@tanstack/react-router"]
-		},
-		"plugins/rbac": {
-			// Same as plugins/groups — kept for test-time vi.mock of the
-			// kit's router usage.
-			"ignoreDependencies": ["@tanstack/react-router"]
-		},
 		"plugins/notifications": {
 			// Only referenced by generated src/route-types.d.ts
 			// (`import type {} from "@tanstack/react-start"` / `AnyRoute`
@@ -71,13 +60,6 @@
 			// vi.mock("@tanstack/react-start/server") factory — no static
 			// import for knip to count.
 			"ignoreDependencies": []
-		},
-		"plugins/theme": {
-			// hb-subset/patch-wasm.mjs is a provenance script — run by
-			// hand (`bun hb-subset/patch-wasm.mjs`) to reproduce the
-			// vendored src/hb-subset.wasm byte-identically; never
-			// imported by app code.
-			"entry": ["hb-subset/*.mjs"]
 		}
 	}
 }

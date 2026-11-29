@@ -1,14 +1,19 @@
 import { describe, expect, it } from "vitest";
 
-import { ApiKeys, type ApiKeyRow } from "@ktb/auth";
-import { Forbidden, Principal } from "@ktb/authz";
-import { Db, makeDb } from "@ktb/db";
-import { makeTestD1 } from "@ktb/db-testing";
+import { ApiKeys, type ApiKeyRow } from "@physal/framework/auth";
+import { Forbidden, Principal } from "@physal/framework/authz";
+import { Db } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
+import { makeTestD1 } from "@ktb/app-db/testing";
 
-import { makePlatformAdminGate, parsePlatformAdminEmails, PlatformAdmin } from "@ktb/platform";
-import { Permissions } from "@ktb/rbac";
-import { SecretError, Secrets, SecretsLive } from "@ktb/vault";
-import { secretKeyringLive } from "@ktb/vault-keyring";
+import {
+	makePlatformAdminGate,
+	parsePlatformAdminEmails,
+	PlatformAdmin,
+} from "@physal/framework/platform";
+import { Permissions } from "@physal/framework/rbac";
+import { SecretError, Secrets, SecretsLive } from "@physal/framework/vault";
+import { secretKeyringLive } from "@physal/framework/vault-keyring";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as ManagedRuntime from "effect/ManagedRuntime";

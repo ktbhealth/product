@@ -1,5 +1,5 @@
-import { decryptText } from "@ktb/crypto/aead";
-import type { KeyringService } from "@ktb/crypto/keyring";
+import { decryptText } from "@physal/framework/crypto/aead";
+import type { KeyringService } from "@physal/framework/crypto/keyring";
 import { decryptConsultations } from "@ktb/consultations/zk";
 import { isEnvelope, PATIENT_ENTITY_TYPE } from "@ktb/patients/zk";
 

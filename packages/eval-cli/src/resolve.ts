@@ -26,7 +26,7 @@ import {
 	type ContributionKind,
 	type ContributionRegistry,
 	type EvalSuiteManifest,
-} from "@ktb/eval-core";
+} from "@physal/framework/eval-core";
 
 import { expandGates, type ExpandedGate } from "./presets.ts";
 

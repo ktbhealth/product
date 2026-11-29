@@ -1,4 +1,4 @@
-import { index, integer, sqliteTable, text } from "@ktb/db/table";
+import { index, integer, sqliteTable, text } from "@physal/framework/db/table";
 
 /**
  * `ai_endpoint` — a model provider any AI-capable plugin can

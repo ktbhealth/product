@@ -30,7 +30,7 @@ describe("server functions", () => {
 		const files = Object.keys(sources);
 		expect(files).toContain("./fns.ts");
 		expect(files.some((f) => f.endsWith("/plugins/auth/src/fns.ts"))).toBe(true);
-		expect(files.some((f) => f.endsWith("/packages/server-fns/src/session.ts"))).toBe(true);
+		expect(files.some((f) => f.endsWith("/packages/app-host/src/index.ts"))).toBe(true);
 		expect(files.some((f) => f.includes(".test."))).toBe(false);
 	});
 

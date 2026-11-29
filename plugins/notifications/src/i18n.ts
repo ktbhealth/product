@@ -7,17 +7,17 @@
  * an English fallback at runtime.
  */
 
-import { paramMessage } from "@ktb/i18n";
+import { paramMessage } from "@physal/framework/i18n";
 import {
 	notificationIngestMessages,
 	type NotificationIngestMessages,
-} from "@ktb/notifications-port";
+} from "@physal/framework/notifications-port";
 
 export const NOTIFICATION_LOCALES = ["en", "pt-BR", "es"] as const;
 export type NotificationLocale = (typeof NOTIFICATION_LOCALES)[number];
 export const BASE_LOCALE: NotificationLocale = "en";
 
-/** Persisted titles/bodies come from @ktb/notifications-port — producer
+/** Persisted titles/bodies come from @physal/notifications-port — producer
  * plugins resolve the same catalogs at ingest without importing this
  * plugin; the UI keys below stay local to the console surfaces. */
 export interface NotificationMessages extends NotificationIngestMessages {

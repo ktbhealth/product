@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import * as Effect from "effect/Effect";
 
-import { Email } from "@ktb/email";
+import { Email } from "@physal/framework/email";
 
 import { patientSignInHead, signInPickerHead } from "./page-head.tsx";
 import { plugins, signInPagesPlugin } from "./index.ts";

@@ -13,8 +13,8 @@ import * as Effect from "effect/Effect";
 import { Option } from "effect";
 import { CliError } from "effect/cli";
 
-import type { BatchOutcome, EvalSuiteManifest, PromptRef } from "@ktb/eval-core";
-import { PortError } from "@ktb/eval-core";
+import type { BatchOutcome, EvalSuiteManifest, PromptRef } from "@physal/framework/eval-core";
+import { PortError } from "@physal/framework/eval-core";
 import {
 	fnvHex,
 	ptBR,

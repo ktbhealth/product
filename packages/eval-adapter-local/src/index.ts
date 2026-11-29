@@ -17,7 +17,7 @@ import {
 	ReportPort,
 	renderRunMarkdown,
 	type RunRecord,
-} from "@ktb/eval-core";
+} from "@physal/framework/eval-core";
 import { DatasetStorePort, Sample, SampleResult } from "@ktb/eval-consultation";
 
 import { appendDurable, sweepOrphanTmps, writeAtomic } from "./fsx.ts";

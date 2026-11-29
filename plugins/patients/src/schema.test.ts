@@ -1,7 +1,7 @@
 import { getTableConfig } from "drizzle-orm/sqlite-core/utils";
 import { describe, expect, it } from "vitest";
 
-import { patientDocuments, patients } from "@ktb/db/schema";
+import { patientDocuments, patients } from "@ktb/app-db/schema";
 
 describe("patients schema", () => {
 	it("exposes table config with owner FK", () => {

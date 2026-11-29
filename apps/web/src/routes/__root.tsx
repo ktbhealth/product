@@ -1,6 +1,6 @@
-import { authClient } from "@ktb/auth-better/client";
-import { initClientTelemetry, instrumentRouter } from "@ktb/observability/client";
-import { TooltipProvider } from "@ktbhealth/ui/components/tooltip";
+import { authClient } from "@physal/framework/auth-better/client";
+import { initClientTelemetry, instrumentRouter } from "@physal/framework/observability/client";
+import { TooltipProvider } from "@physal/framework/ui/components/tooltip";
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import {
 	createRootRoute,
@@ -36,10 +36,10 @@ import {
 	type PluginStatesResult,
 } from "#/lib/registry.ts";
 import { sessionFn, pluginStatesFn, i18nRouteFn, type I18nRouteResult } from "#/lib/fns.ts";
-import { themeScopeFn } from "@ktb/theme/fns";
-import { themeHead, themeTitle } from "@ktb/theme/head";
-import { ThemePreviewBanner } from "@ktb/theme/views";
-import type { ResolvedTheme } from "@ktb/theme/types";
+import { themeScopeFn } from "@physal/framework/theme/fns";
+import { themeHead, themeTitle } from "@physal/framework/theme/head";
+import { ThemePreviewBanner } from "@physal/framework/theme/views";
+import type { ResolvedTheme } from "@physal/framework/theme/types";
 import { plugins } from "#/plugins.ts";
 import type {
 	BoundaryPageProps,
@@ -47,7 +47,7 @@ import type {
 	ChromeProps,
 	ErrorBoundaryPageProps,
 	PageI18nSlice,
-} from "@ktb/kernel";
+} from "@physal/framework/kernel";
 import appCss from "../styles.css?url";
 
 // Chrome regions: this shell declares the app.* slots; plugins

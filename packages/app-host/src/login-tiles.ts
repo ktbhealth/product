@@ -1,4 +1,9 @@
-import { collectChrome, packageLive, type ChromeContribution, type Plugin } from "@ktb/kernel";
+import {
+	collectChrome,
+	packageLive,
+	type ChromeContribution,
+	type Plugin,
+} from "@physal/framework/kernel";
 
 import { enabledIdSet, enabledPlugins, type PluginStatesResult } from "./plugin-state.ts";
 

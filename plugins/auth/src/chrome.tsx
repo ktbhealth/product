@@ -1,5 +1,5 @@
-import { Avatar, AvatarFallback } from "@ktbhealth/ui/components/avatar";
-import { buttonVariants } from "@ktbhealth/ui/components/button";
+import { Avatar, AvatarFallback } from "@physal/framework/ui/components/avatar";
+import { buttonVariants } from "@physal/framework/ui/components/button";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -8,9 +8,9 @@ import {
 	DropdownMenuLabel,
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
-} from "@ktbhealth/ui/components/dropdown-menu";
+} from "@physal/framework/ui/components/dropdown-menu";
 
-import type { ChromeProps } from "@ktb/kernel";
+import type { ChromeProps } from "@physal/framework/kernel";
 
 /**
  * Session chrome contributed to `app.header.session` (part of the

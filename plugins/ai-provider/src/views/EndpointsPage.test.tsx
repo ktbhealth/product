@@ -53,7 +53,7 @@ vi.mock("@ktb/credentials/fns", () => credFns);
 const machineFns = vi.hoisted(() => ({
 	machinesListFn: vi.fn<(a?: Arg) => Promise<readonly unknown[]>>(async () => []),
 }));
-vi.mock("@ktb/machines/fns", () => machineFns);
+vi.mock("@physal/framework/machines/fns", () => machineFns);
 vi.mock("@tanstack/react-router", () => ({
 	useRouter: () => ({ invalidate: vi.fn<() => void>() }),
 }));

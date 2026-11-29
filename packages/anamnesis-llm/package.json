@@ -17,8 +17,6 @@
 		"@effect/ai-anthropic": "4.1.2",
 		"@effect/ai-openai": "4.1.2",
 		"@ktb/anamnesis": "workspace:*",
-		"@ktb/driver-framework": "workspace:*",
-		"@ktb/eval-core": "workspace:*",
 		"effect": "4.1.2"
 	}
 }

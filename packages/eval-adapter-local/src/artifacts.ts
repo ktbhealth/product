@@ -3,9 +3,9 @@ import * as Layer from "effect/Layer";
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import type { Driver } from "@ktb/driver-framework";
+import type { Driver } from "@physal/framework/driver-framework";
 import { EvalArtifacts } from "@ktb/eval-consultation";
-import { PortError } from "@ktb/eval-core";
+import { PortError } from "@physal/framework/eval-core";
 
 /**
  * Driver providing `EvalArtifacts`: serves run audio

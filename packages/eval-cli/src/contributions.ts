@@ -5,7 +5,7 @@
  * The CLI cannot use import.meta.glob, so the eval plugin packages'
  * `plugins` manifests are imported explicitly, dep-ordered with the
  * shared `orderPlugins`, and their `contributions` entries — the
- * `eval.*` kinds declared in @ktb/eval-core/kinds — are collected into
+ * `eval.*` kinds declared in @physal/eval-core/kinds — are collected into
  * one ContributionRegistry. Domain packs under evals/ are NOT plugins:
  * they export their contribution declarations as a plain array
  * (`consultContributions`) which is appended here directly.
@@ -18,15 +18,15 @@
  * foreign kind.
  */
 
-import { orderPlugins } from "@ktb/driver-framework";
-import type { Plugin } from "@ktb/kernel";
+import { orderPlugins } from "@physal/framework/driver-framework";
+import type { Plugin } from "@physal/framework/kernel";
 import {
 	builtinConditionContributions,
 	ContributionRegistry,
 	isEvalContributionKind,
 	toEvalContribution,
 	type ContributionWithConfig,
-} from "@ktb/eval-core";
+} from "@physal/framework/eval-core";
 import { consultContributions } from "@ktb/eval-consultation";
 import { plugins as llmEvalPlugins } from "@ktb/llm-eval";
 import { plugins as storageDatasetPlugins } from "@ktb/storage-dataset";

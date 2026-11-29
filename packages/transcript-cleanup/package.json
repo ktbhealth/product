@@ -6,7 +6,6 @@
 		".": "./src/index.ts"
 	},
 	"dependencies": {
-		"@ktb/eval-core": "workspace:*",
 		"effect": "4.1.2"
 	},
 	"devDependencies": {

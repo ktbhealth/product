@@ -2,9 +2,9 @@ import { Schema } from "effect";
 import * as Effect from "effect/Effect";
 
 import { EventBus } from "@effect-server-utils/cqrs";
-import { audit } from "@ktb/audit";
-import { Db } from "@ktb/db";
-import type { DbClient } from "@ktb/db";
+import { audit } from "@physal/framework/audit";
+import { Db } from "@physal/framework/db";
+import type { DbClient } from "@physal/framework/db";
 import {
 	decodeJobEnvelope,
 	makeJobConsumer,
@@ -12,11 +12,11 @@ import {
 	type JobMessageLike,
 	type JobRegistration,
 	type NormalizedJob,
-} from "@ktb/jobs-port";
-import { getServerRuntime, peekServerRuntime, run } from "@ktb/server-fns";
-import type { AudioJobMessage } from "@ktb/server-fns";
-import { runAsTenantId } from "@ktb/tenant";
-import { tenantIsZk } from "@ktb/vault";
+} from "@physal/framework/jobs-port";
+import { getServerRuntime, peekServerRuntime, run } from "@physal/framework/server-fns";
+import type { AudioJobMessage } from "@physal/framework/server-fns";
+import { runAsTenantId } from "@physal/framework/tenant";
+import { tenantIsZk } from "@physal/framework/vault";
 
 import { ConsultationAudioUpdated } from "./api.ts";
 import {
@@ -38,7 +38,7 @@ import {
  * produced by the authenticated upload route and re-validated against
  * the D1 row (owner match) before any work happens.
  *
- * Platform bindings arrive through the @ktb/server-fns runtime
+ * Platform bindings arrive through the @physal/server-fns runtime
  * registry (host-resolved, incl. dev stand-ins) — this module never
  * reads env or cloudflare:* modules itself.
  */
@@ -540,7 +540,7 @@ const audioJobRegistration = (deps: AudioJobDeps): JobRegistration => {
 
 /**
  * Wire normalizer for the shared jobs queue: canonical envelopes decode
- * via @ktb/jobs-port; pre-envelope bodies were bare AudioJobMessage
+ * via @physal/jobs-port; pre-envelope bodies were bare AudioJobMessage
  * payloads and map onto `transcription.audio`. Anything else is poison.
  */
 export const normalizeAudioJobBody = (body: unknown): NormalizedJob | null => {
@@ -563,7 +563,7 @@ export const normalizeAudioJobBody = (body: unknown): NormalizedJob | null => {
 
 /**
  * Production deps for the consumer: bindings resolved through the
- * @ktb/server-fns runtime registry (R2 bucket, Workers AI, model id)
+ * @physal/server-fns runtime registry (R2 bucket, Workers AI, model id)
  * plus the Db service inside the app runtime. `correctTranscript` is
  * the app-host-composed LLM cleanup — the composition root hands it
  * in because it is bound to deploy env, not a registry capability.

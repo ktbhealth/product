@@ -1,9 +1,9 @@
 import { Effect } from "effect";
 
 import { Consultations, consultationTenantId } from "@ktb/consultations";
-import { Db } from "@ktb/db";
-import { createPluginApiRoute, run } from "@ktb/server-fns";
-import { runAsTenantId } from "@ktb/tenant";
+import { Db } from "@physal/framework/db";
+import { createPluginApiRoute, run } from "@physal/framework/server-fns";
+import { runAsTenantId } from "@physal/framework/tenant";
 
 /** Transcript chunk ceilings — real provider segments are a sentence
  * or two; anything larger is abuse, not a utterance. */
@@ -17,7 +17,7 @@ const MAX_WEBHOOK_SPEAKER = 1_000;
  * the channel separation IS the diarization. We persist
  * "Speaker: text" lines; AnamnesisExtractor unchanged.
  *
- * Services and the runtime boundary resolve through @ktb/server-fns.
+ * Services and the runtime boundary resolve through @physal/server-fns.
  */
 export const Route = createPluginApiRoute("consultations.routes")("/api/bots/webhook")({
 	server: {

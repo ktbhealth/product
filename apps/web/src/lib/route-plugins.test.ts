@@ -11,7 +11,7 @@ import { routePluginEntries, routePlugins } from "./route-plugins.ts";
  * to its manifest but whose package is missing from that list would mount
  * nothing — silently. This test fails loudly instead, keyed on plugin id
  * (pkg stamps are plugins/<dir> names, not package specifiers, and
- * @ktb/platform's out-of-glob plugins are unstamped).
+ * @physal/platform's out-of-glob plugins are unstamped).
  */
 describe("route plugin composition", () => {
 	const coveredIds = new Set(routePlugins.map((p) => p.id));

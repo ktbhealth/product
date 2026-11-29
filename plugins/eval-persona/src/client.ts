@@ -1,6 +1,6 @@
 import { FlaskConicalIcon, Users2Icon } from "lucide-react";
 
-import { definePlugin, type Plugin } from "@ktb/kernel";
+import { definePlugin, type Plugin } from "@physal/framework/kernel";
 
 import { InstancesPanelPage, PersonasPanelPage } from "./platform-page.tsx";
 

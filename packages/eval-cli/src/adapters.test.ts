@@ -6,7 +6,7 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import { describe, expect, test } from "vitest";
 
-import { EvalPort, ReportPort } from "@ktb/eval-core";
+import { EvalPort, ReportPort } from "@physal/framework/eval-core";
 import {
 	AsrPort,
 	CleanupGate,

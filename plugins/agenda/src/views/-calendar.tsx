@@ -1,4 +1,4 @@
-import { LocalDateTime } from "@ktb/views/views";
+import { LocalDateTime } from "@physal/framework/views/views";
 
 import type { AgendaMessages } from "../i18n.ts";
 import type { AgendaListItem } from "./AgendaPage.tsx";

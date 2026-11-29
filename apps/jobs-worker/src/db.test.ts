@@ -2,7 +2,7 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-import { insertJobRun, listJobRuns } from "@ktb/jobs-port";
+import { insertJobRun, listJobRuns } from "@physal/framework/jobs-port";
 
 import { openWorkerDb, workerDbFilename } from "./db.ts";
 

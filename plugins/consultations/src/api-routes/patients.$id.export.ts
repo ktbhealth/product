@@ -1,10 +1,15 @@
 import { Effect } from "effect";
 
-import { audit } from "@ktb/audit";
+import { audit } from "@physal/framework/audit";
 import { Consultations } from "@ktb/consultations";
 import { isExportFormat } from "@ktb/interop";
 import { Patients } from "@ktb/patients";
-import { createPluginApiRoute, getDoctorUser, getServerRuntime, runAs } from "@ktb/server-fns";
+import {
+	createPluginApiRoute,
+	getDoctorUser,
+	getServerRuntime,
+	runAs,
+} from "@physal/framework/server-fns";
 
 /**
  * GET /api/patients/:id/export?format=fhir-r4|openehr — owner-only
@@ -16,7 +21,7 @@ import { createPluginApiRoute, getDoctorUser, getServerRuntime, runAs } from "@k
  * (physical("/api", "src/api-routes")); it lives here rather than in the
  * patients plugin because it reads the Consultations service (patients
  * cannot depend on consultations — that would be a package cycle). The
- * standard-specific exporters stay host-side behind the @ktb/server-fns
+ * standard-specific exporters stay host-side behind the @physal/server-fns
  * runtime registry.
  */
 export const Route = createPluginApiRoute("consultations.routes")("/api/patients/$id/export")({

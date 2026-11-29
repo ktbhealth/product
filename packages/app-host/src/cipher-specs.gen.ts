@@ -4,7 +4,7 @@
 // plugins/<pkg>/src/cipher.ts exports defineCipher(...) spec(s); the
 // flattened map below keys them by spec.entity for the EntityCipher
 // impls that resolve a row's spec at runtime.
-import type { CipherSpec } from "@ktb/crypto/cipher";
+import type { CipherSpec } from "@physal/framework/crypto/cipher";
 
 import * as _0 from "../../../plugins/consultations/src/cipher.ts";
 import * as _1 from "../../../plugins/patients/src/cipher.ts";

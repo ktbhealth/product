@@ -1,11 +1,11 @@
 import * as Effect from "effect/Effect";
 import type { SQL } from "drizzle-orm";
 
-import { consultations } from "@ktb/db/schema";
-import { Forbidden } from "@ktb/authz";
-import type { PermissionsShape } from "@ktb/rbac";
-import { platformAdminAdmits, type PlatformAdminShape } from "@ktb/platform";
-import { tenantIdAccessible, tenantRowScope } from "@ktb/tenant";
+import { consultations } from "@ktb/app-db/schema";
+import { Forbidden } from "@physal/framework/authz";
+import type { PermissionsShape } from "@physal/framework/rbac";
+import { platformAdminAdmits, type PlatformAdminShape } from "@physal/framework/platform";
+import { tenantIdAccessible, tenantRowScope } from "@physal/framework/tenant";
 
 /**
  * Owner-scoped authz that a platform admin may override — same pattern

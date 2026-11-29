@@ -2,9 +2,9 @@ import { useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { PlusIcon } from "lucide-react";
 
-import { sliceMessages } from "@ktb/i18n";
-import type { PageI18nSlice } from "@ktb/kernel";
-import { viewsMessages } from "@ktb/views";
+import { sliceMessages } from "@physal/framework/i18n";
+import type { PageI18nSlice } from "@physal/framework/kernel";
+import { viewsMessages } from "@physal/framework/views";
 import {
 	ConfirmAction,
 	SearchInput,
@@ -12,7 +12,7 @@ import {
 	useServerMutation,
 	useTableQuery,
 	type Column,
-} from "@ktb/views/table";
+} from "@physal/framework/views/table";
 
 import {
 	AlertDialog,
@@ -22,9 +22,9 @@ import {
 	AlertDialogFooter,
 	AlertDialogHeader,
 	AlertDialogTitle,
-} from "@ktbhealth/ui/components/alert-dialog";
-import { Badge } from "@ktbhealth/ui/components/badge";
-import { Button } from "@ktbhealth/ui/components/button";
+} from "@physal/framework/ui/components/alert-dialog";
+import { Badge } from "@physal/framework/ui/components/badge";
+import { Button } from "@physal/framework/ui/components/button";
 
 import type { AdminUserRow } from "../index.ts";
 import { deleteUserFn, setUserSuspendedFn } from "../fns.ts";
@@ -41,7 +41,7 @@ import { AdminUserEditDialog } from "./AdminUserEditDialog.tsx";
  * through the plugin's server fns; the loader re-runs on
  * `router.invalidate()`.
  *
- * Built on the shared table kit (`@ktb/views/table`): `TablePage`
+ * Built on the shared table kit (`@physal/views/table`): `TablePage`
  * shell, `useTableQuery` client-side search and `useServerMutation`
  * for the suspend/reactivate envelope. The create/edit/delete dialogs
  * stay plugin-local — the kit's `FormDialog`/`ConfirmAction` cannot

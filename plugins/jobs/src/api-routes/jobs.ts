@@ -2,8 +2,13 @@ import * as Effect from "effect/Effect";
 import * as Stream from "effect/Stream";
 
 import { Consultations } from "@ktb/consultations";
-import { PlatformAdmin } from "@ktb/platform";
-import { actingAs, createPluginApiRoute, getSessionUser, runAs } from "@ktb/server-fns";
+import { PlatformAdmin } from "@physal/framework/platform";
+import {
+	actingAs,
+	createPluginApiRoute,
+	getSessionUser,
+	runAs,
+} from "@physal/framework/server-fns";
 
 /**
  * GET /api/jobs — SSE feed of the consultation audio-pipeline rows behind
@@ -22,7 +27,7 @@ import { actingAs, createPluginApiRoute, getSessionUser, runAs } from "@ktb/serv
  *
  * The route module lives in this package and is mounted into the host's
  * virtual route tree by `jobsRoutesPlugin` (physical("/api",
- * "src/api-routes")); the session/runtime boundary is @ktb/server-fns,
+ * "src/api-routes")); the session/runtime boundary is @physal/server-fns,
  * so no host imports are needed.
  */
 export const Route = createPluginApiRoute("jobs.routes")("/api/jobs")({

@@ -7,8 +7,8 @@ import type {
 	PanelSidebarItem,
 	Plugin,
 	PortalInstance,
-} from "@ktb/kernel";
-import { collectChrome as kernelCollectChrome } from "@ktb/kernel";
+} from "@physal/framework/kernel";
+import { collectChrome as kernelCollectChrome } from "@physal/framework/kernel";
 
 import type { ChromeI18nKeys } from "./i18n-keys.ts";
 import { collectI18nKeys } from "./i18n-keys.ts";
@@ -25,15 +25,15 @@ import type { PortalInstanceEntry } from "./pages.ts";
  * sign-out wiring.
  *
  * Everything app- or plugin-bound is injected, same contract as
- * `createAppDispatch`: the shell component (@ktb/portal's
- * PortalShell), the theme brand pieces (@ktb/theme's views), the i18n
+ * `createAppDispatch`: the shell component (@physal/portal's
+ * PortalShell), the theme brand pieces (@physal/theme's views), the i18n
  * label resolvers, the ChromeProps factory, the portal-admission rule
  * and the sign-out flow. `collectChrome` is injectable so host tests
  * can keep stubbing the registry seam.
  */
 
 /** Structural projection of the theme shape the chrome reads —
- * `ResolvedTheme` (@ktb/theme) satisfies it; the kernel/app-host stay
+ * `ResolvedTheme` (@physal/theme) satisfies it; the kernel/app-host stay
  * theme-agnostic. */
 export interface PortalChromeTheme {
 	readonly brand?: unknown;
@@ -44,7 +44,7 @@ export interface PortalChromeTheme {
 }
 
 /** Props the injected shell component accepts — structurally
- * compatible with @ktb/portal's PortalShellProps. */
+ * compatible with @physal/portal's PortalShellProps. */
 export interface PortalShellFrameProps {
 	readonly instance: PortalInstance;
 	readonly items: readonly PanelSidebarItem[];
@@ -107,18 +107,18 @@ export interface PortalChromeDeps {
 		readonly i18n: PageI18nSlice | undefined;
 		readonly locales?: readonly string[];
 	}) => ChromeProps;
-	/** The portal shell component (@ktb/portal PortalShell). */
+	/** The portal shell component (@physal/portal PortalShell). */
 	readonly shell: ComponentType<PortalShellFrameProps>;
-	/** Theme brand mark (@ktb/theme ThemeBrandMark). */
+	/** Theme brand mark (@physal/theme ThemeBrandMark). */
 	readonly brandMark: ComponentType<{
 		readonly theme: PortalChromeTheme | null | undefined;
 	}>;
-	/** Theme preview banner (@ktb/theme ThemePreviewBanner). */
+	/** Theme preview banner (@physal/theme ThemePreviewBanner). */
 	readonly previewBanner: ComponentType<{
 		readonly locale?: string;
 		readonly i18n?: PageI18nSlice;
 	}>;
-	/** Audience admission rule (@ktb/portal portalAdmits). */
+	/** Audience admission rule (@physal/portal portalAdmits). */
 	readonly admitsPortal: (instance: PortalInstance, audiences: readonly string[]) => boolean;
 	/** Host sign-out flow — shared by PortalShell and brand chrome. */
 	readonly signOut: () => Promise<void>;

@@ -1,6 +1,6 @@
-import type { PanelPageContext } from "@ktb/kernel";
-import type { JobRecord } from "@ktb/jobs-port";
-import type { QueueInfo, AudioStorageStats, QueueDepth } from "@ktb/server-fns";
+import type { PanelPageContext } from "@physal/framework/kernel";
+import type { JobRecord } from "@physal/framework/jobs-port";
+import type { QueueInfo, AudioStorageStats, QueueDepth } from "@physal/framework/server-fns";
 
 import type { AudioJobRow } from "./jobs.ts";
 import { JobsConsolePage } from "./views/JobsConsolePage.tsx";

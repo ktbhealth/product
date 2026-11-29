@@ -1,5 +1,5 @@
-import type { BoundaryContribution, Plugin, PluginPriority } from "@ktb/kernel";
-import { entryEnabled } from "@ktb/kernel";
+import type { BoundaryContribution, Plugin, PluginPriority } from "@physal/framework/kernel";
+import { entryEnabled } from "@physal/framework/kernel";
 
 /**
  * Router-boundary registry helpers: plugins contribute

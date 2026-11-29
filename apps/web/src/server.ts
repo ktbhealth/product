@@ -6,9 +6,9 @@ import {
 import type { Register } from "@tanstack/react-router";
 import type { RequestHandler } from "@tanstack/react-start/server";
 
-import { decodeJobEnvelope } from "@ktb/jobs-port";
-import type { QueueMessage } from "@ktb/queues-port";
-import { THEME_ASSET_JOB_KIND, THEME_FONT_JOB_KIND } from "@ktb/theme/assets";
+import { decodeJobEnvelope } from "@physal/framework/jobs-port";
+import type { QueueMessage } from "@physal/framework/queues-port";
+import { THEME_ASSET_JOB_KIND, THEME_FONT_JOB_KIND } from "@physal/framework/theme/assets";
 import { handleAudioQueueBatch } from "#/lib/audio-jobs.ts";
 import { handleThemeQueueBatch } from "#/lib/theme-jobs.ts";
 import { flushTelemetry, runScheduledCron } from "#/lib/platform.ts";
@@ -19,7 +19,7 @@ export { AcpBridge } from "@ktb/ai-bridge";
 // the SchedulerDo Durable Object class — alarm-precision
 // backstop for one-off scheduled_jobs run_at times. Bound as
 // `SCHEDULER` in the Alchemy stack / wrangler.jsonc.
-export { SchedulerDo } from "@ktb/scheduler-do";
+export { SchedulerDo } from "@physal/framework/scheduler-do";
 
 const fetch = createStartHandler(defaultStreamHandler);
 
@@ -33,7 +33,7 @@ export const createServerEntry: (entry: ServerEntry) => ServerEntry =
 const entry = createServerEntry({ fetch });
 
 /**
- * Kinds owned by the theme-assets pipeline (@ktb/theme/jobs). The
+ * Kinds owned by the theme-assets pipeline (@physal/theme/jobs). The
  * dedicated queue exists so image/font work never contends with audio,
  * but the CONSUMER must not key on `batch.queue`: that is the Cloudflare
  * queue NAME, which only matches the wrangler literals under `bun run

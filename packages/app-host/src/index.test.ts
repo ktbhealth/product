@@ -1,15 +1,15 @@
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 
 import { Command, CommandBus, Query, QueryBus } from "@effect-server-utils/cqrs";
-import { Auth } from "@ktb/auth";
-import { Principal } from "@ktb/authz";
-import { makeTestD1 } from "@ktb/db-testing";
-import { outbox } from "@ktb/db/schema";
-import { Jobs } from "@ktb/jobs-port";
-import { OrchestratorRegistry } from "@ktb/orchestrator";
-import { PluginStates } from "@ktb/platform/plugin-states";
-import { PlatformAdmin } from "@ktb/platform";
-import { pluginDuration, pluginInvocations, tagged } from "@ktb/observability";
+import { Auth } from "@physal/framework/auth";
+import { Principal } from "@physal/framework/authz";
+import { makeTestD1 } from "@ktb/app-db/testing";
+import { outbox } from "@ktb/app-db/schema";
+import { Jobs } from "@physal/framework/jobs-port";
+import { OrchestratorRegistry } from "@physal/framework/orchestrator";
+import { PluginStates } from "@physal/framework/platform/plugin-states";
+import { PlatformAdmin } from "@physal/framework/platform";
+import { pluginDuration, pluginInvocations, tagged } from "@physal/framework/observability";
 import {
 	NotificationsMarkAllRead,
 	NotificationsUnreadCount,

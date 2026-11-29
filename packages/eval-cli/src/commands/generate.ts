@@ -20,7 +20,7 @@ import * as Layer from "effect/Layer";
 import * as Schedule from "effect/Schedule";
 import { Argument, Command, Flag } from "effect/cli";
 
-import { EvalStorePort, type DatasetManifest, type Experiment } from "@ktb/eval-core";
+import { EvalStorePort, type DatasetManifest, type Experiment } from "@physal/framework/eval-core";
 import {
 	DEFAULT_MATRIX,
 	generateDataset,

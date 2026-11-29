@@ -1,14 +1,14 @@
 import { Link } from "@tanstack/react-router";
-import { buttonVariants } from "@ktbhealth/ui/components/button";
+import { buttonVariants } from "@physal/framework/ui/components/button";
 import {
 	Card,
 	CardContent,
 	CardDescription,
 	CardHeader,
 	CardTitle,
-} from "@ktbhealth/ui/components/card";
-import { createCatalogT, sliceMessages } from "@ktb/i18n";
-import type { ChromeContribution, PageContext } from "@ktb/kernel";
+} from "@physal/framework/ui/components/card";
+import { createCatalogT, sliceMessages } from "@physal/framework/i18n";
+import type { ChromeContribution, PageContext } from "@physal/framework/kernel";
 
 import { I18N_NAMESPACE, signInMessages } from "../i18n.ts";
 import { visibleLoginTiles, type LoginTileStates } from "../login-tiles.ts";

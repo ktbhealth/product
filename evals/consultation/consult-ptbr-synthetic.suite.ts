@@ -1,4 +1,4 @@
-import { defineSuite } from "@ktb/eval-core";
+import { defineSuite } from "@physal/framework/eval-core";
 
 /**
  * consult-ptbr-synthetic — the AUTHORED pt-BR multi-specialty cohort

@@ -1,7 +1,7 @@
 import * as Effect from "effect/Effect";
 
-import { Email } from "@ktb/email";
-import { definePlugin, type Plugin } from "@ktb/kernel";
+import { Email } from "@physal/framework/email";
+import { definePlugin, type Plugin } from "@physal/framework/kernel";
 
 import { LegacyPortalLoginPage, legacyPortalLoginBeforeLoad } from "./legacy-redirect.tsx";
 import { patientSignInHead, signInPickerHead } from "./page-head.tsx";
@@ -62,7 +62,7 @@ export const plugins: readonly Plugin[] = [signInPagesPlugin];
 
 // Compile-time dep registry: ids declared here are referenceable in
 // requiredDeps/optionalDeps of any plugin that imports this module.
-declare module "@ktb/kernel" {
+declare module "@physal/framework/kernel" {
 	interface PluginRegistry {
 		"sign-in-page.pages": true;
 	}

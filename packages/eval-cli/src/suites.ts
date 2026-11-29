@@ -21,7 +21,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { pathToFileURL } from "node:url";
 
-import { validateManifest, type EvalSuiteManifest } from "@ktb/eval-core";
+import { validateManifest, type EvalSuiteManifest } from "@physal/framework/eval-core";
 
 export interface LoadedSuite {
 	readonly file: string;

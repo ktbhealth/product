@@ -1,5 +1,5 @@
-import { sliceMessages } from "@ktb/i18n";
-import type { PageHead } from "@ktb/kernel";
+import { sliceMessages } from "@physal/framework/i18n";
+import type { PageHead } from "@physal/framework/kernel";
 
 import { I18N_NAMESPACE, signInMessages } from "./i18n.ts";
 

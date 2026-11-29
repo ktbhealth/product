@@ -1,10 +1,15 @@
 import { Effect } from "effect";
 
-import { audit } from "@ktb/audit";
+import { audit } from "@physal/framework/audit";
 import { AUDIO_TRANSCRIPTION_JOB_KIND, Consultations } from "@ktb/consultations";
-import { Db } from "@ktb/db";
-import { createPluginApiRoute, getDoctorUser, getServerRuntime, runAs } from "@ktb/server-fns";
-import { tenantIsZk } from "@ktb/vault";
+import { Db } from "@physal/framework/db";
+import {
+	createPluginApiRoute,
+	getDoctorUser,
+	getServerRuntime,
+	runAs,
+} from "@physal/framework/server-fns";
+import { tenantIsZk } from "@physal/framework/vault";
 
 import { MAX_AUDIO_BYTES } from "../audio-consumer.ts";
 
@@ -22,7 +27,7 @@ import { MAX_AUDIO_BYTES } from "../audio-consumer.ts";
  * The route module lives in this package and is mounted into the host's
  * virtual route tree by `consultationsRoutesPlugin`
  * (physical("/api", "src/api-routes")); the session/runtime boundary is
- * @ktb/server-fns — the R2 bucket and queue arrive through the runtime
+ * @physal/server-fns — the R2 bucket and queue arrive through the runtime
  * registry, so no host imports or env reads are needed.
  */
 

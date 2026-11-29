@@ -1,5 +1,9 @@
-import { insertAuditEntry, verifyAuditChain, type AuditVerifyResult } from "@ktb/audit";
-import type { DbClient } from "@ktb/db";
+import {
+	insertAuditEntry,
+	verifyAuditChain,
+	type AuditVerifyResult,
+} from "@physal/framework/audit";
+import type { DbClient } from "@physal/framework/db";
 
 import { db as platformDb } from "#/lib/platform.ts";
 

@@ -7,7 +7,7 @@
  * runtime.
  */
 
-import { paramMessage } from "@ktb/i18n";
+import { paramMessage } from "@physal/framework/i18n";
 
 export const AGENDA_LOCALES = ["en", "pt-BR", "es"] as const;
 export type AgendaLocale = (typeof AGENDA_LOCALES)[number];

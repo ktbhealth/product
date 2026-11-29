@@ -2,7 +2,12 @@ import * as Effect from "effect/Effect";
 import * as Schedule from "effect/Schedule";
 import { describe, expect, it } from "vitest";
 
-import { EvalPort, PortError, type EvalQuestion, type TaskEnvelope } from "@ktb/eval-core";
+import {
+	EvalPort,
+	PortError,
+	type EvalQuestion,
+	type TaskEnvelope,
+} from "@physal/framework/eval-core";
 import { LlmPort } from "@ktb/eval-consultation";
 
 import { makeWorkersAiEval, makeWorkersAiLlm, type WorkersAiLlmOptions } from "./llm.ts";

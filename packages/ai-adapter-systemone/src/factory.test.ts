@@ -2,7 +2,7 @@ import * as Effect from "effect/Effect";
 import type * as Layer from "effect/Layer";
 import { describe, expect, it, vi } from "vitest";
 
-import { DecisionsPort, PortError } from "@ktb/eval-core";
+import { DecisionsPort, PortError } from "@physal/framework/eval-core";
 import { DecisionsFactory, type LlmEndpointDescriptor } from "@ktb/eval-consultation";
 
 import { systemOneDecisionsDriver } from "./factory.ts";

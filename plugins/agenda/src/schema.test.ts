@@ -1,9 +1,9 @@
 import { getTableConfig } from "drizzle-orm/sqlite-core/utils";
 import { describe, expect, it } from "vitest";
 
-import { consultations } from "../../consultations/src/schema.ts";
-import { groups } from "../../groups/src/schema.ts";
-import { patients } from "../../patients/src/schema.ts";
+import { consultations } from "@ktb/consultations/schema";
+import { groups } from "@physal/framework/groups/schema";
+import { patients } from "@ktb/patients/schema";
 import { appointments } from "./schema.ts";
 
 describe("agenda schema", () => {

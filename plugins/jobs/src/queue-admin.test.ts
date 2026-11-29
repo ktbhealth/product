@@ -4,14 +4,23 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as ManagedRuntime from "effect/ManagedRuntime";
 
-import { Principal } from "@ktb/authz";
-import { Db, makeDb } from "@ktb/db";
-import { makeTestD1 } from "@ktb/db-testing";
+import { Principal } from "@physal/framework/authz";
+import { Db } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
+import { makeTestD1 } from "@ktb/app-db/testing";
 
-import { insertJobRun } from "@ktb/jobs-port";
-import { makePlatformAdminGate, parsePlatformAdminEmails, PlatformAdmin } from "@ktb/platform";
-import { installServerFnRuntime, resetServerFnRuntime, stubAuth } from "@ktb/server-fns/testing";
-import type { JobsEnqueuer } from "@ktb/server-fns";
+import { insertJobRun } from "@physal/framework/jobs-port";
+import {
+	makePlatformAdminGate,
+	parsePlatformAdminEmails,
+	PlatformAdmin,
+} from "@physal/framework/platform";
+import {
+	installServerFnRuntime,
+	resetServerFnRuntime,
+	stubAuth,
+} from "@physal/framework/server-fns/testing";
+import type { JobsEnqueuer } from "@physal/framework/server-fns";
 
 import { QueueAdmin, QueueAdminLive } from "./queue-admin.ts";
 

@@ -12,7 +12,7 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import type * as Schedule from "effect/Schedule";
 
-import { EvalAnswer, EvalPort, PortError } from "@ktb/eval-core";
+import { EvalAnswer, EvalPort, PortError } from "@physal/framework/eval-core";
 import { fnvHex } from "@ktb/eval-consultation";
 
 import { isLoopbackUrl } from "./asr.ts";

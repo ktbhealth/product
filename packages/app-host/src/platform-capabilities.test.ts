@@ -1,9 +1,9 @@
-import type { JobHandlers, JobRegistration } from "@ktb/jobs-port";
+import type { JobHandlers, JobRegistration } from "@physal/framework/jobs-port";
 import type {
 	EventTopicDeclaration,
 	JobKindDeclaration,
 	SchedulableDeclaration,
-} from "@ktb/platform/capabilities";
+} from "@physal/framework/platform/capabilities";
 import { describe, expect, it } from "vitest";
 
 import {

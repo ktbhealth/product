@@ -3,7 +3,7 @@ import { createServerFn } from "@tanstack/react-start";
 import * as Effect from "effect/Effect";
 import { Schema } from "effect";
 
-import { doctorHandler, forbiddenTo, optionalDoctorHandler } from "@ktb/server-fns";
+import { doctorHandler, forbiddenTo, optionalDoctorHandler } from "@physal/framework/server-fns";
 
 import { Notifications, rowToConsole } from "./Notifications.ts";
 

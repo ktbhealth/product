@@ -5,7 +5,7 @@
  * are never overwritten (the DB is canonical; panel edits win).
  *
  * Sources: the GENERATED baseline dataset `I18N_BASELINE` from
- * packages/i18n/src/baseline.gen.ts (regenerate with
+ * tools/i18n/baseline.gen.ts (regenerate with
  * `bun run gen:i18n-manifest` after catalog changes) — it already
  * carries apps/web/messages/*.json under the `app` namespace plus
  * every plugin catalog leaf: string values verbatim, paramMessage
@@ -17,7 +17,7 @@
  *   bun run i18n:import-baseline --sql <output.sql>
  *
  * Default DB: $DATABASE_URL or apps/web/data/app.db — the same file
- * `dev:node` uses. Migrations are applied first via @ktb/db-sqlite.
+ * `dev:node` uses. Migrations are applied first via @physal/db-sqlite.
  *
  * --sql mode (production re-import runbook): emits an idempotent
  * .sql file instead of touching a local database — every statement is
@@ -36,14 +36,15 @@ import { writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { makeDb } from "@ktb/db";
-import { makeSqliteDatabase } from "@ktb/db-sqlite";
+import { makeDb } from "@physal/framework/db";
+import { makeSqliteDatabase } from "@physal/framework/db-sqlite";
 
-import { I18N_BASELINE } from "../packages/i18n/src/baseline.gen.ts";
-import { prepareBaselineEntries, syncBaseline } from "../plugins/i18n/src/baseline.ts";
-import { i18nLocales } from "../plugins/i18n/src/schema.ts";
-import { LOCALE_META } from "../packages/i18n/src/locales.ts";
-import { PSEUDO_LOCALE } from "../packages/i18n/src/message.ts";
+import { I18N_BASELINE as PHYSAL_I18N_BASELINE } from "@physal/framework/i18n/baseline.gen";
+import { LOCALE_META, PSEUDO_LOCALE } from "@physal/framework/i18n";
+import { prepareBaselineEntries, syncBaseline } from "@physal/framework/i18n-plugin";
+import { i18nLocales } from "@physal/framework/i18n-plugin/schema";
+
+import { I18N_BASELINE } from "./i18n/baseline.gen.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 
@@ -55,18 +56,35 @@ const dbPath =
 		? process.argv[argDb + 1]
 		: (process.env.DATABASE_URL ?? join(root, "apps/web/data/app.db"));
 
-const migrationsDir = join(root, "packages/db/drizzle");
+const migrationsDir = join(root, "packages/app-db/drizzle");
 
 // The generated baseline IS the import set — gen-i18n-manifest owns the
 // catalog walk (app messages + plugin i18n.ts flattening, paramMessage
 // → kind "text" template rows), so this tool cannot drift from it.
-const entries = I18N_BASELINE.map((row) => ({
-	namespace: row.namespace,
-	key: row.key,
-	locale: row.locale,
-	...(row.kind === "text" ? { kind: "text" } : {}),
-	value: row.value,
-}));
+//
+// @physal/framework ships its own baked baseline (physal plugin
+// catalogs + the app messages as of the pinned tag). Product rows go
+// first so fresh product catalogs win the INSERT OR IGNORE dedupe;
+// physal rows fill only namespaces the product generator does not
+// cover — product-owned namespaces (incl. "app") stay authoritative
+// and stale physal copies can't resurrect removed keys.
+const productNamespaces = new Set(I18N_BASELINE.map((row) => row.namespace));
+const entries = [
+	...I18N_BASELINE.map((row) => ({
+		namespace: row.namespace,
+		key: row.key,
+		locale: row.locale,
+		...(row.kind === "text" ? { kind: "text" } : {}),
+		value: row.value,
+	})),
+	...PHYSAL_I18N_BASELINE.filter((row) => !productNamespaces.has(row.namespace)).map((row) => ({
+		namespace: row.namespace,
+		key: row.key,
+		locale: row.locale,
+		...(row.kind === "text" ? { kind: "text" } : {}),
+		value: row.value,
+	})),
+];
 
 const reportProblems = (result) => {
 	for (const bad of result.invalid) {

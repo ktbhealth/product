@@ -41,7 +41,7 @@ vi.mock("@ktb/patients/fns", () => ({
 	adminListPatientsFn: () => adminListPatientsFn(),
 }));
 // Theme resolution is a server fn — stub it so the loader stays pure.
-vi.mock("@ktb/theme/fns", () => ({
+vi.mock("@physal/framework/theme/fns", () => ({
 	themeScopeFn: vi.fn(async () => null),
 	listThemesFn: vi.fn(async () => []),
 	getThemeFn: vi.fn(async () => null),
@@ -49,7 +49,7 @@ vi.mock("@ktb/theme/fns", () => ({
 	setThemeEnabledFn: vi.fn(async () => ({ ok: true })),
 	setThemePreviewFn: vi.fn(async () => ({ ok: true })),
 }));
-vi.mock("@ktb/auth-better/client", () => ({ authClient: { signOut: vi.fn() } }));
+vi.mock("@physal/framework/auth-better/client", () => ({ authClient: { signOut: vi.fn() } }));
 
 let pathname = "/platform";
 
@@ -90,7 +90,7 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
 
 import { platformLoader, PlatformShell } from "./platform-dispatch.tsx";
 import { portalPages } from "#/lib/registry.ts";
-import type { PanelPage } from "@ktb/kernel";
+import type { PanelPage } from "@physal/framework/kernel";
 
 const registerPage = (path: string, component: PanelPage["component"]) => {
 	const pages = portalPages as unknown as Map<string, { page: PanelPage; pluginId: string }>;

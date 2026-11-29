@@ -1,10 +1,14 @@
-import { Principal } from "@ktb/authz";
-import { Db, makeDb, type DbClient } from "@ktb/db";
-import { makeD1 } from "@ktb/db/testing";
+import { Principal } from "@physal/framework/authz";
+import { Db, type DbClient } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
+import { makeD1 } from "@physal/framework/db/testing";
 import { EventBus, makeEventBus } from "@effect-server-utils/cqrs";
 import { PatientCreated } from "@ktb/patients/api";
 import { patientsServicesPlugin } from "@ktb/patients";
-import { makeNotificationIngestions, NotificationIngestions } from "@ktb/notifications-port";
+import {
+	makeNotificationIngestions,
+	NotificationIngestions,
+} from "@physal/framework/notifications-port";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as ManagedRuntime from "effect/ManagedRuntime";

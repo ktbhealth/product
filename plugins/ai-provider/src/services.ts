@@ -4,7 +4,7 @@ import * as Option from "effect/Option";
 import { and, desc, eq, ne } from "drizzle-orm";
 
 import { Credentials } from "@ktb/credentials";
-import { Db } from "@ktb/db";
+import { Db } from "@physal/framework/db";
 import {
 	DecisionsFactory,
 	LlmFactory,
@@ -12,8 +12,8 @@ import {
 	PlatformLlm,
 	type LlmEndpointDescriptor,
 } from "@ktb/eval-consultation";
-import { Machines, type MachineCard } from "@ktb/machines";
-import { Secrets } from "@ktb/vault";
+import { Machines, type MachineCard } from "@physal/framework/machines";
+import { Secrets } from "@physal/framework/vault";
 
 import { aiEndpoint, type AiEndpoint } from "./schema.ts";
 

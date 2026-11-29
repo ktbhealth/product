@@ -8,7 +8,7 @@ import {
 	serverFnRequestHeaders,
 	sessionUser,
 	stubAuth,
-} from "@ktb/server-fns/testing";
+} from "@physal/framework/server-fns/testing";
 
 vi.mock("@tanstack/react-start/server", () => reactStartServerMock());
 vi.mock("@tanstack/react-start", () => reactStartMock());
@@ -17,7 +17,7 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as ManagedRuntime from "effect/ManagedRuntime";
 
-import { Forbidden } from "@ktb/authz";
+import { Forbidden } from "@physal/framework/authz";
 
 import { QueueAdmin, type EnqueueJobResult } from "./queue-admin.ts";
 import { enqueueJobFn } from "./fns.ts";

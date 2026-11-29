@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import type { Plugin } from "@ktb/kernel";
+import type { Plugin } from "@physal/framework/kernel";
 
 import {
 	ALL_CONTRIBUTIONS,

@@ -4,15 +4,19 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as ManagedRuntime from "effect/ManagedRuntime";
 
-import { Forbidden, Principal } from "@ktb/authz";
+import { Forbidden, Principal } from "@physal/framework/authz";
 import { Consultations, type AudioJobRow } from "@ktb/consultations";
-import { makePlatformAdminGate, parsePlatformAdminEmails, PlatformAdmin } from "@ktb/platform";
+import {
+	makePlatformAdminGate,
+	parsePlatformAdminEmails,
+	PlatformAdmin,
+} from "@physal/framework/platform";
 import {
 	resetServerRuntime,
 	setServerRuntime,
 	type AudioStorageStats,
 	type QueueDepth,
-} from "@ktb/server-fns";
+} from "@physal/framework/server-fns";
 
 import { Ops, OpsLive } from "./ops.ts";
 

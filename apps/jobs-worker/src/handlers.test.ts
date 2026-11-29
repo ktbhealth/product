@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { makeJobHandlerRegistry } from "@ktb/jobs-port";
+import { makeJobHandlerRegistry } from "@physal/framework/jobs-port";
 
 import { registerWorkerHandlers } from "./handlers.ts";
 

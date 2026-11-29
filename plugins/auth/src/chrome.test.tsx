@@ -11,7 +11,7 @@ vi.mock("@tanstack/react-router", async () => {
 	};
 });
 
-import type { ChromeProps } from "@ktb/kernel";
+import type { ChromeProps } from "@physal/framework/kernel";
 
 import { SessionMenu } from "./chrome.tsx";
 

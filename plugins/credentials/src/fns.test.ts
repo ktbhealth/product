@@ -7,13 +7,13 @@ import {
 	resetServerFnRuntime,
 	sessionUser,
 	stubAuth,
-} from "@ktb/server-fns/testing";
+} from "@physal/framework/server-fns/testing";
 
 vi.mock("@tanstack/react-start/server", () => reactStartServerMock());
 vi.mock("@tanstack/react-start", () => reactStartMock());
 
-import { ApiKeys } from "@ktb/auth";
-import { Permissions } from "@ktb/rbac";
+import { ApiKeys } from "@physal/framework/auth";
+import { Permissions } from "@physal/framework/rbac";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as ManagedRuntime from "effect/ManagedRuntime";

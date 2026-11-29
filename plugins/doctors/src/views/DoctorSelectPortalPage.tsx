@@ -1,4 +1,4 @@
-import type { PageContext } from "@ktb/kernel";
+import type { PageContext } from "@physal/framework/kernel";
 
 import { selectDoctorFn } from "../fns.ts";
 import { DoctorSelectPage, type DoctorProfileItem } from "./DoctorSelectPage.tsx";

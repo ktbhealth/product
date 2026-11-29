@@ -2,28 +2,28 @@ import { Link } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { ArrowLeftIcon, KeyRoundIcon } from "lucide-react";
 
-import { sliceMessages } from "@ktb/i18n";
-import type { PageI18nSlice } from "@ktb/kernel";
+import { sliceMessages } from "@physal/framework/i18n";
+import type { PageI18nSlice } from "@physal/framework/kernel";
 
-import { Alert, AlertDescription } from "@ktbhealth/ui/components/alert";
-import { Badge } from "@ktbhealth/ui/components/badge";
-import { Button } from "@ktbhealth/ui/components/button";
+import { Alert, AlertDescription } from "@physal/framework/ui/components/alert";
+import { Badge } from "@physal/framework/ui/components/badge";
+import { Button } from "@physal/framework/ui/components/button";
 import {
 	Empty,
 	EmptyDescription,
 	EmptyHeader,
 	EmptyMedia,
 	EmptyTitle,
-} from "@ktbhealth/ui/components/empty";
-import { Input } from "@ktbhealth/ui/components/input";
-import { Label } from "@ktbhealth/ui/components/label";
+} from "@physal/framework/ui/components/empty";
+import { Input } from "@physal/framework/ui/components/input";
+import { Label } from "@physal/framework/ui/components/label";
 import {
 	Select,
 	SelectContent,
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
-} from "@ktbhealth/ui/components/select";
+} from "@physal/framework/ui/components/select";
 
 import { patientAccessMessages, type PatientAccessMessages, I18N_NAMESPACE } from "../i18n.ts";
 

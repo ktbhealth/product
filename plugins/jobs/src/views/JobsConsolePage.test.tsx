@@ -24,7 +24,7 @@ vi.mock("../fns.ts", () => ({
 // native <select> with the same value/onValueChange contract. Options
 // come from SelectItem children; a11y props ride on SelectTrigger and
 // are forwarded onto the <select> element.
-vi.mock("@ktbhealth/ui/components/select", async () => {
+vi.mock("@physal/framework/ui/components/select", async () => {
 	const React = await import("react");
 	const SelectTriggerMock = (props: Record<string, unknown>) =>
 		React.createElement("ktb-select-trigger", props);
@@ -67,8 +67,8 @@ vi.mock("@ktbhealth/ui/components/select", async () => {
 	};
 });
 
-import type { JobRecord } from "@ktb/jobs-port";
-import type { AudioStorageStats, QueueDepth, QueueInfo } from "@ktb/server-fns";
+import type { JobRecord } from "@physal/framework/jobs-port";
+import type { AudioStorageStats, QueueDepth, QueueInfo } from "@physal/framework/server-fns";
 
 import type { AudioJobRow } from "../jobs.ts";
 import { JobsConsolePage } from "./JobsConsolePage.tsx";

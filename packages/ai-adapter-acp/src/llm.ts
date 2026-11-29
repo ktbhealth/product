@@ -17,9 +17,9 @@
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
-import type { Driver } from "@ktb/driver-framework";
+import type { Driver } from "@physal/framework/driver-framework";
 
-import { PortError, type RunRecord, type TaskEnvelope } from "@ktb/eval-core";
+import { PortError, type RunRecord, type TaskEnvelope } from "@physal/framework/eval-core";
 import {
 	decodeTaskResult,
 	encodeTask,

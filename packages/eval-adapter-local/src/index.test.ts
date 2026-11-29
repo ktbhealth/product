@@ -7,21 +7,21 @@ import * as Layer from "effect/Layer";
 import { afterAll, describe, expect, it } from "vitest";
 
 import { AnamnesisEngine } from "@ktb/anamnesis/services";
-import { EvalStorePort, PortError, ReportPort, type RunRecord } from "@ktb/eval-core";
+import { EvalStorePort, PortError, ReportPort, type RunRecord } from "@physal/framework/eval-core";
 import {
 	makeOrchestratorRegistry,
 	OrchestratorRegistry,
 	type JsonObject,
 	type OrchestrationKind,
 	type OrchestratorRegistryService,
-} from "@ktb/orchestrator";
+} from "@physal/framework/orchestrator";
 import {
 	makePipelineRegistry,
 	PipelineRegistry,
 	PipelineStageError,
 	type PipelinePack,
 	type PipelineRegistryService,
-} from "@ktb/pipeline";
+} from "@physal/framework/pipeline";
 import {
 	AsrPort,
 	DatasetStorePort,

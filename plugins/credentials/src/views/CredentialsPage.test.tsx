@@ -19,7 +19,7 @@ const fns = vi.hoisted(() => ({
 }));
 vi.mock("../fns.ts", () => fns);
 
-import type { PanelPageContext } from "@ktb/kernel";
+import type { PanelPageContext } from "@physal/framework/kernel";
 
 import type { CredentialCard } from "../index.ts";
 import { CredentialsPanelPage } from "../platform-page.tsx";

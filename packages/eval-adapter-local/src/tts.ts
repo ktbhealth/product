@@ -33,7 +33,7 @@ import * as Layer from "effect/Layer";
 import * as Schedule from "effect/Schedule";
 import * as Semaphore from "effect/Semaphore";
 
-import { PortError } from "@ktb/eval-core";
+import { PortError } from "@physal/framework/eval-core";
 import { TtsPort, type AcousticProfile, type NoiseProfile } from "@ktb/eval-consultation";
 
 import { fsyncDir, fsyncFile } from "./fsx.ts";

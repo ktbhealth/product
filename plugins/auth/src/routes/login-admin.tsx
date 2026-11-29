@@ -1,4 +1,4 @@
-import { createPluginFileRoute } from "@ktb/server-fns";
+import { createPluginFileRoute } from "@physal/framework/server-fns";
 
 import { localeFn } from "../fns.ts";
 import { authMessages } from "../i18n.ts";

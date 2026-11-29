@@ -1,13 +1,13 @@
-import { index, integer, sqliteTable, text, uniqueIndex } from "@ktb/db/table";
+import { index, integer, sqliteTable, text, uniqueIndex } from "@physal/framework/db/table";
 
-import { groups } from "@ktb/groups/schema";
+import { groups } from "@physal/framework/groups/schema";
 
 // FHIR R4 Patient + RNDS/BR Core extensions; codes and labels live in
 // @ktb/patients/record. Everything beyond `name` is nullable so
 // pre-existing name-only patients stay valid until the doctor completes
 // the record. Plugin-owned table definition: aggregated into
-// the drizzle schema by the generated packages/db/src/schema.gen.ts —
-// consumers keep importing it from `@ktb/db/schema` (or
+// the drizzle schema by the generated packages/app-db/src/schema.gen.ts —
+// consumers keep importing it from `@ktb/app-db/schema` (or
 // `@ktb/patients/schema`).
 //
 // `tenantId`: NULL = personal row scoped by `ownerId`; a
@@ -18,8 +18,8 @@ import { groups } from "@ktb/groups/schema";
 // `scopedRepo` cannot express — tenant fencing is applied through
 // `tenantScopeCondition` + service authz instead. SET NULL keeps the
 // record if the clinic group is deleted. The column is declared inline
-// (`integer("tenant_id")`, same shape as `@ktb/tenant`'s
-// `tenantIdColumn`) because @ktb/tenant depends on @ktb/db — importing
+// (`integer("tenant_id")`, same shape as `@physal/tenant`'s
+// `tenantIdColumn`) because @physal/tenant depends on @physal/db — importing
 // it here would create a workspace cycle.
 export const patients = sqliteTable(
 	"patients",

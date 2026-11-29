@@ -1,4 +1,4 @@
-import { definePlugin, type Plugin } from "@ktb/kernel";
+import { definePlugin, type Plugin } from "@physal/framework/kernel";
 
 import { LegacyPortalLoginPage, legacyPortalLoginBeforeLoad } from "./legacy-redirect.tsx";
 import { patientSignInHead, signInPickerHead } from "./page-head.tsx";

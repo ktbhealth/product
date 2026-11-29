@@ -1,5 +1,5 @@
-import { definePlugin, type Plugin } from "@ktb/kernel";
-import { EvalPort, type Contribution } from "@ktb/eval-core";
+import { definePlugin, type Plugin } from "@physal/framework/kernel";
+import { EvalPort, type Contribution } from "@physal/framework/eval-core";
 import { LlmPort } from "@ktb/eval-consultation/ports";
 
 /**
@@ -107,7 +107,7 @@ export const plugins: readonly Plugin[] = [llmEvalPlugin];
 
 // Compile-time dep registry: ids declared here are referenceable in
 // requiredDeps/optionalDeps of any plugin that imports this module.
-declare module "@ktb/kernel" {
+declare module "@physal/framework/kernel" {
 	interface PluginRegistry {
 		"llm.eval": true;
 	}

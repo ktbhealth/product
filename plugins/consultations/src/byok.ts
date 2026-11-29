@@ -1,6 +1,6 @@
 import type { AnamnesisExtractor } from "@ktb/anamnesis";
-import type { KeyringService } from "@ktb/crypto/keyring";
-import { loadByokConfig, type ByokConfig } from "@ktb/vault/byok";
+import type { KeyringService } from "@physal/framework/crypto/keyring";
+import { loadByokConfig, type ByokConfig } from "@physal/framework/vault/byok";
 
 /**
  * The ZK extraction port resolver: the clinic-configured BYOK

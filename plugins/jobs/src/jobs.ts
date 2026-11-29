@@ -1,9 +1,9 @@
-import type { JobStatusValue } from "@ktbhealth/ui/components/job-status";
+import type { JobStatusValue } from "@physal/framework/ui/components/job-status";
 
 import { AUDIO_JOB_STATUSES, AUDIO_RETRY_STATUSES } from "@ktb/consultations/api";
 import type { AudioJobRow } from "@ktb/consultations/api";
-import { sliceMessages } from "@ktb/i18n";
-import type { PageI18nSlice } from "@ktb/kernel";
+import { sliceMessages } from "@physal/framework/i18n";
+import type { PageI18nSlice } from "@physal/framework/kernel";
 
 import type { ConsoleJob } from "./context.ts";
 import { jobMessages, I18N_NAMESPACE } from "./i18n.ts";

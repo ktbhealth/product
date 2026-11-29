@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 
-import { makeKeyring } from "@ktb/crypto/keyring";
-import { sliceMessages } from "@ktb/i18n";
-import type { PageContext } from "@ktb/kernel";
+import { makeKeyring } from "@physal/framework/crypto/keyring";
+import { sliceMessages } from "@physal/framework/i18n";
+import type { PageContext } from "@physal/framework/kernel";
 
 import type { PortalConsultation } from "../index.ts";
 import { portalMessages, I18N_NAMESPACE } from "../i18n.ts";

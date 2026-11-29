@@ -19,7 +19,7 @@ vi.mock("@tanstack/react-router", () => ({
 	useRouter: () => ({ invalidate: vi.fn<() => void>() }),
 }));
 
-import type { PanelPageContext } from "@ktb/kernel";
+import type { PanelPageContext } from "@physal/framework/kernel";
 
 import { AgentsPanelPage, EndpointsPanelPage } from "./platform-page.tsx";
 

@@ -4,8 +4,8 @@ import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
-import { makeDb } from "@ktb/db";
-import { makeTestD1 } from "@ktb/db-testing";
+import { makeDb } from "@ktb/app-db/db";
+import { makeTestD1 } from "@ktb/app-db/testing";
 
 import {
 	loadOrchestrationRun,
@@ -15,7 +15,7 @@ import {
 	type JsonObject,
 	type OrchestrationKind,
 	type OrchestratorRegistryService,
-} from "@ktb/orchestrator";
+} from "@physal/framework/orchestrator";
 import {
 	makePipelineRegistry,
 	PipelineRegistry,
@@ -23,7 +23,7 @@ import {
 	type PipelinePack,
 	type PipelineRegistryService,
 	type PipelineStage,
-} from "@ktb/pipeline";
+} from "@physal/framework/pipeline";
 import {
 	EnvCorrector,
 	transcriptPipelinePack,

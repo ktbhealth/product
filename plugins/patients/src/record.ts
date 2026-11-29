@@ -9,8 +9,8 @@
  * ./i18n.ts; validation reports error codes the views translate.
  */
 
-import { sliceMessages } from "@ktb/i18n";
-import type { PageI18nSlice } from "@ktb/kernel";
+import { sliceMessages } from "@physal/framework/i18n";
+import type { PageI18nSlice } from "@physal/framework/kernel";
 
 import { patientMessages, I18N_NAMESPACE, type PatientErrorCode } from "./i18n.ts";
 

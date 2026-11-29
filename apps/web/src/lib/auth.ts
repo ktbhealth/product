@@ -1,4 +1,4 @@
-// Session helpers live in @ktb/server-fns so plugin-owned server
+// Session helpers live in @physal/server-fns so plugin-owned server
 // functions share the same contract; this module stays as the host's
 // import path.
 export {
@@ -6,4 +6,4 @@ export {
 	getDoctorUser,
 	getSessionAccount,
 	getSessionUser,
-} from "@ktb/server-fns";
+} from "@physal/framework/server-fns";

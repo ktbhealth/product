@@ -5,8 +5,12 @@
  * by the AbortSignal so SIGINT drains cleanly.
  */
 
-import type { DbClient } from "@ktb/db";
-import { makeJobConsumer, type JobHandlers, type JobMessageLike } from "@ktb/jobs-port";
+import type { DbClient } from "@physal/framework/db";
+import {
+	makeJobConsumer,
+	type JobHandlers,
+	type JobMessageLike,
+} from "@physal/framework/jobs-port";
 
 export interface JobWorkerTransport {
 	readonly receive: (count?: number) => Promise<readonly JobMessageLike[]>;

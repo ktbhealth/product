@@ -32,7 +32,7 @@ import {
 	gateEntryConfig,
 	type ContributionRegistry,
 	type SuiteGateEntry,
-} from "@ktb/eval-core";
+} from "@physal/framework/eval-core";
 
 /** One concrete gate invocation after preset expansion. `config` is
  * the merged JSON config (preset config + manifest overrides, or the

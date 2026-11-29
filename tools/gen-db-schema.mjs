@@ -1,23 +1,27 @@
 #!/usr/bin/env bun
 /**
- * Generates packages/db/src/schema.gen.ts — the aggregated drizzle
- * schema entry point. Table definitions are owned next to their
- * concept: plugins/<pkg>/src/schema.ts for plugin-owned tables and
- * packages/<pkg>/src/schema.ts for port/infra-owned tables (auth,
- * platform, jobs-port, scheduler-port, orchestrator, …). This script
- * re-exports them so `@ktb/db/schema` stays the single import path
- * WITHOUT @ktb/db depending on any owning package (which would
- * recreate the workspace cycle the host-owned layout was built to
- * avoid). The generated file therefore reaches into owner sources by
- * RELATIVE path — it is a source file inside packages/db, not a
- * package.json dependency edge.
+ * Generates packages/app-db/src/schema.gen.ts — the product-local
+ * half of the aggregated drizzle schema. Table definitions are owned
+ * next to their concept: plugins/<pkg>/src/schema.ts for plugin-owned
+ * tables and packages/<pkg>/src/schema.ts for port/infra-owned tables.
+ * This script re-exports them so `@ktb/app-db/schema` stays the single
+ * import path WITHOUT @ktb/app-db depending on any owning package
+ * (which would recreate the workspace cycle the host-owned layout was
+ * built to avoid). The generated file therefore reaches into owner
+ * sources by RELATIVE path — it is a source file inside
+ * packages/app-db, not a package.json dependency edge.
+ *
+ * The physal platform tables are NOT scanned here: packages/app-db's
+ * schema.ts re-exports `@physal/framework/db/schema` (the migrated
+ * platform aggregate — physal's own static barrel) before this
+ * generated file, so `@ktb/app-db/schema` is the superset path every
+ * consumer imports.
  *
  * A schema module (<root>/<pkg>/src/schema.ts) is included only when
  * it actually declares tables (sqliteTable/tenantTable/pgTable call
  * outside comments) — helper/contract schema modules (e.g.
- * packages/tenant's tenantTable alias, packages/anamnesis) are
- * skipped. packages/db itself is never scanned: its schema.ts IS the
- * aggregate.
+ * packages/anamnesis) are skipped. packages/app-db itself is never
+ * scanned: its schema.ts IS the aggregate.
  *
  * Run after adding/moving a schema module:
  *
@@ -31,7 +35,7 @@ import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const outDir = join(root, "packages/db/src");
+const outDir = join(root, "packages/app-db/src");
 const outPath = join(outDir, "schema.gen.ts");
 
 // Matches a table declaration call: sqliteTable("name", ...),
@@ -45,7 +49,7 @@ const stripComments = (src) =>
 	src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`])\/\/[^\n]*/g, "$1");
 
 const SCAN_ROOTS = [
-	{ dir: join(root, "packages"), skip: new Set(["db"]) },
+	{ dir: join(root, "packages"), skip: new Set(["app-db"]) },
 	{ dir: join(root, "plugins"), skip: new Set() },
 ];
 
@@ -69,9 +73,9 @@ const lines = [
 	"// GENERATED FILE — do not edit.",
 	"// Regenerate with `bun run gen:db-schema` (tools/gen-db-schema.mjs).",
 	"// Aggregates owner-declared drizzle table definitions (plugins/*",
-	"// and packages/* src/schema.ts modules) for `@ktb/db/schema` and",
-	"// drizzle-kit (drizzle.config.ts points here).",
-	"// Relative paths are deliberate: @ktb/db must not depend on the",
+	"// and packages/* src/schema.ts modules) for `@ktb/app-db/schema` and",
+	"// drizzle-kit (drizzle.config.ts points here via src/schema.ts).",
+	"// Relative paths are deliberate: @ktb/app-db must not depend on the",
 	"// owning packages — see tools/gen-db-schema.mjs.",
 	...owners.map((file) => {
 		const spec = relative(outDir, file).split("\\").join("/");

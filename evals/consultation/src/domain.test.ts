@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { refIdOf, type ContributionRef } from "@ktb/eval-core";
+import { refIdOf, type ContributionRef } from "@physal/framework/eval-core";
 
 import { consultContributions, domain } from "./index.ts";
 import { ptBR } from "./locales/pt-BR.ts";

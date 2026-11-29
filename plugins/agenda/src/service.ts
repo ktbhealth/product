@@ -20,14 +20,19 @@ import {
 } from "drizzle-orm";
 
 import { EventBus, Query } from "@effect-server-utils/cqrs";
-import { Forbidden, Principal, requirePrincipalUser } from "@ktb/authz";
-import { Permissions } from "@ktb/rbac";
+import { Forbidden, Principal, requirePrincipalUser } from "@physal/framework/authz";
+import { Permissions } from "@physal/framework/rbac";
 import { Option } from "effect";
 import { Consultations, deleteConsultationRow } from "@ktb/consultations";
-import { Db, type DbClient } from "@ktb/db";
-import { appointments, groups, patients } from "@ktb/db/schema";
+import { Db, type DbClient } from "@physal/framework/db";
+import { appointments, groups, patients } from "@ktb/app-db/schema";
 import { PatientsQueries } from "@ktb/patients/api";
-import { tenantIdAccessible, tenantRowScope, Tenant, tenantScopeId } from "@ktb/tenant";
+import {
+	tenantIdAccessible,
+	tenantRowScope,
+	Tenant,
+	tenantScopeId,
+} from "@physal/framework/tenant";
 
 import {
 	AppointmentCancelled,
@@ -264,7 +269,7 @@ export async function claimReminder(db: DbClient, id: number, now = new Date()):
  * Appointments domain port — Effect service, swappable in tests.
  *
  * Owner-facing methods enforce authorization against the request
- * `Principal` (@ktb/authz): `ownerId` must be the bound principal's
+ * `Principal` (@physal/authz): `ownerId` must be the bound principal's
  * userId (a secretary acting as the doctor binds the doctor's id) and
  * tenant-owned rows admit any member of that tenant. With no principal
  * (system context) all owner methods fail `Forbidden`.

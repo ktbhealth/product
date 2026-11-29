@@ -1,20 +1,20 @@
 import * as React from "react";
 import { BellIcon } from "lucide-react";
 
-import { Button } from "@ktbhealth/ui/components/button";
+import { Button } from "@physal/framework/ui/components/button";
 import {
 	Popover,
 	PopoverContent,
 	PopoverHeader,
 	PopoverTitle,
 	PopoverTrigger,
-} from "@ktbhealth/ui/components/popover";
+} from "@physal/framework/ui/components/popover";
 import {
 	Tooltip,
 	TooltipContent,
 	TooltipProvider,
 	TooltipTrigger,
-} from "@ktbhealth/ui/components/tooltip";
+} from "@physal/framework/ui/components/tooltip";
 
 import {
 	NotificationsActionsContext,
@@ -22,8 +22,8 @@ import {
 	type ConsoleNotification,
 	type NotificationsActions,
 } from "../context.ts";
-import { sliceMessages } from "@ktb/i18n";
-import type { PageI18nSlice } from "@ktb/kernel";
+import { sliceMessages } from "@physal/framework/i18n";
+import type { PageI18nSlice } from "@physal/framework/kernel";
 
 import { notificationMessages, I18N_NAMESPACE } from "../i18n.ts";
 

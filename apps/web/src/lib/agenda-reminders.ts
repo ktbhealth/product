@@ -1,7 +1,7 @@
 import * as Effect from "effect/Effect";
 
 import { Appointments } from "@ktb/agenda";
-import { run } from "@ktb/server-fns";
+import { run } from "@physal/framework/server-fns";
 
 /**
  * Agenda reminder sweep: the worker's `scheduled` handler

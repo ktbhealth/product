@@ -28,7 +28,13 @@ import * as Layer from "effect/Layer";
 import * as Schedule from "effect/Schedule";
 import { Argument, Command, Flag } from "effect/cli";
 
-import { EvalStorePort, runBatch, stageIdsOf, stageNodesOf, type Experiment } from "@ktb/eval-core";
+import {
+	EvalStorePort,
+	runBatch,
+	stageIdsOf,
+	stageNodesOf,
+	type Experiment,
+} from "@physal/framework/eval-core";
 import {
 	DatasetStorePort,
 	GENERATION_STAGES,

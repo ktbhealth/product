@@ -1,8 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { Effect, Option } from "effect";
 
-import { PortalAudience } from "@ktb/portal";
-import { optionalSessionHandler } from "@ktb/server-fns";
+import { PortalAudience } from "@physal/framework/portal";
+import { optionalSessionHandler } from "@physal/framework/server-fns";
 
 /**
  * Audience rule ids the session user satisfies — the patient sign-in

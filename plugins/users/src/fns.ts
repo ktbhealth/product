@@ -3,7 +3,7 @@ import { createServerFn } from "@tanstack/react-start";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 
-import { forbiddenTo, sessionHandler } from "@ktb/server-fns";
+import { forbiddenTo, sessionHandler } from "@physal/framework/server-fns";
 
 import { Users } from "./index.ts";
 

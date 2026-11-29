@@ -15,7 +15,12 @@ const SRC = fileURLToPath(new URL(".", import.meta.url));
  * errors exit non-zero by design, so capture status instead of
  * throwing. */
 const run = (args: readonly string[]) => {
-	const r = spawnSync(process.execPath, ["main.ts", ...args], {
+	// Spawn bun, not process.execPath: the CLI now reaches
+	// @physal/framework/* sources inside node_modules, and Node's
+	// type-stripping refuses .ts under node_modules
+	// (ERR_UNSUPPORTED_NODE_MODULES_TYPE_STRIPPING). The package's own
+	// `cli` script is `bun src/main.ts` — same runtime here.
+	const r = spawnSync("bun", ["main.ts", ...args], {
 		cwd: SRC,
 		encoding: "utf8",
 	});

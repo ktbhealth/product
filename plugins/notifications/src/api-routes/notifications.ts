@@ -7,7 +7,7 @@ import {
 	getDoctorUser,
 	getSessionUser,
 	runAs,
-} from "@ktb/server-fns";
+} from "@physal/framework/server-fns";
 
 import { Notifications } from "../Notifications.ts";
 
@@ -23,7 +23,7 @@ import { Notifications } from "../Notifications.ts";
  *
  * The route module lives in this package and is mounted into the host's
  * virtual route tree by `notificationsRoutesPlugin` (physical("/api",
- * "src/api-routes")); the session/runtime boundary is @ktb/server-fns,
+ * "src/api-routes")); the session/runtime boundary is @physal/server-fns,
  * so no host imports are needed.
  */
 export const Route = createPluginApiRoute("notifications.routes")("/api/notifications")({

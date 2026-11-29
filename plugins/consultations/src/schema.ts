@@ -1,6 +1,6 @@
-import { index, integer, sqliteTable, text } from "@ktb/db/table";
+import { index, integer, sqliteTable, text } from "@physal/framework/db/table";
 
-import { groups } from "@ktb/groups/schema";
+import { groups } from "@physal/framework/groups/schema";
 import { patients } from "@ktb/patients/schema";
 
 // `tenantId`: NULL = personal row scoped by `userId`; a
@@ -9,13 +9,13 @@ import { patients } from "@ktb/patients/schema";
 // Same `sqliteTable` (not `tenantTable`) rationale as the patients
 // table — see @ktb/patients/schema. SET NULL keeps the record if the
 // clinic group is deleted. The column is declared inline
-// (`integer("tenant_id")`, same shape as `@ktb/tenant`'s
-// `tenantIdColumn`) because @ktb/tenant depends on @ktb/db — importing
+// (`integer("tenant_id")`, same shape as `@physal/tenant`'s
+// `tenantIdColumn`) because @physal/tenant depends on @physal/db — importing
 // it here would create a workspace cycle.
 //
 // Plugin-owned table definition: aggregated into the drizzle
-// schema by the generated packages/db/src/schema.gen.ts — consumers
-// keep importing it from `@ktb/db/schema` (or
+// schema by the generated packages/app-db/src/schema.gen.ts — consumers
+// keep importing it from `@ktb/app-db/schema` (or
 // `@ktb/consultations/schema`).
 export const consultations = sqliteTable(
 	"consultations",

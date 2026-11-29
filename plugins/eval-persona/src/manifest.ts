@@ -1,6 +1,6 @@
 import type { JsonObject } from "effect/Schema";
 
-import type { DatasetManifest } from "@ktb/eval-core";
+import type { DatasetManifest } from "@physal/framework/eval-core";
 
 import type { EvalInstance, EvalInstanceItem } from "./schema.ts";
 

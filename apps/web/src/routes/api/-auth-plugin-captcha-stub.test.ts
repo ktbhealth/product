@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { env } from "cloudflare:workers";
 
-import { reactStartServerMock } from "@ktb/server-fns/testing";
+import { reactStartServerMock } from "@physal/framework/server-fns/testing";
 
 vi.mock("@tanstack/react-start/server", () => reactStartServerMock());
 
@@ -12,7 +12,7 @@ env.CAPTCHA_STUB = "1";
 
 // The route module lives in plugins/auth; importing platform.ts
 // composes the app runtime (authHandler capability + Captcha layer) the
-// route reaches through @ktb/server-fns.
+// route reaches through @physal/server-fns.
 const { Route } = await import("@ktb/auth-plugin/api-route");
 await import("#/lib/platform.ts");
 

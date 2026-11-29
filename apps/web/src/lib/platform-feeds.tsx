@@ -1,6 +1,6 @@
 import { createElement, type ReactNode } from "react";
 
-import type { Plugin } from "@ktb/kernel";
+import type { Plugin } from "@physal/framework/kernel";
 import { ConsultationsDashboardContext } from "@ktb/consultations/context";
 import { adminListAudioJobsFn, adminListConsultationsFn } from "@ktb/consultations/fns";
 import { JobsDataContext, jobsFromAudioRows } from "@ktb/jobs";

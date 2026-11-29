@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { makeKeyring, memoryStore } from "@ktb/crypto/keyring";
+import { makeKeyring, memoryStore } from "@physal/framework/crypto/keyring";
 
 import type { Patient } from "./index.ts";
 import { makePatient } from "./testing.ts";

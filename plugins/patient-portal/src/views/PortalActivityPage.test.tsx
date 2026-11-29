@@ -23,7 +23,7 @@ const fns = vi.hoisted(() => ({
 }));
 vi.mock("../fns.ts", () => fns);
 
-import type { AdminAuditRow } from "@ktb/audit";
+import type { AdminAuditRow } from "@physal/framework/audit";
 
 import { PortalActivityPage } from "./index.ts";
 

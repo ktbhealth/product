@@ -1,6 +1,6 @@
 import { ClipboardListIcon } from "lucide-react";
 
-import { definePlugin, type Plugin } from "@ktb/kernel";
+import { definePlugin, type Plugin } from "@physal/framework/kernel";
 
 import { ConsultationsPlatformPage } from "./platform-page.tsx";
 import {

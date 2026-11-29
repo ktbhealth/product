@@ -1,7 +1,7 @@
 import type { ConsultationDetailApi, NewConsultationApi } from "./views/index.ts";
 import { invitePatientFn, patientLinksFn, portalReadersFn } from "@ktb/patient-access/fns";
 import { createPatientFn, listPatientsFn } from "@ktb/patients/fns";
-import { vaultZkApi } from "@ktb/vault/zk";
+import { vaultZkApi } from "@physal/framework/vault/zk";
 import type { ConsultationZkApi } from "./zk.ts";
 import {
 	attachAnamnesisFn,

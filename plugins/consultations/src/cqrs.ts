@@ -1,10 +1,10 @@
 import * as Effect from "effect/Effect";
 
-import { Forbidden, Principal } from "@ktb/authz";
-import { Permissions } from "@ktb/rbac";
+import { Forbidden, Principal } from "@physal/framework/authz";
+import { Permissions } from "@physal/framework/rbac";
 import { Option } from "effect";
-import { Db } from "@ktb/db";
-import { PlatformAdmin } from "@ktb/platform";
+import { Db } from "@physal/framework/db";
+import { PlatformAdmin } from "@physal/framework/platform";
 import {
 	PatientCascadeCommands,
 	PatientRecordConsultationsQueries,

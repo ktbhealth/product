@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { definePlugin, type Plugin } from "@ktb/kernel";
+import { definePlugin, type Plugin } from "@physal/framework/kernel";
 
 import { allNamespaces, namespacesForPath } from "./namespaces.ts";
 

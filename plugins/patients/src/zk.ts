@@ -1,6 +1,11 @@
-import type { KeyringService } from "@ktb/crypto/keyring";
-import { isEnvelope, makeEntityZk } from "@ktb/crypto/zk";
-import type { DekEnvelopesApi, DeviceInfo, EntityZkApi, GrantInput } from "@ktb/crypto/zk";
+import type { KeyringService } from "@physal/framework/crypto/keyring";
+import { isEnvelope, makeEntityZk } from "@physal/framework/crypto/zk";
+import type {
+	DekEnvelopesApi,
+	DeviceInfo,
+	EntityZkApi,
+	GrantInput,
+} from "@physal/framework/crypto/zk";
 
 import { patientCipher } from "./cipher.ts";
 import { TEXT_FIELDS, type PatientDraft, type TextField } from "./record.ts";
@@ -12,7 +17,7 @@ import { TEXT_FIELDS, type PatientDraft, type TextField } from "./record.ts";
  * authorized device pubkey. The server stores and validates shape only —
  * wrapping, encryption and decryption all happen in the browser.
  *
- * The shared machinery lives in `@ktb/crypto/zk` (`makeEntityZk`) —
+ * The shared machinery lives in `@physal/crypto/zk` (`makeEntityZk`) —
  * this module binds the patient cipher spec and keeps the patient-named
  * surface views/tests import. `PatientZkApi` is the view-facing server
  * surface (wired in ./apis.ts to the vault fns) — kept small so

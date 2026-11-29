@@ -54,7 +54,7 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
 });
 vi.mock("@tanstack/react-devtools", () => ({ TanStackDevtools: () => null }));
 vi.mock("@tanstack/react-router-devtools", () => ({ TanStackRouterDevtoolsPanel: () => null }));
-vi.mock("@ktb/auth-better/client", () => ({ authClient: { signOut: vi.fn() } }));
+vi.mock("@physal/framework/auth-better/client", () => ({ authClient: { signOut: vi.fn() } }));
 vi.mock("#/lib/registry.ts", async (importOriginal) => {
 	const actual = await importOriginal<typeof import("#/lib/registry.ts")>();
 	return {
@@ -75,14 +75,14 @@ vi.mock("#/lib/fns.ts", () => ({
 // Theme resolution is a server fn — stub it so the loader stays pure.
 // The built-in KTB default stands in for "a theme resolved" so the
 // theme.brand chrome contribution has brand data to render.
-vi.mock("@ktb/theme/fns", async () => {
-	const { KTB_DEFAULT_THEME } = await import("@ktb/theme/default-theme");
+vi.mock("@physal/framework/theme/fns", async () => {
+	const { KTB_DEFAULT_THEME } = await import("@physal/framework/theme/default-theme");
 	return { themeScopeFn: vi.fn(async () => KTB_DEFAULT_THEME) };
 });
 vi.mock("../styles.css?url", () => ({ default: "/styles.css" }));
 
 import { plugins } from "#/plugins.ts";
-import { KTB_DEFAULT_THEME } from "@ktb/theme/default-theme";
+import { KTB_DEFAULT_THEME } from "@physal/framework/theme/default-theme";
 import { Route } from "./__root.tsx";
 
 // Populated after the registry import resolves — the react-router mock

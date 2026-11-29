@@ -1,4 +1,4 @@
-import type { Page, Plugin, PortalInstance } from "@ktb/kernel";
+import type { Page, Plugin, PortalInstance } from "@physal/framework/kernel";
 
 /**
  * Unified page registry: every page a plugin contributes —
@@ -28,7 +28,7 @@ export interface PageEntry {
 	/** Deployable package (`plugins/<pkg>`) owning `pluginId`, stamped
 	 * by discoverPlugins — the enabled-state gate checks the whole
 	 * package, not just this id. Undefined for out-of-glob plugins
-	 * (e.g. @ktb/platform) and test-injected entries → per-id check. */
+	 * (e.g. @physal/platform) and test-injected entries → per-id check. */
 	readonly pkg?: string;
 	readonly context?: PageShell;
 }

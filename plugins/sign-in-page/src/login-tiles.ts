@@ -1,11 +1,16 @@
-import { collectChrome, packageLive, type ChromeContribution, type Plugin } from "@ktb/kernel";
+import {
+	collectChrome,
+	packageLive,
+	type ChromeContribution,
+	type Plugin,
+} from "@physal/framework/kernel";
 
 /**
  * /login role-picker tiles — LOCAL reimplementation of
  * @ktb/app-host's `visibleLoginTiles`/`loginTileTargets`
  * (packages/app-host/src/login-tiles.ts). Arch lint bans plugins from
  * importing `@ktb/app-host` (IMPL_IMPORT_PATTERNS), so the same gate
- * is reproduced here over @ktb/kernel primitives: each sign-in flow's
+ * is reproduced here over @physal/kernel primitives: each sign-in flow's
  * owning plugin declares a `loginTile` into `app.login.tiles` and this
  * module collects the live ones under the plugin_state enabled
  * set, honoring each tile's `requires` list.

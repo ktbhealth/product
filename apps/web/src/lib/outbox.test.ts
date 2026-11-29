@@ -2,9 +2,9 @@ import { describe, expect, it, vi } from "vitest";
 
 import * as Effect from "effect/Effect";
 
-import { makeTestDb } from "@ktb/db-testing";
-import { Email, type EmailSender } from "@ktb/email";
-import { drainOutbox, getOutboxRecord, insertOutboxRecord } from "@ktb/outbox";
+import { makeTestDb } from "@ktb/app-db/testing";
+import { Email, type EmailSender } from "@physal/framework/email";
+import { drainOutbox, getOutboxRecord, insertOutboxRecord } from "@physal/framework/outbox";
 
 import { registerOutboxDeliverers } from "./outbox.ts";
 

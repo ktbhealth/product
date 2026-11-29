@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
 import type { AnamnesisExtractor } from "@ktb/anamnesis";
-import { makeKeyring, memorySecretStore, memoryStore } from "@ktb/crypto/keyring";
-import { saveByokConfig } from "@ktb/vault/byok";
+import { makeKeyring, memorySecretStore, memoryStore } from "@physal/framework/crypto/keyring";
+import { saveByokConfig } from "@physal/framework/vault/byok";
 
 import { resolveByokExtractor } from "./byok.ts";
 

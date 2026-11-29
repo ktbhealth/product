@@ -2,7 +2,13 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import { LanguageModel, Prompt } from "effect/ai";
 
-import { fnvHex, LlmPort, PortError, type RunRecord, type TaskEnvelope } from "@ktb/eval-core";
+import {
+	fnvHex,
+	LlmPort,
+	PortError,
+	type RunRecord,
+	type TaskEnvelope,
+} from "@physal/framework/eval-core";
 
 import { anthropicLanguageModelLive, openAiLanguageModelLive, type LlmConfig } from "./llm.ts";
 import { DEFAULT_WORKERS_AI_MODEL, runChat, type WorkersAiBinding } from "./workers-ai.ts";
@@ -18,7 +24,7 @@ import { DEFAULT_WORKERS_AI_MODEL, runChat, type WorkersAiBinding } from "./work
  * honest PortError because the env path never offered surface
  * correction (the pipeline's corrector is a separate port contract).
  *
- * Consumers route through `preferringLlmPortLive` (@ktb/eval-core) so
+ * Consumers route through `preferringLlmPortLive` (@physal/eval-core) so
  * the ai-provider plugin's platform-default endpoint wins when
  * configured; these layers are the (b) env fallback.
  */

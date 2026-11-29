@@ -1,6 +1,6 @@
 import { BotIcon, PlugZapIcon } from "lucide-react";
 
-import { definePlugin, type Plugin } from "@ktb/kernel";
+import { definePlugin, type Plugin } from "@physal/framework/kernel";
 
 import { AgentsPanelPage, EndpointsPanelPage } from "./platform-page.tsx";
 

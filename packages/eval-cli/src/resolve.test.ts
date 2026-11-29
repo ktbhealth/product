@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { ContributionRegistry, defineSuite } from "@ktb/eval-core";
+import { ContributionRegistry, defineSuite } from "@physal/framework/eval-core";
 
 import { buildRegistry } from "./contributions.ts";
 import { resolveSuite } from "./resolve.ts";

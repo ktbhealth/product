@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { ChromeProps } from "@ktb/kernel";
+import type { ChromeProps } from "@physal/framework/kernel";
 
 import { createPortalChrome } from "./portal-chrome.tsx";
 

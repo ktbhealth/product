@@ -6,7 +6,7 @@
  * key is a type error, not an English fallback at runtime.
  */
 import type { AnamnesisSectionKey } from "@ktb/anamnesis/types";
-import { paramMessage } from "@ktb/i18n";
+import { paramMessage } from "@physal/framework/i18n";
 
 /** Locales with a catalog; the host asserts it covers every app locale. */
 export const PORTAL_LOCALES = ["en", "pt-BR", "es"] as const;

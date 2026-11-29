@@ -30,7 +30,9 @@ const portalAudiencesFn = vi.fn(async () => [] as string[]);
 const consoleDeniedFn = vi.fn(async (): Promise<string[]> => []);
 const signOut = vi.fn(async () => {});
 
-vi.mock("@ktb/auth-better/client", () => ({ authClient: { signOut: () => signOut() } }));
+vi.mock("@physal/framework/auth-better/client", () => ({
+	authClient: { signOut: () => signOut() },
+}));
 
 vi.mock("#/lib/registry.ts", async (importOriginal) => {
 	const actual = await importOriginal<typeof import("#/lib/registry.ts")>();
@@ -70,7 +72,7 @@ vi.mock("@ktb/patients/fns", () => ({
 	adminListPatientsFn: () => adminListPatientsFn(),
 }));
 // Theme resolution is a server fn — stub it so the loader stays pure.
-vi.mock("@ktb/theme/fns", () => ({
+vi.mock("@physal/framework/theme/fns", () => ({
 	themeScopeFn: vi.fn(async () => null),
 	listThemesFn: vi.fn(async () => []),
 	getThemeFn: vi.fn(async () => null),
@@ -124,10 +126,10 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
 });
 
 import { platformBeforeLoad, platformLoader, PlatformShell } from "./platform-dispatch.tsx";
-import { KTB_DEFAULT_THEME } from "@ktb/theme/default-theme";
+import { KTB_DEFAULT_THEME } from "@physal/framework/theme/default-theme";
 import { portalPages } from "#/lib/registry.ts";
 import { plugins } from "#/plugins.ts";
-import type { PanelPage } from "@ktb/kernel";
+import type { PanelPage } from "@physal/framework/kernel";
 
 const ALL_ENABLED = { enabled: plugins.map((p) => p.id) };
 

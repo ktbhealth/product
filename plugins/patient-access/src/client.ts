@@ -1,4 +1,4 @@
-import { definePlugin, type Plugin } from "@ktb/kernel";
+import { definePlugin, type Plugin } from "@physal/framework/kernel";
 
 import { PatientAccessPortalPage } from "./views/PatientAccessPortalPage.tsx";
 

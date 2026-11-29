@@ -3,7 +3,7 @@ import * as Logger from "effect/Logger";
 import { CurrentLogAnnotations } from "effect/References";
 import { describe, expect, it } from "vitest";
 
-import { PortError } from "@ktb/eval-core";
+import { PortError } from "@physal/framework/eval-core";
 import type { AcpRequest } from "@ktb/eval-consultation";
 
 import { makeHttpAcpTransport } from "./acp-transport.ts";

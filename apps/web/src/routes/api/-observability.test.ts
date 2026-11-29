@@ -1,9 +1,9 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import * as Effect from "effect/Effect";
 
-import { PluginStates } from "@ktb/platform/plugin-states";
-import { PlatformAdmin } from "@ktb/platform";
-import { Telemetry, type TelemetryShape } from "@ktb/observability";
+import { PluginStates } from "@physal/framework/platform/plugin-states";
+import { PlatformAdmin } from "@physal/framework/platform";
+import { Telemetry, type TelemetryShape } from "@physal/framework/observability";
 import { env } from "cloudflare:workers";
 
 const mocks = vi.hoisted(() => ({

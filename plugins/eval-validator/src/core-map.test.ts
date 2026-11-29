@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { RunRecord } from "@ktb/eval-core";
+import type { RunRecord } from "@physal/framework/eval-core";
 
 import {
 	datasetPinFor,

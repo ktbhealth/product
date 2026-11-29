@@ -2,7 +2,12 @@ import { createServerFn } from "@tanstack/react-start";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 
-import { ensureSessionUser, forbiddenTo, runAs, sessionHandler } from "@ktb/server-fns";
+import {
+	ensureSessionUser,
+	forbiddenTo,
+	runAs,
+	sessionHandler,
+} from "@physal/framework/server-fns";
 
 import { Credentials, type CredentialCard } from "./index.ts";
 

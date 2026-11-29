@@ -34,7 +34,7 @@ import * as path from "node:path";
 import * as Effect from "effect/Effect";
 
 import { makeNodeAcpLlm } from "@ktb/ai-adapter-node";
-import { applyEdits } from "@ktb/eval-core";
+import { applyEdits } from "@physal/framework/eval-core";
 import { LlmPort, wer } from "@ktb/eval-consultation";
 
 // ---------- args ----------

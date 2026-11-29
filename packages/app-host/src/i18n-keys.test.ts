@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Plugin } from "@ktb/kernel";
+import type { Plugin } from "@physal/framework/kernel";
 
 import { collectI18nKeys } from "./i18n-keys.ts";
 

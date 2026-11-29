@@ -1,16 +1,17 @@
 import { describe, expect, it } from "vitest";
 
-import { makeDb, type DbClient, type SqlDatabase } from "@ktb/db";
-import { makeTestD1 } from "@ktb/db-testing";
-import type { JobEnvelope, JobsEnqueuer } from "@ktb/jobs-port";
-import { makeJobHandlerRegistry } from "@ktb/jobs-port";
+import { type DbClient, type SqlDatabase } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
+import { makeTestD1 } from "@ktb/app-db/testing";
+import type { JobEnvelope, JobsEnqueuer } from "@physal/framework/jobs-port";
+import { makeJobHandlerRegistry } from "@physal/framework/jobs-port";
 import {
 	ORCHESTRATOR_STEP_KIND,
 	getOrchestrationRun,
 	upsertOrchestrationDef,
 	type OrchestrationDef,
 	type OrchestrationNode,
-} from "@ktb/orchestrator";
+} from "@physal/framework/orchestrator";
 
 import { openWorkerDb } from "./db.ts";
 import { makeOrchestrationWorker } from "./orchestration.ts";

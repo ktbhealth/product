@@ -1,13 +1,13 @@
 import { createElement } from "react";
 import { getRouteApi, useLocation } from "@tanstack/react-router";
 
-import { authClient } from "@ktb/auth-better/client";
+import { authClient } from "@physal/framework/auth-better/client";
 import { createPortalChrome } from "@ktb/app-host/client";
-import { platformHeaderPlugin } from "@ktb/platform-header";
-import { PortalShell } from "@ktb/portal/views";
-import { portalAdmits } from "@ktb/portal/rules";
-import { ThemeBrandMark, ThemePreviewBanner } from "@ktb/theme/views";
-import type { ResolvedTheme } from "@ktb/theme/types";
+import { platformHeaderPlugin } from "@physal/framework/platform-header";
+import { PortalShell } from "@physal/framework/portal/views";
+import { portalAdmits } from "@physal/framework/portal/rules";
+import { ThemeBrandMark, ThemePreviewBanner } from "@physal/framework/theme/views";
+import type { ResolvedTheme } from "@physal/framework/theme/types";
 
 import { portalChromeProps } from "#/lib/chrome-props.ts";
 import { pluginGroupLabel, pluginItemLabel } from "#/lib/i18n.ts";

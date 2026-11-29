@@ -1,4 +1,4 @@
-import type { PanelPageContext } from "@ktb/kernel";
+import type { PanelPageContext } from "@physal/framework/kernel";
 
 import type { EndpointCard } from "@ktb/ai-provider";
 

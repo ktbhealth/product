@@ -1,7 +1,7 @@
 import { createElement, type ComponentType } from "react";
 import { notFound, redirect } from "@tanstack/react-router";
 
-import type { ChromeUser, PageI18nSlice, Plugin } from "@ktb/kernel";
+import type { ChromeUser, PageI18nSlice, Plugin } from "@physal/framework/kernel";
 
 import type { PageDataResult } from "./dispatch.ts";
 import { findPage, type PageEntry } from "./pages.ts";

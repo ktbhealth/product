@@ -5,7 +5,7 @@
  * catalog must implement `SecretaryMessages` in full — a missing key is
  * a type error, not an English fallback at runtime.
  */
-import { paramMessage } from "@ktb/i18n";
+import { paramMessage } from "@physal/framework/i18n";
 import type { InviteErrorCode } from "./index.ts";
 import type { DoctorAccessStatus } from "./schema.ts";
 

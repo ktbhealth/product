@@ -22,7 +22,7 @@
 import * as Layer from "effect/Layer";
 import type * as Schedule from "effect/Schedule";
 
-import { DecisionsPort, PortError } from "@ktb/eval-core";
+import { DecisionsPort, PortError } from "@physal/framework/eval-core";
 
 import { isLoopbackUrl, makeSystemOneJudge } from "./systemone-wire.ts";
 

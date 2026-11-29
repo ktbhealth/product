@@ -1,4 +1,4 @@
-import type { MiddlewareContext, MiddlewareVerdict } from "@ktb/kernel";
+import type { MiddlewareContext, MiddlewareVerdict } from "@physal/framework/kernel";
 
 import { cachedEnabledIds } from "./enabled-ids.ts";
 import { run, runAs, serverPlugins } from "./platform.ts";

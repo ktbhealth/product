@@ -6,7 +6,7 @@
  * full — a missing key is a type error, not an English fallback.
  */
 
-import { paramMessage } from "@ktb/i18n";
+import { paramMessage } from "@physal/framework/i18n";
 
 export const USER_LOCALES = ["en", "pt-BR", "es"] as const;
 

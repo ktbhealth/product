@@ -1,5 +1,5 @@
-import { definePlugin, type Plugin } from "@ktb/kernel";
-import { EvalStorePort, ReportPort, type Contribution } from "@ktb/eval-core";
+import { definePlugin, type Plugin } from "@physal/framework/kernel";
+import { EvalStorePort, ReportPort, type Contribution } from "@physal/framework/eval-core";
 import { DatasetStorePort } from "@ktb/eval-consultation/ports";
 
 /**
@@ -84,7 +84,7 @@ export const plugins: readonly Plugin[] = [storageDatasetPlugin];
 
 // Compile-time dep registry: ids declared here are referenceable in
 // requiredDeps/optionalDeps of any plugin that imports this module.
-declare module "@ktb/kernel" {
+declare module "@physal/framework/kernel" {
 	interface PluginRegistry {
 		"storage.dataset": true;
 	}

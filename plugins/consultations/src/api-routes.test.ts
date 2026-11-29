@@ -5,7 +5,7 @@ import {
 	installServerFnRuntime,
 	reactStartServerMock,
 	serverFnRequestHeaders,
-} from "@ktb/server-fns/testing";
+} from "@physal/framework/server-fns/testing";
 
 vi.mock("@tanstack/react-start/server", () => reactStartServerMock());
 
@@ -13,16 +13,21 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as ManagedRuntime from "effect/ManagedRuntime";
 
-import { adminAudit, AuditLive } from "@ktb/audit";
+import { adminAudit, AuditLive } from "@physal/framework/audit";
 import { makeEventBus } from "@effect-server-utils/cqrs";
-import { Auth } from "@ktb/auth";
-import { Db, makeDb } from "@ktb/db";
-import { makeTestD1 } from "@ktb/db-testing";
+import { Auth } from "@physal/framework/auth";
+import { Db } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
+import { makeTestD1 } from "@ktb/app-db/testing";
 
-import { buildPermissions, Permissions } from "@ktb/rbac";
+import { buildPermissions, Permissions } from "@physal/framework/rbac";
 import { fhirR4Exporter } from "@ktb/interop-fhir";
 import { openEhrExporter } from "@ktb/interop-openehr";
-import { makePlatformAdminGate, parsePlatformAdminEmails, PlatformAdmin } from "@ktb/platform";
+import {
+	makePlatformAdminGate,
+	parsePlatformAdminEmails,
+	PlatformAdmin,
+} from "@physal/framework/platform";
 import {
 	PatientsCommandsLive,
 	PatientsLive,
@@ -30,9 +35,9 @@ import {
 	createPatient,
 } from "@ktb/patients";
 import { validatePatient } from "@ktb/patients/record";
-import { Tenant } from "@ktb/tenant";
+import { Tenant } from "@physal/framework/tenant";
 
-import { consultations as consultationsTable } from "@ktb/db/schema";
+import { consultations as consultationsTable } from "@ktb/app-db/schema";
 import { ConsultationsLive, createConsultation } from "./index.ts";
 import { Route as AudioRoute } from "./api-routes/consultations.$id.audio.ts";
 import { Route as PdfRoute } from "./api-routes/consultations.$id.pdf.ts";
@@ -45,7 +50,7 @@ const handlersOf = (r: unknown) =>
 		.options.server.handlers;
 
 // In-plugin harness: the routes reach the app runtime through
-// @ktb/server-fns, so the test publishes its own ManagedRuntime — a stub
+// @physal/server-fns, so the test publishes its own ManagedRuntime — a stub
 // Auth port (cookie → session) over an in-memory D1 + the real
 // PatientsLive/ConsultationsLive. runAs mirrors @ktb/app-host: it binds
 // the request Principal for the duration of the effect.

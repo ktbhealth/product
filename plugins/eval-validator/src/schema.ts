@@ -1,4 +1,4 @@
-import { index, integer, sqliteTable, text, uniqueIndex } from "@ktb/db/table";
+import { index, integer, sqliteTable, text, uniqueIndex } from "@physal/framework/db/table";
 
 import { evalInstance, evalInstanceItem } from "@ktb/eval-persona/schema";
 
@@ -20,7 +20,7 @@ import { evalInstance, evalInstanceItem } from "@ktb/eval-persona/schema";
  *   completeness, diff material, audioUri).
  *
  * Plugin-owned table definitions: aggregated into the drizzle
- * schema by the generated packages/db/src/schema.gen.ts.
+ * schema by the generated packages/app-db/src/schema.gen.ts.
  */
 
 export const evalRun = sqliteTable(

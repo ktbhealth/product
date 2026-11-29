@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { BoundaryContribution, Plugin } from "@ktb/kernel";
+import type { BoundaryContribution, Plugin } from "@physal/framework/kernel";
 
 import { collectBoundaries, selectErrorBoundary, selectNotFoundBoundary } from "./boundaries.ts";
 

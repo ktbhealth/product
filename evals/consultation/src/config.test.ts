@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { ConfigValidation } from "@ktb/eval-core";
+import type { ConfigValidation } from "@physal/framework/eval-core";
 
 import {
 	ConfidenceCalibrationConfig,

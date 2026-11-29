@@ -1,6 +1,6 @@
 import { KeyRoundIcon } from "lucide-react";
 
-import { definePlugin, type Plugin } from "@ktb/kernel";
+import { definePlugin, type Plugin } from "@physal/framework/kernel";
 
 import { CredentialsPanelPage } from "./platform-page.tsx";
 

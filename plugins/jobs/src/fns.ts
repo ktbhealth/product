@@ -4,7 +4,7 @@ import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 
 import { AUDIO_TRANSCRIPTION_JOB_KIND, Consultations } from "@ktb/consultations";
-import { forbiddenTo, getServerRuntime, sessionHandler } from "@ktb/server-fns";
+import { forbiddenTo, getServerRuntime, sessionHandler } from "@physal/framework/server-fns";
 
 import { isAudioRetryable } from "./jobs.ts";
 import { QueueAdmin, type EnqueueJobResult } from "./queue-admin.ts";

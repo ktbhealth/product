@@ -7,9 +7,9 @@ import { and, desc, eq, inArray, isNull, lt, or } from "drizzle-orm";
 import { FlaskConicalIcon, Users2Icon } from "lucide-react";
 
 import { AiEndpoints, type EndpointCard } from "@ktb/ai-provider";
-import { Principal, type Forbidden } from "@ktb/authz";
-import { Db, tx, type DbClient } from "@ktb/db";
-import { consultations, doctors, patients, user as userTable } from "@ktb/db/schema";
+import { Principal, type Forbidden } from "@physal/framework/authz";
+import { Db, tx, type DbClient } from "@physal/framework/db";
+import { consultations, doctors, patients, user as userTable } from "@ktb/app-db/schema";
 import {
 	buildScriptPrompt,
 	DEFAULT_MATRIX,
@@ -25,9 +25,9 @@ import {
 	voiceFor,
 	type Persona,
 } from "@ktb/eval-consultation";
-import { definePlugin, type Plugin } from "@ktb/kernel";
-import { platformPanelPlugin } from "@ktb/platform";
-import { Permissions } from "@ktb/rbac";
+import { definePlugin, type Plugin } from "@physal/framework/kernel";
+import { platformPanelPlugin } from "@physal/framework/platform";
+import { Permissions } from "@physal/framework/rbac";
 
 import { instanceToDatasetManifest } from "./manifest.ts";
 import { evalInstanceItemMachine, evalInstanceMachine } from "./status-machines.ts";
@@ -1211,7 +1211,7 @@ export const plugins: readonly Plugin[] = [
 	evalPersonaPanelPlugin,
 ];
 
-declare module "@ktb/kernel" {
+declare module "@physal/framework/kernel" {
 	interface PluginRegistry {
 		"eval.persona.tables": true;
 		"eval.persona.services": true;

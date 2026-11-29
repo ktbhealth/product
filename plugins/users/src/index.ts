@@ -4,13 +4,17 @@ import * as Layer from "effect/Layer";
 import { count, desc, eq } from "drizzle-orm";
 import { UserCogIcon } from "lucide-react";
 
-import { Accounts, Auth } from "@ktb/auth";
-import { audit, auditServicesPlugin } from "@ktb/audit";
-import { Db, type DbClient } from "@ktb/db";
-import { consultations, doctors, patients, user as users } from "@ktb/db/schema";
-import { definePlugin, type Plugin } from "@ktb/kernel";
-import { PlatformAdmin, platformAdminPlugin, platformPanelPlugin } from "@ktb/platform";
-import type { Forbidden } from "@ktb/authz";
+import { Accounts, Auth } from "@physal/framework/auth";
+import { audit, auditServicesPlugin } from "@physal/framework/audit";
+import { Db, type DbClient } from "@physal/framework/db";
+import { consultations, doctors, patients, user as users } from "@ktb/app-db/schema";
+import { definePlugin, type Plugin } from "@physal/framework/kernel";
+import {
+	PlatformAdmin,
+	platformAdminPlugin,
+	platformPanelPlugin,
+} from "@physal/framework/platform";
+import type { Forbidden } from "@physal/framework/authz";
 import { Query } from "@effect-server-utils/cqrs";
 import { UsersQueries } from "./api.ts";
 import { UsersPlatformPage } from "./platform-page.tsx";
@@ -62,7 +66,7 @@ export async function listAllUsers(db: DbClient): Promise<UserRow[]> {
 /**
  * Users domain port — Effect service, swappable in tests. Today it only
  * exposes the admin-console listing; the `user` table itself is owned by
- * @ktb/auth (better-auth), so this plugin contributes no tables.
+ * @physal/auth (better-auth), so this plugin contributes no tables.
  */
 export class Users extends Context.Service<
 	Users,
@@ -309,7 +313,7 @@ export const plugins: readonly Plugin[] = [
 
 // Compile-time dep registry: ids declared here are referenceable in
 // requiredDeps/optionalDeps of any plugin that imports this module.
-declare module "@ktb/kernel" {
+declare module "@physal/framework/kernel" {
 	interface PluginRegistry {
 		"users.services": true;
 		"users.cqrs": true;

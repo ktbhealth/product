@@ -13,9 +13,9 @@ import { Route as splatRouteImport } from './routes/$'
 import { Route as DotDotDotDotDotDotDotDotPluginsAuthSrcRoutesForgotPasswordRouteImport } from './../../../plugins/auth/src/routes/forgot-password'
 import { Route as DotDotDotDotDotDotDotDotPluginsAuthSrcRoutesResetPasswordRouteImport } from './../../../plugins/auth/src/routes/reset-password'
 import { Route as ApiBotsRouteImport } from './../../../plugins/consultations/src/api-routes/bots'
-import { Route as ApiDocumentsRouteImport } from './../../../plugins/api/src/api-routes/documents'
+import { Route as ApiDocumentsRouteImport } from './../../../node_modules/@physal/framework/packages/api/src/api-routes/documents'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
-import { Route as ApiImagesRouteImport } from './../../../plugins/image/src/api-routes/images'
+import { Route as ApiImagesRouteImport } from './../../../node_modules/@physal/framework/packages/image/src/api-routes/images'
 import { Route as ApiJobsRouteImport } from './../../../plugins/jobs/src/api-routes/jobs'
 import { Route as ApiMetricsRouteImport } from './routes/api/metrics'
 import { Route as ApiNotificationsRouteImport } from './../../../plugins/notifications/src/api-routes/notifications'
@@ -26,7 +26,7 @@ import { Route as ConsultationsIndexRouteImport } from './../../../plugins/consu
 import { Route as ConsultationsIdRouteImport } from './../../../plugins/consultations/src/routes/$id'
 import { Route as ConsultationsNewRouteImport } from './../../../plugins/consultations/src/routes/new'
 import { Route as DoctorsSelectRouteImport } from './../../../plugins/doctors/src/routes/select'
-import { Route as InviteIndexRouteImport } from './../../../plugins/invites/src/routes/index'
+import { Route as InviteIndexRouteImport } from './../../../node_modules/@physal/framework/packages/invites/src/routes/index'
 import { Route as DotDotDotDotDotDotDotDotPluginsAuthSrcRoutesLoginAdminRouteImport } from './../../../plugins/auth/src/routes/login-admin'
 import { Route as DotDotDotDotDotDotDotDotPluginsAuthSrcRoutesLoginRouteImport } from './../../../plugins/auth/src/routes/login'
 import { Route as DotDotDotDotDotDotDotDotPluginsSecretariesSrcRoutesLoginSecretaryRouteImport } from './../../../plugins/secretaries/src/routes-login/secretary'
@@ -41,11 +41,11 @@ import { Route as ApiAiDotbridgeRouteImport } from './../../../plugins/ai-provid
 import { Route as ApiAuthDotsplatRouteImport } from './../../../plugins/auth/src/api-routes/auth.$'
 import { Route as ApiBotsDotwebhookRouteImport } from './../../../plugins/consultations/src/api-routes/bots.webhook'
 import { Route as ApiCdnSplatRouteImport } from './routes/api/cdn/$'
-import { Route as ApiDocumentsDotsplatRouteImport } from './../../../plugins/api/src/api-routes/documents.$'
-import { Route as ApiImagesDotidRouteImport } from './../../../plugins/image/src/api-routes/images.$id'
-import { Route as ApiThemeDotassetsRouteImport } from './../../../plugins/theme/src/api-routes/theme.assets'
-import { Route as ApiThemeDotcatalogFontsRouteImport } from './../../../plugins/theme/src/api-routes/theme.catalog-fonts'
-import { Route as ApiThemeDotfontsRouteImport } from './../../../plugins/theme/src/api-routes/theme.fonts'
+import { Route as ApiDocumentsDotsplatRouteImport } from './../../../node_modules/@physal/framework/packages/api/src/api-routes/documents.$'
+import { Route as ApiImagesDotidRouteImport } from './../../../node_modules/@physal/framework/packages/image/src/api-routes/images.$id'
+import { Route as ApiThemeDotassetsRouteImport } from './../../../node_modules/@physal/framework/packages/theme/src/api-routes/theme.assets'
+import { Route as ApiThemeDotcatalogFontsRouteImport } from './../../../node_modules/@physal/framework/packages/theme/src/api-routes/theme.catalog-fonts'
+import { Route as ApiThemeDotfontsRouteImport } from './../../../node_modules/@physal/framework/packages/theme/src/api-routes/theme.fonts'
 import { Route as PatientsIdIndexRouteImport } from './../../../plugins/patients/src/routes/$id/index'
 import { Route as PatientsIdEditRouteImport } from './../../../plugins/patients/src/routes/$id/edit'
 import { Route as PortalConsultationsDotidRouteImport } from './../../../plugins/patient-portal/src/routes/consultations.$id'
@@ -1010,13 +1010,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

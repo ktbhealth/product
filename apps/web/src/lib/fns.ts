@@ -1,8 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 
-import { Email } from "@ktb/email";
+import { Email } from "@physal/framework/email";
 import { run, runAs, serverPlugins } from "#/lib/platform.ts";
-import { Db, type DbClient } from "@ktb/db";
+import { Db, type DbClient } from "@physal/framework/db";
 import {
 	GLOBAL_SCOPE,
 	PSEUDO_LOCALE,
@@ -10,8 +10,13 @@ import {
 	portalScope,
 	resolveRequestLocales,
 	tenantScope,
-} from "@ktb/i18n";
-import { catalogSlice, DEFAULT_LOCALE, listEnabledLocales, stableSlice } from "@ktb/i18n-plugin";
+} from "@physal/framework/i18n";
+import {
+	catalogSlice,
+	DEFAULT_LOCALE,
+	listEnabledLocales,
+	stableSlice,
+} from "@physal/framework/i18n-plugin";
 import { currentLocale } from "./locale-context.ts";
 import { localeFromSearch } from "./i18n.ts";
 import {
@@ -26,17 +31,17 @@ import {
 	type PageShell,
 	type PluginStatesResult,
 } from "#/lib/registry.ts";
-import { PortalAudience } from "@ktb/portal";
+import { PortalAudience } from "@physal/framework/portal";
 import {
 	TENANT_ROLE_RANK,
 	Tenant,
 	TenantResolver,
 	tenantSelectorFromHeaders,
 	tenantScopeId,
-} from "@ktb/tenant";
-import { PlatformAdmin } from "@ktb/platform";
-import { optionalSessionHandler } from "@ktb/server-fns";
-import type { Page, PanelPage } from "@ktb/kernel";
+} from "@physal/framework/tenant";
+import { PlatformAdmin } from "@physal/framework/platform";
+import { optionalSessionHandler } from "@physal/framework/server-fns";
+import type { Page, PanelPage } from "@physal/framework/kernel";
 import {
 	collectServerPages,
 	dispatchPage,
@@ -457,7 +462,7 @@ export const appPageDataFn = createServerFn({ method: "GET" })
 
 // ---------- plugin manager ----------
 // Plugin-state server functions are owned by the manager plugin — its
-// /platform/plugins page imports them from @ktb/manager/fns directly.
+// /platform/plugins page imports them from @physal/manager/fns directly.
 // `pluginStatesFn` above stays host-side: the root loader needs it even
 // when the manager plugin itself is disabled.
 //

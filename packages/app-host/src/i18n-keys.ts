@@ -1,4 +1,4 @@
-import type { Plugin } from "@ktb/kernel";
+import type { Plugin } from "@physal/framework/kernel";
 
 /**
  * Plugin-declared chrome i18n keys, merged across the registry (E.19):

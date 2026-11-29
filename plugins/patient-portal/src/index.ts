@@ -5,19 +5,26 @@ import * as Option from "effect/Option";
 import { HeartPulseIcon, HouseIcon } from "lucide-react";
 import { physical } from "@tanstack/virtual-file-routes";
 
-import { Forbidden, Principal } from "@ktb/authz";
-import { Audit, audit, auditServicesPlugin, type AuditListResult } from "@ktb/audit";
+import { Forbidden, Principal } from "@physal/framework/authz";
+import { audit, auditServicesPlugin, type AuditListResult } from "@physal/framework/audit";
 import { Consultations, consultationsServicesPlugin } from "@ktb/consultations";
-import { Db } from "@ktb/db";
+import { Db } from "@physal/framework/db";
 import { Doctors, doctorsServicesPlugin } from "@ktb/doctors";
 import { patientAccessServicesPlugin, PortalAccess } from "@ktb/patient-access";
 import { Patients, patientsServicesPlugin } from "@ktb/patients";
 import { isEnvelope } from "@ktb/patients/zk";
-import { enrollPortalDevice, entityDekEnvelope, portalDeviceOf, type PortalKey } from "@ktb/vault";
-import { definePlugin, type Page, type Plugin } from "@ktb/kernel";
-import { routeContribution } from "@ktb/platform/routes";
-import { portalShellPlugin } from "@ktb/portal";
-import { getPatientContext } from "@ktb/server-fns";
+import {
+	enrollPortalDevice,
+	entityDekEnvelope,
+	portalDeviceOf,
+	type PortalKey,
+} from "@physal/framework/vault";
+import { definePlugin, type Page, type Plugin } from "@physal/framework/kernel";
+import { routeContribution } from "@physal/framework/platform/routes";
+import { portalShellPlugin } from "@physal/framework/portal";
+import { getPatientContext } from "@physal/framework/server-fns";
+
+import { PatientAudit, PatientAuditLive } from "./patient-audit.ts";
 
 import {
 	PatientPortalActivityPage,
@@ -81,7 +88,7 @@ export interface PortalConsultation {
  * Every row comes through the owning plugin's service: `PortalAccess`
  * (patient-access) resolves the active `patient_access` link every
  * read gates on, `Consultations`/`Patients`/`Doctors` own the record,
- * owner and display-name reads, and `@ktb/vault`'s portal helpers own
+ * owner and display-name reads, and `@physal/vault`'s portal helpers own
  * the device/DEK envelope lookups (portal users hold no tenant, so the
  * tenant-bound `Vault` service cannot serve them — the repo helpers
  * are the owner's portal surface by design).
@@ -249,6 +256,11 @@ export const PatientPortalLive = Layer.effect(
 	}),
 );
 
+/** Services composed by this plugin: the portal read surface plus
+ * the patient-scoped audit feed (physal's Audit dropped patientList —
+ * see ./patient-audit.ts). */
+export const PatientPortalServicesLive = Layer.mergeAll(PatientPortalLive, PatientAuditLive);
+
 export const patientPortalServicesPlugin = definePlugin({
 	id: "patient-portal.services",
 	meta: { keywords: ["patient-portal", "services", "patient"] },
@@ -264,7 +276,7 @@ export const patientPortalServicesPlugin = definePlugin({
 		patientsServicesPlugin.id,
 	],
 	optionalDeps: [auditServicesPlugin.id],
-	services: PatientPortalLive,
+	services: PatientPortalServicesLive,
 });
 
 /** Subpath segments under a portal prefix — "consultations/5" →
@@ -367,7 +379,7 @@ const activityLoader = () =>
 		const context = yield* Effect.promise(() => getPatientContext());
 		const patientId = context?.active?.patientId ?? null;
 		if (patientId === null) return ACTIVITY_EMPTY;
-		const auditService = yield* Effect.serviceOption(Audit);
+		const auditService = yield* Effect.serviceOption(PatientAudit);
 		if (Option.isNone(auditService)) return ACTIVITY_EMPTY;
 		return yield* auditService.value
 			.patientList({ patientId, limit: PATIENT_ACTIVITY_LIMIT })
@@ -497,7 +509,7 @@ export const plugins: readonly Plugin[] = [
 
 // Compile-time dep registry: ids declared here are referenceable in
 // requiredDeps/optionalDeps of any plugin that imports this module.
-declare module "@ktb/kernel" {
+declare module "@physal/framework/kernel" {
 	interface PluginRegistry {
 		"patient-portal.services": true;
 		"patient-portal.portal": true;
@@ -509,7 +521,7 @@ declare module "@ktb/kernel" {
 
 // Route-registry keys: the path literal must match the
 // `routeContribution` meta above — `Routes.route()` types params off it.
-declare module "@ktb/platform/routes" {
+declare module "@physal/framework/platform/routes" {
 	interface RouteRegistry {
 		"patient-portal.index": "/portal";
 		"patient-portal.activity": "/portal/activity";

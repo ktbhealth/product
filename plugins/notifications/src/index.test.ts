@@ -1,17 +1,21 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { Command, EventBus, makeEventBus, Query } from "@effect-server-utils/cqrs";
-import { Principal } from "@ktb/authz";
+import { Principal } from "@physal/framework/authz";
 import { AppointmentReminderDue } from "@ktb/agenda/api";
 import { ConsultationCreated } from "@ktb/consultations/api";
-import { Db, makeDb, type DbClient } from "@ktb/db";
-import { makeTestD1 } from "@ktb/db-testing";
+import { Db, type DbClient } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
+import { makeTestD1 } from "@ktb/app-db/testing";
 
 import { PatientCreated, PatientDeleted } from "@ktb/patients/api";
 import { patientsServicesPlugin } from "@ktb/patients";
 import { consultationsServicesPlugin } from "@ktb/consultations";
 import { agendaServicesPlugin } from "@ktb/agenda";
-import { makeNotificationIngestions, NotificationIngestions } from "@ktb/notifications-port";
+import {
+	makeNotificationIngestions,
+	NotificationIngestions,
+} from "@physal/framework/notifications-port";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
 import * as Layer from "effect/Layer";
@@ -696,7 +700,7 @@ describe("plugins", () => {
 		expect(notificationsTablesPlugin.id).toBe("notifications.tables");
 		expect(notificationsTablesPlugin.tables?.notifications).toBeDefined();
 		expect(notificationsServicesPlugin.id).toBe("notifications.services");
-		// Ingestion is contribution-driven (@ktb/notifications-port) —
+		// Ingestion is contribution-driven (@physal/notifications-port) —
 		// no requiredDeps on the producer plugins.
 		expect(notificationsServicesPlugin).not.toHaveProperty("requiredDeps");
 		expect(notificationsServicesPlugin.services).toBeDefined();

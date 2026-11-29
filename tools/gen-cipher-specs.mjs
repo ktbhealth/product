@@ -46,7 +46,7 @@ const lines = [
 	"// plugins/<pkg>/src/cipher.ts exports defineCipher(...) spec(s); the",
 	"// flattened map below keys them by spec.entity for the EntityCipher",
 	"// impls that resolve a row's spec at runtime.",
-	'import type { CipherSpec } from "@ktb/crypto/cipher";',
+	'import type { CipherSpec } from "@physal/framework/crypto/cipher";',
 	"",
 	...owners.map((name, i) => `import * as _${i} from "../../../plugins/${name}/src/cipher.ts";`),
 	// A blank separates the namespace imports from the module list only

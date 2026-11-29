@@ -1,9 +1,14 @@
 import * as Effect from "effect/Effect";
 
-import { Db } from "@ktb/db";
-import { Tenant, tenantScopeId } from "@ktb/tenant";
-import { tenantIsZk } from "@ktb/vault";
-import { createPluginApiRoute, getDoctorUser, getServerRuntime, runAs } from "@ktb/server-fns";
+import { Db } from "@physal/framework/db";
+import { Tenant, tenantScopeId } from "@physal/framework/tenant";
+import { tenantIsZk } from "@physal/framework/vault";
+import {
+	createPluginApiRoute,
+	getDoctorUser,
+	getServerRuntime,
+	runAs,
+} from "@physal/framework/server-fns";
 
 import { bytesToBase64, MAX_AUDIO_BYTES, whisperInputs } from "../audio-consumer.ts";
 
@@ -14,7 +19,7 @@ import { bytesToBase64, MAX_AUDIO_BYTES, whisperInputs } from "../audio-consumer
  * The route module lives in this package and is mounted into the host's
  * virtual route tree by `consultationsRoutesPlugin`
  * (physical("/api", "src/api-routes")); the AI binding arrives through
- * the @ktb/server-fns runtime registry (host-resolved, incl. dev
+ * the @physal/server-fns runtime registry (host-resolved, incl. dev
  * stand-ins), so no host imports are needed. The size ceiling
  * and the whisper payload shape are shared with the queued pipeline
  * (../audio-consumer.ts) — one definition, two entry points.

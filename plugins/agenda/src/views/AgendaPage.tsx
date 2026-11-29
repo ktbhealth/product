@@ -16,38 +16,38 @@ import {
 	XIcon,
 } from "lucide-react";
 
-import { sliceMessages } from "@ktb/i18n";
-import type { PageContext, PageI18nSlice } from "@ktb/kernel";
+import { sliceMessages } from "@physal/framework/i18n";
+import type { PageContext, PageI18nSlice } from "@physal/framework/kernel";
 import { isEnvelope } from "@ktb/patients/zk";
-import { LocalDateTime } from "@ktb/views/views";
+import { LocalDateTime } from "@physal/framework/views/views";
 
-import { Badge } from "@ktbhealth/ui/components/badge";
-import { Button } from "@ktbhealth/ui/components/button";
+import { Badge } from "@physal/framework/ui/components/badge";
+import { Button } from "@physal/framework/ui/components/button";
 import {
 	Dialog,
 	DialogContent,
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
-} from "@ktbhealth/ui/components/dialog";
+} from "@physal/framework/ui/components/dialog";
 import {
 	Empty,
 	EmptyDescription,
 	EmptyHeader,
 	EmptyMedia,
 	EmptyTitle,
-} from "@ktbhealth/ui/components/empty";
-import { Field, FieldLabel } from "@ktbhealth/ui/components/field";
-import { Input } from "@ktbhealth/ui/components/input";
-import { PageHeader } from "@ktbhealth/ui/components/page-header";
+} from "@physal/framework/ui/components/empty";
+import { Field, FieldLabel } from "@physal/framework/ui/components/field";
+import { Input } from "@physal/framework/ui/components/input";
+import { PageHeader } from "@physal/framework/ui/components/page-header";
 import {
 	Select,
 	SelectContent,
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
-} from "@ktbhealth/ui/components/select";
-import { Textarea } from "@ktbhealth/ui/components/textarea";
+} from "@physal/framework/ui/components/select";
+import { Textarea } from "@physal/framework/ui/components/textarea";
 
 import { agendaMessages, I18N_NAMESPACE, type AgendaMessages } from "../i18n.ts";
 import type { AppointmentStatus } from "../schema.ts";

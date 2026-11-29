@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import * as Effect from "effect/Effect";
-import type { TransitionResult } from "@ktb/statemachine";
+import type { TransitionResult } from "@physal/framework/statemachine";
 
 import { AUDIO_RETRY_STATUSES } from "./api.ts";
 import {

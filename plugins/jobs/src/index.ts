@@ -3,14 +3,14 @@ import { physical } from "@tanstack/virtual-file-routes";
 import * as Effect from "effect/Effect";
 
 import { consultationsServicesPlugin } from "@ktb/consultations";
-import { definePlugin, type Plugin } from "@ktb/kernel";
-import { platformHeaderPlugin } from "@ktb/platform-header";
+import { definePlugin, type Plugin } from "@physal/framework/kernel";
+import { platformHeaderPlugin } from "@physal/framework/platform-header";
 import {
 	adminConsolePage,
 	orNullOnForbidden,
 	platformAdminPlugin,
 	platformPanelPlugin,
-} from "@ktb/platform";
+} from "@physal/framework/platform";
 
 import { Ops, OpsLive } from "./ops.ts";
 import { QueueAdmin, QueueAdminLive } from "./queue-admin.ts";
@@ -48,7 +48,7 @@ export const jobsHeaderPlugin = definePlugin({
 // "/api" prefix, alongside the host's own api directory. The directory
 // path is resolved relative to the host's routes directory
 // (apps/web/src/routes) — "../../../../" escapes to the repo root —
-// and the module reaches the app runtime through @ktb/server-fns (the
+// and the module reaches the app runtime through @physal/server-fns (the
 // Consultations service comes from @ktb/consultations), so the plugin
 // owns the route end to end with zero host route files. Route modules
 // must live directly in src/api-routes/ — the generator scans every
@@ -188,7 +188,7 @@ export type { JobsPageData } from "./platform-page.tsx";
 
 // Compile-time dep registry: ids declared here are referenceable in
 // requiredDeps/optionalDeps of any plugin that imports this module.
-declare module "@ktb/kernel" {
+declare module "@physal/framework/kernel" {
 	interface PluginRegistry {
 		"jobs.header": true;
 		"jobs.routes": true;

@@ -1,5 +1,5 @@
-import type { ChromeProps, Plugin } from "@ktb/kernel";
-import type { ResolvedTheme } from "@ktb/theme/types";
+import type { ChromeProps, Plugin } from "@physal/framework/kernel";
+import type { ResolvedTheme } from "@physal/framework/theme/types";
 
 import { changeLocale, localeName } from "#/lib/i18n.ts";
 

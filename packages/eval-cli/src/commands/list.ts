@@ -24,7 +24,7 @@ import * as Effect from "effect/Effect";
 import { Console, Option } from "effect";
 import { Command, Flag } from "effect/cli";
 
-import { EvalStorePort } from "@ktb/eval-core";
+import { EvalStorePort } from "@physal/framework/eval-core";
 
 import { storeReportLayers } from "../adapters.ts";
 import { CommandExit } from "../errors.ts";

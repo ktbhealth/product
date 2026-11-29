@@ -6,7 +6,7 @@ import {
 	multipartRequest,
 	reactStartServerMock,
 	serverFnRequestHeaders,
-} from "@ktb/server-fns/testing";
+} from "@physal/framework/server-fns/testing";
 
 const flags = { noBucket: false, noQueue: false };
 const ai = vi.hoisted(() => ({
@@ -19,12 +19,17 @@ import * as Layer from "effect/Layer";
 import * as ManagedRuntime from "effect/ManagedRuntime";
 
 import { makeEventBus } from "@effect-server-utils/cqrs";
-import { Auth } from "@ktb/auth";
-import { Db, makeDb } from "@ktb/db";
-import { makeTestD1 } from "@ktb/db-testing";
+import { Auth } from "@physal/framework/auth";
+import { Db } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
+import { makeTestD1 } from "@ktb/app-db/testing";
 
-import { buildPermissions, Permissions } from "@ktb/rbac";
-import { makePlatformAdminGate, parsePlatformAdminEmails, PlatformAdmin } from "@ktb/platform";
+import { buildPermissions, Permissions } from "@physal/framework/rbac";
+import {
+	makePlatformAdminGate,
+	parsePlatformAdminEmails,
+	PlatformAdmin,
+} from "@physal/framework/platform";
 import {
 	PatientsCommandsLive,
 	PatientsLive,
@@ -33,7 +38,7 @@ import {
 } from "@ktb/patients";
 import { validatePatient } from "@ktb/patients/record";
 
-import { consultations as consultationsTable } from "@ktb/db/schema";
+import { consultations as consultationsTable } from "@ktb/app-db/schema";
 import { ConsultationsLive, createConsultation } from "./index.ts";
 import { whisperInputs } from "./audio-consumer.ts";
 import { Route as AudioRoute } from "./api-routes/consultations.$id.audio.ts";

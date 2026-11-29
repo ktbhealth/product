@@ -1,6 +1,6 @@
 import { useRouter } from "@tanstack/react-router";
 
-import type { PageContext } from "@ktb/kernel";
+import type { PageContext } from "@physal/framework/kernel";
 
 import { inviteSecretaryFn, revokeSecretaryFn } from "../fns.ts";
 import { SecretariesPage, type SecretaryListItem } from "./SecretariesPage.tsx";

@@ -5,10 +5,10 @@ import * as Layer from "effect/Layer";
 import { and, asc, eq, ne } from "drizzle-orm";
 import { ClipboardListIcon, UserCogIcon } from "lucide-react";
 
-import { DoctorDelegations, type DoctorProfile } from "@ktb/server-fns";
-import { Forbidden, Principal } from "@ktb/authz";
-import { Db, type DbClient } from "@ktb/db";
-import { doctors, user } from "@ktb/db/schema";
+import { DoctorDelegations, type DoctorProfile } from "@physal/framework/server-fns";
+import { Forbidden, Principal } from "@physal/framework/authz";
+import { Db, type DbClient } from "@physal/framework/db";
+import { doctors, user } from "@ktb/app-db/schema";
 import { doctorsServicesPlugin } from "@ktb/doctors";
 import {
 	EMAIL_SHAPE,
@@ -16,10 +16,10 @@ import {
 	invitesServicesPlugin,
 	normalizeEmail,
 	verifiedAccountEmail,
-} from "@ktb/invites";
-import { definePlugin, type Plugin } from "@ktb/kernel";
-import { routeContribution } from "@ktb/platform/routes";
-import { portalShellPlugin } from "@ktb/portal";
+} from "@physal/framework/invites";
+import { definePlugin, type Plugin } from "@physal/framework/kernel";
+import { routeContribution } from "@physal/framework/platform/routes";
+import { portalShellPlugin } from "@physal/framework/portal";
 import { physical, route } from "@tanstack/virtual-file-routes";
 
 import { doctorAccess, type DoctorAccess } from "./schema.ts";
@@ -29,7 +29,7 @@ export type { DoctorAccess, DoctorAccessRole, DoctorAccessStatus } from "./schem
 
 // Canonical home is the invites kit — re-exported so existing imports
 // (tests, seed scripts) keep working.
-export { normalizeEmail } from "@ktb/invites";
+export { normalizeEmail } from "@physal/framework/invites";
 
 /**
  * The doctor profiles delegated to `userId`: one per *active*
@@ -365,7 +365,7 @@ export const plugins: readonly Plugin[] = [
 
 // Compile-time dep registry: ids declared here are referenceable in
 // requiredDeps/optionalDeps of any plugin that imports this module.
-declare module "@ktb/kernel" {
+declare module "@physal/framework/kernel" {
 	interface PluginRegistry {
 		"secretaries.tables": true;
 		"secretaries.services": true;
@@ -377,7 +377,7 @@ declare module "@ktb/kernel" {
 
 // Route-registry keys: the path literal must match the
 // `routeContribution` meta above — `Routes.route()` types params off it.
-declare module "@ktb/platform/routes" {
+declare module "@physal/framework/platform/routes" {
 	interface RouteRegistry {
 		"secretaries.index": "/secretaries";
 		"secretaries.login": "/secretaries/login";

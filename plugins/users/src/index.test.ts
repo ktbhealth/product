@@ -2,11 +2,12 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { Query } from "@effect-server-utils/cqrs";
 
-import { adminAudit, AuditLive } from "@ktb/audit";
-import { Accounts, Auth } from "@ktb/auth";
-import { Db, makeDb } from "@ktb/db";
-import { makeTestD1 } from "@ktb/db-testing";
-import { Forbidden, Principal } from "@ktb/authz";
+import { adminAudit, AuditLive } from "@physal/framework/audit";
+import { Accounts, Auth } from "@physal/framework/auth";
+import { Db } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
+import { makeTestD1 } from "@ktb/app-db/testing";
+import { Forbidden, Principal } from "@physal/framework/authz";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as ManagedRuntime from "effect/ManagedRuntime";
@@ -14,7 +15,11 @@ import { UserCogIcon } from "lucide-react";
 
 import { UsersQueries } from "./api.ts";
 
-import { makePlatformAdminGate, parsePlatformAdminEmails, PlatformAdmin } from "@ktb/platform";
+import {
+	makePlatformAdminGate,
+	parsePlatformAdminEmails,
+	PlatformAdmin,
+} from "@physal/framework/platform";
 
 import {
 	listAllUsers,

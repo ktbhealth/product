@@ -3,15 +3,16 @@ import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import { describe, expect, it } from "vitest";
 
-import { makeDb, type DbClient } from "@ktb/db";
-import { makeTestD1 } from "@ktb/db-testing";
+import { type DbClient } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
+import { makeTestD1 } from "@ktb/app-db/testing";
 
 import {
 	makeJobHandlerRegistry,
 	type JobEnvelope,
 	type JobHandlerRegistry,
 	type JobsEnqueuer,
-} from "@ktb/jobs-port";
+} from "@physal/framework/jobs-port";
 import {
 	getOrchestrationRun,
 	makeOrchestratorRegistry,
@@ -21,7 +22,7 @@ import {
 	type OrchestrationDef,
 	type OrchestrationKind,
 	type OrchestrationNode,
-} from "@ktb/orchestrator";
+} from "@physal/framework/orchestrator";
 
 import { makeOrchestrationHost } from "./orchestration.ts";
 

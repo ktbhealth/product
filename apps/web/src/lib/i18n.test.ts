@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { PATIENT_LOCALES } from "@ktb/patients/i18n";
-import type { PageI18nSlice } from "@ktb/kernel";
+import type { PageI18nSlice } from "@physal/framework/kernel";
 import type { ChromeI18nKeys } from "@ktb/app-host/client";
 
 import {

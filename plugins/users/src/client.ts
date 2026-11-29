@@ -1,6 +1,6 @@
 import { UserCogIcon } from "lucide-react";
 
-import { definePlugin, type Plugin } from "@ktb/kernel";
+import { definePlugin, type Plugin } from "@physal/framework/kernel";
 
 import { UsersPlatformPage } from "./platform-page.tsx";
 
@@ -60,7 +60,7 @@ export const plugins: readonly Plugin[] = [
 		meta: { keywords: ["users", "services"] },
 		requiredDeps: ["platform.admin"],
 		// Mirrors usersServicesPlugin.optionalDeps (server index.ts) —
-		// literal id: importing @ktb/audit would pull the server graph
+		// literal id: importing @physal/audit would pull the server graph
 		// into the client bundle.
 		optionalDeps: ["audit.services"],
 	}),

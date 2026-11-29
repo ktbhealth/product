@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { reactStartMock, reactStartServerMock } from "@ktb/server-fns/testing";
+import { reactStartMock, reactStartServerMock } from "@physal/framework/server-fns/testing";
 
 // serverPageMap (fns.ts) merges every server plugin's panel.pages/pages
 // first-wins by path. The real registry has no duplicate page paths, so
@@ -18,8 +18,8 @@ vi.mock("#/lib/auth.ts", () => ({
 
 vi.mock("#/lib/platform.ts", async () => {
 	const Effect = await import("effect/Effect");
-	const kernel = await import("@ktb/kernel");
-	const { PluginStates } = await import("@ktb/platform/plugin-states");
+	const kernel = await import("@physal/framework/kernel");
+	const { PluginStates } = await import("@physal/framework/platform/plugin-states");
 	const states = {
 		isEnabled: () => Effect.succeed(true),
 		// runPageMiddleware gates plugin-contributed stages on this set
@@ -71,7 +71,7 @@ vi.mock("#/lib/platform.ts", async () => {
 	};
 });
 
-import type { PanelPage } from "@ktb/kernel";
+import type { PanelPage } from "@physal/framework/kernel";
 import { portalPages } from "./registry.ts";
 import { portalPageDataFn } from "./fns.ts";
 

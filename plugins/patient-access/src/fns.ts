@@ -4,9 +4,9 @@ import * as Effect from "effect/Effect";
 import { Schema } from "effect";
 import { and, eq, inArray, isNotNull, like, or } from "drizzle-orm";
 
-import { Db } from "@ktb/db";
-import { consultations, patientAccess, patients, portalKeys } from "@ktb/db/schema";
-import { sendInviteEmail } from "@ktb/invites";
+import { Db } from "@physal/framework/db";
+import { consultations, patientAccess, patients, portalKeys } from "@ktb/app-db/schema";
+import { sendInviteEmail } from "@physal/framework/invites";
 import {
 	forbiddenTo,
 	getDoctorAccess,
@@ -16,8 +16,8 @@ import {
 	optionalDoctorHandler,
 	run,
 	runAs,
-} from "@ktb/server-fns";
-import { tenantZkOrClosed } from "@ktb/vault";
+} from "@physal/framework/server-fns";
+import { tenantZkOrClosed } from "@physal/framework/vault";
 
 import { patientAccessMessages } from "./i18n.ts";
 import { PatientLinks, type PatientInviteErrorCode, type PatientLink } from "./index.ts";
@@ -89,7 +89,7 @@ export type InvitePatientResult =
 			readonly link: Pick<PatientLink, "id" | "email" | "status">;
 			/** Whether the access email was accepted for delivery — false
 			 * when this deployment sends no email or the outbox write
-			 * failed. Delivery itself is async (@ktb/outbox). */
+			 * failed. Delivery itself is async (@physal/outbox). */
 			readonly emailed: boolean;
 	  }
 	| { readonly ok: false; readonly error: PatientInviteErrorCode | "failed" };
@@ -98,7 +98,7 @@ export type InvitePatientResult =
  * Tell the invitee by email, in the acting user's current locale.
  * Someone with no account yet gets a single-use accept link that
  * creates it; an existing account is pointed at the portal sign-in.
- * Delivery goes through the shared invites-kit sender (@ktb/invites
+ * Delivery goes through the shared invites-kit sender (@physal/invites
  * `sendInviteEmail`): queued on the outbox when bound, inline
  * otherwise — best effort, the grant already exists, so a deployment
  * without email or a failed delivery never fails the invite, it only

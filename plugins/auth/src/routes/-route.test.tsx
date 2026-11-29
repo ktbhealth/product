@@ -13,8 +13,8 @@ const mocks = vi.hoisted(() => ({
 	pluginEnabledFn: vi.fn(async (_arg: { data: string }) => true),
 }));
 
-vi.mock("@ktb/server-fns", async (importOriginal) => {
-	const actual = await importOriginal<typeof import("@ktb/server-fns")>();
+vi.mock("@physal/framework/server-fns", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@physal/framework/server-fns")>();
 	return {
 		...actual,
 		// The plugin route gate is inert without a registered runtime; the

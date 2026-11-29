@@ -1,16 +1,21 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { EventBus, type EventBusShape, makeEventBus } from "@effect-server-utils/cqrs";
-import { Forbidden, Principal } from "@ktb/authz";
-import { buildPermissions, Permissions } from "@ktb/rbac";
+import { Forbidden, Principal } from "@physal/framework/authz";
+import { buildPermissions, Permissions } from "@physal/framework/rbac";
 import { ConsultationsLive } from "@ktb/consultations";
-import { Db, makeDb } from "@ktb/db";
-import { makeTestD1 } from "@ktb/db-testing";
-import { appointments, consultations, patients } from "@ktb/db/schema";
+import { Db } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
+import { makeTestD1 } from "@ktb/app-db/testing";
+import { appointments, consultations, patients } from "@ktb/app-db/schema";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { Patients, PatientsQueriesLive } from "@ktb/patients";
-import { makePlatformAdminGate, parsePlatformAdminEmails, PlatformAdmin } from "@ktb/platform";
-import { Tenant, type Tenant as TenantScope } from "@ktb/tenant";
+import {
+	makePlatformAdminGate,
+	parsePlatformAdminEmails,
+	PlatformAdmin,
+} from "@physal/framework/platform";
+import { Tenant, type Tenant as TenantScope } from "@physal/framework/tenant";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as ManagedRuntime from "effect/ManagedRuntime";
@@ -45,7 +50,7 @@ import {
 } from "./api.ts";
 
 // Seed rows only — the schema comes from the real drizzle migrations
-// applied by makeTestD1 (@ktb/db-testing).
+// applied by makeTestD1 (@physal/db-testing).
 const FIXTURE_SQL = `
 INSERT INTO "user" (id, name, email, email_verified, image, banned, created_at, updated_at) VALUES ('u1', 'Dra', 'd@x.com', 0, NULL, 0, 0, 0);
 INSERT INTO "user" (id, name, email, email_verified, image, banned, created_at, updated_at) VALUES ('u2', 'Dr B', 'b@x.com', 0, NULL, 0, 0, 0);
@@ -907,7 +912,7 @@ describe("AppointmentsLive", () => {
 
 describe("AppointmentsLive without the Permissions port", () => {
 	// the patient-link guard resolves owner tuples through
-	// @ktb/rbac's Permissions service — when the rbac plugin isn't
+	// @physal/rbac's Permissions service — when the rbac plugin isn't
 	// composed the check must fail closed (Forbidden), never allow.
 	let runtime: ManagedRuntime.ManagedRuntime<Appointments, never>;
 	let db: ReturnType<typeof makeDb>;

@@ -1,7 +1,7 @@
 import * as Effect from "effect/Effect";
 import { describe, expect, it, vi } from "vitest";
 
-import { PortError } from "@ktb/eval-core";
+import { PortError } from "@physal/framework/eval-core";
 
 // workerd has no node:child_process — the lazy import throws and the
 // transport must surface that as the documented typed failure.

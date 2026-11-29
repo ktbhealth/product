@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import * as Effect from "effect/Effect";
 
-import { Forbidden } from "@ktb/authz";
+import { Forbidden } from "@physal/framework/authz";
 
 const mocks = vi.hoisted(() => ({
 	ensureDoctorUser: vi.fn<() => Promise<{ id: string }>>(async () => ({ id: "u1" })),
@@ -27,8 +27,8 @@ vi.mock("@tanstack/react-start", () => ({
 		return api;
 	},
 }));
-vi.mock("@ktb/server-fns", async (importOriginal) => {
-	const actual = await importOriginal<typeof import("@ktb/server-fns")>();
+vi.mock("@physal/framework/server-fns", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@physal/framework/server-fns")>();
 	return {
 		...actual,
 		ensureDoctorUser: mocks.ensureDoctorUser,

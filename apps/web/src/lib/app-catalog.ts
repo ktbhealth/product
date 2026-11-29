@@ -1,5 +1,5 @@
-import { createCatalogT, I18N_BASE_CATALOG } from "@ktb/i18n";
-import type { PageI18nSlice } from "@ktb/kernel";
+import { createCatalogT, I18N_BASE_CATALOG } from "@physal/framework/i18n";
+import type { PageI18nSlice } from "@physal/framework/kernel";
 
 /**
  * `app.*` copy catalog. The DB route slice wins; the

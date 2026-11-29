@@ -6,8 +6,6 @@
 		".": "./src/index.ts"
 	},
 	"dependencies": {
-		"@ktb/eval-consultation": "workspace:*",
-		"@ktb/eval-core": "workspace:*",
-		"@ktb/kernel": "workspace:*"
+		"@ktb/eval-consultation": "workspace:*"
 	}
 }

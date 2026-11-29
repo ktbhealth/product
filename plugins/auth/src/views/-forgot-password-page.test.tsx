@@ -10,7 +10,7 @@ type AuthResult = {
 const okResult: AuthResult = { data: { status: true }, error: null };
 const requestPasswordReset = vi.fn(async (_arg?: unknown): Promise<AuthResult> => okResult);
 
-vi.mock("@ktb/auth-better/client", () => ({
+vi.mock("@physal/framework/auth-better/client", () => ({
 	authClient: {
 		requestPasswordReset: (arg: unknown) => requestPasswordReset(arg),
 	},

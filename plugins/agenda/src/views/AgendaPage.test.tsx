@@ -38,7 +38,7 @@ const selectMock = vi.hoisted(() => ({
 	onValueChange: (_value: string | null) => {},
 }));
 
-vi.mock("@ktbhealth/ui/components/select", async () => {
+vi.mock("@physal/framework/ui/components/select", async () => {
 	const React = await import("react");
 	const Item = ({ children, value }: { children?: unknown; value: string }) =>
 		React.createElement(

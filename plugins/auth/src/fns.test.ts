@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { reactStartMock } from "@ktb/server-fns/testing";
+import { reactStartMock } from "@physal/framework/server-fns/testing";
 
 import * as Effect from "effect/Effect";
 
@@ -17,8 +17,8 @@ const mocks = vi.hoisted(() => ({
 // plain async fn; `run` executes the Effect for real against a stub
 // Email service so the `sender !== null` branch is exercised.
 vi.mock("@tanstack/react-start", () => reactStartMock());
-vi.mock("@ktb/server-fns", async (importOriginal) => {
-	const actual = await importOriginal<typeof import("@ktb/server-fns")>();
+vi.mock("@physal/framework/server-fns", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@physal/framework/server-fns")>();
 	return {
 		getLocale: mocks.getLocale,
 		getSessionUser: mocks.getSessionUser,
@@ -29,8 +29,8 @@ vi.mock("@ktb/server-fns", async (importOriginal) => {
 	};
 });
 
-import { Email } from "@ktb/email";
-import { PlatformAdmin } from "@ktb/platform";
+import { Email } from "@physal/framework/email";
+import { PlatformAdmin } from "@physal/framework/platform";
 
 import { emailEnabledFn, localeFn, platformAdminAccessFn } from "./fns.ts";
 

@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "@tanstack/react-router";
 
-import { makeKeyring } from "@ktb/crypto/keyring";
-import type { PageContext } from "@ktb/kernel";
+import { makeKeyring } from "@physal/framework/crypto/keyring";
+import type { PageContext } from "@physal/framework/kernel";
 
-import { sliceMessages } from "@ktb/i18n";
+import { sliceMessages } from "@physal/framework/i18n";
 
 import type { PortalConsultationSummary } from "../index.ts";
 import { selectPatientFn } from "../fns.ts";

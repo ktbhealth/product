@@ -1,4 +1,4 @@
-import type { OrchestrationPack } from "@ktb/orchestrator";
+import type { OrchestrationPack } from "@physal/framework/orchestrator";
 import { aiOrchestrationPack } from "@ktb/orchestrator-ai";
 import { transcriptOrchestrationPack } from "@ktb/plugin-pipeline-transcript/orchestration";
 

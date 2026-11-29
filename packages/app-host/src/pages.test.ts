@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { Page, Plugin } from "@ktb/kernel";
+import type { Page, Plugin } from "@physal/framework/kernel";
 
 import {
 	collectPages,

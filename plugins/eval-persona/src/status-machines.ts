@@ -1,8 +1,8 @@
-import { defineStateMachine } from "@ktb/statemachine";
+import { defineStateMachine } from "@physal/framework/statemachine";
 
 /**
  * status-machines.ts — the eval pipeline's two status lifecycles as
- * `@ktb/statemachine` declarations — the single source of the status
+ * `@physal/statemachine` declarations — the single source of the status
  * vocabulary.
  *
  * `eval_instance.status` (instanceMachine):

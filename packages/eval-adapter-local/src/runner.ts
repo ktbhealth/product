@@ -4,9 +4,9 @@ import * as Option from "effect/Option";
 import * as path from "node:path";
 
 import { AnamnesisEngine } from "@ktb/anamnesis/services";
-import type { Driver } from "@ktb/driver-framework";
-import { OrchestratorRegistry } from "@ktb/orchestrator";
-import { PipelineRegistry } from "@ktb/pipeline";
+import type { Driver } from "@physal/framework/driver-framework";
+import { OrchestratorRegistry } from "@physal/framework/orchestrator";
+import { PipelineRegistry } from "@physal/framework/pipeline";
 import {
 	AsrPort,
 	cleanupTranscript,

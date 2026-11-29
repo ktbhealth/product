@@ -1,6 +1,6 @@
 import { redirect } from "@tanstack/react-router";
 
-import { createPluginFileRoute } from "@ktb/server-fns";
+import { createPluginFileRoute } from "@physal/framework/server-fns";
 
 /**
  * /secretaries/login — redirect to /login/secretary (invite emails

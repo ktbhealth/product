@@ -1,6 +1,6 @@
 import { ListTodoIcon } from "lucide-react";
 
-import { definePlugin, type Plugin } from "@ktb/kernel";
+import { definePlugin, type Plugin } from "@physal/framework/kernel";
 
 import { JobsPlatformPage } from "./platform-page.tsx";
 import { JobsHeaderAction } from "./views/JobsHeaderAction.tsx";

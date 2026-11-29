@@ -9,16 +9,16 @@ import {
 	type AnamnesisSectionKey,
 } from "@ktb/anamnesis";
 
-import { sliceMessages } from "@ktb/i18n";
-import type { PageI18nSlice } from "@ktb/kernel";
-import { viewsMessages } from "@ktb/views";
-import { LocalDateTime } from "@ktb/views/views";
-import { SearchInput, TablePage, type Column } from "@ktb/views/table";
+import { sliceMessages } from "@physal/framework/i18n";
+import type { PageI18nSlice } from "@physal/framework/kernel";
+import { viewsMessages } from "@physal/framework/views";
+import { LocalDateTime } from "@physal/framework/views/views";
+import { SearchInput, TablePage, type Column } from "@physal/framework/views/table";
 
-import { Avatar, AvatarFallback } from "@ktbhealth/ui/components/avatar";
-import { Badge } from "@ktbhealth/ui/components/badge";
-import { buttonVariants } from "@ktbhealth/ui/components/button";
-import { Card, CardContent } from "@ktbhealth/ui/components/card";
+import { Avatar, AvatarFallback } from "@physal/framework/ui/components/avatar";
+import { Badge } from "@physal/framework/ui/components/badge";
+import { buttonVariants } from "@physal/framework/ui/components/button";
+import { Card, CardContent } from "@physal/framework/ui/components/card";
 import {
 	Empty,
 	EmptyContent,
@@ -26,16 +26,20 @@ import {
 	EmptyHeader,
 	EmptyMedia,
 	EmptyTitle,
-} from "@ktbhealth/ui/components/empty";
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "@ktbhealth/ui/components/hover-card";
+} from "@physal/framework/ui/components/empty";
+import {
+	HoverCard,
+	HoverCardContent,
+	HoverCardTrigger,
+} from "@physal/framework/ui/components/hover-card";
 import {
 	Select,
 	SelectContent,
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
-} from "@ktbhealth/ui/components/select";
-import { Tabs, TabsList, TabsTrigger } from "@ktbhealth/ui/components/tabs";
+} from "@physal/framework/ui/components/select";
+import { Tabs, TabsList, TabsTrigger } from "@physal/framework/ui/components/tabs";
 
 import { BADGE_TONES } from "./-ui.ts";
 import { consultationMessages, sourceLabel, I18N_NAMESPACE } from "../i18n.ts";

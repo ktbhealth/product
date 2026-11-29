@@ -2,26 +2,31 @@ import { useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { CopyIcon, PlusIcon } from "lucide-react";
 
-import { Badge } from "@ktbhealth/ui/components/badge";
-import { Button } from "@ktbhealth/ui/components/button";
+import { Badge } from "@physal/framework/ui/components/badge";
+import { Button } from "@physal/framework/ui/components/button";
 import {
 	Dialog,
 	DialogContent,
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
-} from "@ktbhealth/ui/components/dialog";
-import { Field, FieldLabel } from "@ktbhealth/ui/components/field";
-import { Input } from "@ktbhealth/ui/components/input";
+} from "@physal/framework/ui/components/dialog";
+import { Field, FieldLabel } from "@physal/framework/ui/components/field";
+import { Input } from "@physal/framework/ui/components/input";
 import {
 	Select,
 	SelectContent,
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
-} from "@ktbhealth/ui/components/select";
+} from "@physal/framework/ui/components/select";
 
-import { ConfirmAction, TablePage, viewsMessages, type Column } from "@ktb/views/table";
+import {
+	ConfirmAction,
+	TablePage,
+	viewsMessages,
+	type Column,
+} from "@physal/framework/views/table";
 
 import { createBridgeLinkFn, listAgentLinksFn, revokeAgentLinkFn } from "../fns.ts";
 import { aiEndpointMessages, type AiEndpointMessages } from "../i18n.ts";
@@ -71,7 +76,7 @@ const STATUS_DOT: Record<AgentLinkStatus, string> = {
 
 /** /platform/ai/agents view (F4): every bridge link joined to its
  * endpoint — mint connect commands, watch liveness, revoke. Built on
- * the shared table kit (`@ktb/views/table`): `TablePage` shell +
+ * the shared table kit (`@physal/views/table`): `TablePage` shell +
  * `Column` model + `ConfirmAction` for revoke; the mint dialog stays
  * plugin-local (endpoint picker + one-time command display). */
 export function AgentsPage({

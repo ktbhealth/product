@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 
-import { Captcha } from "@ktb/captcha";
-import { createPluginApiRoute, getServerRuntime, run } from "@ktb/server-fns";
+import { Captcha } from "@physal/framework/captcha";
+import { createPluginApiRoute, getServerRuntime, run } from "@physal/framework/server-fns";
 
 /** better-auth paths that need a bot check: they accept raw credentials
  * or make the server send email to a caller-supplied address. */
@@ -45,7 +45,7 @@ const handleAuthRequest = (request: Request): Promise<Response> => {
  * sign-out) — mounted into the host's virtual route tree by
  * `authRoutesPlugin`
  * (physical("/api", "src/api-routes")); the session/runtime boundary
- * is @ktb/server-fns, so no host imports are needed.
+ * is @physal/server-fns, so no host imports are needed.
  *
  * Credential posts (/sign-in/email, /sign-up/email) pass the Captcha
  * bot check first: the verifier comes from the composed runtime via

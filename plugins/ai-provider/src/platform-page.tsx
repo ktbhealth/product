@@ -1,4 +1,4 @@
-import type { PanelPageContext } from "@ktb/kernel";
+import type { PanelPageContext } from "@physal/framework/kernel";
 
 import type { AgentLinkRow, EndpointCard } from "./index.ts";
 import { AgentsPage } from "./views/AgentsPage.tsx";

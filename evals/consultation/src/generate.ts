@@ -11,7 +11,7 @@
 import * as Effect from "effect/Effect";
 import type { JsonObject } from "effect/Schema";
 
-import { fnvHex, runBatch, type BatchOptions, type BatchResult } from "@ktb/eval-core";
+import { fnvHex, runBatch, type BatchOptions, type BatchResult } from "@physal/framework/eval-core";
 
 import type { LocaleProfile } from "./locale.ts";
 import { enrichPersona, voiceFor } from "./personas.ts";
@@ -19,7 +19,7 @@ import { DatasetStorePort, PortError, ReportPort, TtsPort } from "./ports.ts";
 import type { AcousticProfile, Persona, Sample } from "./schema.ts";
 import { renderScript, rng } from "./scriptgen.ts";
 
-// fnvHex lives in @ktb/eval-core (shared with @ktb/transcript-cleanup's
+// fnvHex lives in @physal/eval-core (shared with @ktb/transcript-cleanup's
 // CLEANUP_PROMPT) — re-exported so this module's public surface and
 // `export * from "./generate.ts"` consumers are unchanged.
 export { fnvHex };

@@ -1,11 +1,16 @@
-import { compileSchema } from "@ktb/json-schema";
+import { compileSchema } from "@physal/framework/json-schema";
 import type {
 	EventTopicDeclaration,
 	JobKindDeclaration,
 	SchedulableDeclaration,
-} from "@ktb/platform/capabilities";
-import type { JobHandlers, JobRegistration } from "@ktb/jobs-port";
-import type { EventTopicInfo, JsonValue, JobKindInfo, SchedulableKindInfo } from "@ktb/server-fns";
+} from "@physal/framework/platform/capabilities";
+import type { JobHandlers, JobRegistration } from "@physal/framework/jobs-port";
+import type {
+	EventTopicInfo,
+	JsonValue,
+	JobKindInfo,
+	SchedulableKindInfo,
+} from "@physal/framework/server-fns";
 
 /**
  * Pure projections over the capability declarations — kept out of

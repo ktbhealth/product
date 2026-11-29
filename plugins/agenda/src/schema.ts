@@ -1,6 +1,6 @@
-import { index, integer, sqliteTable, text, uniqueIndex } from "@ktb/db/table";
+import { index, integer, sqliteTable, text, uniqueIndex } from "@physal/framework/db/table";
 
-import { groups } from "@ktb/groups/schema";
+import { groups } from "@physal/framework/groups/schema";
 import { patients } from "@ktb/patients/schema";
 import { consultations } from "@ktb/consultations/schema";
 
@@ -64,7 +64,7 @@ export type AppointmentSyncState = (typeof APPOINTMENT_SYNC_STATES)[number];
  *
  * `external_*`/`syncState` are the Google-Calendar-ready seam: provider
  * id, calendar + event ids, etag and the per-row mirror state. All NULL/
- * `local` until a calendar adapter binds (see @ktb/calendar).
+ * `local` until a calendar adapter binds (see @physal/calendar).
  *
  * `note` is administrative metadata only (logistics — "bring exams"),
  * never clinical content: it is stored plaintext and may be mirrored to

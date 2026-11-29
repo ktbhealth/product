@@ -1,11 +1,11 @@
-import type { DbClient } from "@ktb/db";
-import { packageLive, type Plugin } from "@ktb/kernel";
+import type { DbClient } from "@physal/framework/db";
+import { packageLive, type Plugin } from "@physal/framework/kernel";
 import {
 	collectEventTopicDeclarations,
 	collectJobKindDeclarations,
 	collectSchedulableDeclarations,
-} from "@ktb/platform/capabilities";
-import { PluginStates } from "@ktb/platform/plugin-states";
+} from "@physal/framework/platform/capabilities";
+import { PluginStates } from "@physal/framework/platform/plugin-states";
 import {
 	dispatchJobInline,
 	listJobRuns,
@@ -14,13 +14,13 @@ import {
 	type JobRecord,
 	type JobStatus,
 	type JobsEnqueuer,
-} from "@ktb/jobs-port";
+} from "@physal/framework/jobs-port";
 import {
 	makeCronRegistry,
 	type CronDescriptor,
 	type CronDispatchResult,
 	type CronRunOutcome,
-} from "@ktb/cron-port";
+} from "@physal/framework/cron-port";
 import {
 	deleteScheduledJob,
 	insertScheduledJob,
@@ -32,21 +32,21 @@ import {
 	type ScheduleEntry,
 	type ScheduledJob,
 	type ScheduledJobDispatch,
-} from "@ktb/scheduler-port";
-import { notifySchedulerDo, type SchedulerDoNamespace } from "@ktb/scheduler-do";
+} from "@physal/framework/scheduler-port";
+import { notifySchedulerDo, type SchedulerDoNamespace } from "@physal/framework/scheduler-do";
 import {
 	makeQueueRegistry,
 	queueDescriptorFor,
 	type QueueTransport,
 	type QueueTransportKind,
-} from "@ktb/queues-port";
-import { DEFAULT_QUEUE } from "@ktb/jobs-transport-redis";
+} from "@physal/framework/queues-port";
+import { DEFAULT_QUEUE } from "@physal/framework/jobs-transport-redis";
 import {
 	makeInProcessPubSub,
 	mergePubSubSources,
 	type PubSubBus,
 	type PubSubTopicSource,
-} from "@ktb/pubsub-port";
+} from "@physal/framework/pubsub-port";
 import {
 	audioStorageStats,
 	type AudioObjectLister,
@@ -56,7 +56,7 @@ import {
 	type ScheduleEntryInfo,
 	type ScheduledJobInfo,
 	type ServerRuntime,
-} from "@ktb/server-fns";
+} from "@physal/framework/server-fns";
 import * as Effect from "effect/Effect";
 
 import {
@@ -252,7 +252,7 @@ export const makeServerRuntime = (deps: ServerRuntimeDeps): ServerRuntimeBundle 
 	// a job envelope on the shared transport — queue retry, payload
 	// validation and the job_runs projection all come from jobs-port.
 	// When no queue is bound (exotic dev setups), fall back to the
-	// canonical inline kind-dispatch (@ktb/jobs-port dispatchJobInline —
+	// canonical inline kind-dispatch (@physal/jobs-port dispatchJobInline —
 	// same handler registry, decode and projection writes, minus queue
 	// retry).
 	const dispatchScheduledJob: ScheduledJobDispatch = async (job) => {
@@ -462,7 +462,7 @@ export const makeServerRuntime = (deps: ServerRuntimeDeps): ServerRuntimeBundle 
 		},
 		// Runtime scheduler capability: the scheduled_jobs
 		// table behind /platform/cron's dynamic-schedules section.
-		// Writes go through @ktb/scheduler-port validation; runNow
+		// Writes go through @physal/scheduler-port validation; runNow
 		// claims the row (schedule advances — no double-fire) and
 		// dispatches through the same path the heartbeat sweep uses.
 		schedules: {

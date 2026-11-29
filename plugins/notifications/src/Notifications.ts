@@ -5,24 +5,24 @@ import * as PubSub from "effect/PubSub";
 import * as Stream from "effect/Stream";
 import { and, count, desc, eq, inArray, isNull } from "drizzle-orm";
 
-import { Db, type DbClient } from "@ktb/db";
-import { requirePrincipalUser, type Forbidden } from "@ktb/authz";
+import { Db, type DbClient } from "@physal/framework/db";
+import { requirePrincipalUser, type Forbidden } from "@physal/framework/authz";
 import { EventBus } from "@effect-server-utils/cqrs";
-import { getLocale } from "@ktb/server-fns";
+import { getLocale } from "@physal/framework/server-fns";
 import {
 	NotificationIngestions,
 	type NotificationDraft,
 	type NotificationIngestContext,
-} from "@ktb/notifications-port";
+} from "@physal/framework/notifications-port";
 // Plain db read (clinic_keys via tenantZkOrClosed) — no service edge on
 // vault.services: plugin deps order layers, and nothing here consumes
 // the Vault service.
-import { tenantZkOrClosed } from "@ktb/vault";
+import { tenantZkOrClosed } from "@physal/framework/vault";
 
 import type { ConsoleNotification } from "./context.ts";
-import { notifications } from "@ktb/db/schema";
+import { notifications } from "@ktb/app-db/schema";
 
-export type { NotificationDraft } from "@ktb/notifications-port";
+export type { NotificationDraft } from "@physal/framework/notifications-port";
 
 export type NotificationRow = typeof notifications.$inferSelect;
 
@@ -160,7 +160,7 @@ export const NotificationsLive = Layer.effect(
 		const events = yield* EventBus;
 		// Producer-declared `{ event, project }` entries collected by the
 		// app host from every plugin's `notificationIngestions` manifest
-		// field (@ktb/notifications-port) — this plugin subscribes them
+		// field (@physal/notifications-port) — this plugin subscribes them
 		// all, so adding a projected event is a manifest entry on the
 		// OWNING plugin, not an edit here. The projection receives the
 		// tenant's resolved zk flag: under ZK the server cannot read

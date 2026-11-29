@@ -4,13 +4,13 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import type { JsonObject } from "effect/Schema";
 
-import { makePipelineRegistry, type PipelineResult } from "@ktb/pipeline";
+import { makePipelineRegistry, type PipelineResult } from "@physal/framework/pipeline";
 import {
 	OrchestratorRegistry,
 	type OrchestrationDef,
 	type OrchestrationKind,
 	type OrchestrationRunResult,
-} from "@ktb/orchestrator";
+} from "@physal/framework/orchestrator";
 import {
 	DecisionsPort,
 	LlmPort,
@@ -18,7 +18,7 @@ import {
 	PlatformLlm,
 	PortError,
 	type RunRecord,
-} from "@ktb/eval-core";
+} from "@physal/framework/eval-core";
 
 import {
 	ENV_CORRECTOR_KEY,
@@ -154,7 +154,7 @@ const expectStateParity = (
 
 /** The event chain the derived def declares — input →
  * <stage>.done per stage → workflow.done, in order, nothing else.
- * Event types come from the @ktb/pipeline bridge convention
+ * Event types come from the @physal/pipeline bridge convention
  * (`${defId}.${stageId}.done`). */
 const expectEventChain = (orchestration: OrchestrationRunResult): void => {
 	expect(orchestration.events.map((e) => e.type)).toEqual([

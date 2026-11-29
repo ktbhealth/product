@@ -11,7 +11,7 @@ import * as Effect from "effect/Effect";
 import type * as Scope from "effect/Scope";
 
 import { openAcpSession as openAcpSessionOver, type AcpClient } from "@ktb/ai-adapter-acp";
-import { PortError } from "@ktb/eval-core";
+import { PortError } from "@physal/framework/eval-core";
 
 import { makeStdioRpc, type SpawnImpl } from "./stdio-rpc.ts";
 

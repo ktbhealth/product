@@ -1,13 +1,18 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 
-import { Db, makeDb, type DbClient } from "@ktb/db";
-import { makeTestD1 } from "@ktb/db-testing";
-import { consultations } from "@ktb/db/schema";
+import { Db, type DbClient } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
+import { makeTestD1 } from "@ktb/app-db/testing";
+import { consultations } from "@ktb/app-db/schema";
 
 import { EvalRunner } from "@ktb/eval-consultation";
 import { evalInstance, evalInstanceItem } from "@ktb/eval-persona";
-import { resetServerRuntime, setServerRuntime, type ServerRuntime } from "@ktb/server-fns";
+import {
+	resetServerRuntime,
+	setServerRuntime,
+	type ServerRuntime,
+} from "@physal/framework/server-fns";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as ManagedRuntime from "effect/ManagedRuntime";

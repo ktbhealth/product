@@ -4,7 +4,7 @@ import {
 	reactStartMock,
 	reactStartServerMock,
 	serverFnRequestHeaders,
-} from "@ktb/server-fns/testing";
+} from "@physal/framework/server-fns/testing";
 
 import { env } from "cloudflare:workers";
 
@@ -20,13 +20,13 @@ vi.mock("@tanstack/react-start", () => reactStartMock());
 env.EMAIL_STUB = "1";
 
 const { and, eq } = await import("drizzle-orm");
-const { doctorAccess, inviteTokens, patientAccess, user } = await import("@ktb/db/schema");
-const { acceptInviteFn, invitePreviewFn } = await import("@ktb/invites/fns");
+const { doctorAccess, inviteTokens, patientAccess, user } = await import("@ktb/app-db/schema");
+const { acceptInviteFn, invitePreviewFn } = await import("@physal/framework/invites/fns");
 const { invitePatientFn } = await import("@ktb/patient-access/fns");
 const { createPatientFn, listPatientsFn } = await import("@ktb/patients/fns");
 const { inviteSecretaryFn } = await import("@ktb/secretaries/fns");
 const { signUpDoctor } = await import("#/test/doctor.ts");
-const { drainOutbox } = await import("@ktb/outbox");
+const { drainOutbox } = await import("@physal/framework/outbox");
 const { auth, db } = await import("./platform.ts");
 const { portalPageDataFn } = await import("./fns.ts");
 
@@ -64,7 +64,7 @@ describe("invite links, end to end", () => {
 
 	/** The body of the last email "sent" to `to`. */
 	const lastEmailTo = async (to: string, contains?: string): Promise<string> => {
-		// Invite mail rides the outbox (@ktb/outbox): enqueue only kicks a
+		// Invite mail rides the outbox (@physal/outbox): enqueue only kicks a
 		// best-effort drain that claims the row asynchronously, so poll —
 		// flushing any unclaimed pending rows each pass — until the stub
 		// logs the message. `contains` picks one message out when the

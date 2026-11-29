@@ -1,25 +1,25 @@
 import { Link } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
-import { authClient } from "@ktb/auth-better/client";
+import { authClient } from "@physal/framework/auth-better/client";
 import { ForgotPasswordLink } from "@ktb/auth-plugin/views";
 import { doctorContextFn } from "@ktb/doctors/fns";
-import { sliceMessages } from "@ktb/i18n";
-import type { PageContext } from "@ktb/kernel";
-import { PORTAL_AUDIENCE } from "@ktb/portal/rules";
-import { Alert, AlertDescription } from "@ktbhealth/ui/components/alert";
-import { Button } from "@ktbhealth/ui/components/button";
+import { sliceMessages } from "@physal/framework/i18n";
+import type { PageContext } from "@physal/framework/kernel";
+import { PORTAL_AUDIENCE } from "@physal/framework/portal/rules";
+import { Alert, AlertDescription } from "@physal/framework/ui/components/alert";
+import { Button } from "@physal/framework/ui/components/button";
 import {
 	Card,
 	CardContent,
 	CardDescription,
 	CardHeader,
 	CardTitle,
-} from "@ktbhealth/ui/components/card";
-import { Input } from "@ktbhealth/ui/components/input";
-import { Label } from "@ktbhealth/ui/components/label";
-import { Spinner } from "@ktbhealth/ui/components/spinner";
-import { Tabs, TabsList, TabsTrigger } from "@ktbhealth/ui/components/tabs";
-import { Turnstile } from "@ktbhealth/ui/components/turnstile";
+} from "@physal/framework/ui/components/card";
+import { Input } from "@physal/framework/ui/components/input";
+import { Label } from "@physal/framework/ui/components/label";
+import { Spinner } from "@physal/framework/ui/components/spinner";
+import { Tabs, TabsList, TabsTrigger } from "@physal/framework/ui/components/tabs";
+import { Turnstile } from "@physal/framework/ui/components/turnstile";
 
 import { portalAudiencesFn } from "../fns.ts";
 import { I18N_NAMESPACE, signInMessages } from "../i18n.ts";

@@ -1,6 +1,6 @@
-import { integer, sqliteTable, text } from "@ktb/db/table";
+import { integer, sqliteTable, text } from "@physal/framework/db/table";
 
-import { user } from "@ktb/auth/schema";
+import { user } from "@physal/framework/auth/schema";
 
 /**
  * Doctor profile — one per user. The row marks the account as a doctor

@@ -2,11 +2,11 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import { physical } from "@tanstack/virtual-file-routes";
 
-import { Db } from "@ktb/db";
-import { Principal } from "@ktb/authz";
-import { definePlugin, type Plugin } from "@ktb/kernel";
-import { platformPanelPlugin } from "@ktb/platform";
-import { platformHeaderPlugin } from "@ktb/platform-header";
+import { Db } from "@physal/framework/db";
+import { Principal } from "@physal/framework/authz";
+import { definePlugin, type Plugin } from "@physal/framework/kernel";
+import { platformPanelPlugin } from "@physal/framework/platform";
+import { platformHeaderPlugin } from "@physal/framework/platform-header";
 import { Command, Query } from "@effect-server-utils/cqrs";
 
 import {
@@ -16,7 +16,7 @@ import {
 	NotificationsLive,
 } from "./Notifications.ts";
 import { NotificationsCommands, NotificationsQueries } from "./api.ts";
-import { notifications } from "@ktb/db/schema";
+import { notifications } from "@ktb/app-db/schema";
 
 import { NotificationsHeaderAction } from "./views/NotificationsHeaderAction.tsx";
 import { NotificationsDashboardSections } from "./views/NotificationsDashboard.tsx";
@@ -116,7 +116,7 @@ export const notificationsServicesPlugin = definePlugin({
 	meta: { keywords: ["notifications", "services"] },
 	// Event ingestion is contribution-driven: producer plugins declare
 	// `{ event, project }` entries on their `notificationIngestions`
-	// manifest field (@ktb/notifications-port) and the app host collects
+	// manifest field (@physal/notifications-port) and the app host collects
 	// them into `NotificationIngestions`, which NotificationsLive
 	// subscribes here — no requiredDeps on the producers, so this
 	// plugin composes (and ships) without them.
@@ -142,7 +142,7 @@ export const notificationsCqrsPlugin = definePlugin({
 // "/api" prefix, alongside the host's own api directory. The directory
 // path is resolved relative to the host's routes directory
 // (apps/web/src/routes) — "../../../../" escapes to the repo root —
-// and the module reaches the app runtime through @ktb/server-fns, so
+// and the module reaches the app runtime through @physal/server-fns, so
 // the plugin owns the route end to end with zero host route files.
 // Route modules must live directly in src/api-routes/ — the generator
 // scans every .ts file there, so tests stay outside this directory.
@@ -187,7 +187,7 @@ export {
 	NotificationsUnreadCount,
 	NotificationRow as NotificationRowSchema,
 } from "./api.ts";
-export { notifications } from "@ktb/db/schema";
+export { notifications } from "@ktb/app-db/schema";
 export {
 	NotificationsActionsContext,
 	NotificationsDataContext,
@@ -198,7 +198,7 @@ export {
 
 // Compile-time dep registry: ids declared here are referenceable in
 // requiredDeps/optionalDeps of any plugin that imports this module.
-declare module "@ktb/kernel" {
+declare module "@physal/framework/kernel" {
 	interface PluginRegistry {
 		"notifications.header": true;
 		"notifications.dashboard": true;

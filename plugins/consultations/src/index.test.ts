@@ -1,19 +1,25 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { and, eq } from "drizzle-orm";
 
-import { adminAudit, AuditLive } from "@ktb/audit";
-import { Integrity, IntegrityLive, recordVersions } from "@ktb/integrity";
-import { Db, makeDb } from "@ktb/db";
-import { makeTestD1 } from "@ktb/db-testing";
+import { adminAudit, AuditLive } from "@physal/framework/audit";
+import { Integrity, IntegrityLive, recordVersions } from "@physal/framework/integrity";
+import { Db } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
+import { makeTestD1 } from "@ktb/app-db/testing";
 import {
 	consultations as consultationsTable,
 	patients as patientsTable,
 	relationTuples as relationTuplesTable,
 	user as userTable,
-} from "@ktb/db/schema";
+} from "@ktb/app-db/schema";
 
-import { Forbidden, Principal } from "@ktb/authz";
-import { buildPermissions, deleteRelationTuples, Permissions, writeRelationTuple } from "@ktb/rbac";
+import { Forbidden, Principal } from "@physal/framework/authz";
+import {
+	buildPermissions,
+	deleteRelationTuples,
+	Permissions,
+	writeRelationTuple,
+} from "@physal/framework/rbac";
 import {
 	Patients,
 	patientsServicesPlugin,
@@ -21,14 +27,14 @@ import {
 	PatientsQueriesLive,
 } from "@ktb/patients";
 import { EventBus, type EventBusShape, makeEventBus, Query } from "@effect-server-utils/cqrs";
-import { Tenant, type Tenant as TenantScope } from "@ktb/tenant";
+import { Tenant, type Tenant as TenantScope } from "@physal/framework/tenant";
 import {
 	makePlatformAdminGate,
 	parsePlatformAdminEmails,
 	PlatformAdmin,
 	platformAdminPlugin,
 	platformPanelPlugin,
-} from "@ktb/platform";
+} from "@physal/framework/platform";
 import { PortalAccess } from "@ktb/patient-access";
 import { ConsultationAudioUpdated, ConsultationsQueries } from "./api.ts";
 import { patientHistory, patientHistoryRows } from "./anamnesis.ts";
@@ -135,7 +141,7 @@ describe("consultations repo", () => {
 		});
 		await appendTranscript(db, id!, "two");
 		await appendTranscript(db, id!, "three");
-		const { consultations } = await import("@ktb/db/schema");
+		const { consultations } = await import("@ktb/app-db/schema");
 		const { eq } = await import("drizzle-orm");
 		const rows = await db
 			.select({ t: consultations.transcript })
@@ -151,7 +157,7 @@ describe("consultations repo", () => {
 			status: "live",
 		});
 		await finishConsultation(db, id!);
-		const { consultations } = await import("@ktb/db/schema");
+		const { consultations } = await import("@ktb/app-db/schema");
 		const { eq } = await import("drizzle-orm");
 		const rows = await db
 			.select({ s: consultations.status })
@@ -2826,7 +2832,7 @@ describe("ConsultationsLive portal reads", () => {
 });
 
 describe("ConsultationsLive without the Permissions port", () => {
-	// record authz resolves owner tuples through @ktb/rbac's
+	// record authz resolves owner tuples through @physal/rbac's
 	// Permissions service — when the rbac plugin isn't composed the
 	// checks must fail closed (Forbidden), never allow.
 	let runtime: ManagedRuntime.ManagedRuntime<Consultations, never>;

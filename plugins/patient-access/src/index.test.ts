@@ -3,11 +3,11 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as ManagedRuntime from "effect/ManagedRuntime";
 
-import { PatientAuditAccess } from "@ktb/audit";
-import { PatientProfiles } from "@ktb/server-fns";
-import { Principal } from "@ktb/authz";
-import { Db, makeDb } from "@ktb/db";
-import { makeTestD1 } from "@ktb/db-testing";
+import { PatientProfiles } from "@physal/framework/server-fns";
+import { Principal } from "@physal/framework/authz";
+import { Db } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
+import { makeTestD1 } from "@ktb/app-db/testing";
 
 import { asc, eq } from "drizzle-orm";
 
@@ -22,6 +22,7 @@ import {
 	patientAccessRoutesPlugin,
 	patientAccessServicesPlugin,
 	patientAccessTablesPlugin,
+	PatientAuditAccess,
 	PatientAuditAccessLive,
 	PatientLinks,
 	PatientLinksLive,
@@ -441,7 +442,7 @@ describe("patient-access plugins", () => {
 		expect(patientAccessRoutesPlugin.routes).toHaveLength(1);
 		expect(patientAccessPagesPlugin.id).toBe("patient-access.pages");
 		expect(patientAccessPagesPlugin.requiredDeps).toEqual(["patient-access.services"]);
-		expect(patientAccessPagesPlugin.pages.map((p) => [p.id, p.path])).toEqual([
+		expect(patientAccessPagesPlugin.pages?.map((p) => [p.id, p.path])).toEqual([
 			["patient-access.doctor.record", "/portal/doctor/patient-access/*"],
 			["patient-access.secretary.record", "/portal/secretary/patient-access/*"],
 		]);

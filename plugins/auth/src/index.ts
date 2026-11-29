@@ -2,8 +2,8 @@ import { StethoscopeIcon } from "lucide-react";
 import { physical, route } from "@tanstack/virtual-file-routes";
 
 import { doctorsServicesPlugin } from "@ktb/doctors";
-import { definePlugin, type Plugin } from "@ktb/kernel";
-import { routeContribution } from "@ktb/platform/routes";
+import { definePlugin, type Plugin } from "@physal/framework/kernel";
+import { routeContribution } from "@physal/framework/platform/routes";
 
 import { SessionMenu } from "./chrome.tsx";
 
@@ -12,7 +12,7 @@ import { SessionMenu } from "./chrome.tsx";
  * better-auth catch-all `/api/auth/*` and the `/login/doctor` page. Both
  * route modules live in THIS package and are mounted into the host's
  * virtual route tree here; the provider instance and the Captcha port
- * reach the api route through @ktb/server-fns (ServerRuntime
+ * reach the api route through @physal/server-fns (ServerRuntime
  * `authHandler` + `run`), so the plugin never imports the auth
  * adapter on the server side.
  *
@@ -96,7 +96,7 @@ export const plugins: readonly Plugin[] = [authRoutesPlugin, authChromePlugin];
 
 // Compile-time dep registry: ids declared here are referenceable in
 // requiredDeps/optionalDeps of any plugin that imports this module.
-declare module "@ktb/kernel" {
+declare module "@physal/framework/kernel" {
 	interface PluginRegistry {
 		"auth.routes": true;
 		"auth.chrome": true;
@@ -105,7 +105,7 @@ declare module "@ktb/kernel" {
 
 // Route-registry keys: the path literal must match the
 // `routeContribution` meta above — `Routes.route()` types params off it.
-declare module "@ktb/platform/routes" {
+declare module "@physal/framework/platform/routes" {
 	interface RouteRegistry {
 		"auth.login.doctor": "/login/doctor";
 		"auth.login.admin": "/login/admin";

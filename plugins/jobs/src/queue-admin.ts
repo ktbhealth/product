@@ -2,11 +2,11 @@ import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
-import type { Forbidden } from "@ktb/authz";
-import { Db } from "@ktb/db";
-import { listJobRuns, type JobRecord, type JobStatus } from "@ktb/jobs-port";
-import { PlatformAdmin } from "@ktb/platform";
-import { runtimeProbe, type QueueInfo } from "@ktb/server-fns";
+import type { Forbidden } from "@physal/framework/authz";
+import { Db } from "@physal/framework/db";
+import { listJobRuns, type JobRecord, type JobStatus } from "@physal/framework/jobs-port";
+import { PlatformAdmin } from "@physal/framework/platform";
+import { runtimeProbe, type QueueInfo } from "@physal/framework/server-fns";
 
 /**
  * Jobs console queue port: the queue-side read/enqueue surface of

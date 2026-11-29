@@ -1,6 +1,6 @@
 import type { AdminConsultationRow } from "./index.ts";
 import type { OwnerOption } from "@ktb/patients";
-import type { PanelPageContext } from "@ktb/kernel";
+import type { PanelPageContext } from "@physal/framework/kernel";
 import { AdminConsultationsPage } from "./views/AdminConsultationsPage.tsx";
 
 /** Patient picker option for the admin create form. */

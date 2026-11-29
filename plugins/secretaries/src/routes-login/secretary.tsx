@@ -1,5 +1,5 @@
 import { doctorContextFn } from "@ktb/doctors/fns";
-import { createPluginFileRoute, pluginEnabledFn } from "@ktb/server-fns";
+import { createPluginFileRoute, pluginEnabledFn } from "@physal/framework/server-fns";
 
 import { emailEnabledFn, localeFn } from "../fns.ts";
 import { secretaryMessages } from "../i18n.ts";

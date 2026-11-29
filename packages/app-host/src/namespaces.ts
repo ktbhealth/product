@@ -1,4 +1,4 @@
-import type { Plugin } from "@ktb/kernel";
+import type { Plugin } from "@physal/framework/kernel";
 
 /**
  * Route → i18n namespace derivation (Phase 2). Which message

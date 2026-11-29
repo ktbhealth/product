@@ -11,7 +11,7 @@ import {
 	type EditOp,
 	type PromptRef,
 	type RunRecord,
-} from "@ktb/eval-core";
+} from "@physal/framework/eval-core";
 
 import type { AsrRange } from "./asr-ranges.ts";
 import { sanitizeTimestampOps, timestampedCorrectorInput } from "./cleanup-timestamps.ts";
@@ -21,7 +21,7 @@ import { sanitizeTimestampOps, timestampedCorrectorInput } from "./cleanup-times
  * by the eval pipeline (evals/consultation) and production surfaces
  * (plugins/pipeline-transcript), living below the eval domain pack so
  * production code never imports `@ktb/eval-consultation`: the port
- * contracts live in `@ktb/eval-core`, the ASR-range detection in
+ * contracts live in `@physal/eval-core`, the ASR-range detection in
  * ./asr-ranges.ts, and this module owns the corrector calls, the
  * reversible-edit contract and the declared prompt identity.
  */

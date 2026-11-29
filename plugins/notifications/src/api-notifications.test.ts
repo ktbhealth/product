@@ -1,11 +1,11 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
-import { DoctorProfiles, type DoctorProfile } from "@ktb/server-fns";
+import { DoctorProfiles, type DoctorProfile } from "@physal/framework/server-fns";
 import {
 	installServerFnRuntime,
 	reactStartServerMock,
 	serverFnRequestHeaders,
-} from "@ktb/server-fns/testing";
+} from "@physal/framework/server-fns/testing";
 
 vi.mock("@tanstack/react-start/server", () => reactStartServerMock());
 
@@ -14,13 +14,17 @@ import * as Layer from "effect/Layer";
 import * as ManagedRuntime from "effect/ManagedRuntime";
 
 import { makeEventBus } from "@effect-server-utils/cqrs";
-import { Auth } from "@ktb/auth";
-import { Db, makeDb } from "@ktb/db";
-import { makeTestD1 } from "@ktb/db-testing";
+import { Auth } from "@physal/framework/auth";
+import { Db } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
+import { makeTestD1 } from "@ktb/app-db/testing";
 
 import { insertNotification, NotificationsLive } from "./Notifications.ts";
 import { Route as NotificationsRoute } from "./api-routes/notifications.ts";
-import { makeNotificationIngestions, NotificationIngestions } from "@ktb/notifications-port";
+import {
+	makeNotificationIngestions,
+	NotificationIngestions,
+} from "@physal/framework/notifications-port";
 
 const handlersOf = (r: unknown) =>
 	(
@@ -32,7 +36,7 @@ const handlersOf = (r: unknown) =>
 	).options.server.handlers;
 
 // In-plugin harness: the route reaches the app runtime through
-// @ktb/server-fns, so the test publishes its own ManagedRuntime — a
+// @physal/server-fns, so the test publishes its own ManagedRuntime — a
 // stub Auth port (cookie → session, no better-auth) over an in-memory
 // D1 + the real NotificationsLive. runAs mirrors @ktb/app-host: it
 // binds the request Principal for the duration of the effect.

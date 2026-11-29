@@ -1,4 +1,4 @@
-import { index, integer, sqliteTable, text } from "@ktb/db/table";
+import { index, integer, sqliteTable, text } from "@physal/framework/db/table";
 
 import { aiEndpoint } from "@ktb/ai-provider/schema";
 import { doctors } from "@ktb/doctors/schema";

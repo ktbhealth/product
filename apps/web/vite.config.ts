@@ -70,7 +70,7 @@ export default defineConfig(({ command, isPreview }) => {
 	// Node/Bun instead of workerd — no cloudflare plugin, and
 	// `cloudflare:workers` is aliased to a process.env + SQLite-file shim
 	// (src/lib/node-cloudflare-workers.ts). DB then comes from
-	// DATABASE_URL (default ./data/app.db) via @ktb/db-sqlite instead of
+	// DATABASE_URL (default ./data/app.db) via @physal/framework/db-sqlite instead of
 	// the local D1 binding. Build/preview are unaffected.
 	const nodeDev =
 		process.env.KTB_DEV_NODE === "1" && command === "serve" && !isPreview && !process.env.VITEST;
@@ -79,10 +79,11 @@ export default defineConfig(({ command, isPreview }) => {
 	// derived from import.meta.url. Under bun's isolated linker the package
 	// realpath lives in the global package cache — outside the workspace
 	// root — so Vite's fs.allow default 403s the request. Resolve the real
-	// package dir from the plugin that owns the dep and allow it explicitly.
+	// package dir from the root manifest (loro-crdt is a root dep pulled
+	// in by @physal/framework's i18n-plugin) and allow it explicitly.
 	const loroPkgDir = (() => {
 		try {
-			const req = createRequire(new URL("../../plugins/i18n/package.json", import.meta.url));
+			const req = createRequire(new URL("../../package.json", import.meta.url));
 			return dirname(realpathSync(req.resolve("loro-crdt/package.json")));
 		} catch {
 			return null;
@@ -112,11 +113,9 @@ export default defineConfig(({ command, isPreview }) => {
 							},
 							{
 								// node:net stand-in for the sockets contract — used by
-								// the SMTP email driver (platform.ts imports the specifier).
+								// the SMTP email driver (email-smtp imports the specifier).
 								find: "cloudflare:sockets",
-								replacement: fileURLToPath(
-									new URL("../../packages/email-smtp/src/node-connect.ts", import.meta.url),
-								),
+								replacement: "@physal/framework/email-smtp/node-connect",
 							},
 						]
 					: []),
@@ -145,14 +144,14 @@ export default defineConfig(({ command, isPreview }) => {
 		optimizeDeps: {
 			include: [
 				"@huggingface/transformers",
-				"@ktbhealth/ui > platejs",
-				"@ktbhealth/ui > platejs/react",
-				"@ktbhealth/ui > @platejs/basic-nodes",
-				"@ktbhealth/ui > @platejs/basic-nodes/react",
-				"@ktbhealth/ui > @platejs/link",
-				"@ktbhealth/ui > @platejs/link/react",
-				"@ktbhealth/ui > @platejs/list",
-				"@ktbhealth/ui > @platejs/list/react",
+				"@physal/framework > platejs",
+				"@physal/framework > platejs/react",
+				"@physal/framework > @platejs/basic-nodes",
+				"@physal/framework > @platejs/basic-nodes/react",
+				"@physal/framework > @platejs/link",
+				"@physal/framework > @platejs/link/react",
+				"@physal/framework > @platejs/list",
+				"@physal/framework > @platejs/list/react",
 			],
 			// loro-crdt: esbuild's optimizer resolves its exports map to the
 			// `bundler` build (browser.development condition), which needs
@@ -173,23 +172,23 @@ export default defineConfig(({ command, isPreview }) => {
 					// react-dom/server uses the bundled one (invalid hook call).
 					// Pre-bundling keeps the first pass complete — no reload.
 					//
-					// platejs chain: @ktbhealth/ui's rich-text-editor (pulled into
-					// the SSR graph by plugins/i18n's I18nPage) imports platejs +
+					// platejs chain: @physal/framework/ui's rich-text-editor (pulled into
+					// the SSR graph by the i18n plugin's I18nPage) imports platejs +
 					// @platejs/*, which the crawler misses — is-hotkey leaks into
 					// workerd as raw CJS ("exports is not defined" in the runner
 					// DO). Nested "pkg > dep" specifiers: plate deps are only
-					// reachable through @ktbhealth/ui's nested node_modules under
+					// reachable through @physal/framework's nested node_modules under
 					// bun's isolated linker.
 					include: [
 						"pdfkit",
-						"@ktbhealth/ui > platejs",
-						"@ktbhealth/ui > platejs/react",
-						"@ktbhealth/ui > @platejs/basic-nodes",
-						"@ktbhealth/ui > @platejs/basic-nodes/react",
-						"@ktbhealth/ui > @platejs/link",
-						"@ktbhealth/ui > @platejs/link/react",
-						"@ktbhealth/ui > @platejs/list",
-						"@ktbhealth/ui > @platejs/list/react",
+						"@physal/framework > platejs",
+						"@physal/framework > platejs/react",
+						"@physal/framework > @platejs/basic-nodes",
+						"@physal/framework > @platejs/basic-nodes/react",
+						"@physal/framework > @platejs/link",
+						"@physal/framework > @platejs/link/react",
+						"@physal/framework > @platejs/list",
+						"@physal/framework > @platejs/list/react",
 					],
 				},
 			},

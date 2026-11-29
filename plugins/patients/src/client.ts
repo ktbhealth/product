@@ -1,7 +1,7 @@
 import { UsersIcon } from "lucide-react";
 import type { JsonObject } from "effect/Schema";
 
-import { definePlugin, type Plugin, type PluginContribution } from "@ktb/kernel";
+import { definePlugin, type Plugin, type PluginContribution } from "@physal/framework/kernel";
 
 import { PatientsPlatformPage } from "./platform-page.tsx";
 import { PatientsDashboardStats } from "./views/PatientsDashboard.tsx";

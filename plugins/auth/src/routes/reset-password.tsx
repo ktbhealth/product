@@ -1,4 +1,4 @@
-import { createPluginFileRoute } from "@ktb/server-fns";
+import { createPluginFileRoute } from "@physal/framework/server-fns";
 import type { SearchSchemaInput } from "@tanstack/react-router";
 
 import { localeFn } from "../fns.ts";

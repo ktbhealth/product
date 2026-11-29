@@ -9,7 +9,7 @@
  * Pure module (no React): also used by -ui.ts-style label lookups.
  */
 import type { AnamnesisSectionKey, Confidence } from "@ktb/anamnesis";
-import { paramMessage } from "@ktb/i18n";
+import { paramMessage } from "@physal/framework/i18n";
 
 /** Locales with a catalog; the host asserts it covers every app locale. */
 export const CONSULTATION_LOCALES = ["en", "pt-BR", "es"] as const;

@@ -1,16 +1,16 @@
 import { useMemo, useState } from "react";
 
-import type { JobRecord, JobStatus } from "@ktb/jobs-port";
-import type { QueueInfo } from "@ktb/server-fns";
-import { Button } from "@ktbhealth/ui/components/button";
-import { JobStatus as JobStatusBadge } from "@ktbhealth/ui/components/job-status";
+import type { JobRecord, JobStatus } from "@physal/framework/jobs-port";
+import type { QueueInfo } from "@physal/framework/server-fns";
+import { Button } from "@physal/framework/ui/components/button";
+import { JobStatus as JobStatusBadge } from "@physal/framework/ui/components/job-status";
 import {
 	Select,
 	SelectContent,
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
-} from "@ktbhealth/ui/components/select";
+} from "@physal/framework/ui/components/select";
 import {
 	Table,
 	TableBody,
@@ -18,7 +18,7 @@ import {
 	TableHead,
 	TableHeader,
 	TableRow,
-} from "@ktbhealth/ui/components/table";
+} from "@physal/framework/ui/components/table";
 
 import { enqueueJobFn } from "../fns.ts";
 import type { QueueMessages } from "../i18n.ts";

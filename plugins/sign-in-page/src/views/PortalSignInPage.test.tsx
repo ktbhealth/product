@@ -2,9 +2,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, createElement, type ReactElement } from "react";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { definePlugin, type Plugin } from "@ktb/kernel";
+import { definePlugin, type Plugin } from "@physal/framework/kernel";
 
-import type { PageContext } from "@ktb/kernel";
+import type { PageContext } from "@physal/framework/kernel";
 
 type AuthResult = {
 	data: { user: object } | null;
@@ -24,7 +24,7 @@ const mocks = vi.hoisted(() => ({
 const signInEmail = vi.fn(async (_arg?: unknown): Promise<AuthResult> => okResult);
 const signUpEmail = vi.fn(async (_arg?: unknown): Promise<AuthResult> => okResult);
 
-vi.mock("@ktb/auth-better/client", () => ({
+vi.mock("@physal/framework/auth-better/client", () => ({
 	authClient: {
 		signIn: { email: (arg: unknown) => signInEmail(arg) },
 		signUp: { email: (arg: unknown) => signUpEmail(arg) },
@@ -34,7 +34,7 @@ vi.mock("../fns.ts", () => ({ portalAudiencesFn: mocks.portalAudiencesFn }));
 vi.mock("@ktb/doctors/fns", () => ({ doctorContextFn: mocks.doctorContextFn }));
 // The widget needs a site key and Cloudflare's script; the stand-in
 // hands the page a token on demand.
-vi.mock("@ktbhealth/ui/components/turnstile", async () => {
+vi.mock("@physal/framework/ui/components/turnstile", async () => {
 	const React = await import("react");
 	return {
 		Turnstile: ({ onToken }: { onToken: (token: string | null) => void }) =>

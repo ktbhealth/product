@@ -18,7 +18,7 @@
 import * as Layer from "effect/Layer";
 import type * as Schedule from "effect/Schedule";
 
-import { EvalPort, PortError } from "@ktb/eval-core";
+import { EvalPort, PortError } from "@physal/framework/eval-core";
 import { isLoopbackUrl, makeSystemOneJudge } from "@ktb/ai-adapter-systemone";
 
 export interface SystemOneEvalOptions {

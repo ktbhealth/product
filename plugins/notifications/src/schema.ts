@@ -1,9 +1,9 @@
-import { integer, sqliteTable, text } from "@ktb/db/table";
+import { integer, sqliteTable, text } from "@physal/framework/db/table";
 
 /**
  * Plugin-owned table definition: aggregated into the drizzle
- * schema by the generated packages/db/src/schema.gen.ts, so consumers
- * keep importing it from `@ktb/db/schema` (or `@ktb/notifications/schema`).
+ * schema by the generated packages/app-db/src/schema.gen.ts, so consumers
+ * keep importing it from `@ktb/app-db/schema` (or `@ktb/notifications/schema`).
  *
  * Per-user console notifications persisted from domain events. `payload`
  * is a JSON string (event-specific extras); `read_at` null = unread.

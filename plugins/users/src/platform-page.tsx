@@ -1,4 +1,4 @@
-import type { PanelPageContext } from "@ktb/kernel";
+import type { PanelPageContext } from "@physal/framework/kernel";
 import type { AdminUserRow } from "./index.ts";
 import { AdminUsersPage } from "./views/AdminUsersPage.tsx";
 

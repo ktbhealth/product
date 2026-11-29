@@ -1,6 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
 
-import type { PageContext } from "@ktb/kernel";
+import type { PageContext } from "@physal/framework/kernel";
 import type { Patient } from "@ktb/patients";
 import { editPatientApi, newPatientApi, patientDeleteApi } from "@ktb/patients/apis";
 import {

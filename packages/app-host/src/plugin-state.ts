@@ -10,7 +10,7 @@
  *
  * Enable-state SURFACES are package-granular: `plugins/<pkg>` is one
  * deployable unit, live while ANY of its member plugin ids is enabled
- * (`packageLive`/`entryEnabled` — defined in @ktb/kernel so the pure
+ * (`packageLive`/`entryEnabled` — defined in @physal/kernel so the pure
  * predicates stay dependency-free, re-exported here for the app-host
  * client surface). The `plugin_state` store itself stays per plugin
  * id — the /platform/plugins manager toggles ids individually.
@@ -30,9 +30,19 @@ export const enabledPlugins = <T extends { readonly id: string }>(
 	enabled: ReadonlySet<string>,
 ): T[] => plugins.filter((p) => enabled.has(p.id));
 
-// The package-granular predicates live in @ktb/kernel (pure, no deps)
+// The package-granular predicates live in @physal/kernel (pure, no deps)
 // so composition roots can use them without pulling the client
 // registry; re-exported here so @ktb/app-host/client consumers keep a
-// single import surface.
-export { entryEnabled, packageLive, packagePresent } from "@ktb/kernel";
-export type { PackagedPlugin, PluginEntryRef } from "@ktb/kernel";
+// single import surface. `packagePresent` was dropped upstream in the
+// physal move — kept locally (same one-liner semantics).
+export { entryEnabled, packageLive } from "@physal/framework/kernel";
+export type { PackagedPlugin, PluginEntryRef } from "@physal/framework/kernel";
+
+/** Whether package `pkg` is registered at all — any member plugin
+ * carries the stamp. Presence gate for surfaces that only wire when
+ * the owning package ships in this deployment's registry, independent
+ * of enable state. */
+export const packagePresent = (
+	plugins: readonly { readonly id: string; readonly pkg?: string }[],
+	pkg: string,
+): boolean => plugins.some((p) => p.pkg === pkg);

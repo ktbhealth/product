@@ -1,9 +1,9 @@
 import { and, eq, type SQL } from "drizzle-orm";
 
-import type { DbClient } from "@ktb/db";
-import { consultations } from "@ktb/db/schema";
-import { deleteRelationTuples, writeRelationTuple } from "@ktb/rbac";
-import { tenantIsZk } from "@ktb/vault";
+import type { DbClient } from "@physal/framework/db";
+import { consultations } from "@ktb/app-db/schema";
+import { deleteRelationTuples, writeRelationTuple } from "@physal/framework/rbac";
+import { tenantIsZk } from "@physal/framework/vault";
 
 import { serializeAnamnesis, type SaveConsultationInput } from "./shared.ts";
 
