@@ -3,6 +3,7 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as ManagedRuntime from "effect/ManagedRuntime";
 
+import { Audit, type AuditEntryInput } from "@ktb/audit";
 import { Principal } from "@ktb/authz";
 import { makePlatformAdminGate, parsePlatformAdminEmails, PlatformAdmin } from "@ktb/platform";
 import { Db, makeDb, type DbClient } from "@ktb/db";
@@ -339,7 +340,13 @@ describe("Vault service", () => {
 					tenantId: TENANT_ID,
 					entityType: "patient",
 					entityId: 1,
-					grants: [{ readerKind: "device" as const, readerPubkey: "wSys", wrappedDek: "w1.d" }],
+					grants: [
+						{
+							readerKind: "device" as const,
+							readerPubkey: "wSys",
+							wrappedDek: "w1.a.b.c",
+						},
+					],
 				}),
 			),
 		);
@@ -469,7 +476,13 @@ describe("Vault service", () => {
 					tenantId: TENANT_ID,
 					entityType: "consultation",
 					entityId: 9,
-					grants: [{ readerKind: "device", readerPubkey: "wD", wrappedDek: "w1.dek" }],
+					grants: [
+						{
+							readerKind: "device" as const,
+							readerPubkey: "wD",
+							wrappedDek: "w1.a.b.c",
+						},
+					],
 				}),
 			),
 			{ role: "member", userId: "u-member" },
@@ -486,7 +499,7 @@ describe("Vault service", () => {
 			),
 			{ role: "member" },
 		);
-		expect(env).toBe("w1.dek");
+		expect(env).toBe("w1.a.b.c");
 		const readers = await run(
 			runtime,
 			Effect.flatMap(Vault, (v) => v.readers(TENANT_ID, "consultation", 9)),
@@ -494,6 +507,8 @@ describe("Vault service", () => {
 		);
 		expect(readers).toHaveLength(1);
 		expect(readers[0]!.readerPubkey).toBe("wD");
+		// Revoke is holder-gated too — u-member's approved device wD
+		// holds the envelope, so the write is allowed.
 		await run(
 			runtime,
 			Effect.flatMap(Vault, (v) =>
@@ -504,7 +519,7 @@ describe("Vault service", () => {
 					readerPubkey: "wD",
 				}),
 			),
-			{ role: "member" },
+			{ role: "member", userId: "u-member" },
 		);
 		expect(
 			await run(
@@ -520,6 +535,317 @@ describe("Vault service", () => {
 				{ role: "member" },
 			),
 		).toBeNull();
+	});
+
+	it("denies a member re-granting a record their devices cannot read", async () => {
+		// Claim consultation/10 for u-member's approved device wD — the
+		// open first write on an unclaimed record.
+		await run(
+			runtime,
+			Effect.flatMap(Vault, (v) =>
+				v.grantAccess({
+					tenantId: TENANT_ID,
+					entityType: "consultation",
+					entityId: 10,
+					grants: [
+						{
+							readerKind: "device" as const,
+							readerPubkey: "wD",
+							wrappedDek: "w1.a.b.c",
+						},
+					],
+				}),
+			),
+			{ role: "member", userId: "u-member" },
+		);
+		// u-other holds no envelope for it — overwriting wD's row must
+		// fail, not clobber.
+		const denied = await run(
+			runtime,
+			Effect.flatMap(Vault, (v) =>
+				v
+					.grantAccess({
+						tenantId: TENANT_ID,
+						entityType: "consultation",
+						entityId: 10,
+						grants: [
+							{
+								readerKind: "device" as const,
+								readerPubkey: "wD",
+								wrappedDek: "w1.e.f.g",
+							},
+						],
+					})
+					.pipe(Effect.exit),
+			),
+			{ role: "member", userId: "u-other" },
+		);
+		expect(denied._tag).toBe("Failure");
+		// The stored envelope is untouched.
+		const env = await run(
+			runtime,
+			Effect.flatMap(Vault, (v) =>
+				v.dekEnvelope({
+					tenantId: TENANT_ID,
+					entityType: "consultation",
+					entityId: 10,
+					readerPubkey: "wD",
+				}),
+			),
+			{ role: "member" },
+		);
+		expect(env).toBe("w1.a.b.c");
+		// u-other cannot revoke it either.
+		const revoked = await run(
+			runtime,
+			Effect.flatMap(Vault, (v) =>
+				v
+					.revokeAccess({
+						tenantId: TENANT_ID,
+						entityType: "consultation",
+						entityId: 10,
+						readerPubkey: "wD",
+					})
+					.pipe(Effect.exit),
+			),
+			{ role: "member", userId: "u-other" },
+		);
+		expect(revoked._tag).toBe("Failure");
+	});
+
+	it("lets a member re-grant a record their approved device already reads", async () => {
+		// u-member's approved device wD holds consultation/10's envelope —
+		// re-granting (DEK re-wrap) is delegation, not vandalism.
+		const rows = await run(
+			runtime,
+			Effect.flatMap(Vault, (v) =>
+				v.grantAccess({
+					tenantId: TENANT_ID,
+					entityType: "consultation",
+					entityId: 10,
+					grants: [
+						{
+							readerKind: "device" as const,
+							readerPubkey: "wD",
+							wrappedDek: "w1.h.i.j",
+						},
+					],
+				}),
+			),
+			{ role: "member", userId: "u-member" },
+		);
+		expect(rows).toHaveLength(1);
+	});
+
+	it("rejects malformed wrappedDek envelopes before any write", async () => {
+		const exit = await run(
+			runtime,
+			Effect.flatMap(Vault, (v) =>
+				v
+					.grantAccess({
+						tenantId: TENANT_ID,
+						entityType: "patient",
+						entityId: 10,
+						grants: [
+							{
+								readerKind: "device" as const,
+								readerPubkey: "wD",
+								wrappedDek: "w1.only.two",
+							},
+						],
+					})
+					.pipe(Effect.exit),
+			),
+			{ role: "member", userId: "u-member" },
+		);
+		expect(exit._tag).toBe("Failure");
+		expect(
+			await run(
+				runtime,
+				Effect.flatMap(Vault, (v) => v.readers(TENANT_ID, "patient", 10)),
+				{ role: "member" },
+			),
+		).toHaveLength(0);
+	});
+
+	it("bootstrap grants establish the set authoritatively, wiping planted rows", async () => {
+		// First write on an unclaimed record stays open — a member can
+		// seed it (creation-time semantics without the flag).
+		await run(
+			runtime,
+			Effect.flatMap(Vault, (v) =>
+				v.grantAccess({
+					tenantId: TENANT_ID,
+					entityType: "patient",
+					entityId: 77,
+					grants: [
+						{
+							readerKind: "device" as const,
+							readerPubkey: "wD",
+							wrappedDek: "w1.p.q.r",
+						},
+					],
+				}),
+			),
+			{ role: "member", userId: "u-member" },
+		);
+		// The creation bootstrap replaces the whole set — anything
+		// planted before the record existed cannot survive it.
+		await run(
+			runtime,
+			Effect.flatMap(Vault, (v) =>
+				v.grantAccess({
+					tenantId: TENANT_ID,
+					entityType: "patient",
+					entityId: 77,
+					bootstrap: true,
+					grants: [
+						{
+							readerKind: "patient" as const,
+							readerPubkey: "patW",
+							wrappedDek: "w1.s.t.u",
+						},
+					],
+				}),
+			),
+			{ role: "member", userId: "u-member" },
+		);
+		const readers = await run(
+			runtime,
+			Effect.flatMap(Vault, (v) => v.readers(TENANT_ID, "patient", 77)),
+			{ role: "member" },
+		);
+		expect(readers.map((r) => r.readerPubkey)).toEqual(["patW"]);
+	});
+
+	it("audit-logs grant and revoke writes when the Audit service is bound", async () => {
+		const calls: AuditEntryInput[] = [];
+		const audit = Audit.of({
+			record: (entry: AuditEntryInput) =>
+				Effect.sync(() => {
+					calls.push(entry);
+				}),
+			adminList: () => Effect.die("audit stub: adminList"),
+			adminVerify: () => Effect.die("audit stub: adminVerify"),
+			adminFacets: () => Effect.die("audit stub: adminFacets"),
+			activityAccess: () => Effect.succeed(false),
+			activityList: () => Effect.die("audit stub: activityList"),
+			activityFacets: () => Effect.die("audit stub: activityFacets"),
+			patientList: () => Effect.die("audit stub: patientList"),
+			patientFacets: () => Effect.die("audit stub: patientFacets"),
+		});
+		const runAudited = <A, E>(effect: Effect.Effect<A, E, Vault | Secrets>) =>
+			runtime.runPromise(
+				effect.pipe(
+					Effect.provideService(Audit, audit),
+					Effect.provideService(Tenant, {
+						id: TENANT_ID,
+						kind: "clinic",
+						slug: "clinic-7",
+						role: "admin" as TenantRole,
+					}),
+					Effect.provideService(Principal, { userId: "u-admin" }),
+				),
+			);
+		await runAudited(
+			Effect.flatMap(Vault, (v) =>
+				v.grantAccess({
+					tenantId: TENANT_ID,
+					entityType: "patient",
+					entityId: 88,
+					grants: [
+						{
+							readerKind: "device" as const,
+							readerPubkey: "wAudit",
+							readerId: "dev-1",
+							wrappedDek: "w1.m.n.o",
+						},
+						{
+							readerKind: "patient" as const,
+							readerPubkey: "patAudit",
+							wrappedDek: "w1.p.q.r",
+						},
+					],
+				}),
+			),
+		);
+		await runAudited(
+			Effect.flatMap(Vault, (v) =>
+				v.revokeAccess({
+					tenantId: TENANT_ID,
+					entityType: "patient",
+					entityId: 88,
+					readerPubkey: "wAudit",
+				}),
+			),
+		);
+		expect(calls.map((c) => c.action)).toEqual([
+			"vault.entity-dek.grant",
+			"vault.entity-dek.revoke",
+		]);
+		expect(calls[0]).toMatchObject({
+			targetType: "entity_deks",
+			targetId: "patient:88",
+			tenantId: TENANT_ID,
+		});
+		expect(calls[0]?.detail?.readers).toEqual([
+			{ kind: "device", pubkey: "wAudit", readerId: "dev-1" },
+			{ kind: "patient", pubkey: "patAudit", readerId: null },
+		]);
+		// Revoke carries a bare pubkey — no kind/readerId correlation.
+		expect(calls[1]?.detail?.readers).toEqual([{ pubkey: "wAudit" }]);
+	});
+
+	it("denies grant writes on claimed records to principals with no user id", async () => {
+		// Claim patient/89 — the record now requires a held envelope.
+		await run(
+			runtime,
+			Effect.flatMap(Vault, (v) =>
+				v.grantAccess({
+					tenantId: TENANT_ID,
+					entityType: "patient",
+					entityId: 89,
+					grants: [
+						{
+							readerKind: "device" as const,
+							readerPubkey: "wHeld",
+							wrappedDek: "w1.x.y.z",
+						},
+					],
+				}),
+			),
+			{ role: "admin" },
+		);
+		// Empty-string and absent user ids both resolve to "no approved
+		// devices" — the hold-check must fail closed with not-a-reader.
+		for (const principal of [{ userId: "" }, null] as const) {
+			const exit = await runtime.runPromise(
+				Effect.flatMap(Vault, (v) =>
+					v.grantAccess({
+						tenantId: TENANT_ID,
+						entityType: "patient",
+						entityId: 89,
+						grants: [
+							{
+								readerKind: "device" as const,
+								readerPubkey: "wNew",
+								wrappedDek: "w1.x.y.z",
+							},
+						],
+					}),
+				).pipe(
+					Effect.exit,
+					Effect.provideService(Tenant, {
+						id: TENANT_ID,
+						kind: "clinic",
+						slug: "clinic-7",
+						role: "member" as TenantRole,
+					}),
+					Effect.provideService(Principal, principal),
+				),
+			);
+			expect(exit._tag).toBe("Failure");
+		}
 	});
 
 	it("isZk reflects the bound tenant's flag, false when mismatched", async () => {
