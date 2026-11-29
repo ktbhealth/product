@@ -57,7 +57,7 @@ describe("formatVisitDate", () => {
 describe("priorVisitLine", () => {
 	it("renders complaint and plan when present", () => {
 		expect(priorVisitLine(HISTORY.visits[0]!)).toBe(
-			'- 05/03/2026: queixa "Dor de cabeça"; conduta "Dipirona 1g"',
+			'- 05/03/2026 (#12): queixa "Dor de cabeça"; conduta "Dipirona 1g"',
 		);
 	});
 
@@ -87,10 +87,10 @@ describe("patientHistorySection", () => {
 		const sec = patientHistorySection(HISTORY);
 		expect(sec?.confidence).toBe("alta");
 		expect(sec?.content).toBe(
-			'Consultas anteriores (2):\n- 05/03/2026: queixa "Dor de cabeça"; conduta "Dipirona 1g"\n- 20/01/2026 (#9)\nRegistro factual do prontuário — contexto, não sugestão clínica.',
+			'Consultas anteriores (2):\n- 05/03/2026 (#12): queixa "Dor de cabeça"; conduta "Dipirona 1g"\n- 20/01/2026 (#9)\nRegistro factual do prontuário — contexto, não sugestão clínica.',
 		);
 		expect(sec?.evidence).toEqual([
-			"consulta · 2026-03-05T14:30:00.000Z",
+			"consulta #12 · 2026-03-05T14:30:00.000Z",
 			"consulta #9 · 2026-01-20T10:00:00.000Z",
 		]);
 	});
