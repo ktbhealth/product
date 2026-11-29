@@ -1,7 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import { Email } from "@ktb/email";
-import { Notifications, rowToConsole } from "@ktb/notifications";
 import { run, runAs, serverPlugins } from "#/lib/platform.ts";
 import { Db, type DbClient } from "@ktb/db";
 import {
@@ -36,12 +35,7 @@ import {
 	tenantScopeId,
 } from "@ktb/tenant";
 import { PlatformAdmin } from "@ktb/platform";
-import {
-	doctorHandler,
-	forbiddenTo,
-	optionalDoctorHandler,
-	optionalSessionHandler,
-} from "@ktb/server-fns";
+import { optionalSessionHandler } from "@ktb/server-fns";
 import type { Page, PanelPage } from "@ktb/kernel";
 import {
 	collectServerPages,
@@ -466,72 +460,7 @@ export const appPageDataFn = createServerFn({ method: "GET" })
 // /platform/plugins page imports them from @ktb/manager/fns directly.
 // `pluginStatesFn` above stays host-side: the root loader needs it even
 // when the manager plugin itself is disabled.
-
-// ---------- notifications ----------
-
-/**
- * The session user's recent console notifications, mapped to the
- * serializable ConsoleNotification shape — seeds NotificationsDataContext
- * on /platform before the SSE feed takes over. Only called when the
- * notifications.services plugin is registered (the service tag is absent
- * otherwise).
- */
-export const listMyNotificationsFn = createServerFn({ method: "GET" }).handler(
-	optionalDoctorHandler(
-		() => [],
-		async ({ user, run }) =>
-			run(
-				Effect.gen(function* () {
-					const notifications = yield* Notifications;
-					const rows = yield* notifications.list(user.id, 50);
-					return rows.map(rowToConsole);
-				}),
-			),
-	),
-);
-
-/** Exact unread count for the /platform dashboard card — the list fn
- * above is capped at 50 rows, so it can't be derived client-side. */
-export const countMyUnreadNotificationsFn = createServerFn({ method: "GET" }).handler(
-	optionalDoctorHandler(
-		() => 0,
-		async ({ user, run }) =>
-			run(
-				Effect.gen(function* () {
-					const notifications = yield* Notifications;
-					return yield* notifications.unreadCount(user.id);
-				}),
-			),
-	),
-);
-
-const decodeNotificationIds = Schema.decodeUnknownSync(Schema.Array(Schema.Number));
-
-/** Mark specific notifications read — ids are the numeric row ids
- * behind ConsoleNotification.id. Missing/foreign ids are ignored by
- * the service's user-scoped UPDATE. */
-export const markMyNotificationsReadFn = createServerFn({ method: "POST" })
-	.validator((input: unknown) => decodeNotificationIds(input))
-	.handler(
-		doctorHandler(async ({ data: ids, user, run }) =>
-			run(
-				Effect.gen(function* () {
-					const notifications = yield* Notifications;
-					return yield* notifications
-						.markRead(user.id, ids)
-						.pipe(Effect.as(true), forbiddenTo(false));
-				}),
-			),
-		),
-	);
-
-export const markAllMyNotificationsReadFn = createServerFn({ method: "POST" }).handler(
-	doctorHandler(async ({ user, run }) =>
-		run(
-			Effect.gen(function* () {
-				const notifications = yield* Notifications;
-				return yield* notifications.markAllRead(user.id).pipe(Effect.as(true), forbiddenTo(false));
-			}),
-		),
-	),
-);
+//
+// Console-notification fns live in the notifications plugin
+// (@ktb/notifications/fns) — the /platform shell imports them from
+// there like every other plugin surface.

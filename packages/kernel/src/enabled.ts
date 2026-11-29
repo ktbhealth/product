@@ -41,6 +41,13 @@ export const packageLive = (
 	return false;
 };
 
+/** Whether package `pkg` is registered at all — any member plugin
+ * carries the stamp. Presence gate for surfaces that only wire when
+ * the owning package ships in this deployment's registry (e.g. a
+ * minimal/test registry), independent of enable state. */
+export const packagePresent = (plugins: readonly PackagedPlugin[], pkg: string): boolean =>
+	plugins.some((p) => p.pkg === pkg);
+
 /** Enabled-state gate for a registry entry: package-granular when the
  * owner carries a `pkg` stamp, per-id otherwise — out-of-glob plugins
  * (@ktb/platform) and hand-built entries have none. */

@@ -261,8 +261,12 @@ export default defineConfig({
 					// Console + namespaced portal shells sign out through
 					// the same auth client and wire host server fns the
 					// platform layout used to (P-081, route collapse).
+					// portal-chrome.tsx is the shared chrome binding both
+					// dispatchers render through (@ktb/app-host/client +
+					// the auth client + theme views).
 					"apps/web/src/lib/platform-dispatch.tsx",
 					"apps/web/src/lib/portal-dispatch.tsx",
+					"apps/web/src/lib/portal-chrome.tsx",
 					"apps/web/src/**/*.test.{ts,tsx}",
 					"plugins/auth/src/views/ForgotPasswordPage.tsx",
 					"plugins/auth/src/views/LoginPage.tsx",
