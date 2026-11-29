@@ -14,8 +14,9 @@ Rehearse on the T-201 deployment before filming T-204/T-196.
       `scripts/seed-remote.ts` (PR #329): 6 demo accounts, patients +
       access links, secretary delegation, and synthetic consult **#6
       `gp-lombalgia-03`** (status `done`, consent recorded, non-ZK)
-- [x] Demo doctor account credentials written down — `user@ktb.test` /
-      `KTB-Health-Demo-2026` (same password for all seeded accounts)
+- [x] Demo doctor account credentials written down — use the disposable
+      demo password supplied through the private submission/secrets channel;
+      never commit it, and rotate it after judging
 - [ ] Backup: T-196 video cued and tested — if live fails, switch immediately
 - [ ] Browser: fresh profile or cleared site data; mic permission pre-granted if recording live
 - [ ] Fallback input ready: sample/paste transcript (T-193 verified path) if mic/ASR is flaky

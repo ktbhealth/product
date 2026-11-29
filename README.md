@@ -2,14 +2,34 @@
 
 > KTB turns medical conversations into lasting clinical knowledge.
 
-KTB is a documentation platform for doctors: it captures the
-consultation audio, transcribes it, and drafts a structured clinical
-anamnesis. The physician reviews, edits, and approves — KTB never
-diagnoses or recommends treatment.
+Doctors should spend the consultation looking at the patient, not typing
+into an EMR. KTB captures the consultation conversation, transcribes it,
+and drafts a structured anamnesis with evidence links. The physician
+reviews, edits, and approves the final record — KTB never diagnoses or
+recommends treatment.
 
-Two audiences: doctors work in the consult flow today; patients get
-their own read-only surfaces (visit summaries, shared history) as
-those features land.
+## HackBrasil judge quickstart
+
+- **Demo:** `<DEMO_URL>` — placeholder; replace with the final public URL
+  before submission.
+- **Video:** `<VIDEO_URL>` — placeholder; replace with the official
+  ≤3-minute walkthrough before submission.
+- **Demo access:** credentials are intentionally not committed to this
+  repository. Use the disposable demo credentials supplied in the private
+  HackBrasil submission, then rotate them after judging.
+- **Screenshots:** `<SCREENSHOTS_OR_GIF>` — placeholder for the final
+  golden-path capture.
+
+Golden path to evaluate:
+
+1. Sign in as the demo doctor.
+2. Open **New consultation** and select/create a synthetic patient.
+3. Declare patient consent, then use the sample transcript or capture
+   audio.
+4. Generate the anamnesis and inspect the transcript evidence citations.
+5. Edit, approve, and save the consultation.
+6. Open the consultation detail and export the PDF; FHIR R4/OpenEHR
+   export endpoints are also available.
 
 ## Problem
 
@@ -36,6 +56,21 @@ physicians, not as another screen to maintain:
 
 These are target outcomes for the product thesis; production savings
 still need to be measured with clinics in real deployments.
+
+## Metrics and validation status
+
+Metrics are labeled by evidence type so synthetic evaluation is not
+confused with clinical or business validation:
+
+- **Internal eval suite, author-created data:** WER of roughly **10%**
+  across 24 author-created pt-BR clinical consultation scripts. This is
+  useful regression evidence, not independent clinical validation.
+- **Production infrastructure observation:** one 2min40s consultation
+  transcribed in **13s** with Workers AI Whisper. This is a single latency
+  measurement of the deployed pipeline, not a clinical accuracy result.
+- **Not yet validated:** time saved, documentation-cost reduction, or
+  clinician satisfaction in real clinics. Those claims require pilots
+  with external physicians.
 
 ## Competitive landscape
 
