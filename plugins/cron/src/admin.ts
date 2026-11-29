@@ -33,7 +33,7 @@ export type { ScheduleDeleteResult, ScheduleWriteResult };
  *   worker's `scheduled` handler uses — projection included.
  *
  * Every method re-checks PlatformAdmin — defense in depth on top of
- * the page guard, same contract as plugins/queue.
+ * the page guard, same contract as plugins/jobs.
  */
 export type CronRunNowResult =
 	| { readonly ok: true; readonly summary?: string }

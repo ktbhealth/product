@@ -1,7 +1,7 @@
 /**
  * @ktb/queues-port — the cloud-agnostic queue contract: the
  * `QueueTransport` port every queue mechanism converges on, plus the
- * introspection registry behind the /platform/queue console.
+ * introspection registry behind the /platform/jobs console.
  *
  * A transport here is a NAMED endpoint the deployment actually binds —
  * a Cloudflare Queue binding, the Redis list consumed by

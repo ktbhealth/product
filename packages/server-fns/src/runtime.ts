@@ -103,7 +103,7 @@ export type QueueTransportKind = "cloudflare-queue" | "redis" | "sqlite" | "unkn
 export type QueueConsumer = "in-app" | "jobs-worker" | "external" | "none";
 
 /**
- * One queue as the /platform/queue console sees it — identity plus
+ * One queue as the /platform/jobs console sees it — identity plus
  * best-effort broker depth. `depth` is null when the transport cannot
  * report it (prod Cloudflare Queues have no query API); the page
  * renders the honest unavailable state, never a fabricated zero.

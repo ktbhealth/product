@@ -198,7 +198,7 @@ const recordExporters: Record<ExportFormat, RecordExporter> = {
 // Queue transports (QueueTransport port, @ktb/queues-port): every bound
 // endpoint adapts structurally — `send` always, `stats` only when the
 // binding carries a probe (ops probes). The same adapted
-// transports feed the jobs enqueuers here and the /platform/queue
+// transports feed the jobs enqueuers here and the /platform/jobs
 // registry inside makeServerRuntime.
 const audioQueue =
 	env.AUDIO_QUEUE === undefined
@@ -215,7 +215,7 @@ const audioQueue =
 // not `audioQueue.send`: asQueueTransport's send drops the options
 // argument, so envelope `runAt` (delayed orchestrator.step deliveries)
 // would be silently ignored. `audioQueue` still feeds the
-// /platform/queue registry via makeServerRuntime below.
+// /platform/jobs registry via makeServerRuntime below.
 const jobsQueue = env.AUDIO_QUEUE as unknown as QueueSendBinding | undefined;
 const jobs = jobsQueue === undefined ? undefined : makeJobs({ send: queueSend(jobsQueue), db });
 
@@ -227,7 +227,7 @@ const jobs = jobsQueue === undefined ? undefined : makeJobs({ send: queueSend(jo
 // for that wiring and for tests that recompose this module.
 export const jobHandlerRegistry = makeJobHandlerRegistry();
 
-// The /platform/queue console's smoke kind. Registered
+// The /platform/jobs console's smoke kind. Registered
 // unconditionally — a no-op handler is harmless when AUDIO_QUEUE is
 // unbound.
 jobHandlerRegistry.register("jobs.ping", { handle: async () => {} });

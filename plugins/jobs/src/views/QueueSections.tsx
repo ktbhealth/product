@@ -1,7 +1,5 @@
 import { useMemo, useState } from "react";
 
-import { sliceMessages } from "@ktb/i18n";
-import type { PageI18nSlice } from "@ktb/kernel";
 import type { JobRecord, JobStatus } from "@ktb/jobs-port";
 import type { QueueInfo } from "@ktb/server-fns";
 import { Button } from "@ktbhealth/ui/components/button";
@@ -21,27 +19,19 @@ import {
 	TableHeader,
 	TableRow,
 } from "@ktbhealth/ui/components/table";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@ktbhealth/ui/components/tabs";
 
 import { enqueueJobFn } from "../fns.ts";
-import { I18N_NAMESPACE, queueMessages, type QueueMessages } from "../i18n.ts";
+import type { QueueMessages } from "../i18n.ts";
 
 /**
- * /platform/queue — the Concurrency console page. Three signal
- * sections, each honest about degradation: queues (registry probe),
- * runs (job_runs projection) and enqueue (admin test job). The runs
- * table keeps a client-side kind/status filter so switching doesn't
- * round-trip.
+ * Queue-side sections of the /platform/jobs console (ported from the
+ * retired plugins/queue QueuePage). Three signal sections, each honest
+ * about degradation: queues (registry probe), runs (job_runs
+ * projection) and enqueue (admin test job). The runs table keeps a
+ * client-side kind/status filter so switching doesn't round-trip.
+ * `sliceMessages` resolves the DB catalog slice; the code catalog is
+ * the fallback.
  */
-
-interface QueuePageProps {
-	readonly queues: readonly QueueInfo[] | null;
-	readonly runs: readonly JobRecord[] | null;
-	readonly kinds: readonly string[] | null;
-	/** DB catalog slice for this route's namespaces. */
-	readonly i18n?: PageI18nSlice;
-	readonly locale: string;
-}
 
 type TransportKey =
 	| "transportCloudflare"
@@ -49,7 +39,7 @@ type TransportKey =
 	| "transportSqlite"
 	| "transportUnknown";
 type ConsumerKey = "consumerInApp" | "consumerJobsWorker" | "consumerExternal" | "consumerNone";
-type StatusKey = "statusQueued" | "statusProcessing" | "statusDone" | "statusFailed";
+type StatusKey = "runStatusQueued" | "runStatusProcessing" | "runStatusDone" | "runStatusFailed";
 
 const transportKey = (t: QueueInfo["transport"]): TransportKey => {
 	switch (t) {
@@ -80,13 +70,13 @@ const consumerKey = (c: QueueInfo["consumer"]): ConsumerKey => {
 const statusKey = (s: JobStatus): StatusKey => {
 	switch (s) {
 		case "queued":
-			return "statusQueued";
+			return "runStatusQueued";
 		case "processing":
-			return "statusProcessing";
+			return "runStatusProcessing";
 		case "done":
-			return "statusDone";
+			return "runStatusDone";
 		default:
-			return "statusFailed";
+			return "runStatusFailed";
 	}
 };
 
@@ -99,20 +89,26 @@ const DepthCell = ({ value }: { value: number | null }) => (
 	<span className="tabular-nums">{value === null ? "—" : value}</span>
 );
 
-const Unavailable = ({ m }: { m: QueueMessages }) => (
+const QueueUnavailable = ({ m }: { m: QueueMessages }) => (
 	<div className="border-border rounded-md border px-4 py-6 text-sm">
-		<span className="font-medium">{m.unavailableTitle}</span>
-		<span className="text-muted-foreground"> — {m.unavailableDescription}</span>
+		<span className="font-medium">{m.signalUnavailableTitle}</span>
+		<span className="text-muted-foreground"> — {m.signalUnavailableDescription}</span>
 	</div>
 );
 
-function QueuesSection({ queues, m }: { queues: readonly QueueInfo[] | null; m: QueueMessages }) {
+export function QueuesSection({
+	queues,
+	m,
+}: {
+	queues: readonly QueueInfo[] | null;
+	m: QueueMessages;
+}) {
 	return (
 		<section>
 			<h2 className="text-sm font-semibold">{m.queuesTitle}</h2>
 			<p className="text-muted-foreground mb-3 text-xs">{m.queuesDescription}</p>
 			{queues === null ? (
-				<Unavailable m={m} />
+				<QueueUnavailable m={m} />
 			) : queues.length === 0 ? (
 				<div className="border-border text-muted-foreground rounded-md border px-4 py-6 text-sm">
 					{m.emptyQueuesTitle} — {m.emptyQueuesDescription}
@@ -159,7 +155,7 @@ function QueuesSection({ queues, m }: { queues: readonly QueueInfo[] | null; m: 
 
 const STATUS_VALUES: readonly JobStatus[] = ["queued", "processing", "done", "failed"];
 
-function RunsSection({
+export function RunsSection({
 	runs,
 	kinds,
 	locale,
@@ -187,7 +183,7 @@ function RunsSection({
 			<h2 className="text-sm font-semibold">{m.runsTitle}</h2>
 			<p className="text-muted-foreground mb-3 text-xs">{m.runsDescription}</p>
 			{runs === null ? (
-				<Unavailable m={m} />
+				<QueueUnavailable m={m} />
 			) : (
 				<>
 					<div className="mb-3 flex flex-wrap items-center gap-2">
@@ -234,7 +230,9 @@ function RunsSection({
 					</div>
 					{filtered.length === 0 ? (
 						<div className="border-border text-muted-foreground rounded-md border px-4 py-6 text-sm">
-							{runs.length === 0 ? `${m.emptyRunsTitle} — ${m.emptyRunsDescription}` : m.noMatch}
+							{runs.length === 0
+								? `${m.emptyRunsTitle} — ${m.emptyRunsDescription}`
+								: m.runsNoMatch}
 						</div>
 					) : (
 						<Table>
@@ -274,7 +272,13 @@ function RunsSection({
 	);
 }
 
-function EnqueueSection({ kinds, m }: { kinds: readonly string[] | null; m: QueueMessages }) {
+export function EnqueueSection({
+	kinds,
+	m,
+}: {
+	kinds: readonly string[] | null;
+	m: QueueMessages;
+}) {
 	const [kind, setKind] = useState("");
 	const [payload, setPayload] = useState("");
 	const [pending, setPending] = useState(false);
@@ -305,7 +309,7 @@ function EnqueueSection({ kinds, m }: { kinds: readonly string[] | null; m: Queu
 			<p className="text-muted-foreground mb-3 text-xs">{m.enqueueDescription}</p>
 			{kinds === null || kinds.length === 0 ? (
 				<div className="border-border text-muted-foreground rounded-md border px-4 py-6 text-sm">
-					{kinds === null ? m.unavailableDescription : m.noKinds}
+					{kinds === null ? m.signalUnavailableDescription : m.noKinds}
 				</div>
 			) : (
 				<div className="border-border rounded-md border p-4">
@@ -358,35 +362,5 @@ function EnqueueSection({ kinds, m }: { kinds: readonly string[] | null; m: Queu
 				</div>
 			)}
 		</section>
-	);
-}
-
-export function QueuePage({ queues, runs, kinds, i18n, locale }: QueuePageProps) {
-	const m = sliceMessages(i18n, I18N_NAMESPACE, queueMessages(locale));
-	return (
-		<div className="mx-auto flex max-w-5xl flex-col gap-8 p-6">
-			<header>
-				<h1 className="text-2xl font-semibold tracking-tight">{m.title}</h1>
-				<p className="text-muted-foreground mt-1 text-sm">
-					{runs === null ? m.unavailableDescription : m.description(runs.length)}
-				</p>
-			</header>
-			<Tabs defaultValue="queues">
-				<TabsList>
-					<TabsTrigger value="queues">{m.queuesTitle}</TabsTrigger>
-					<TabsTrigger value="runs">{m.runsTitle}</TabsTrigger>
-					<TabsTrigger value="enqueue">{m.enqueueTitle}</TabsTrigger>
-				</TabsList>
-				<TabsContent value="queues">
-					<QueuesSection queues={queues} m={m} />
-				</TabsContent>
-				<TabsContent value="runs">
-					<RunsSection runs={runs} kinds={kinds} locale={locale} m={m} />
-				</TabsContent>
-				<TabsContent value="enqueue">
-					<EnqueueSection kinds={kinds} m={m} />
-				</TabsContent>
-			</Tabs>
-		</div>
 	);
 }

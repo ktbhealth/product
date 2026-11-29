@@ -8,7 +8,7 @@ import { makeSqliteDatabase, sqliteFilename } from "@ktb/db-sqlite";
  * job_runs projection store for the Redis jobs worker. Defaults to the
  * SAME SQLite file dev:node uses for the app database
  * (apps/web/data/app.db) so runs consumed off the Redis transport show
- * up in the /platform/queue console alongside the in-app queues.
+ * up in the /platform/jobs console alongside the in-app queues.
  *
  * Env:
  *   DATABASE_URL — same convention as dev:node (`sqlite:`/`file:` URLs,

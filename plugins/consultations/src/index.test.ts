@@ -1571,7 +1571,7 @@ describe("audio pipeline", () => {
 			});
 			expect(full?.audioError).toBeNull();
 			expect(seen).toContainEqual({ consultationId: id, audioStatus: "queued", tenantId: null });
-			// the requeue is audited (this is the /platform/ops retry).
+			// the requeue is audited (this is the /platform/jobs retry).
 			const auditRows = await testDb.select().from(adminAudit);
 			const entry = auditRows.find(
 				(r) => r.action === "consultations.audio.requeue" && r.targetId === String(id),

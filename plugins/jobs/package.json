@@ -11,7 +11,9 @@
 		"@effect-server-utils/cqrs": "0.1.0-beta.10",
 		"@ktb/authz": "workspace:*",
 		"@ktb/consultations": "workspace:*",
+		"@ktb/db": "workspace:*",
 		"@ktb/i18n": "workspace:*",
+		"@ktb/jobs-port": "workspace:*",
 		"@ktb/kernel": "workspace:*",
 		"@ktb/platform": "workspace:*",
 		"@ktb/platform-header": "workspace:*",
@@ -26,7 +28,6 @@
 	},
 	"devDependencies": {
 		"@ktb/auth": "workspace:*",
-		"@ktb/db": "workspace:*",
 		"@ktb/db-testing": "workspace:*",
 		"@ktb/patients": "workspace:*",
 		"@types/react": "^19.2.0",

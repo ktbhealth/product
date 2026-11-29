@@ -32,7 +32,7 @@ const FULL = slice({
 	"app.panel_nav_dashboard": "Dashboard",
 	"app.panel_nav_users": "Users",
 	"app.panel_nav_groups": "Groups",
-	"app.panel_nav_ops": "Ops",
+	"app.panel_nav_jobs": "Jobs",
 	"app.panel_nav_plugins": "Plugins",
 	"app.panel_group_account": "Account",
 	"app.panel_group_assurance": "Assurance",
