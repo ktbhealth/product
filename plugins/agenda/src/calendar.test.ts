@@ -164,7 +164,7 @@ describe("CalendarIntegrationsLive", () => {
 		const noauth = {
 			id: "noauth",
 			connect: google.connect,
-		};		};
+		};
 		const secrets = memorySecrets();
 		secretsState = secrets.state;
 		secretValues = secrets.values;
@@ -528,20 +528,12 @@ describe("CalendarIntegrationsLive", () => {
 		}
 	});
 
-	it("rejects invalid ranges, missing connections, and unregistered stored providers", async () => {
+	it("rejects missing connections and unregistered stored providers", async () => {
 		const base = new Date(Date.now() + 200 * 60 * 60 * 1000);
-		const input = {
-			provider: "google",
-			calendarId: "validation",
-			from: base,
-			to: new Date(base.getTime() + 1),
-		};
-		const inverted = await asDoctor(call((p) => p.importEvents("u1", { ...input, to: base }))).then(
-			() => null,
-			(e: unknown) => e,
-		);
-		expect(inverted).toMatchObject({ reason: "unavailable", detail: "invalid import range" });
-		const missing = await asDoctor(call((p) => p.importEvents("u1", input))).then(
+		const filter = overlapWindowFilter(base, new Date(base.getTime() + 60_000));
+		const missing = await asDoctor(
+			call((p) => p.importEvents("u1", { provider: "google", calendarId: "validation", filter })),
+		).then(
 			() => null,
 			(e: unknown) => e,
 		);
@@ -557,7 +549,11 @@ describe("CalendarIntegrationsLive", () => {
 		});
 		const ghost = await asDoctor(
 			call((p) =>
-				p.importEvents("u1", { ...input, provider: "ghost", calendarId: "ghost-calendar" }),
+				p.importEvents("u1", {
+					provider: "ghost",
+					calendarId: "ghost-calendar",
+					filter,
+				}),
 			),
 		).then(
 			() => null,
@@ -590,8 +586,7 @@ describe("CalendarIntegrationsLive", () => {
 					p.importEvents("u1", {
 						provider: "google",
 						calendarId,
-						from: base,
-						to: new Date(base.getTime() + 60_000),
+						filter: overlapWindowFilter(base, new Date(base.getTime() + 60_000)),
 					}),
 				),
 			).then(
@@ -644,8 +639,7 @@ describe("CalendarIntegrationsLive", () => {
 				p.importEvents("u1", {
 					provider: "noauth",
 					calendarId: "no-oauth",
-					from: base,
-					to: new Date(base.getTime() + 60_000),
+					filter: overlapWindowFilter(base, new Date(base.getTime() + 60_000)),
 				}),
 			),
 		).then(
@@ -668,8 +662,7 @@ describe("CalendarIntegrationsLive", () => {
 				p.importEvents("u1", {
 					provider: "google",
 					calendarId: "provider-failures",
-					from: base,
-					to: new Date(base.getTime() + 60_000),
+					filter: overlapWindowFilter(base, new Date(base.getTime() + 60_000)),
 				}),
 			),
 		).then(
@@ -684,8 +677,7 @@ describe("CalendarIntegrationsLive", () => {
 				p.importEvents("u1", {
 					provider: "google",
 					calendarId: "provider-failures",
-					from: base,
-					to: new Date(base.getTime() + 60_000),
+					filter: overlapWindowFilter(base, new Date(base.getTime() + 60_000)),
 				}),
 			),
 		).then(
@@ -725,8 +717,7 @@ describe("CalendarIntegrationsLive", () => {
 				p.importEvents("u1", {
 					provider: "google",
 					calendarId: "event-cases",
-					from: base,
-					to: new Date(base.getTime() + 60_000),
+					filter: overlapWindowFilter(base, new Date(base.getTime() + 60_000)),
 				}),
 			),
 		);
@@ -756,8 +747,10 @@ describe("CalendarIntegrationsLive", () => {
 				p.importEvents("u1", {
 					provider: "google",
 					calendarId: "event-cases",
-					from: new Date(base.getTime() - 1),
-					to: new Date(base.getTime() + 3 * 60 * 60_000),
+					filter: overlapWindowFilter(
+						new Date(base.getTime() - 60_000),
+						new Date(base.getTime() + 3 * 60 * 60_000),
+					),
 				}),
 			),
 		);
@@ -823,8 +816,7 @@ describe("CalendarIntegrationsLive", () => {
 			call((p) =>
 				p.importEvents("u1", {
 					provider: "google",
-					from: base,
-					to: new Date(base.getTime() + 60_000),
+					filter: overlapWindowFilter(base, new Date(base.getTime() + 60_000)),
 				}),
 			),
 		);

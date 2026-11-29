@@ -119,6 +119,10 @@ const reviewItem = {
 	reason: "patient-needed" as const,
 };
 
+const submitImportDialog = async () => {
+	fireEvent.click(await screen.findByText("Import", { selector: '[type="submit"]' }));
+};
+
 const appt = (over: Partial<AgendaListItem>): AgendaListItem => ({
 	id: 1,
 	patientId: 1,
@@ -316,6 +320,7 @@ describe("AgendaPage", () => {
 		});
 		render(<AgendaPage appointments={[]} patients={[]} api={notConnected} />);
 		fireEvent.click(await screen.findByText("Import from Google"));
+		await submitImportDialog();
 		expect(await screen.findByText("Connect Google Calendar")).toBeTruthy();
 		cleanup();
 
@@ -327,12 +332,14 @@ describe("AgendaPage", () => {
 		});
 		render(<AgendaPage appointments={[]} patients={[]} api={generic} />);
 		fireEvent.click(await screen.findByText("Import from Google"));
+		await submitImportDialog();
 		expect(await screen.findByText("Calendar import failed.")).toBeTruthy();
 		cleanup();
 
 		const empty = calendarApi();
 		render(<AgendaPage appointments={[]} patients={[]} api={empty} />);
 		fireEvent.click(await screen.findByText("Import from Google"));
+		await submitImportDialog();
 		expect(
 			await screen.findByText(/0 imported · 0 already existed · 0 need review · 0 conflicts/),
 		).toBeTruthy();
@@ -345,6 +352,7 @@ describe("AgendaPage", () => {
 		});
 		render(<AgendaPage appointments={[]} patients={[]} api={thrown} />);
 		fireEvent.click(await screen.findByText("Import from Google"));
+		await submitImportDialog();
 		expect(await screen.findByText("Calendar import failed.")).toBeTruthy();
 	});
 
@@ -369,6 +377,8 @@ describe("AgendaPage", () => {
 			/>,
 		);
 		fireEvent.click(await screen.findByText("Import from Google"));
+		await submitImportDialog();
+		await screen.findByText("Review event");
 		fireEvent.click(await screen.findByText("Maria Resolve"));
 		fireEvent.click(screen.getByRole("button", { name: "Schedule" }));
 		await waitFor(() =>
@@ -404,6 +414,8 @@ describe("AgendaPage", () => {
 			/>,
 		);
 		fireEvent.click(await screen.findByText("Import from Google"));
+		await submitImportDialog();
+		await screen.findByText("Review event");
 		fireEvent.click(await screen.findByText("Maria Resolve"));
 		fireEvent.click(screen.getByRole("button", { name: "Schedule" }));
 		expect(await screen.findByText("Couldn't schedule this event.")).toBeTruthy();
@@ -422,6 +434,7 @@ describe("AgendaPage", () => {
 		});
 		render(<AgendaPage appointments={[]} patients={[{ id: 7, name: "Maria Resolve" }]} api={a} />);
 		fireEvent.click(await screen.findByText("Import from Google"));
+		await submitImportDialog();
 		await screen.findByText("Review event");
 		fireEvent.click(screen.getAllByRole("button", { name: "Close" }).at(-1)!);
 		expect(screen.queryByText("Review event")).toBeNull();
@@ -436,6 +449,8 @@ describe("AgendaPage", () => {
 		});
 		render(<AgendaPage appointments={[]} patients={[{ id: 7, name: "Maria Resolve" }]} api={a} />);
 		fireEvent.click(await screen.findByText("Import from Google"));
+		await submitImportDialog();
+		await screen.findByText("Review event");
 		fireEvent.click(await screen.findByText("Maria Resolve"));
 		fireEvent.click(screen.getByRole("button", { name: "Schedule" }));
 		expect(await screen.findByText("Couldn't schedule this event.")).toBeTruthy();

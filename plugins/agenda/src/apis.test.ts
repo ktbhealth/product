@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
+import { overlapWindowFilter } from "@ktb/calendar";
+
 type Fn = (arg: { data: unknown }) => Promise<unknown>;
 
 const mocks = vi.hoisted(() => ({
@@ -65,7 +67,7 @@ describe("agendaApi adapter", () => {
 
 	it("forwards the calendar connection and import calls", async () => {
 		await expect(agendaApi.calendarConnection!()).resolves.toEqual({ tag: "connection" });
-		const input = { from: new Date(0), to: new Date(86_400_000) };
+		const input = { filter: overlapWindowFilter(new Date(0), new Date(86_400_000)) };
 		await expect(agendaApi.importGoogleCalendar!(input)).resolves.toEqual({
 			tag: "import",
 			arg: { data: input },
