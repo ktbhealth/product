@@ -18,6 +18,7 @@ import { evalRun, evalRunRecord, evalRunSample } from "./schema.ts";
 import {
 	EVAL_RUN_FAIL_SOURCES,
 	EVAL_RUN_FINALIZE_SOURCES,
+	EVAL_RUN_SAMPLE_SOURCES,
 	EVAL_RUN_START_SOURCES,
 } from "./status-machine.ts";
 
@@ -269,7 +270,17 @@ export const executeEvalRun = Effect.fn("EvalValidator.executeEvalRun")(function
 								result: outcome.result === undefined ? null : JSON.stringify(outcome.result),
 								error: outcome.error ?? null,
 							})
-							.where(and(eq(evalRunSample.runId, run.id), eq(evalRunSample.itemId, Number(id))));
+							.where(
+								and(
+									eq(evalRunSample.runId, run.id),
+									eq(evalRunSample.itemId, Number(id)),
+									// Machine guard: a sample transitions
+									// pending → ok|failed exactly once — a
+									// stale attempt's late callback can't
+									// rewrite a landed outcome.
+									inArray(evalRunSample.status, [...EVAL_RUN_SAMPLE_SOURCES]),
+								),
+							);
 						// Per-stage audit trail: the runner's RunRecords
 						// land as eval_run_record rows — itemId stays a soft ref
 						// (no FK) so records survive corpus edits like

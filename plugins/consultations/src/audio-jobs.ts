@@ -4,6 +4,13 @@ import type { DbClient } from "@ktb/db";
 import { consultations, patients } from "@ktb/db/schema";
 
 import { rowTenantIsZk } from "./lifecycle.ts";
+import {
+	AUDIO_BEGIN_SOURCES,
+	AUDIO_COMPLETE_SOURCES,
+	AUDIO_ENQUEUE_SOURCES,
+	AUDIO_FAIL_SOURCES,
+	AUDIO_MARK_ZK_SOURCES,
+} from "./audio-status.ts";
 import { AUDIO_RETRY_STATUSES, type AudioJobRow } from "./api.ts";
 
 // Canonical home is ./api.ts (client-safe cross-plugin surface); the
@@ -58,17 +65,29 @@ export async function markAudioQueued(db: DbClient, consultationId: number) {
 	return markAudioRouteStatus(db, consultationId, "queued");
 }
 
-/** Route-set audio status ("queued" after enqueue, "zk" for ciphertext).
- * Returns whether the consultation row exists. */
+/** Route-set audio status ("queued" after enqueue, "zk" for
+ * ciphertext). The write is conditional on the machine's route-mark
+ * sources (`stored` for both events — the upload route attaches right
+ * before marking): a row that already moved on (queued/processing/
+ * done/failed) is left untouched instead of being dragged backwards.
+ * Re-marking an already-`stored` row rewrites the same value — a
+ * harmless no-op under the conditional write.
+ * Returns whether a row was updated. */
 export async function markAudioRouteStatus(
 	db: DbClient,
 	consultationId: number,
 	status: AudioRouteStatus,
 ) {
+	const sources = status === "queued" ? AUDIO_ENQUEUE_SOURCES : AUDIO_MARK_ZK_SOURCES;
 	const rows = await db
 		.update(consultations)
 		.set({ audioStatus: status, audioError: null })
-		.where(eq(consultations.id, consultationId))
+		.where(
+			and(
+				eq(consultations.id, consultationId),
+				inArray(consultations.audioStatus, [...sources]),
+			),
+		)
 		.returning({ id: consultations.id });
 	return rows.length > 0;
 }
@@ -100,11 +119,25 @@ export async function audioJobRecord(
 	return rows[0] ?? null;
 }
 
-export async function beginAudioJob(db: DbClient, consultationId: number) {
-	await db
+/** Consumer claim (→processing). Conditional on the machine's `begin`
+ * sources — stored|queued|processing|failed — so a redelivery revives
+ * a failed row and double-delivery self-loops, while `none`/`zk`/`done`
+ * rows can't be dragged into processing. Returns whether the claim
+ * landed — `false` means the row moved to a non-begin state (e.g. a
+ * `done` race) and the caller must treat the delivery as a no-op,
+ * exactly like the `done` skip in the consumer. */
+export async function beginAudioJob(db: DbClient, consultationId: number): Promise<boolean> {
+	const rows = await db
 		.update(consultations)
 		.set({ audioStatus: "processing", audioError: null })
-		.where(eq(consultations.id, consultationId));
+		.where(
+			and(
+				eq(consultations.id, consultationId),
+				inArray(consultations.audioStatus, [...AUDIO_BEGIN_SOURCES]),
+			),
+		)
+		.returning({ id: consultations.id });
+	return rows.length > 0;
 }
 
 /** Server transcript persisted — the raw ASR evidence. No-op under
@@ -112,17 +145,34 @@ export async function beginAudioJob(db: DbClient, consultationId: number) {
  * server transcript would defeat the cipher spec. */
 export async function completeAudioJob(db: DbClient, consultationId: number, transcript: string) {
 	if (await rowTenantIsZk(db, consultationId)) return;
+	// `complete` may only leave `processing` — a stale delivery can't
+	// overwrite a row another lineage already finished (or re-opened
+	// via attach → stored).
 	await db
 		.update(consultations)
 		.set({ serverTranscript: transcript, audioStatus: "done", audioError: null })
-		.where(eq(consultations.id, consultationId));
+		.where(
+			and(
+				eq(consultations.id, consultationId),
+				inArray(consultations.audioStatus, [...AUDIO_COMPLETE_SOURCES]),
+			),
+		);
 }
 
+/** Permanent pipeline failure (→failed). Conditional on the machine's
+ * `fail` sources — every state except `done` — so a late failure from
+ * a superseded delivery can't flip a completed transcription back to
+ * failed. */
 export async function failAudioJob(db: DbClient, consultationId: number, reason: string) {
 	await db
 		.update(consultations)
 		.set({ audioStatus: "failed", audioError: reason })
-		.where(eq(consultations.id, consultationId));
+		.where(
+			and(
+				eq(consultations.id, consultationId),
+				inArray(consultations.audioStatus, [...AUDIO_FAIL_SOURCES]),
+			),
+		);
 }
 
 /**

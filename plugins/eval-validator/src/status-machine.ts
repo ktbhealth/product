@@ -52,3 +52,38 @@ export const EVAL_RUN_FAIL_SOURCES = evalRunMachine.predecessors("fail");
 export const EVAL_RUN_FINALIZE_SOURCES = [
 	...new Set([...evalRunMachine.predecessors("finish"), ...evalRunMachine.predecessors("fail")]),
 ];
+
+/**
+ * `eval_run_sample.status` — the per-sample outcome lifecycle:
+ *
+ *   pending ──complete──▶ ok
+ *   pending ──fail──────▶ failed        (both terminal)
+ *
+ * Written once by the owning attempt's `onSample` callback. A resumed
+ * run only re-queues `pending` samples, so a sample can never
+ * legitimately transition twice — the conditional write enforces it
+ * (a stale attempt's late callback can't flip a landed `ok`/`failed`
+ * back). Unlike the run row there is no redelivery self-loop: sample
+ * outcomes are immutable once recorded.
+ */
+export const evalRunSampleMachine = defineStateMachine({
+	id: "eval.run.sample",
+	initial: "pending",
+	states: {
+		pending: { on: { complete: "ok", fail: "failed" } },
+		ok: {},
+		failed: {},
+	},
+	terminal: ["ok", "failed"],
+});
+
+export type EvalRunSampleStatus = (typeof evalRunSampleMachine.states)[number];
+
+/** Statuses an `onSample` outcome write may leave — union of `complete`
+ * and `fail` sources (`pending` only, since both events leave it). */
+export const EVAL_RUN_SAMPLE_SOURCES = [
+	...new Set([
+		...evalRunSampleMachine.predecessors("complete"),
+		...evalRunSampleMachine.predecessors("fail"),
+	]),
+];

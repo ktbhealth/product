@@ -347,7 +347,12 @@ export async function processAudioJob(job: AudioJobMessage, deps: AudioJobDeps):
 		return;
 	}
 
-	await beginAudioJob(deps.db, job.consultationId);
+	// The begin claim is machine-guarded: `false` means the row sits in
+	// a state no job lineage may begin (done raced in, or a bogus job
+	// for a `none`/`zk` row) — same idempotent-skip contract as the
+	// `done` early-return above; transcribing anyway would produce a
+	// transcript `complete` is forbidden to persist.
+	if (!(await beginAudioJob(deps.db, job.consultationId))) return;
 	await notify(deps, job.consultationId, "processing", null, tenantId);
 	const object = await deps.bucket.get(audioKey);
 	if (object === null) {
