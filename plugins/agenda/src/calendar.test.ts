@@ -6,7 +6,12 @@ import { Calendars, makeCalendarsRegistry, type ExternalCalendarEvent } from "@k
 import { ConsultationsLive } from "@ktb/consultations";
 import { Db, makeDb } from "@ktb/db";
 import { makeTestD1 } from "@ktb/db-testing";
-import { appointments, calendarConnections } from "@ktb/db/schema";
+import {
+	appointments,
+	calendarConnections,
+	patients as patientRows,
+	relationTuples,
+} from "@ktb/db/schema";
 import { eq } from "drizzle-orm";
 import { PatientsLive, PatientsQueriesLive } from "@ktb/patients";
 import { makePlatformAdminGate, parsePlatformAdminEmails, PlatformAdmin } from "@ktb/platform";
@@ -48,7 +53,7 @@ const event = (
 const memorySecrets = () => {
 	let seq = 0;
 	const values = new Map<string, string>();
-	const state = { failPut: false };
+	const state = { failPut: false, failResolve: false };
 	return {
 		values,
 		state,
@@ -79,7 +84,12 @@ const memorySecrets = () => {
 								rotatedAt: null,
 							} satisfies SecretMeta;
 						}),
-			resolve: (ref) => Effect.succeed(values.get(ref) ?? null),
+			resolve: (ref) =>
+				state.failResolve
+					? Effect.fail(
+							new SecretError({ reason: "cipher-unavailable", detail: "resolve failure" }),
+						)
+					: Effect.succeed(values.get(ref) ?? null),
 			rotate: () => Effect.die(new Error("unused")),
 			remove: () => Effect.void,
 		}),
@@ -92,7 +102,10 @@ describe("CalendarIntegrationsLive", () => {
 	let externalEvents: ExternalCalendarEvent[];
 	let refreshCalls: string[];
 	let refreshFailure: unknown;
-	let secretsState: { failPut: boolean };
+	let secretsState: { failPut: boolean; failResolve: boolean };
+	let secretValues: Map<string, string>;
+	let listEventsFailure: unknown;
+	let connectFailure: unknown;
 
 	beforeAll(async () => {
 		db = makeDb(makeTestD1(FIXTURE_SQL));
@@ -116,27 +129,40 @@ describe("CalendarIntegrationsLive", () => {
 					};
 				},
 			},
-			connect: async () => ({
-				provider: "google",
-				listEvents: async () => externalEvents,
-				createEvent: async () => {
-					throw new Error("unused");
-				},
-				updateEvent: async () => {
-					throw new Error("unused");
-				},
-				cancelEvent: async () => {},
-				syncEvents: async () => ({ events: [], deletedIds: [], nextSyncToken: "1" }),
-			}),
+			connect: async () => {
+				if (connectFailure !== null) throw connectFailure;
+				return {
+					provider: "google",
+					listEvents: async () => {
+						if (listEventsFailure !== null) throw listEventsFailure;
+						return externalEvents;
+					},
+					createEvent: async () => {
+						throw new Error("unused");
+					},
+					updateEvent: async () => {
+						throw new Error("unused");
+					},
+					cancelEvent: async () => {},
+					syncEvents: async () => ({ events: [], deletedIds: [], nextSyncToken: "1" }),
+				};
+			},
+		};
+		const noauth = {
+			id: "noauth",
+			connect: google.connect,
 		};
 		const secrets = memorySecrets();
 		secretsState = secrets.state;
+		secretValues = secrets.values;
+		listEventsFailure = null;
+		connectFailure = null;
 		const infra = Layer.mergeAll(
 			Layer.succeed(Db, db),
 			Layer.succeed(PlatformAdmin, makePlatformAdminGate(parsePlatformAdminEmails("admin@x.com"))),
 			Layer.succeed(Permissions, buildPermissions(db)),
 			Layer.succeed(EventBus, bus),
-			Layer.succeed(Calendars, makeCalendarsRegistry([google])),
+			Layer.succeed(Calendars, makeCalendarsRegistry([google, noauth])),
 			Layer.succeed(Secrets, secrets.service),
 		);
 		const queries = PatientsQueriesLive.pipe(Layer.provide(infra));
@@ -415,5 +441,320 @@ describe("CalendarIntegrationsLive", () => {
 		expect(result.conflicts).toEqual([
 			{ externalEventId: "evt-bia", conflictingId: expect.any(Number) },
 		]);
+	});
+
+	it("covers connection lookup, setup validation, and vault write failures", async () => {
+		expect(await asDoctor(call((p) => p.connection("u1", "google", "missing")))).toBeNull();
+		const unknown = await asDoctor(
+			call((p) =>
+				p.completeOAuth("u1", {
+					provider: "unknown",
+					calendarId: "x",
+					credentials: { accessToken: "a" },
+				}),
+			),
+		).then(
+			() => null,
+			(e: unknown) => e,
+		);
+		expect(unknown).toMatchObject({ reason: "unavailable", detail: "provider not registered" });
+		secretsState.failPut = true;
+		try {
+			const failure = await asDoctor(
+				call((p) =>
+					p.completeOAuth("u1", {
+						provider: "google",
+						calendarId: "put-fails",
+						credentials: { accessToken: "a" },
+					}),
+				),
+			).then(
+				() => null,
+				(e: unknown) => e,
+			);
+			expect(failure).toMatchObject({ reason: "unavailable" });
+		} finally {
+			secretsState.failPut = false;
+		}
+	});
+
+	it("rejects invalid ranges, missing connections, and unregistered stored providers", async () => {
+		const base = new Date(Date.now() + 200 * 60 * 60 * 1000);
+		const input = {
+			provider: "google",
+			calendarId: "validation",
+			from: base,
+			to: new Date(base.getTime() + 1),
+		};
+		const inverted = await asDoctor(call((p) => p.importEvents("u1", { ...input, to: base }))).then(
+			() => null,
+			(e: unknown) => e,
+		);
+		expect(inverted).toMatchObject({ reason: "unavailable", detail: "invalid import range" });
+		const missing = await asDoctor(call((p) => p.importEvents("u1", input))).then(
+			() => null,
+			(e: unknown) => e,
+		);
+		expect(missing).toMatchObject({ reason: "not-connected" });
+		await db.insert(calendarConnections).values({
+			ownerId: "u1",
+			tenantId: null,
+			provider: "ghost",
+			externalCalendarId: "ghost-calendar",
+			credentialRef: "vault:missing",
+			status: "active",
+			createdAt: new Date(),
+		});
+		const ghost = await asDoctor(
+			call((p) =>
+				p.importEvents("u1", { ...input, provider: "ghost", calendarId: "ghost-calendar" }),
+			),
+		).then(
+			() => null,
+			(e: unknown) => e,
+		);
+		expect(ghost).toMatchObject({ reason: "unavailable", detail: "provider not registered" });
+	});
+
+	it("fails closed for unreadable, malformed, and non-object credentials", async () => {
+		const connect = async (calendarId: string) => {
+			await asDoctor(
+				call((p) =>
+					p.completeOAuth("u1", {
+						provider: "google",
+						calendarId,
+						credentials: { accessToken: "access" },
+					}),
+				),
+			);
+			const rows = await db
+				.select()
+				.from(calendarConnections)
+				.where(eq(calendarConnections.externalCalendarId, calendarId));
+			return rows[0]!;
+		};
+		const importFailure = async (calendarId: string) => {
+			const base = new Date(Date.now() + 210 * 60 * 60 * 1000);
+			return asDoctor(
+				call((p) =>
+					p.importEvents("u1", {
+						provider: "google",
+						calendarId,
+						from: base,
+						to: new Date(base.getTime() + 60_000),
+					}),
+				),
+			).then(
+				() => null,
+				(e: unknown) => e,
+			);
+		};
+		const unresolved = await connect("unresolved-secret");
+		secretValues.delete(unresolved.credentialRef);
+		expect(await importFailure("unresolved-secret")).toMatchObject({
+			reason: "invalid-credentials",
+		});
+		const malformed = await connect("malformed-secret");
+		secretValues.set(malformed.credentialRef, "not-json");
+		expect(await importFailure("malformed-secret")).toMatchObject({
+			reason: "invalid-credentials",
+		});
+		const primitive = await connect("primitive-secret");
+		secretValues.set(primitive.credentialRef, "null");
+		expect(await importFailure("primitive-secret")).toMatchObject({
+			reason: "invalid-credentials",
+		});
+		secretsState.failResolve = true;
+		try {
+			const row = await connect("resolve-fails");
+			secretValues.set(row.credentialRef, JSON.stringify({ accessToken: "access" }));
+			expect(await importFailure("resolve-fails")).toMatchObject({ reason: "invalid-credentials" });
+		} finally {
+			secretsState.failResolve = false;
+		}
+	});
+
+	it("fails expired connections without oauth and provider connect/list failures", async () => {
+		const base = new Date(Date.now() + 220 * 60 * 60 * 1000);
+		await asDoctor(
+			call((p) =>
+				p.completeOAuth("u1", {
+					provider: "noauth",
+					calendarId: "no-oauth",
+					credentials: {
+						accessToken: "old",
+						refreshToken: "r",
+						expiresAt: new Date(Date.now() - 1).toISOString(),
+					},
+				}),
+			),
+		);
+		const noOauth = await asDoctor(
+			call((p) =>
+				p.importEvents("u1", {
+					provider: "noauth",
+					calendarId: "no-oauth",
+					from: base,
+					to: new Date(base.getTime() + 60_000),
+				}),
+			),
+		).then(
+			() => null,
+			(e: unknown) => e,
+		);
+		expect(noOauth).toMatchObject({ reason: "invalid-credentials" });
+		await asDoctor(
+			call((p) =>
+				p.completeOAuth("u1", {
+					provider: "google",
+					calendarId: "provider-failures",
+					credentials: { accessToken: "access" },
+				}),
+			),
+		);
+		connectFailure = "connect exploded";
+		const connectError = await asDoctor(
+			call((p) =>
+				p.importEvents("u1", {
+					provider: "google",
+					calendarId: "provider-failures",
+					from: base,
+					to: new Date(base.getTime() + 60_000),
+				}),
+			),
+		).then(
+			() => null,
+			(e: unknown) => e,
+		);
+		expect(connectError).toMatchObject({ reason: "provider-error" });
+		connectFailure = null;
+		listEventsFailure = new Error("list exploded");
+		const listError = await asDoctor(
+			call((p) =>
+				p.importEvents("u1", {
+					provider: "google",
+					calendarId: "provider-failures",
+					from: base,
+					to: new Date(base.getTime() + 60_000),
+				}),
+			),
+		).then(
+			() => null,
+			(e: unknown) => e,
+		);
+		expect(listError).toMatchObject({ reason: "provider-error" });
+		listEventsFailure = null;
+	});
+
+	it("handles empty, cancelled, ambiguous, and etag-carrying events", async () => {
+		await db
+			.insert(calendarConnections)
+			.values({
+				ownerId: "u1",
+				tenantId: null,
+				provider: "google",
+				externalCalendarId: "event-cases",
+				credentialRef: "vault:event-cases",
+				status: "active",
+				createdAt: new Date(),
+			})
+			.onConflictDoNothing();
+		const base = new Date(Date.now() + 230 * 60 * 60 * 1000);
+		externalEvents = [];
+		await asDoctor(
+			call((p) =>
+				p.completeOAuth("u1", {
+					provider: "google",
+					calendarId: "event-cases",
+					credentials: { accessToken: "access" },
+				}),
+			),
+		);
+		const empty = await asDoctor(
+			call((p) =>
+				p.importEvents("u1", {
+					provider: "google",
+					calendarId: "event-cases",
+					from: base,
+					to: new Date(base.getTime() + 60_000),
+				}),
+			),
+		);
+		expect(empty).toMatchObject({ imported: 0, existing: 0, skipped: 0 });
+		externalEvents = [
+			event("evt-cancelled", "Cancelled", base, 30, { status: "cancelled" }),
+			event("evt-ambiguous", "Consulta Ana Silva", new Date(base.getTime() + 30 * 60_000), 30),
+			event("evt-etag", "Consulta Bia Souza", new Date(base.getTime() + 90 * 60_000), 30, {
+				etag: "e1",
+			}),
+		];
+		// The fixture has only one visible Ana for u1. Add a second one for the ambiguity branch.
+		await db
+			.insert(patientRows)
+			.values({ id: 9, ownerId: "u1", name: "Ana Silva", createdAt: new Date(0) });
+		await db.insert(relationTuples).values({
+			objectType: "patient",
+			objectId: "9",
+			relation: "owner",
+			subjectKind: "user",
+			subjectId: "u1",
+			effect: "allow",
+			createdAt: new Date(0),
+		});
+		const result = await asDoctor(
+			call((p) =>
+				p.importEvents("u1", {
+					provider: "google",
+					calendarId: "event-cases",
+					from: new Date(base.getTime() - 1),
+					to: new Date(base.getTime() + 3 * 60 * 60_000),
+				}),
+			),
+		);
+		expect(result.review.map((r) => r.reason).sort()).toEqual(["ambiguous-patient", "cancelled"]);
+		expect(result.imported).toBe(1);
+	});
+
+	it("resolves review items into created and conflict outcomes and propagates other failures", async () => {
+		const startsAt = new Date(Date.now() + 240 * 60 * 60 * 1000);
+		const created = await asDoctor(
+			call((p) =>
+				p.resolveImportItem("u1", {
+					provider: "google",
+					externalEventId: "resolve-created",
+					startsAt,
+					endsAt: new Date(startsAt.getTime() + 30 * 60_000),
+					patientId: 1,
+				}),
+			),
+		);
+		expect(created).toEqual({ status: "created" });
+		const conflict = await asDoctor(
+			call((p) =>
+				p.resolveImportItem("u1", {
+					provider: "google",
+					externalEventId: "resolve-conflict",
+					startsAt,
+					endsAt: new Date(startsAt.getTime() + 30 * 60_000),
+					patientId: 1,
+				}),
+			),
+		);
+		expect(conflict).toMatchObject({ status: "conflict", conflictingId: expect.any(Number) });
+		const forbidden = await asDoctor(
+			call((p) =>
+				p.resolveImportItem("u1", {
+					provider: "google",
+					externalEventId: "resolve-forbidden",
+					startsAt: new Date(startsAt.getTime() + 60 * 60_000),
+					endsAt: new Date(startsAt.getTime() + 90 * 60_000),
+					patientId: 999,
+				}),
+			),
+		).then(
+			() => null,
+			(e: unknown) => e,
+		);
+		expect(forbidden).toMatchObject({ _tag: "Forbidden" });
 	});
 });

@@ -90,6 +90,19 @@ describe("memory calendar", () => {
 		expect(error.provider).toBe("memory");
 	});
 
+	it("filters list windows by overlap rather than start containment", async () => {
+		const cal = await connect();
+		const event = await cal.createEvent("primary", draft);
+		expect(await cal.listEvents("primary", { from: new Date("2026-11-20T14:30:00Z") })).toEqual([
+			event,
+		]);
+		expect(await cal.listEvents("primary", { from: new Date("2026-11-20T14:31:00Z") })).toEqual([]);
+		expect(await cal.listEvents("primary", { to: new Date("2026-11-20T14:00:00Z") })).toEqual([]);
+		expect(await cal.listEvents("primary", { to: new Date("2026-11-20T14:01:00Z") })).toEqual([
+			event,
+		]);
+	});
+
 	it("returns a fresh sync token per sync call", async () => {
 		const cal = await connect();
 		await cal.createEvent("primary", draft);

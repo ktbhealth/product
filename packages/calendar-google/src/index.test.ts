@@ -75,7 +75,13 @@ describe("oauth helpers", () => {
 			expect(body.get("client_secret")).toBe("secret");
 			expect(body.get("code")).toBe("code-1");
 			expect(body.get("grant_type")).toBe("authorization_code");
-			return json({ access_token: "access", refresh_token: "refresh", expires_in: 60, scope: "s" });
+			return json({
+				access_token: "access",
+				refresh_token: "refresh",
+				expires_in: 60,
+				scope: "s",
+				token_type: "Bearer",
+			});
 		});
 		const before = Date.now();
 		const token = await exchangeGoogleOAuthCode(
@@ -113,6 +119,16 @@ describe("oauth helpers", () => {
 		expect(error).toBeInstanceOf(GoogleCalendarApiError);
 		expect(error.status).toBe(400);
 		expect(error.message).not.toContain("invalid_grant");
+	});
+
+	it("rejects token payloads without an access token", async () => {
+		await expect(
+			exchangeGoogleOAuthCode(
+				{ clientId: "cid", clientSecret: "secret", redirectUri: "https://app/cb" },
+				"code",
+				fetcher(() => json({ refresh_token: "refresh" })),
+			),
+		).rejects.toMatchObject({ message: "google oauth response missing access token" });
 	});
 });
 
@@ -255,6 +271,95 @@ describe("google external calendar", () => {
 		expect(error.status).toBe(429);
 		expect(error.provider).toBe("google");
 	});
+
+	it("tolerates empty pages and unbounded list queries", async () => {
+		const urls: string[] = [];
+		const fetchFn = fetcher((url) => {
+			urls.push(url);
+			return json({});
+		});
+		const cal = await connect(fetchFn);
+		expect(await cal.listEvents("primary")).toEqual([]);
+		expect(await cal.listCalendars!()).toEqual([]);
+		const eventsUrl = new URL(urls[0]!);
+		expect(eventsUrl.searchParams.get("timeMin")).toBeNull();
+		expect(eventsUrl.searchParams.get("timeMax")).toBeNull();
+		expect(eventsUrl.searchParams.get("singleEvents")).toBeNull();
+	});
+
+	it("drops malformed events and falls back to the start when the end is unusable", async () => {
+		const fetchFn = fetcher(() =>
+			json({
+				items: [
+					{ summary: "missing id", start: event.start, end: event.end },
+					{ id: "bad-date-time", start: { dateTime: "not-a-date" }, end: event.end },
+					{ id: "bad-date", start: { date: "not-a-date" }, end: event.end },
+					{ id: "missing-end", start: event.start },
+					{ id: "bad-end", start: event.start, end: { dateTime: "not-a-date" } },
+				],
+			}),
+		);
+		const cal = await connect(fetchFn);
+		const events = await cal.listEvents("primary");
+		expect(events.map((e) => e.id)).toEqual(["missing-end", "bad-end"]);
+		expect(events[0]?.endsAt).toEqual(events[0]?.startsAt);
+		expect(events[1]?.endsAt).toEqual(events[1]?.startsAt);
+	});
+
+	it("omits an absent description and rejects invalid write responses", async () => {
+		const bodies: unknown[] = [];
+		const fetchFn = fetcher((_url, init) => {
+			if (init?.body !== undefined) bodies.push(JSON.parse(bodyText(init.body)));
+			return json({ id: "broken" });
+		});
+		const cal = await connect(fetchFn);
+		const draft: ExternalEventDraft = {
+			title: "No description",
+			startsAt: new Date("2026-11-20T14:00:00Z"),
+			endsAt: new Date("2026-11-20T14:30:00Z"),
+		};
+		await expect(cal.createEvent("primary", draft)).rejects.toMatchObject({
+			message: "google create returned an invalid event",
+		});
+		await expect(cal.updateEvent("primary", "evt-1", draft)).rejects.toMatchObject({
+			message: "google update returned an invalid event",
+		});
+		expect(bodies[0]).not.toHaveProperty("description");
+	});
+
+	it("updates without an etag precondition when none is supplied", async () => {
+		const calls: { url: string; init?: RequestInit }[] = [];
+		const cal = await connect(
+			fetcher((url, init) => {
+				calls.push({ url, init });
+				return json(event);
+			}),
+		);
+		const draft: ExternalEventDraft = {
+			title: "Consulta",
+			startsAt: new Date("2026-11-20T14:00:00Z"),
+			endsAt: new Date("2026-11-20T14:30:00Z"),
+		};
+		await cal.updateEvent("primary", "evt-1", draft);
+		expect(calls[0]?.init?.headers).not.toHaveProperty("if-match");
+	});
+
+	it("starts a full sync without a token and skips malformed items", async () => {
+		const urls: string[] = [];
+		const cal = await connect(
+			fetcher((url) => {
+				urls.push(url);
+				return json({ items: [{ id: "broken" }] });
+			}),
+		);
+		await expect(cal.syncEvents("primary", null)).resolves.toEqual({
+			events: [],
+			deletedIds: [],
+			nextSyncToken: "",
+		});
+		const url = new URL(urls[0]!);
+		expect(url.searchParams.get("syncToken")).toBeNull();
+	});
 });
 
 describe("provider oauth operations", () => {
@@ -272,6 +377,61 @@ describe("provider oauth operations", () => {
 			"refresh",
 		);
 		await expect(provider.oauth!.refresh({})).rejects.toBeInstanceOf(GoogleCalendarApiError);
+		await expect(provider.oauth!.refresh({ refreshToken: "" })).rejects.toBeInstanceOf(
+			GoogleCalendarApiError,
+		);
+	});
+
+	it("passes custom scopes and preserves all token metadata", async () => {
+		const fetchFn = fetcher(() =>
+			json({
+				access_token: "access",
+				refresh_token: "rotated",
+				expires_in: 60,
+				scope: "scope",
+				token_type: "Bearer",
+			}),
+		);
+		const provider = makeGoogleCalendarProvider({
+			fetchFn,
+			tokenUrl: "https://token.example/token",
+			oauth: { clientId: "cid", clientSecret: "secret", redirectUri: "https://app/cb" },
+		});
+		const url = provider.oauth!.authorizationUrl({ state: "state", scopes: ["custom-scope"] });
+		expect(new URL(url).searchParams.get("scope")).toBe("custom-scope");
+		const exchanged = await provider.oauth!.exchangeCode("code");
+		expect(exchanged).toMatchObject({
+			accessToken: "access",
+			refreshToken: "rotated",
+			scope: "scope",
+			tokenType: "Bearer",
+		});
+		expect(typeof exchanged.expiresAt).toBe("string");
+		const refreshed = await provider.oauth!.refresh({ refreshToken: "original" });
+		expect(refreshed.refreshToken).toBe("rotated");
+		expect(fetchFn).toHaveBeenCalledWith(
+			"https://token.example/token",
+			expect.objectContaining({ method: "POST" }),
+		);
+	});
+
+	it("uses the global fetch and default endpoints when adapter overrides are absent", async () => {
+		const originalFetch = globalThis.fetch;
+		const fetchFn = fetcher(() => json({ access_token: "access" }));
+		vi.stubGlobal("fetch", fetchFn);
+		try {
+			const provider = makeGoogleCalendarProvider({
+				oauth: { clientId: "cid", clientSecret: "secret", redirectUri: "https://app/cb" },
+			});
+			expect((await provider.oauth!.exchangeCode("code")).accessToken).toBe("access");
+			expect((await provider.oauth!.refresh({ refreshToken: "refresh" })).refreshToken).toBe(
+				"refresh",
+			);
+			const calendar = await provider.connect({ accessToken: "token" });
+			expect(calendar.provider).toBe("google");
+		} finally {
+			vi.stubGlobal("fetch", originalFetch);
+		}
 	});
 });
 

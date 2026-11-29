@@ -45,6 +45,7 @@ import {
 	createAppointmentFn,
 	importGoogleCalendarFn,
 	listAppointmentsFn,
+	resolveCalendarImportItemFn,
 	setAppointmentStatusFn,
 	startAppointmentFn,
 	updateAppointmentFn,
@@ -327,12 +328,87 @@ describe("calendar import fns", () => {
 		});
 	});
 
-	it("refuses over-wide ranges before touching the runtime", async () => {
+	it("refuses inverted and over-wide ranges before touching the runtime", async () => {
 		mocks.runAs.mockClear();
 		const day = 86_400_000;
+		expect(
+			await importGoogleCalendarFn({ data: { from: new Date(day), to: new Date(0) } }),
+		).toEqual({ ok: false, reason: "unavailable" });
 		expect(
 			await importGoogleCalendarFn({ data: { from: new Date(0), to: new Date(181 * day) } }),
 		).toEqual({ ok: false, reason: "unavailable" });
 		expect(mocks.runAs).not.toHaveBeenCalled();
+	});
+
+	it("uses the default import window when input is omitted", async () => {
+		let seen: unknown;
+		runCalendarEffects({
+			importEvents: (_owner: string, input: unknown) => {
+				seen = input;
+				return Effect.succeed({ imported: 0, existing: 0, skipped: 0, review: [], conflicts: [] });
+			},
+		});
+		expect(await importGoogleCalendarFn()).toMatchObject({ ok: true });
+		expect((seen as { from: Date }).from).toBeInstanceOf(Date);
+		expect((seen as { to: Date }).to).toBeInstanceOf(Date);
+	});
+
+	it("maps provider and availability failures to stable reasons", async () => {
+		runCalendarEffects({
+			importEvents: () => Effect.fail(new CalendarIntegrationError({ reason: "provider-error" })),
+		});
+		expect(await importGoogleCalendarFn({ data: {} })).toEqual({
+			ok: false,
+			reason: "provider-error",
+		});
+		runCalendarEffects({
+			importEvents: () =>
+				Effect.fail(new CalendarIntegrationError({ reason: "invalid-credentials" })),
+		});
+		expect(await importGoogleCalendarFn({ data: {} })).toEqual({
+			ok: false,
+			reason: "unavailable",
+		});
+	});
+
+	it("normalizes and forwards a review-item resolution", async () => {
+		let seen: unknown;
+		runCalendarEffects({
+			resolveImportItem: (_owner: string, input: unknown) => {
+				seen = input;
+				return Effect.succeed({ status: "created" as const });
+			},
+		});
+		expect(
+			await resolveCalendarImportItemFn({
+				data: {
+					externalEventId: "evt-1",
+					startsAt: "2030-01-01T10:00:00Z",
+					endsAt: 1893455400000,
+					patientId: 1,
+				},
+			}),
+		).toEqual({ ok: true, result: { status: "created" } });
+		expect((seen as { startsAt: Date }).startsAt).toBeInstanceOf(Date);
+		expect((seen as { endsAt: Date }).endsAt).toBeInstanceOf(Date);
+	});
+
+	it("collapses resolution failures and rejects malformed input", async () => {
+		runCalendarEffects({
+			resolveImportItem: () =>
+				Effect.fail(new CalendarIntegrationError({ reason: "not-connected" })),
+		});
+		expect(
+			await resolveCalendarImportItemFn({
+				data: {
+					externalEventId: "evt-1",
+					startsAt: new Date(0),
+					endsAt: new Date(60_000),
+					patientId: 1,
+				},
+			}),
+		).toEqual({ ok: false });
+		await expect(resolveCalendarImportItemFn({ data: "junk" })).rejects.toThrow(/./);
+		await expect(resolveCalendarImportItemFn()).rejects.toThrow(/./);
 	});
 });
