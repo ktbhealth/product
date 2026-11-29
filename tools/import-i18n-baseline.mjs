@@ -5,7 +5,7 @@
  * are never overwritten (the DB is canonical; panel edits win).
  *
  * Sources: the GENERATED baseline dataset `I18N_BASELINE` from
- * tools/i18n/baseline.gen.ts (regenerate with
+ * packages/i18n-catalog/src/baseline.gen.ts (regenerate with
  * `bun run gen:i18n-manifest` after catalog changes) — it already
  * carries apps/web/messages/*.json under the `app` namespace plus
  * every plugin catalog leaf: string values verbatim, paramMessage
@@ -44,7 +44,8 @@ import { LOCALE_META, PSEUDO_LOCALE } from "@physal/framework/i18n";
 import { prepareBaselineEntries, syncBaseline } from "@physal/framework/i18n-plugin";
 import { i18nLocales } from "@physal/framework/i18n-plugin/schema";
 
-import { I18N_BASELINE } from "./i18n/baseline.gen.ts";
+import { I18N_BASELINE } from "../packages/i18n-catalog/src/baseline.gen.ts";
+import { I18N_MANIFEST } from "../packages/i18n-catalog/src/manifest.gen.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 
@@ -170,7 +171,7 @@ if (sqlPath !== null) {
 	const sqlDb = makeSqliteDatabase({ filename: resolve(dbPath), migrate: migrationsDir });
 	const db = makeDb(sqlDb);
 
-	const result = await syncBaseline(db, entries);
+	const result = await syncBaseline(db, entries, I18N_MANIFEST);
 
 	// Locale rows — runtime data; new locales need no rebuild.
 	for (const [code, meta] of Object.entries(LOCALE_META)) {

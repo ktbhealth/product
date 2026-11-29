@@ -85,7 +85,7 @@ export default defineConfig({
 			// apps/web/messages + the generated manifest.
 			"ci:i18n": {
 				command:
-					"bun run gen:i18n-manifest && bun run gen:i18n-types && git add -N tools/i18n && git diff --exit-code -- tools/i18n/manifest.gen.ts tools/i18n/types.gen.ts tools/i18n/baseline.gen.ts",
+					"bun run gen:i18n-manifest && bun run gen:i18n-types && git add -N packages/i18n-catalog && git diff --exit-code -- packages/i18n-catalog/src/manifest.gen.ts packages/i18n-catalog/src/types.gen.ts packages/i18n-catalog/src/baseline.gen.ts",
 			},
 			// Regenerate apps/web/worker-configuration.d.ts (wrangler
 			// types) and fail on drift. No build needed — reads

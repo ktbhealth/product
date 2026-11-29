@@ -39,6 +39,7 @@
 		"@ktb/eval-consultation": "workspace:*",
 		"@ktb/eval-persona": "workspace:*",
 		"@ktb/eval-validator": "workspace:*",
+		"@ktb/i18n-catalog": "workspace:*",
 		"@ktb/infra-cloudflare": "workspace:*",
 		"@ktb/interop": "workspace:*",
 		"@ktb/interop-fhir": "workspace:*",

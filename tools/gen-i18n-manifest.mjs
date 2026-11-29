@@ -5,8 +5,8 @@
  * the `app` namespace. Plugin catalogs join as their own adapters land.
  * Output is GENERATED — never hand-edit:
  *
- *   tools/i18n/manifest.gen.ts
- *   tools/i18n/baseline.gen.ts
+ *   packages/i18n-catalog/src/manifest.gen.ts
+ *   packages/i18n-catalog/src/baseline.gen.ts
  *
  * CI regenerates and diffs (ci:i18n-* tasks). The manifest is the
  * contract: gen-i18n-types turns it into typed t() signatures, the
@@ -31,7 +31,7 @@ import {
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const messagesDir = join(root, "apps/web/messages");
-const outDir = join(root, "tools/i18n");
+const outDir = join(root, "packages/i18n-catalog/src");
 const outPath = join(outDir, "manifest.gen.ts");
 const baselinePath = join(outDir, "baseline.gen.ts");
 

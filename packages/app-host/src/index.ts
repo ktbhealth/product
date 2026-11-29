@@ -447,6 +447,10 @@ export interface AppOptions {
 	 * edge executes so the inspector reflects reality.
 	 */
 	readonly middleware?: readonly MiddlewareStage[];
+	/** Extra layers merged LAST into the core layer (same contract as
+	 * {@link BuildAppSpec.coreLayers}) — the seam for consumer-injected
+	 * services like `@physal/i18n-plugin`'s `I18nCatalogSource`. */
+	readonly coreLayers?: readonly Layer.Any[];
 }
 
 /**
@@ -1311,4 +1315,4 @@ export const buildApp = <E extends AppEnv>(spec: BuildAppSpec<E>) => {
  * through {@link buildApp} directly.
  */
 export const createApp = <E extends AppEnv>(env: E, options?: AppOptions) =>
-	buildApp<E>({ env, plugins, options });
+	buildApp<E>({ env, plugins, options, coreLayers: options?.coreLayers });

@@ -61,6 +61,8 @@ import {
 	setAccessLogSink,
 } from "@physal/framework/observability-edge";
 import { createApp, makeServerRuntime } from "@ktb/app-host";
+import { i18nCatalogSourceLive } from "@physal/framework/i18n-plugin";
+import { I18N_MANIFEST } from "@ktb/i18n-catalog/manifest";
 import type { ExportFormat, RecordExporter } from "@ktb/interop";
 import { fhirR4Exporter } from "@ktb/interop-fhir";
 import { openEhrExporter } from "@ktb/interop-openehr";
@@ -128,6 +130,15 @@ const app = createApp(appEnv as unknown as typeof env, {
 		verificationEmail({ name, url }, await resolveEmailCatalogT()),
 	passwordResetEmail: async ({ name, url }) =>
 		passwordResetEmail({ name, url }, await resolveEmailCatalogT()),
+	// physal ships empty i18n gen files — inject this app's generated
+	// manifest + lazy baseline so drift checks/paramsFor/seeding see
+	// the real catalog.
+	coreLayers: [
+		i18nCatalogSourceLive({
+			manifest: I18N_MANIFEST,
+			loadBaseline: () => import("@ktb/i18n-catalog/baseline").then((m) => m.I18N_BASELINE),
+		}),
+	],
 });
 
 // hand the request middleware (start.ts — outside the Effect

@@ -5,7 +5,7 @@
  *
  * Reports:
  *   - i18n_namespaces rows vs the namespaces declared in
- *     tools/i18n/manifest.gen.ts (missing = warning)
+ *     packages/i18n-catalog/src/manifest.gen.ts (missing = warning)
  *   - enabled/disabled locales from i18n_locales
  *   - i18n_messages totals split draft/published, plus per-namespace
  *     counts
@@ -30,7 +30,7 @@ import { fileURLToPath } from "node:url";
 import { makeDb } from "@physal/framework/db";
 import { makeSqliteDatabase, sqliteFilename } from "@physal/framework/db-sqlite";
 
-import { I18N_MANIFEST } from "./i18n/manifest.gen.ts";
+import { I18N_MANIFEST } from "../packages/i18n-catalog/src/manifest.gen.ts";
 import {
 	i18nLocales,
 	i18nMessages,

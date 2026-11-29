@@ -5,16 +5,16 @@
  * the compile-time contract: closed key union + per-key param shapes.
  * CI regenerates and diffs — drift fails the build.
  *
- *   tools/i18n/types.gen.ts   (generated; never hand-edit)
+ *   packages/i18n-catalog/src/types.gen.ts   (generated; never hand-edit)
  */
 import { spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-import { I18N_MANIFEST } from "./i18n/manifest.gen.ts";
+import { I18N_MANIFEST } from "../packages/i18n-catalog/src/manifest.gen.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const outPath = `${root}/tools/i18n/types.gen.ts`;
+const outPath = `${root}/packages/i18n-catalog/src/types.gen.ts`;
 
 const paramTs = (p) => {
 	if (p.plural) return "number";
@@ -71,7 +71,7 @@ ${overloads}
 }
 `;
 
-mkdirSync(`${root}/tools/i18n`, { recursive: true });
+mkdirSync(`${root}/packages/i18n-catalog/src`, { recursive: true });
 writeFileSync(outPath, body);
 // Keep generated output formatter-clean so ci:i18n drift checks pass.
 spawnSync("bunx", ["vp", "fmt", outPath], { stdio: "inherit" });

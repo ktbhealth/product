@@ -1,4 +1,5 @@
-import { createCatalogT, I18N_BASE_CATALOG } from "@physal/framework/i18n";
+import { createCatalogT } from "@physal/framework/i18n";
+import { I18N_BASE_CATALOG } from "@ktb/i18n-catalog/manifest";
 import type { PageI18nSlice } from "@physal/framework/kernel";
 
 /**

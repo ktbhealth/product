@@ -9,7 +9,7 @@
         "@better-auth/api-key": "1.7.25",
         "@cf-wasm/photon": "^0.4.0",
         "@cfworker/json-schema": "4.1.6",
-        "@physal/framework": "github:9aia/physal#v0.2.0",
+        "@physal/framework": "github:9aia/physal#v0.3.0",
         "@platejs/basic-nodes": "53.0.0",
         "@platejs/link": "53.3.5",
         "@platejs/list": "53.3.13",
@@ -119,6 +119,7 @@
         "@ktb/eval-consultation": "workspace:*",
         "@ktb/eval-persona": "workspace:*",
         "@ktb/eval-validator": "workspace:*",
+        "@ktb/i18n-catalog": "workspace:*",
         "@ktb/infra-cloudflare": "workspace:*",
         "@ktb/interop": "workspace:*",
         "@ktb/interop-fhir": "workspace:*",
@@ -403,6 +404,9 @@
         "@ktb/anamnesis": "workspace:*",
         "pdf-lib": "^1.17.1",
       },
+    },
+    "packages/i18n-catalog": {
+      "name": "@ktb/i18n-catalog",
     },
     "packages/interop": {
       "name": "@ktb/interop",
@@ -1255,6 +1259,8 @@
 
     "@ktb/export-pdf": ["@ktb/export-pdf@workspace:packages/export-pdf"],
 
+    "@ktb/i18n-catalog": ["@ktb/i18n-catalog@workspace:packages/i18n-catalog"],
+
     "@ktb/infra-ci-hook": ["@ktb/infra-ci-hook@workspace:infra/ci-hook"],
 
     "@ktb/infra-cloudflare": ["@ktb/infra-cloudflare@workspace:infra/cloudflare"],
@@ -1511,7 +1517,7 @@
 
     "@pdf-lib/upng": ["@pdf-lib/upng@1.0.1", "", { "dependencies": { "pako": "^1.0.10" } }, "sha512-dQK2FUMQtowVP00mtIksrlZhdFXQZPC+taih1q4CvPZ5vqdxR/LKBaFg0oAfzd1GlHZXXSPdQfzQnt+ViGvEIQ=="],
 
-    "@physal/framework": ["@physal/framework@github:9aia/physal#78f352d", { "peerDependencies": { "vite": ">=6" } }, "9aia-physal-78f352d", "sha512-ufhvtEh0LAQ2W5l9QVrL6gLa7J5rABvWT/Jf5Sr0oJJDSHxjUqkcT3nH+rWmlssRCidzMiTZLxTIep85Gki8Yw=="],
+    "@physal/framework": ["@physal/framework@github:9aia/physal#f0a7bd0", { "peerDependencies": { "vite": ">=6" } }, "9aia-physal-f0a7bd0", "sha512-vqhE8Xh/PHYJqP/UB38CwP7T+s7qFJpB79nktHr4YGBywfD/L4AHE5V2KIaFY1CCYfyjcYjKXh0zx17ruwcbvQ=="],
 
     "@platejs/basic-nodes": ["@platejs/basic-nodes@53.0.0", "", { "dependencies": { "react-compiler-runtime": "^1.0.0" }, "peerDependencies": { "platejs": ">=53.0.0", "react": ">=18.0.0", "react-dom": ">=18.0.0" } }, "sha512-ZL5ULASsWVTcKfBgIHoloh5aa8ZmFKEFef+j9fN2/CSCElU4nadndv9uxb7gor+RowzCBfxH8cLT9RGV7Z6b6A=="],
 
