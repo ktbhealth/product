@@ -60,7 +60,7 @@ import {
 	listMyNotificationsFn,
 	markAllMyNotificationsReadFn,
 	markMyNotificationsReadFn,
-} from "@ktb/notifications/fns";
+} from "@physal/framework/notifications/fns";
 
 /** Registers a patient through the server fn, failing the test on validation errors. */
 async function newPatient(name: string, extra: Record<string, string> = {}) {

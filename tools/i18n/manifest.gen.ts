@@ -832,143 +832,6 @@ export const I18N_MANIFEST = {
 			template: "{minutes} min",
 		},
 	},
-	auth: {
-		metaTitle: {
-			params: [],
-		},
-		headingIn: {
-			params: [],
-		},
-		headingUp: {
-			params: [],
-		},
-		descIn: {
-			params: [],
-		},
-		descUp: {
-			params: [],
-		},
-		tabIn: {
-			params: [],
-		},
-		tabUp: {
-			params: [],
-		},
-		email: {
-			params: [],
-		},
-		password: {
-			params: [],
-		},
-		confirmPassword: {
-			params: [],
-		},
-		showPassword: {
-			params: [],
-		},
-		hidePassword: {
-			params: [],
-		},
-		submitIn: {
-			params: [],
-		},
-		submitUp: {
-			params: [],
-		},
-		pending: {
-			params: [],
-		},
-		errorFallback: {
-			params: [],
-		},
-		errorPasswordMismatch: {
-			params: [],
-		},
-		verifyLink: {
-			params: [],
-		},
-		secretaryLink: {
-			params: [],
-		},
-		forgotLink: {
-			params: [],
-		},
-		forgotMetaTitle: {
-			params: [],
-		},
-		forgotHeading: {
-			params: [],
-		},
-		forgotDesc: {
-			params: [],
-		},
-		forgotSubmit: {
-			params: [],
-		},
-		forgotSent: {
-			params: [],
-		},
-		forgotUnavailable: {
-			params: [],
-		},
-		resetMetaTitle: {
-			params: [],
-		},
-		resetHeading: {
-			params: [],
-		},
-		resetDesc: {
-			params: [],
-		},
-		newPassword: {
-			params: [],
-		},
-		resetSubmit: {
-			params: [],
-		},
-		resetDoneHeading: {
-			params: [],
-		},
-		resetDoneDesc: {
-			params: [],
-		},
-		resetInvalidHeading: {
-			params: [],
-		},
-		resetInvalidDesc: {
-			params: [],
-		},
-		resetRequestNew: {
-			params: [],
-		},
-		resetError: {
-			params: [],
-		},
-		backToSignIn: {
-			params: [],
-		},
-		adminLink: {
-			params: [],
-		},
-		metaTitleAdmin: {
-			params: [],
-		},
-		headingAdmin: {
-			params: [],
-		},
-		descAdmin: {
-			params: [],
-		},
-		submitAdmin: {
-			params: [],
-		},
-		errorDenied: {
-			params: [],
-		},
-		signInLink: {
-			params: [],
-		},
-	},
 	clinician: {
 		"home.title": {
 			params: [],
@@ -1878,44 +1741,6 @@ export const I18N_MANIFEST = {
 			params: [],
 		},
 	},
-	"eval.credentials": {
-		title: {
-			params: [],
-		},
-		desc: {
-			params: [],
-		},
-		newCred: {
-			params: [],
-		},
-		name: {
-			params: [],
-		},
-		provider: {
-			params: [],
-		},
-		secret: {
-			params: [],
-		},
-		save: {
-			params: [],
-		},
-		cancel: {
-			params: [],
-		},
-		delete: {
-			params: [],
-		},
-		confirmDelete: {
-			params: [],
-		},
-		empty: {
-			params: [],
-		},
-		actionFailed: {
-			params: [],
-		},
-	},
 	"dev-capture-test": {
 		title: {
 			params: [],
@@ -2686,73 +2511,6 @@ export const I18N_MANIFEST = {
 			params: [],
 		},
 		noKinds: {
-			params: [],
-		},
-	},
-	notifications: {
-		"titles.patientCreated": {
-			params: [],
-		},
-		"titles.patientDeleted": {
-			params: [],
-		},
-		"titles.consultationCreated": {
-			params: [],
-		},
-		"titles.appointmentReminder": {
-			params: [],
-		},
-		"bodies.appointmentReminder": {
-			params: [
-				{
-					name: "name",
-				},
-				{
-					name: "time",
-				},
-			],
-			template: "{name} — {time}",
-		},
-		"bodies.appointmentReminderZk": {
-			params: [
-				{
-					name: "time",
-				},
-			],
-			template: "Starts at {time}",
-		},
-		label: {
-			params: [],
-		},
-		unreadCount: {
-			params: [
-				{
-					name: "n",
-				},
-			],
-			template: "{n} unread",
-		},
-		markAllRead: {
-			params: [],
-		},
-		empty: {
-			params: [],
-		},
-		markAsRead: {
-			params: [
-				{
-					name: "title",
-				},
-			],
-			template: 'Mark "{title}" as read',
-		},
-		"dashboard.consoleActivity": {
-			params: [],
-		},
-		"dashboard.unreadNotifications": {
-			params: [],
-		},
-		"dashboard.noNotifications": {
 			params: [],
 		},
 	},
@@ -3642,6 +3400,3710 @@ export const I18N_MANIFEST = {
 			params: [],
 		},
 	},
+	audience: {
+		faq1_a: {
+			params: [],
+		},
+		faq1_q: {
+			params: [],
+		},
+		faq2_a: {
+			params: [],
+		},
+		faq2_q: {
+			params: [],
+		},
+		faq3_a: {
+			params: [],
+		},
+		faq3_q: {
+			params: [],
+		},
+		faq4_a: {
+			params: [],
+		},
+		faq4_q: {
+			params: [],
+		},
+		faq5_a: {
+			params: [],
+		},
+		faq5_q: {
+			params: [],
+		},
+		feat_anam_desc: {
+			params: [],
+		},
+		feat_anam_title: {
+			params: [],
+		},
+		feat_hpi: {
+			params: [],
+		},
+		feat_privacy_desc: {
+			params: [],
+		},
+		feat_privacy_p1: {
+			params: [],
+		},
+		feat_privacy_p2: {
+			params: [],
+		},
+		feat_privacy_p3: {
+			params: [],
+		},
+		feat_privacy_title: {
+			params: [],
+		},
+		feat_review_desc: {
+			params: [],
+		},
+		feat_review_i1: {
+			params: [],
+		},
+		feat_review_i2: {
+			params: [],
+		},
+		feat_review_i3: {
+			params: [],
+		},
+		feat_review_title: {
+			params: [],
+		},
+		feat_trans_desc: {
+			params: [],
+		},
+		feat_trans_title: {
+			params: [],
+		},
+		foryou_business_p1: {
+			params: [],
+		},
+		foryou_business_p2: {
+			params: [],
+		},
+		foryou_business_p3: {
+			params: [],
+		},
+		foryou_business_title: {
+			params: [],
+		},
+		foryou_developers_p1: {
+			params: [],
+		},
+		foryou_developers_p2: {
+			params: [],
+		},
+		foryou_developers_p3: {
+			params: [],
+		},
+		foryou_developers_title: {
+			params: [],
+		},
+		foryou_doctors_p1: {
+			params: [],
+		},
+		foryou_doctors_p2: {
+			params: [],
+		},
+		foryou_doctors_p3: {
+			params: [],
+		},
+		foryou_doctors_title: {
+			params: [],
+		},
+		foryou_eyebrow: {
+			params: [],
+		},
+		foryou_patients_p1: {
+			params: [],
+		},
+		foryou_patients_p2: {
+			params: [],
+		},
+		foryou_patients_p3: {
+			params: [],
+		},
+		foryou_patients_title: {
+			params: [],
+		},
+		hero_business_badge: {
+			params: [],
+		},
+		hero_business_subtitle: {
+			params: [],
+		},
+		hero_business_title_a: {
+			params: [],
+		},
+		hero_business_title_b: {
+			params: [],
+		},
+		hero_developers_badge: {
+			params: [],
+		},
+		hero_developers_subtitle: {
+			params: [],
+		},
+		hero_developers_title_a: {
+			params: [],
+		},
+		hero_developers_title_b: {
+			params: [],
+		},
+		hero_docs_cta: {
+			params: [],
+		},
+		hero_doctors_badge: {
+			params: [],
+		},
+		hero_doctors_subtitle: {
+			params: [],
+		},
+		hero_doctors_title_a: {
+			params: [],
+		},
+		hero_doctors_title_b: {
+			params: [],
+		},
+		hero_how_cta: {
+			params: [],
+		},
+		hero_patients_badge: {
+			params: [],
+		},
+		hero_patients_subtitle: {
+			params: [],
+		},
+		hero_patients_title_a: {
+			params: [],
+		},
+		hero_patients_title_b: {
+			params: [],
+		},
+		home_context_note: {
+			params: [],
+		},
+		home_cta_button: {
+			params: [],
+		},
+		home_cta_start: {
+			params: [],
+		},
+		home_cta_sub: {
+			params: [],
+		},
+		home_cta_title: {
+			params: [],
+		},
+		home_cta_view: {
+			params: [],
+		},
+		home_faq_eyebrow: {
+			params: [],
+		},
+		home_faq_title: {
+			params: [],
+		},
+		home_features_eyebrow: {
+			params: [],
+		},
+		home_features_title: {
+			params: [],
+		},
+		home_stats_1: {
+			params: [],
+		},
+		home_stats_2: {
+			params: [],
+		},
+		home_stats_3: {
+			params: [],
+		},
+		home_stats_source: {
+			params: [],
+		},
+		home_steps_eyebrow: {
+			params: [],
+		},
+		home_steps_title: {
+			params: [],
+		},
+		mock_a1: {
+			params: [],
+		},
+		mock_anamnesis: {
+			params: [],
+		},
+		mock_cc: {
+			params: [],
+		},
+		mock_cc_evidence: {
+			params: [],
+		},
+		mock_cc_text: {
+			params: [],
+		},
+		mock_conf_high: {
+			params: [],
+		},
+		mock_conf_high_short: {
+			params: [],
+		},
+		mock_conf_med: {
+			params: [],
+		},
+		mock_conf_med_short: {
+			params: [],
+		},
+		mock_dr_ana: {
+			params: [],
+		},
+		mock_live_transcription: {
+			params: [],
+		},
+		mock_meds: {
+			params: [],
+		},
+		mock_meds_text: {
+			params: [],
+		},
+		mock_patient: {
+			params: [],
+		},
+		mock_q1: {
+			params: [],
+		},
+		mock_q2: {
+			params: [],
+		},
+		mock_recording: {
+			params: [],
+		},
+		mock_review_lead: {
+			params: [],
+		},
+		mock_review_rest: {
+			params: [],
+		},
+		mock_sample: {
+			params: [],
+		},
+		never_1: {
+			params: [],
+		},
+		never_2: {
+			params: [],
+		},
+		never_3: {
+			params: [],
+		},
+		never_4: {
+			params: [],
+		},
+		never_eyebrow: {
+			params: [],
+		},
+		never_quote_a: {
+			params: [],
+		},
+		never_quote_b: {
+			params: [],
+		},
+		never_title: {
+			params: [],
+		},
+		audience_business: {
+			params: [],
+		},
+		audience_developers: {
+			params: [],
+		},
+		audience_doctors: {
+			params: [],
+		},
+		audience_label: {
+			params: [],
+		},
+		audience_patients: {
+			params: [],
+		},
+		step1_desc: {
+			params: [],
+		},
+		step1_title: {
+			params: [],
+		},
+		step2_desc: {
+			params: [],
+		},
+		step2_title: {
+			params: [],
+		},
+		step3_desc: {
+			params: [],
+		},
+		step3_title: {
+			params: [],
+		},
+		step4_desc: {
+			params: [],
+		},
+		step4_title: {
+			params: [],
+		},
+	},
+	audit: {
+		title: {
+			params: [],
+		},
+		activityTitle: {
+			params: [],
+		},
+		searchPlaceholder: {
+			params: [],
+		},
+		searchLabel: {
+			params: [],
+		},
+		allActions: {
+			params: [],
+		},
+		allActors: {
+			params: [],
+		},
+		allTargetTypes: {
+			params: [],
+		},
+		noTargetType: {
+			params: [],
+		},
+		noMatch: {
+			params: [],
+		},
+		filteredCount: {
+			params: [
+				{
+					name: "shown",
+				},
+				{
+					name: "total",
+				},
+			],
+			template: "Showing {shown} of {total}",
+		},
+		colTime: {
+			params: [],
+		},
+		colActor: {
+			params: [],
+		},
+		colAction: {
+			params: [],
+		},
+		colTarget: {
+			params: [],
+		},
+		colTenant: {
+			params: [],
+		},
+		colDetail: {
+			params: [],
+		},
+		emptyTitle: {
+			params: [],
+		},
+		emptyDescription: {
+			params: [],
+		},
+		detailTitle: {
+			params: [],
+		},
+		systemActor: {
+			params: [],
+		},
+		noTarget: {
+			params: [],
+		},
+		noTenant: {
+			params: [],
+		},
+		verifyButton: {
+			params: [],
+		},
+		verifyRunning: {
+			params: [],
+		},
+		verifyEmpty: {
+			params: [],
+		},
+		verifyFailed: {
+			params: [],
+		},
+		prevPage: {
+			params: [],
+		},
+		nextPage: {
+			params: [],
+		},
+		pageInfo: {
+			params: [
+				{
+					name: "current",
+				},
+				{
+					name: "total",
+				},
+			],
+			template: "Page {current} of {total}",
+		},
+		loadFailed: {
+			params: [],
+		},
+		dateFrom: {
+			params: [],
+		},
+		dateTo: {
+			params: [],
+		},
+		colId: {
+			params: [],
+		},
+		colHash: {
+			params: [],
+		},
+	},
+	auth: {
+		metaTitle: {
+			params: [],
+		},
+		headingIn: {
+			params: [],
+		},
+		headingUp: {
+			params: [],
+		},
+		descIn: {
+			params: [],
+		},
+		descUp: {
+			params: [],
+		},
+		tabIn: {
+			params: [],
+		},
+		tabUp: {
+			params: [],
+		},
+		email: {
+			params: [],
+		},
+		password: {
+			params: [],
+		},
+		confirmPassword: {
+			params: [],
+		},
+		showPassword: {
+			params: [],
+		},
+		hidePassword: {
+			params: [],
+		},
+		submitIn: {
+			params: [],
+		},
+		submitUp: {
+			params: [],
+		},
+		pending: {
+			params: [],
+		},
+		errorFallback: {
+			params: [],
+		},
+		errorPasswordMismatch: {
+			params: [],
+		},
+		verifyLink: {
+			params: [],
+		},
+		secretaryLink: {
+			params: [],
+		},
+		forgotLink: {
+			params: [],
+		},
+		forgotMetaTitle: {
+			params: [],
+		},
+		forgotHeading: {
+			params: [],
+		},
+		forgotDesc: {
+			params: [],
+		},
+		forgotSubmit: {
+			params: [],
+		},
+		forgotSent: {
+			params: [],
+		},
+		forgotUnavailable: {
+			params: [],
+		},
+		resetMetaTitle: {
+			params: [],
+		},
+		resetHeading: {
+			params: [],
+		},
+		resetDesc: {
+			params: [],
+		},
+		newPassword: {
+			params: [],
+		},
+		resetSubmit: {
+			params: [],
+		},
+		resetDoneHeading: {
+			params: [],
+		},
+		resetDoneDesc: {
+			params: [],
+		},
+		resetInvalidHeading: {
+			params: [],
+		},
+		resetInvalidDesc: {
+			params: [],
+		},
+		resetRequestNew: {
+			params: [],
+		},
+		resetError: {
+			params: [],
+		},
+		backToSignIn: {
+			params: [],
+		},
+		adminLink: {
+			params: [],
+		},
+		metaTitleAdmin: {
+			params: [],
+		},
+		headingAdmin: {
+			params: [],
+		},
+		descAdmin: {
+			params: [],
+		},
+		submitAdmin: {
+			params: [],
+		},
+		errorDenied: {
+			params: [],
+		},
+		signInLink: {
+			params: [],
+		},
+	},
+	"builder-blocks": {
+		title: {
+			params: [],
+		},
+		description: {
+			params: [],
+		},
+		searchPlaceholder: {
+			params: [],
+		},
+		emptyTitle: {
+			params: [],
+		},
+		emptyDescription: {
+			params: [],
+		},
+		categoryLayout: {
+			params: [],
+		},
+		categoryContent: {
+			params: [],
+		},
+		categoryData: {
+			params: [],
+		},
+		categoryMedia: {
+			params: [],
+		},
+		categoryDomain: {
+			params: [],
+		},
+		categoryOther: {
+			params: [],
+		},
+		propsHeading: {
+			params: [],
+		},
+		noProps: {
+			params: [],
+		},
+		requiredMark: {
+			params: [],
+		},
+		previewLabel: {
+			params: [],
+		},
+		kindCount: {
+			params: [
+				{
+					name: "count",
+					cases: ["one", "other"],
+					plural: true,
+				},
+			],
+			template: "{count, plural, one {# component} other {# components}}",
+		},
+	},
+	"eval.credentials": {
+		title: {
+			params: [],
+		},
+		desc: {
+			params: [],
+		},
+		newCred: {
+			params: [],
+		},
+		name: {
+			params: [],
+		},
+		provider: {
+			params: [],
+		},
+		secret: {
+			params: [],
+		},
+		save: {
+			params: [],
+		},
+		cancel: {
+			params: [],
+		},
+		delete: {
+			params: [],
+		},
+		confirmDelete: {
+			params: [],
+		},
+		empty: {
+			params: [],
+		},
+		actionFailed: {
+			params: [],
+		},
+	},
+	cron: {
+		title: {
+			params: [],
+		},
+		description: {
+			params: [
+				{
+					name: "n",
+					cases: ["=1", "other"],
+					plural: true,
+				},
+			],
+			template:
+				"{n, plural, =1{{n} scheduled job registered.} other{{n} scheduled jobs registered.}}",
+		},
+		jobsTitle: {
+			params: [],
+		},
+		jobsDescription: {
+			params: [],
+		},
+		jColJob: {
+			params: [],
+		},
+		jColSchedules: {
+			params: [],
+		},
+		jColDescription: {
+			params: [],
+		},
+		jColLastRun: {
+			params: [],
+		},
+		jColAction: {
+			params: [],
+		},
+		neverRan: {
+			params: [],
+		},
+		lastOk: {
+			params: [],
+		},
+		lastFailed: {
+			params: [],
+		},
+		lastRunning: {
+			params: [],
+		},
+		runNow: {
+			params: [],
+		},
+		running: {
+			params: [],
+		},
+		runOk: {
+			params: [
+				{
+					name: "summary",
+				},
+			],
+			template: "Run finished — {summary}",
+		},
+		runOkNoSummary: {
+			params: [],
+		},
+		runUnknown: {
+			params: [],
+		},
+		runUnavailable: {
+			params: [],
+		},
+		runForbidden: {
+			params: [],
+		},
+		runFailed: {
+			params: [],
+		},
+		emptyJobsTitle: {
+			params: [],
+		},
+		emptyJobsDescription: {
+			params: [],
+		},
+		unavailableTitle: {
+			params: [],
+		},
+		unavailableDescription: {
+			params: [],
+		},
+		runsTitle: {
+			params: [],
+		},
+		runsDescription: {
+			params: [],
+		},
+		rColId: {
+			params: [],
+		},
+		rColJob: {
+			params: [],
+		},
+		rColStatus: {
+			params: [],
+		},
+		rColError: {
+			params: [],
+		},
+		rColStarted: {
+			params: [],
+		},
+		emptyRunsTitle: {
+			params: [],
+		},
+		emptyRunsDescription: {
+			params: [],
+		},
+		schedulesTab: {
+			params: [],
+		},
+		schedulesTitle: {
+			params: [],
+		},
+		schedulesDescription: {
+			params: [],
+		},
+		sColKind: {
+			params: [],
+		},
+		sColSchedule: {
+			params: [],
+		},
+		sColNextRun: {
+			params: [],
+		},
+		sColLastRun: {
+			params: [],
+		},
+		sColStatus: {
+			params: [],
+		},
+		sColAction: {
+			params: [],
+		},
+		eColName: {
+			params: [],
+		},
+		eColSource: {
+			params: [],
+		},
+		eColTriggers: {
+			params: [],
+		},
+		eColDescription: {
+			params: [],
+		},
+		sourceCron: {
+			params: [],
+		},
+		sourceRuntime: {
+			params: [],
+		},
+		statusActive: {
+			params: [],
+		},
+		statusPaused: {
+			params: [],
+		},
+		statusDone: {
+			params: [],
+		},
+		emptySchedulesTitle: {
+			params: [],
+		},
+		emptySchedulesDescription: {
+			params: [],
+		},
+		newScheduleTitle: {
+			params: [],
+		},
+		fKind: {
+			params: [],
+		},
+		fKindPlaceholder: {
+			params: [],
+		},
+		fModeRecurring: {
+			params: [],
+		},
+		fModeOnce: {
+			params: [],
+		},
+		fCronExpr: {
+			params: [],
+		},
+		fCronExprPlaceholder: {
+			params: [],
+		},
+		fRunAt: {
+			params: [],
+		},
+		fParams: {
+			params: [],
+		},
+		fCreate: {
+			params: [],
+		},
+		fCreating: {
+			params: [],
+		},
+		actPause: {
+			params: [],
+		},
+		actResume: {
+			params: [],
+		},
+		actDelete: {
+			params: [],
+		},
+		schedCreated: {
+			params: [],
+		},
+		schedUpdated: {
+			params: [],
+		},
+		schedDeleted: {
+			params: [],
+		},
+		schedFailed: {
+			params: [],
+		},
+		schedInvalid: {
+			params: [],
+		},
+	},
+	dashboard: {
+		title: {
+			params: [],
+		},
+		subtitle: {
+			params: [],
+		},
+		"stats.plugins": {
+			params: [],
+		},
+		registeredPlugins: {
+			params: [],
+		},
+		managePlugins: {
+			params: [],
+		},
+		stateEnabled: {
+			params: [],
+		},
+		stateDisabled: {
+			params: [],
+		},
+		stateSystem: {
+			params: [],
+		},
+	},
+	"document-store": {
+		title: {
+			params: [],
+		},
+		description: {
+			params: [],
+		},
+		colName: {
+			params: [],
+		},
+		colOwner: {
+			params: [],
+		},
+		colVersion: {
+			params: [],
+		},
+		colFields: {
+			params: [],
+		},
+		colRecords: {
+			params: [],
+		},
+		colStatus: {
+			params: [],
+		},
+		colId: {
+			params: [],
+		},
+		colUpdated: {
+			params: [],
+		},
+		colActions: {
+			params: [],
+		},
+		statusContributed: {
+			params: [],
+		},
+		statusDbOnly: {
+			params: [],
+		},
+		badgeUnregistered: {
+			params: [],
+		},
+		open: {
+			params: [],
+		},
+		back: {
+			params: [],
+		},
+		newDocument: {
+			params: [],
+		},
+		editDocument: {
+			params: [],
+		},
+		edit: {
+			params: [],
+		},
+		delete: {
+			params: [],
+		},
+		save: {
+			params: [],
+		},
+		cancel: {
+			params: [],
+		},
+		create: {
+			params: [],
+		},
+		saving: {
+			params: [],
+		},
+		saveFailed: {
+			params: [],
+		},
+		emptyCollectionsTitle: {
+			params: [],
+		},
+		emptyCollectionsDescription: {
+			params: [],
+		},
+		emptyDocumentsTitle: {
+			params: [],
+		},
+		emptyDocumentsDescription: {
+			params: [],
+		},
+		deleteTitle: {
+			params: [],
+		},
+		deleteBody: {
+			params: [
+				{
+					name: "id",
+				},
+			],
+			template: "Delete document #{id}? This cannot be undone.",
+		},
+		deleteConfirm: {
+			params: [],
+		},
+		deleteInUse: {
+			params: [
+				{
+					name: "referrers",
+				},
+			],
+			template: "This document is still referenced by {referrers}.",
+		},
+		prevPage: {
+			params: [],
+		},
+		nextPage: {
+			params: [],
+		},
+		pageInfo: {
+			params: [
+				{
+					name: "current",
+				},
+				{
+					name: "total",
+				},
+			],
+			template: "Page {current} of {total}",
+		},
+		none: {
+			params: [],
+		},
+		invalidJson: {
+			params: [],
+		},
+		invalidNumber: {
+			params: [],
+		},
+		invalidDate: {
+			params: [],
+		},
+		loadFailed: {
+			params: [],
+		},
+		documentsTitle: {
+			params: [],
+		},
+		documentsDescription: {
+			params: [],
+		},
+		colCollection: {
+			params: [],
+		},
+		colScope: {
+			params: [],
+		},
+		colData: {
+			params: [],
+		},
+		scopeGlobal: {
+			params: [],
+		},
+		allCollections: {
+			params: [],
+		},
+		emptyBrowseTitle: {
+			params: [],
+		},
+		emptyBrowseDescription: {
+			params: [],
+		},
+	},
+	"error-page": {
+		title: {
+			params: [],
+		},
+		body: {
+			params: [],
+		},
+		retry: {
+			params: [],
+		},
+	},
+	fonts: {
+		providersTitle: {
+			params: [],
+		},
+		providersDescription: {
+			params: [],
+		},
+		fontsTitle: {
+			params: [],
+		},
+		fontsDescription: {
+			params: [],
+		},
+		colName: {
+			params: [],
+		},
+		colKind: {
+			params: [],
+		},
+		colEnabled: {
+			params: [],
+		},
+		colFamilies: {
+			params: [],
+		},
+		colUpdated: {
+			params: [],
+		},
+		colActions: {
+			params: [],
+		},
+		colFamily: {
+			params: [],
+		},
+		colProvider: {
+			params: [],
+		},
+		colWeights: {
+			params: [],
+		},
+		colStatus: {
+			params: [],
+		},
+		addProvider: {
+			params: [],
+		},
+		dialogAddTitle: {
+			params: [],
+		},
+		nameLabel: {
+			params: [],
+		},
+		namePlaceholder: {
+			params: [],
+		},
+		kindLabel: {
+			params: [],
+		},
+		create: {
+			params: [],
+		},
+		creating: {
+			params: [],
+		},
+		cancel: {
+			params: [],
+		},
+		createError: {
+			params: [],
+		},
+		sync: {
+			params: [],
+		},
+		syncing: {
+			params: [],
+		},
+		syncedToast: {
+			params: [],
+		},
+		syncError: {
+			params: [],
+		},
+		deleteProvider: {
+			params: [],
+		},
+		deleteConfirm: {
+			params: [],
+		},
+		deleteError: {
+			params: [],
+		},
+		emptyProviders: {
+			params: [],
+		},
+		emptyFamilies: {
+			params: [],
+		},
+		searchPlaceholder: {
+			params: [],
+		},
+		searchLabel: {
+			params: [],
+		},
+		noResults: {
+			params: [],
+		},
+		allProviders: {
+			params: [],
+		},
+		providerFilterLabel: {
+			params: [],
+		},
+		statusPending: {
+			params: [],
+		},
+		statusReady: {
+			params: [],
+		},
+		statusFailed: {
+			params: [],
+		},
+		weightsNone: {
+			params: [],
+		},
+		uploadFont: {
+			params: [],
+		},
+		dialogUploadTitle: {
+			params: [],
+		},
+		familyLabel: {
+			params: [],
+		},
+		familyPlaceholder: {
+			params: [],
+		},
+		weightLabel: {
+			params: [],
+		},
+		weightPlaceholder: {
+			params: [],
+		},
+		fileLabel: {
+			params: [],
+		},
+		upload: {
+			params: [],
+		},
+		uploading: {
+			params: [],
+		},
+		uploadToast: {
+			params: [],
+		},
+		uploadError: {
+			params: [],
+		},
+	},
+	forms: {
+		submit: {
+			params: [],
+		},
+		notFoundTitle: {
+			params: [],
+		},
+		notFoundDescription: {
+			params: [],
+		},
+		invalidSummary: {
+			params: [
+				{
+					name: "count",
+					cases: ["one", "other"],
+					plural: true,
+				},
+			],
+			template:
+				"{count, plural, one {# problem needs attention} other {# problems need attention}}",
+		},
+		chooseOption: {
+			params: [],
+		},
+		addItem: {
+			params: [],
+		},
+		removeItem: {
+			params: [],
+		},
+		submittedPreview: {
+			params: [],
+		},
+	},
+	groups: {
+		title: {
+			params: [],
+		},
+		none: {
+			params: [],
+		},
+		count: {
+			params: [
+				{
+					name: "n",
+					cases: ["=1", "other"],
+					plural: true,
+				},
+			],
+			template: "{n, plural, =1{{n} group} other{{n} groups}} across the platform.",
+		},
+		emptyTitle: {
+			params: [],
+		},
+		emptyDescription: {
+			params: [],
+		},
+		colId: {
+			params: [],
+		},
+		colName: {
+			params: [],
+		},
+		colSlug: {
+			params: [],
+		},
+		colKind: {
+			params: [],
+		},
+		colMembers: {
+			params: [],
+		},
+		colCreated: {
+			params: [],
+		},
+		searchPlaceholder: {
+			params: [],
+		},
+		searchLabel: {
+			params: [],
+		},
+		noMatch: {
+			params: [],
+		},
+		filteredCount: {
+			params: [
+				{
+					name: "shown",
+				},
+				{
+					name: "total",
+				},
+			],
+			template: "Showing {shown} of {total}",
+		},
+		colActions: {
+			params: [],
+		},
+		colMember: {
+			params: [],
+		},
+		colRole: {
+			params: [],
+		},
+		newGroup: {
+			params: [],
+		},
+		createTitle: {
+			params: [],
+		},
+		createSubmit: {
+			params: [],
+		},
+		cancel: {
+			params: [],
+		},
+		fieldName: {
+			params: [],
+		},
+		namePlaceholder: {
+			params: [],
+		},
+		fieldSlug: {
+			params: [],
+		},
+		slugPlaceholder: {
+			params: [],
+		},
+		fieldKind: {
+			params: [],
+		},
+		kindPlaceholder: {
+			params: [],
+		},
+		fieldMeta: {
+			params: [],
+		},
+		metaPlaceholder: {
+			params: [],
+		},
+		saveError: {
+			params: [],
+		},
+		membersTitle: {
+			params: [],
+		},
+		membersLoading: {
+			params: [],
+		},
+		membersEmpty: {
+			params: [],
+		},
+		memberKindLabel: {
+			params: [],
+		},
+		memberIdPlaceholder: {
+			params: [],
+		},
+		rolePlaceholder: {
+			params: [],
+		},
+		addMember: {
+			params: [],
+		},
+		removeMember: {
+			params: [],
+		},
+		removeMemberTitle: {
+			params: [],
+		},
+		removeMemberDescription: {
+			params: [
+				{
+					name: "memberId",
+				},
+			],
+			template: "Remove {memberId} from this group?",
+		},
+		deleteGroup: {
+			params: [],
+		},
+		deleteGroupTitle: {
+			params: [],
+		},
+		deleteGroupDescription: {
+			params: [
+				{
+					name: "name",
+				},
+			],
+			template: "Delete “{name}”? This removes the group and all of its memberships.",
+		},
+		confirmDelete: {
+			params: [],
+		},
+	},
+	"i18n.admin": {
+		"common.global": {
+			params: [],
+		},
+		"common.tenant": {
+			params: [],
+		},
+		"common.portal": {
+			params: [],
+		},
+		"common.draft": {
+			params: [],
+		},
+		"common.missing": {
+			params: [],
+		},
+		"common.disabled": {
+			params: [],
+		},
+		"common.loading": {
+			params: [],
+		},
+		"common.denied": {
+			params: [],
+		},
+		"common.cancel": {
+			params: [],
+		},
+		"common.publish": {
+			params: [],
+		},
+		"common.discard": {
+			params: [],
+		},
+		"messages.title": {
+			params: [],
+		},
+		"messages.description": {
+			params: [],
+		},
+		"messages.exportBtn": {
+			params: [],
+		},
+		"messages.importBtn": {
+			params: [],
+		},
+		"messages.colKey": {
+			params: [],
+		},
+		"messages.scopeIdPortal": {
+			params: [],
+		},
+		"messages.scopeIdTenant": {
+			params: [],
+		},
+		"messages.emptyEnterScopeId": {
+			params: [
+				{
+					name: "scope",
+				},
+			],
+			template: "Enter a {scope} id to load scoped messages.",
+		},
+		"messages.emptyNone": {
+			params: [],
+		},
+		"messages.editCell": {
+			params: [
+				{
+					name: "key",
+				},
+				{
+					name: "locale",
+				},
+			],
+			template: "Edit {key} in {locale}",
+		},
+		"messages.kindText": {
+			params: [],
+		},
+		"messages.kindRich": {
+			params: [],
+		},
+		"messages.draftPending": {
+			params: [],
+		},
+		"messages.compareWith": {
+			params: [],
+		},
+		"messages.compareNone": {
+			params: [],
+		},
+		"messages.compareEmpty": {
+			params: [
+				{
+					name: "locale",
+				},
+			],
+			template: "No translation for {locale}.",
+		},
+		"messages.editorRichAria": {
+			params: [],
+		},
+		"messages.previewRichAria": {
+			params: [],
+		},
+		"messages.lintLiveValue": {
+			params: [],
+		},
+		"messages.lintLocaleLive": {
+			params: [
+				{
+					name: "locale",
+				},
+			],
+			template: "{locale} live value",
+		},
+		"messages.paramMismatch": {
+			params: [
+				{
+					name: "label",
+				},
+				{
+					name: "detail",
+				},
+			],
+			template: "Param mismatch vs {label}: {detail}",
+		},
+		"messages.lintExtra": {
+			params: [
+				{
+					name: "params",
+				},
+			],
+			template: "extra: {params}",
+		},
+		"messages.lintMissing": {
+			params: [
+				{
+					name: "params",
+				},
+			],
+			template: "missing: {params}",
+		},
+		"messages.discardDraft": {
+			params: [],
+		},
+		"messages.saveDraft": {
+			params: [],
+		},
+		"messages.discardTitle": {
+			params: [],
+		},
+		"messages.discardDesc": {
+			params: [],
+		},
+		"messages.discardConfirm": {
+			params: [],
+		},
+		"messages.discardKeep": {
+			params: [],
+		},
+		"messages.importTitle": {
+			params: [
+				{
+					name: "namespace",
+				},
+			],
+			template: 'Import into "{namespace}"?',
+		},
+		"messages.importDesc": {
+			params: [
+				{
+					name: "locales",
+				},
+				{
+					name: "keys",
+				},
+				{
+					name: "entries",
+				},
+			],
+			template:
+				"{locales} locales · {keys} keys · {entries} entries. Matching keys land as drafts — nothing goes live.",
+		},
+		"messages.importConfirm": {
+			params: [],
+		},
+		"messages.importNotice": {
+			params: [
+				{
+					name: "entries",
+				},
+				{
+					name: "namespace",
+				},
+			],
+			template: "Imported {entries} entries into {namespace}.",
+		},
+		"messages.exportDenied": {
+			params: [],
+		},
+		"messages.importDenied": {
+			params: [],
+		},
+		"messages.invalidJson": {
+			params: [],
+		},
+		"locales.title": {
+			params: [],
+		},
+		"locales.description": {
+			params: [],
+		},
+		"locales.colLocale": {
+			params: [],
+		},
+		"locales.colCode": {
+			params: [],
+		},
+		"locales.colFallbacks": {
+			params: [],
+		},
+		"locales.colEnabled": {
+			params: [],
+		},
+		"locales.toggle": {
+			params: [
+				{
+					name: "code",
+				},
+			],
+			template: "Toggle locale {code}",
+		},
+		"locales.empty": {
+			params: [],
+		},
+		"locales.noticeEnabled": {
+			params: [
+				{
+					name: "code",
+				},
+			],
+			template: "{code} enabled.",
+		},
+		"locales.noticeDisabled": {
+			params: [
+				{
+					name: "code",
+				},
+			],
+			template: "{code} disabled.",
+		},
+		"locales.toggleDenied": {
+			params: [
+				{
+					name: "code",
+				},
+			],
+			template: "denied toggling {code}",
+		},
+		"drafts.title": {
+			params: [],
+		},
+		"drafts.description": {
+			params: [],
+		},
+		"drafts.filter": {
+			params: [],
+		},
+		"drafts.selectAll": {
+			params: [],
+		},
+		"drafts.selectRow": {
+			params: [
+				{
+					name: "label",
+				},
+			],
+			template: "Select {label}",
+		},
+		"drafts.colKey": {
+			params: [],
+		},
+		"drafts.colLocale": {
+			params: [],
+		},
+		"drafts.colScope": {
+			params: [],
+		},
+		"drafts.colLive": {
+			params: [],
+		},
+		"drafts.colDraft": {
+			params: [],
+		},
+		"drafts.colUpdated": {
+			params: [],
+		},
+		"drafts.publishSelected": {
+			params: [
+				{
+					name: "count",
+				},
+			],
+			template: "Publish {count} selected",
+		},
+		"drafts.discardSelected": {
+			params: [
+				{
+					name: "count",
+				},
+			],
+			template: "Discard {count} selected",
+		},
+		"drafts.discardTitle": {
+			params: [
+				{
+					name: "count",
+					cases: ["=1", "other"],
+					plural: true,
+				},
+			],
+			template: "Discard {count, plural, =1{{count} draft} other{{count} drafts}}?",
+		},
+		"drafts.discardDesc": {
+			params: [],
+		},
+		"drafts.empty": {
+			params: [],
+		},
+		"drafts.noMatch": {
+			params: [],
+		},
+		"drafts.noticePublished": {
+			params: [
+				{
+					name: "label",
+				},
+			],
+			template: "Published {label}.",
+		},
+		"drafts.noticeDiscarded": {
+			params: [
+				{
+					name: "label",
+				},
+			],
+			template: "Discarded draft for {label}.",
+		},
+		"drafts.bulkOk": {
+			params: [
+				{
+					name: "verb",
+				},
+				{
+					name: "count",
+					cases: ["=1", "other"],
+					plural: true,
+				},
+			],
+			template: "{verb} {count, plural, =1{{count} draft} other{{count} drafts}}.",
+		},
+		"drafts.bulkPartial": {
+			params: [
+				{
+					name: "verb",
+				},
+				{
+					name: "ok",
+				},
+				{
+					name: "failed",
+				},
+				{
+					name: "errorSuffix",
+				},
+			],
+			template: "{verb} {ok}, failed {failed}{errorSuffix}.",
+		},
+		"drafts.verbPublished": {
+			params: [],
+		},
+		"drafts.verbDiscarded": {
+			params: [],
+		},
+		"namespaces.title": {
+			params: [],
+		},
+		"namespaces.description": {
+			params: [],
+		},
+		"namespaces.summary": {
+			params: [
+				{
+					name: "namespaces",
+					cases: ["=1", "other"],
+					plural: true,
+				},
+				{
+					name: "keys",
+					cases: ["=1", "other"],
+					plural: true,
+				},
+				{
+					name: "locales",
+					cases: ["=1", "other"],
+					plural: true,
+				},
+			],
+			template:
+				"{namespaces, plural, =1{{namespaces} namespace} other{{namespaces} namespaces}} · {keys, plural, =1{{keys} key} other{{keys} keys}} · {locales, plural, =1{{locales} locale} other{{locales} locales}} below full coverage",
+		},
+		"namespaces.summaryDrift": {
+			params: [
+				{
+					name: "namespaces",
+					cases: ["=1", "other"],
+					plural: true,
+				},
+			],
+			template:
+				"{namespaces, plural, =1{{namespaces} namespace} other{{namespaces} namespaces}} with contract drift",
+		},
+		"namespaces.search": {
+			params: [],
+		},
+		"namespaces.filterIncomplete": {
+			params: [],
+		},
+		"namespaces.sortName": {
+			params: [],
+		},
+		"namespaces.sortWorst": {
+			params: [],
+		},
+		"namespaces.sortKeys": {
+			params: [],
+		},
+		"namespaces.colNamespace": {
+			params: [],
+		},
+		"namespaces.colPlugin": {
+			params: [],
+		},
+		"namespaces.colDefaultLocale": {
+			params: [],
+		},
+		"namespaces.colKeys": {
+			params: [],
+		},
+		"namespaces.driftBadge": {
+			params: [],
+		},
+		"namespaces.cellMissing": {
+			params: [
+				{
+					name: "count",
+				},
+			],
+			template: "· {count} missing",
+		},
+		"namespaces.showMissing": {
+			params: [
+				{
+					name: "count",
+				},
+				{
+					name: "namespace",
+				},
+				{
+					name: "locale",
+				},
+			],
+			template: "Show {count} missing {namespace} keys for {locale}",
+		},
+		"namespaces.empty": {
+			params: [],
+		},
+		"namespaces.noMatch": {
+			params: [],
+		},
+		"namespaces.missingDesc": {
+			params: [
+				{
+					name: "locale",
+				},
+			],
+			template: "Keys with no published {locale} value.",
+		},
+		"namespaces.allTranslated": {
+			params: [],
+		},
+	},
+	image: {
+		title: {
+			params: [],
+		},
+		description: {
+			params: [],
+		},
+		upload: {
+			params: [],
+		},
+		uploading: {
+			params: [],
+		},
+		edit: {
+			params: [],
+		},
+		delete: {
+			params: [],
+		},
+		save: {
+			params: [],
+		},
+		cancel: {
+			params: [],
+		},
+		untitled: {
+			params: [],
+		},
+		emptyTitle: {
+			params: [],
+		},
+		emptyDescription: {
+			params: [],
+		},
+		fieldTitle: {
+			params: [],
+		},
+		fieldAlt: {
+			params: [],
+		},
+		deleteTitle: {
+			params: [],
+		},
+		deleteBody: {
+			params: [
+				{
+					name: "title",
+				},
+			],
+			template: 'Delete "{title}"? This cannot be undone.',
+		},
+		deleteConfirm: {
+			params: [],
+		},
+		deleteUsedBy: {
+			params: [],
+		},
+		deleteActionPrompt: {
+			params: [],
+		},
+		deleteInUse: {
+			params: [],
+		},
+		deleted: {
+			params: [],
+		},
+		deleteFailed: {
+			params: [],
+		},
+		uploadFailed: {
+			params: [],
+		},
+		saveFailed: {
+			params: [],
+		},
+		loadFailed: {
+			params: [],
+		},
+	},
+	invites: {
+		metaTitle: {
+			params: [],
+		},
+		"heading.secretary": {
+			params: [
+				{
+					name: "inviter",
+				},
+			],
+			template: "{inviter} invited you to work on their behalf",
+		},
+		"heading.patient": {
+			params: [
+				{
+					name: "inviter",
+				},
+			],
+			template: "{inviter} gave you access to the patient portal",
+		},
+		description: {
+			params: [],
+		},
+		email: {
+			params: [],
+		},
+		name: {
+			params: [],
+		},
+		password: {
+			params: [],
+		},
+		confirmPassword: {
+			params: [],
+		},
+		submit: {
+			params: [],
+		},
+		pending: {
+			params: [],
+		},
+		errorPasswordMismatch: {
+			params: [],
+		},
+		"errors.invalid": {
+			params: [],
+		},
+		"errors.account_exists": {
+			params: [],
+		},
+		"errors.invalid_name": {
+			params: [],
+		},
+		"errors.invalid_password": {
+			params: [],
+		},
+		"errors.failed": {
+			params: [],
+		},
+		createdTitle: {
+			params: [],
+		},
+		createdSignIn: {
+			params: [],
+		},
+		existsTitle: {
+			params: [],
+		},
+		existsBody: {
+			params: [
+				{
+					name: "email",
+				},
+			],
+			template:
+				"{email} already has a KTB Health account. Sign in with it to see what you were invited to.",
+		},
+		invalidTitle: {
+			params: [],
+		},
+		invalidBody: {
+			params: [],
+		},
+		signIn: {
+			params: [],
+		},
+	},
+	kv: {
+		title: {
+			params: [],
+		},
+		description: {
+			params: [],
+		},
+		newEntry: {
+			params: [],
+		},
+		edit: {
+			params: [],
+		},
+		delete: {
+			params: [],
+		},
+		save: {
+			params: [],
+		},
+		cancel: {
+			params: [],
+		},
+		create: {
+			params: [],
+		},
+		saving: {
+			params: [],
+		},
+		emptyTitle: {
+			params: [],
+		},
+		emptyDescription: {
+			params: [],
+		},
+		loadFailed: {
+			params: [],
+		},
+		saveFailed: {
+			params: [],
+		},
+		invalidJson: {
+			params: [],
+		},
+		invalidTtl: {
+			params: [],
+		},
+		conflict: {
+			params: [],
+		},
+		searchPlaceholder: {
+			params: [],
+		},
+		allNamespaces: {
+			params: [],
+		},
+		namespacesTitle: {
+			params: [],
+		},
+		previous: {
+			params: [],
+		},
+		next: {
+			params: [],
+		},
+		colKey: {
+			params: [],
+		},
+		colNamespace: {
+			params: [],
+		},
+		colScope: {
+			params: [],
+		},
+		colValue: {
+			params: [],
+		},
+		colExpiry: {
+			params: [],
+		},
+		colVersion: {
+			params: [],
+		},
+		colActions: {
+			params: [],
+		},
+		scopeGlobal: {
+			params: [],
+		},
+		statusExpired: {
+			params: [],
+		},
+		statusNoExpiry: {
+			params: [],
+		},
+		fieldNamespace: {
+			params: [],
+		},
+		fieldKey: {
+			params: [],
+		},
+		fieldTenantId: {
+			params: [],
+		},
+		fieldOwnerId: {
+			params: [],
+		},
+		fieldValue: {
+			params: [],
+		},
+		fieldTtl: {
+			params: [],
+		},
+		ttlKeep: {
+			params: [],
+		},
+		ttlNone: {
+			params: [],
+		},
+		ttlCustom: {
+			params: [],
+		},
+		ttlSeconds: {
+			params: [],
+		},
+		fieldVersion: {
+			params: [],
+		},
+		scopeHint: {
+			params: [],
+		},
+		valueHint: {
+			params: [],
+		},
+		deleteTitle: {
+			params: [],
+		},
+		deleteBody: {
+			params: [
+				{
+					name: "key",
+				},
+			],
+			template: 'Delete "{key}"? This cannot be undone.',
+		},
+		deleteConfirm: {
+			params: [],
+		},
+	},
+	layouts: {
+		title: {
+			params: [],
+		},
+		description: {
+			params: [],
+		},
+		newLayout: {
+			params: [],
+		},
+		edit: {
+			params: [],
+		},
+		openInBuilder: {
+			params: [],
+		},
+		delete: {
+			params: [],
+		},
+		save: {
+			params: [],
+		},
+		cancel: {
+			params: [],
+		},
+		create: {
+			params: [],
+		},
+		saving: {
+			params: [],
+		},
+		saved: {
+			params: [],
+		},
+		emptyTitle: {
+			params: [],
+		},
+		emptyDescription: {
+			params: [],
+		},
+		colName: {
+			params: [],
+		},
+		colDescription: {
+			params: [],
+		},
+		colSections: {
+			params: [],
+		},
+		colUpdated: {
+			params: [],
+		},
+		colActions: {
+			params: [],
+		},
+		fieldName: {
+			params: [],
+		},
+		namePlaceholder: {
+			params: [],
+		},
+		fieldDescription: {
+			params: [],
+		},
+		fieldConfig: {
+			params: [],
+		},
+		configHint: {
+			params: [],
+		},
+		sectionsPreview: {
+			params: [],
+		},
+		noSections: {
+			params: [],
+		},
+		deleteTitle: {
+			params: [],
+		},
+		deleteBody: {
+			params: [
+				{
+					name: "name",
+				},
+			],
+			template: 'Delete "{name}"? This cannot be undone.',
+		},
+		deleteConfirm: {
+			params: [],
+		},
+		deleted: {
+			params: [],
+		},
+		deleteFailed: {
+			params: [],
+		},
+		loadFailed: {
+			params: [],
+		},
+		saveFailed: {
+			params: [],
+		},
+		saveAsTemplate: {
+			params: [],
+		},
+		templateSaved: {
+			params: [],
+		},
+		templateSaveFailed: {
+			params: [],
+		},
+	},
+	machines: {
+		title: {
+			params: [],
+		},
+		desc: {
+			params: [],
+		},
+		add: {
+			params: [],
+		},
+		name: {
+			params: [],
+		},
+		kind: {
+			params: [],
+		},
+		host: {
+			params: [],
+		},
+		port: {
+			params: [],
+		},
+		capabilities: {
+			params: [],
+		},
+		capabilitiesHint: {
+			params: [],
+		},
+		secretRef: {
+			params: [],
+		},
+		secretRefHint: {
+			params: [],
+		},
+		healthUrl: {
+			params: [],
+		},
+		status: {
+			params: [],
+		},
+		statusUnknown: {
+			params: [],
+		},
+		statusOnline: {
+			params: [],
+		},
+		statusOffline: {
+			params: [],
+		},
+		statusDraining: {
+			params: [],
+		},
+		lastSeen: {
+			params: [],
+		},
+		lastCheck: {
+			params: [],
+		},
+		check: {
+			params: [],
+		},
+		checkAll: {
+			params: [],
+		},
+		save: {
+			params: [],
+		},
+		cancel: {
+			params: [],
+		},
+		delete: {
+			params: [],
+		},
+		confirmDelete: {
+			params: [],
+		},
+		enable: {
+			params: [],
+		},
+		disable: {
+			params: [],
+		},
+		empty: {
+			params: [],
+		},
+		actionFailed: {
+			params: [],
+		},
+	},
+	manager: {
+		title: {
+			params: [],
+		},
+		description: {
+			params: [],
+		},
+		colPlugin: {
+			params: [],
+		},
+		colKind: {
+			params: [],
+		},
+		colStatus: {
+			params: [],
+		},
+		colActions: {
+			params: [],
+		},
+		searchPlaceholder: {
+			params: [],
+		},
+		searchLabel: {
+			params: [],
+		},
+		statusFilterLabel: {
+			params: [],
+		},
+		filterAll: {
+			params: [],
+		},
+		filteredCount: {
+			params: [
+				{
+					name: "shown",
+				},
+				{
+					name: "total",
+				},
+			],
+			template: "Showing {shown} of {total}",
+		},
+		noResults: {
+			params: [],
+		},
+		rowActions: {
+			params: [
+				{
+					name: "name",
+				},
+			],
+			template: "Actions for {name}",
+		},
+		actionConfigure: {
+			params: [],
+		},
+		configDialogTitle: {
+			params: [
+				{
+					name: "name",
+				},
+			],
+			template: "Configure {name}",
+		},
+		paginationPrevious: {
+			params: [],
+		},
+		paginationNext: {
+			params: [],
+		},
+		paginationPage: {
+			params: [
+				{
+					name: "page",
+				},
+			],
+			template: "Page {page}",
+		},
+		statusEnabled: {
+			params: [],
+		},
+		statusDisabled: {
+			params: [],
+		},
+		statusBlocked: {
+			params: [],
+		},
+		statusSystem: {
+			params: [],
+		},
+		systemHint: {
+			params: [],
+		},
+		blockedHint: {
+			params: [
+				{
+					name: "deps",
+				},
+			],
+			template: "Requires {deps} to be enabled first.",
+		},
+		enable: {
+			params: [],
+		},
+		disable: {
+			params: [],
+		},
+		confirmDisableTitle: {
+			params: [],
+		},
+		confirmDisableBody: {
+			params: [
+				{
+					name: "names",
+				},
+			],
+			template: "This also disables {names}, which depend on it. Their data is retained.",
+		},
+		confirmDisableAction: {
+			params: [],
+		},
+		cancel: {
+			params: [],
+		},
+		configSave: {
+			params: [],
+		},
+		configSaved: {
+			params: [],
+		},
+		configSaveFailed: {
+			params: [],
+		},
+		empty: {
+			params: [],
+		},
+		requiredMark: {
+			params: [],
+		},
+		tabTable: {
+			params: [],
+		},
+		tabMap: {
+			params: [],
+		},
+		viewDependencies: {
+			params: [],
+		},
+		viewChannels: {
+			params: [],
+		},
+		viewDomains: {
+			params: [],
+		},
+		viewHierarchy: {
+			params: [],
+		},
+		edgeRequired: {
+			params: [],
+		},
+		edgeOptional: {
+			params: [],
+		},
+		edgeRegion: {
+			params: [],
+		},
+		edgeKind: {
+			params: [],
+		},
+		edgeTree: {
+			params: [],
+		},
+		keywordsLabel: {
+			params: [],
+		},
+		depsSection: {
+			params: [],
+		},
+		dependentsSection: {
+			params: [],
+		},
+		regionsSection: {
+			params: [],
+		},
+		fullscreenEnter: {
+			params: [],
+		},
+		fullscreenExit: {
+			params: [],
+		},
+		layoutLoading: {
+			params: [],
+		},
+		metricsTitle: {
+			params: [],
+		},
+		metricsSinceStart: {
+			params: [],
+		},
+		metricsError: {
+			params: [],
+		},
+		metricsEmpty: {
+			params: [],
+		},
+		metricsServerFns: {
+			params: [],
+		},
+		metricsSessionContexts: {
+			params: [],
+		},
+		colFn: {
+			params: [],
+		},
+		colRequests: {
+			params: [],
+		},
+		colErrors: {
+			params: [],
+		},
+		colAvgDuration: {
+			params: [],
+		},
+		colContext: {
+			params: [],
+		},
+		colLookups: {
+			params: [],
+		},
+		colLoads: {
+			params: [],
+		},
+		colAvgLoad: {
+			params: [],
+		},
+	},
+	middleware: {
+		title: {
+			params: [],
+		},
+		description: {
+			params: [],
+		},
+		stagesTitle: {
+			params: [],
+		},
+		stagesDescription: {
+			params: [],
+		},
+		colOrder: {
+			params: [],
+		},
+		colId: {
+			params: [],
+		},
+		colPlugin: {
+			params: [],
+		},
+		colOrigin: {
+			params: [],
+		},
+		colScope: {
+			params: [],
+		},
+		colEnabled: {
+			params: [],
+		},
+		originBuiltin: {
+			params: [],
+		},
+		originPlugin: {
+			params: [],
+		},
+		scopeAll: {
+			params: [],
+		},
+		enabled: {
+			params: [],
+		},
+		disabled: {
+			params: [],
+		},
+		routesTitle: {
+			params: [],
+		},
+		routesDescription: {
+			params: [],
+		},
+		colRoute: {
+			params: [],
+		},
+		colContext: {
+			params: [],
+		},
+		colChain: {
+			params: [],
+		},
+		chainEmpty: {
+			params: [],
+		},
+		unavailableTitle: {
+			params: [],
+		},
+		unavailableDescription: {
+			params: [],
+		},
+		stageCount: {
+			params: [
+				{
+					name: "n",
+					cases: ["=1", "other"],
+					plural: true,
+				},
+			],
+			template: "{n, plural, =1{{n} stage} other{{n} stages}}",
+		},
+		routeCount: {
+			params: [
+				{
+					name: "n",
+					cases: ["=1", "other"],
+					plural: true,
+				},
+			],
+			template: "{n, plural, =1{{n} route} other{{n} routes}}",
+		},
+	},
+	"not-found-page": {
+		title: {
+			params: [],
+		},
+		body: {
+			params: [],
+		},
+	},
+	notifications: {
+		"titles.patientCreated": {
+			params: [],
+		},
+		"titles.patientDeleted": {
+			params: [],
+		},
+		"titles.consultationCreated": {
+			params: [],
+		},
+		"titles.appointmentReminder": {
+			params: [],
+		},
+		"bodies.appointmentReminder": {
+			params: [
+				{
+					name: "name",
+				},
+				{
+					name: "time",
+				},
+			],
+			template: "{name} — {time}",
+		},
+		"bodies.appointmentReminderZk": {
+			params: [
+				{
+					name: "time",
+				},
+			],
+			template: "Starts at {time}",
+		},
+		label: {
+			params: [],
+		},
+		unreadCount: {
+			params: [
+				{
+					name: "n",
+				},
+			],
+			template: "{n} unread",
+		},
+		markAllRead: {
+			params: [],
+		},
+		empty: {
+			params: [],
+		},
+		markAsRead: {
+			params: [
+				{
+					name: "title",
+				},
+			],
+			template: 'Mark "{title}" as read',
+		},
+		"dashboard.consoleActivity": {
+			params: [],
+		},
+		"dashboard.unreadNotifications": {
+			params: [],
+		},
+		"dashboard.noNotifications": {
+			params: [],
+		},
+	},
+	pages: {
+		title: {
+			params: [],
+		},
+		description: {
+			params: [],
+		},
+		newPage: {
+			params: [],
+		},
+		edit: {
+			params: [],
+		},
+		view: {
+			params: [],
+		},
+		openInBuilder: {
+			params: [],
+		},
+		delete: {
+			params: [],
+		},
+		save: {
+			params: [],
+		},
+		cancel: {
+			params: [],
+		},
+		create: {
+			params: [],
+		},
+		saving: {
+			params: [],
+		},
+		emptyTitle: {
+			params: [],
+		},
+		emptyDescription: {
+			params: [],
+		},
+		colPath: {
+			params: [],
+		},
+		colTitle: {
+			params: [],
+		},
+		colProvided: {
+			params: [],
+		},
+		colStatus: {
+			params: [],
+		},
+		colNav: {
+			params: [],
+		},
+		colOrder: {
+			params: [],
+		},
+		colActions: {
+			params: [],
+		},
+		statusPublished: {
+			params: [],
+		},
+		statusDraft: {
+			params: [],
+		},
+		navShown: {
+			params: [],
+		},
+		navHidden: {
+			params: [],
+		},
+		providedDatabase: {
+			params: [],
+		},
+		fieldPath: {
+			params: [],
+		},
+		fieldTitle: {
+			params: [],
+		},
+		fieldContentDoc: {
+			params: [],
+		},
+		fieldPublished: {
+			params: [],
+		},
+		fieldShowInNav: {
+			params: [],
+		},
+		fieldSortOrder: {
+			params: [],
+		},
+		contentDocNone: {
+			params: [],
+		},
+		contentDocHint: {
+			params: [],
+		},
+		manageDocs: {
+			params: [],
+		},
+		manageDoc: {
+			params: [],
+		},
+		fieldSearchSchema: {
+			params: [],
+		},
+		searchSchemaNone: {
+			params: [],
+		},
+		searchSchemaHint: {
+			params: [],
+		},
+		manageSchemas: {
+			params: [],
+		},
+		fieldLayout: {
+			params: [],
+		},
+		layoutNone: {
+			params: [],
+		},
+		layoutHint: {
+			params: [],
+		},
+		manageLayouts: {
+			params: [],
+		},
+		pathHint: {
+			params: [],
+		},
+		deleteTitle: {
+			params: [],
+		},
+		deleteBody: {
+			params: [
+				{
+					name: "path",
+				},
+			],
+			template: 'Delete "{path}"? This cannot be undone.',
+		},
+		deleteConfirm: {
+			params: [],
+		},
+		saveFailed: {
+			params: [],
+		},
+	},
+	pipeline: {
+		title: {
+			params: [],
+		},
+		description: {
+			params: [],
+		},
+		newPipeline: {
+			params: [],
+		},
+		colId: {
+			params: [],
+		},
+		colVersion: {
+			params: [],
+		},
+		colDescription: {
+			params: [],
+		},
+		colNodes: {
+			params: [],
+		},
+		colUpdated: {
+			params: [],
+		},
+		empty: {
+			params: [],
+		},
+		backToList: {
+			params: [],
+		},
+		editorNewTitle: {
+			params: [],
+		},
+		editorEditTitle: {
+			params: [
+				{
+					name: "id",
+				},
+			],
+			template: "Orchestration {id}",
+		},
+		editorMissing: {
+			params: [],
+		},
+		defSection: {
+			params: [],
+		},
+		defId: {
+			params: [],
+		},
+		defVersion: {
+			params: [],
+		},
+		defDescription: {
+			params: [],
+		},
+		onNodeError: {
+			params: [],
+		},
+		onNodeErrorHalt: {
+			params: [],
+		},
+		onNodeErrorContinue: {
+			params: [],
+		},
+		paletteTitle: {
+			params: [],
+		},
+		paletteHint: {
+			params: [],
+		},
+		nodeSection: {
+			params: [],
+		},
+		selectNodeHint: {
+			params: [],
+		},
+		nodeId: {
+			params: [],
+		},
+		nodeKind: {
+			params: [],
+		},
+		nodeOn: {
+			params: [],
+		},
+		nodeEmits: {
+			params: [],
+		},
+		nodeParams: {
+			params: [],
+		},
+		nodeParamsJson: {
+			params: [],
+		},
+		nodeParamsInvalid: {
+			params: [],
+		},
+		applyParams: {
+			params: [],
+		},
+		deleteNode: {
+			params: [],
+		},
+		connectTitle: {
+			params: [],
+		},
+		connectEventType: {
+			params: [],
+		},
+		connectConfirm: {
+			params: [],
+		},
+		cancel: {
+			params: [],
+		},
+		save: {
+			params: [],
+		},
+		saved: {
+			params: [],
+		},
+		saveFailed: {
+			params: [],
+		},
+		kindAiTemplate: {
+			params: [],
+		},
+		kindAiModel: {
+			params: [],
+		},
+		kindAiEcho: {
+			params: [],
+		},
+		kindGatePath: {
+			params: [],
+		},
+		kindGateEquals: {
+			params: [],
+		},
+		kindGatePassEvent: {
+			params: [],
+		},
+		kindGateFailEvent: {
+			params: [],
+		},
+		kindEmitEvents: {
+			params: [],
+		},
+		kindsLoading: {
+			params: [],
+		},
+	},
+	portal: {
+		switcherLabel: {
+			params: [],
+		},
+		overview: {
+			params: [],
+		},
+		backToApp: {
+			params: [],
+		},
+		signOut: {
+			params: [],
+		},
+		userFallback: {
+			params: [],
+		},
+	},
+	pubsub: {
+		title: {
+			params: [],
+		},
+		description: {
+			params: [
+				{
+					name: "n",
+					cases: ["=1", "other"],
+					plural: true,
+				},
+			],
+			template:
+				"{n, plural, =1{{n} topic across bound transports.} other{{n} topics across bound transports.}}",
+		},
+		topicsTitle: {
+			params: [],
+		},
+		topicsDescription: {
+			params: [],
+		},
+		tColTopic: {
+			params: [],
+		},
+		tColTransport: {
+			params: [],
+		},
+		tColSubscribers: {
+			params: [],
+		},
+		tColRecent: {
+			params: [],
+		},
+		tColLastActivity: {
+			params: [],
+		},
+		subscribersUnknown: {
+			params: [],
+		},
+		noRecent: {
+			params: [],
+		},
+		neverActive: {
+			params: [],
+		},
+		emptyTopicsTitle: {
+			params: [],
+		},
+		emptyTopicsDescription: {
+			params: [],
+		},
+		declaredTitle: {
+			params: [],
+		},
+		declaredDescription: {
+			params: [],
+		},
+		dColTopic: {
+			params: [],
+		},
+		dColPlugin: {
+			params: [],
+		},
+		dColDescription: {
+			params: [],
+		},
+		unavailableTitle: {
+			params: [],
+		},
+		unavailableDescription: {
+			params: [],
+		},
+		degradedTitle: {
+			params: [],
+		},
+		degradedDescription: {
+			params: [
+				{
+					name: "sources",
+				},
+			],
+			template: "{sources} could not be read — the topic list may be incomplete.",
+		},
+		publishTitle: {
+			params: [],
+		},
+		publishDescription: {
+			params: [],
+		},
+		pTopic: {
+			params: [],
+		},
+		pTopicPlaceholder: {
+			params: [],
+		},
+		pPayload: {
+			params: [],
+		},
+		pPayloadHint: {
+			params: [],
+		},
+		publish: {
+			params: [],
+		},
+		publishing: {
+			params: [],
+		},
+		publishOk: {
+			params: [],
+		},
+		publishUnknown: {
+			params: [],
+		},
+		publishUnavailable: {
+			params: [],
+		},
+		publishForbidden: {
+			params: [],
+		},
+		publishFailed: {
+			params: [],
+		},
+		invalidJson: {
+			params: [],
+		},
+	},
+	rbac: {
+		title: {
+			params: [],
+		},
+		subtitle: {
+			params: [],
+		},
+		rolesTitle: {
+			params: [],
+		},
+		rolesEmpty: {
+			params: [],
+		},
+		newRole: {
+			params: [],
+		},
+		roleName: {
+			params: [],
+		},
+		roleDescription: {
+			params: [],
+		},
+		createRole: {
+			params: [],
+		},
+		deleteRole: {
+			params: [],
+		},
+		colActions: {
+			params: [],
+		},
+		editRole: {
+			params: [],
+		},
+		editRoleTitle: {
+			params: [],
+		},
+		editRoleSubmit: {
+			params: [],
+		},
+		cancel: {
+			params: [],
+		},
+		roleMeta: {
+			params: [],
+		},
+		metaPlaceholder: {
+			params: [],
+		},
+		deleteRoleTitle: {
+			params: [],
+		},
+		deleteRoleDescription: {
+			params: [
+				{
+					name: "name",
+				},
+			],
+			template:
+				"Delete “{name}”? This removes the role, its permission grants, and all of its assignments.",
+		},
+		unassignTitle: {
+			params: [],
+		},
+		unassignDescription: {
+			params: [
+				{
+					name: "subjectId",
+				},
+				{
+					name: "roleName",
+				},
+			],
+			template: "Remove {subjectId} from the “{roleName}” role?",
+		},
+		permissionsTitle: {
+			params: [],
+		},
+		matrixEmpty: {
+			params: [],
+		},
+		colPermission: {
+			params: [],
+		},
+		colEffect: {
+			params: [],
+		},
+		effectNone: {
+			params: [],
+		},
+		effectAllow: {
+			params: [],
+		},
+		effectDeny: {
+			params: [],
+		},
+		assignmentsTitle: {
+			params: [],
+		},
+		assignmentsEmpty: {
+			params: [],
+		},
+		colSubject: {
+			params: [],
+		},
+		colSubjectId: {
+			params: [],
+		},
+		colRole: {
+			params: [],
+		},
+		colTenant: {
+			params: [],
+		},
+		colExpires: {
+			params: [],
+		},
+		colGrantedBy: {
+			params: [],
+		},
+		globalTenant: {
+			params: [],
+		},
+		neverExpires: {
+			params: [],
+		},
+		assignSubject: {
+			params: [],
+		},
+		subjectKind: {
+			params: [],
+		},
+		subjectId: {
+			params: [],
+		},
+		tenantId: {
+			params: [],
+		},
+		expiresAt: {
+			params: [],
+		},
+		unassign: {
+			params: [],
+		},
+		saveError: {
+			params: [],
+		},
+		selectRole: {
+			params: [],
+		},
+	},
+	"rich-text": {
+		title: {
+			params: [],
+		},
+		description: {
+			params: [],
+		},
+		newDoc: {
+			params: [],
+		},
+		edit: {
+			params: [],
+		},
+		delete: {
+			params: [],
+		},
+		save: {
+			params: [],
+		},
+		cancel: {
+			params: [],
+		},
+		create: {
+			params: [],
+		},
+		saving: {
+			params: [],
+		},
+		saved: {
+			params: [],
+		},
+		emptyTitle: {
+			params: [],
+		},
+		emptyDescription: {
+			params: [],
+		},
+		colTitle: {
+			params: [],
+		},
+		colUpdated: {
+			params: [],
+		},
+		colActions: {
+			params: [],
+		},
+		fieldTitle: {
+			params: [],
+		},
+		fieldContent: {
+			params: [],
+		},
+		untitled: {
+			params: [],
+		},
+		deleteTitle: {
+			params: [],
+		},
+		deleteBody: {
+			params: [
+				{
+					name: "title",
+				},
+			],
+			template: 'Delete "{title}"? This cannot be undone.',
+		},
+		deleteConfirm: {
+			params: [],
+		},
+		deleteUsedBy: {
+			params: [],
+		},
+		deleteActionPrompt: {
+			params: [],
+		},
+		deleteInUse: {
+			params: [],
+		},
+		deletedEmpty: {
+			params: [],
+		},
+		deleted: {
+			params: [],
+		},
+		deleteFailed: {
+			params: [],
+		},
+		loadFailed: {
+			params: [],
+		},
+		saveFailed: {
+			params: [],
+		},
+	},
+	schemas: {
+		title: {
+			params: [],
+		},
+		description: {
+			params: [],
+		},
+		newSchema: {
+			params: [],
+		},
+		edit: {
+			params: [],
+		},
+		delete: {
+			params: [],
+		},
+		save: {
+			params: [],
+		},
+		cancel: {
+			params: [],
+		},
+		create: {
+			params: [],
+		},
+		saving: {
+			params: [],
+		},
+		saved: {
+			params: [],
+		},
+		emptyTitle: {
+			params: [],
+		},
+		emptyDescription: {
+			params: [],
+		},
+		colName: {
+			params: [],
+		},
+		colDescription: {
+			params: [],
+		},
+		colUpdated: {
+			params: [],
+		},
+		colActions: {
+			params: [],
+		},
+		fieldName: {
+			params: [],
+		},
+		namePlaceholder: {
+			params: [],
+		},
+		fieldDescription: {
+			params: [],
+		},
+		fieldSchema: {
+			params: [],
+		},
+		deleteTitle: {
+			params: [],
+		},
+		deleteBody: {
+			params: [
+				{
+					name: "name",
+				},
+			],
+			template: 'Delete "{name}"? This cannot be undone.',
+		},
+		deleteConfirm: {
+			params: [],
+		},
+		deleted: {
+			params: [],
+		},
+		deleteFailed: {
+			params: [],
+		},
+		loadFailed: {
+			params: [],
+		},
+		saveFailed: {
+			params: [],
+		},
+		validate: {
+			params: [],
+		},
+		validating: {
+			params: [],
+		},
+		validationValid: {
+			params: [],
+		},
+		validationFailed: {
+			params: [],
+		},
+	},
 	"sign-in-page": {
 		pickerMetaTitle: {
 			params: [],
@@ -3704,6 +7166,848 @@ export const I18N_MANIFEST = {
 			params: [],
 		},
 		doctorLink: {
+			params: [],
+		},
+	},
+	"site-builder": {
+		notFound: {
+			params: [],
+		},
+		unsavedHint: {
+			params: [],
+		},
+		saving: {
+			params: [],
+		},
+		saved: {
+			params: [],
+		},
+		saveError: {
+			params: [],
+		},
+	},
+	templates: {
+		title: {
+			params: [],
+		},
+		description: {
+			params: [],
+		},
+		newTemplate: {
+			params: [],
+		},
+		edit: {
+			params: [],
+		},
+		delete: {
+			params: [],
+		},
+		save: {
+			params: [],
+		},
+		cancel: {
+			params: [],
+		},
+		create: {
+			params: [],
+		},
+		saving: {
+			params: [],
+		},
+		saved: {
+			params: [],
+		},
+		emptyTitle: {
+			params: [],
+		},
+		emptyDescription: {
+			params: [],
+		},
+		noKinds: {
+			params: [],
+		},
+		colName: {
+			params: [],
+		},
+		colDescription: {
+			params: [],
+		},
+		colCreatedBy: {
+			params: [],
+		},
+		colUpdated: {
+			params: [],
+		},
+		colActions: {
+			params: [],
+		},
+		fieldKind: {
+			params: [],
+		},
+		fieldName: {
+			params: [],
+		},
+		namePlaceholder: {
+			params: [],
+		},
+		fieldDescription: {
+			params: [],
+		},
+		fieldPayload: {
+			params: [],
+		},
+		payloadHint: {
+			params: [],
+		},
+		invalidJson: {
+			params: [],
+		},
+		deleteTitle: {
+			params: [],
+		},
+		deleteBody: {
+			params: [
+				{
+					name: "name",
+				},
+			],
+			template: 'Delete "{name}"? This cannot be undone.',
+		},
+		deleteConfirm: {
+			params: [],
+		},
+		deleted: {
+			params: [],
+		},
+		deleteFailed: {
+			params: [],
+		},
+		loadFailed: {
+			params: [],
+		},
+		saveFailed: {
+			params: [],
+		},
+		saveAsTitle: {
+			params: [],
+		},
+		saveAsBody: {
+			params: [
+				{
+					name: "name",
+				},
+			],
+			template: 'Save "{name}" as a reusable template.',
+		},
+		saveAsPrompt: {
+			params: [],
+		},
+	},
+	tenant: {
+		title: {
+			params: [],
+		},
+		none: {
+			params: [],
+		},
+		count: {
+			params: [
+				{
+					name: "n",
+					cases: ["=1", "other"],
+					plural: true,
+				},
+			],
+			template: "{n, plural, =1{{n} tenant} other{{n} tenants}} across the platform.",
+		},
+		emptyTitle: {
+			params: [],
+		},
+		emptyDescription: {
+			params: [],
+		},
+		colId: {
+			params: [],
+		},
+		colName: {
+			params: [],
+		},
+		colSlug: {
+			params: [],
+		},
+		colKind: {
+			params: [],
+		},
+		colMembers: {
+			params: [],
+		},
+		colCreated: {
+			params: [],
+		},
+		searchPlaceholder: {
+			params: [],
+		},
+		searchLabel: {
+			params: [],
+		},
+		noMatch: {
+			params: [],
+		},
+		filteredCount: {
+			params: [
+				{
+					name: "shown",
+				},
+				{
+					name: "total",
+				},
+			],
+			template: "Showing {shown} of {total}",
+		},
+		colActions: {
+			params: [],
+		},
+		colMember: {
+			params: [],
+		},
+		colRole: {
+			params: [],
+		},
+		membersTitle: {
+			params: [],
+		},
+		membersLoading: {
+			params: [],
+		},
+		membersEmpty: {
+			params: [],
+		},
+		memberIdPlaceholder: {
+			params: [],
+		},
+		addMember: {
+			params: [],
+		},
+		removeMember: {
+			params: [],
+		},
+		removeMemberTitle: {
+			params: [],
+		},
+		removeMemberDescription: {
+			params: [
+				{
+					name: "memberId",
+				},
+			],
+			template: "Remove {memberId} from this tenant?",
+		},
+		roleOwner: {
+			params: [],
+		},
+		roleAdmin: {
+			params: [],
+		},
+		roleMember: {
+			params: [],
+		},
+		saveError: {
+			params: [],
+		},
+		cancel: {
+			params: [],
+		},
+	},
+	theme: {
+		pageTitle: {
+			params: [],
+		},
+		pageDescription: {
+			params: [],
+		},
+		scopeLabel: {
+			params: [],
+		},
+		scopePlatform: {
+			params: [],
+		},
+		scopeTenant: {
+			params: [],
+		},
+		scopePortalInstance: {
+			params: [],
+		},
+		scopeIdLabel: {
+			params: [],
+		},
+		scopeIdPlaceholder: {
+			params: [],
+		},
+		appNameLabel: {
+			params: [],
+		},
+		appNamePlaceholder: {
+			params: [],
+		},
+		seedsTitle: {
+			params: [],
+		},
+		seedsDescription: {
+			params: [],
+		},
+		seedPrimary: {
+			params: [],
+		},
+		seedSecondary: {
+			params: [],
+		},
+		seedAccent: {
+			params: [],
+		},
+		seedBackground: {
+			params: [],
+		},
+		seedForeground: {
+			params: [],
+		},
+		seedDestructive: {
+			params: [],
+		},
+		seedRadius: {
+			params: [],
+		},
+		darkTitle: {
+			params: [],
+		},
+		darkDescription: {
+			params: [],
+		},
+		fontsTitle: {
+			params: [],
+		},
+		fontsDeliveryLabel: {
+			params: [],
+		},
+		fontsSelfHost: {
+			params: [],
+		},
+		fontsGoogle: {
+			params: [],
+		},
+		fontsGoogleWarning: {
+			params: [],
+		},
+		fontsFamiliesLabel: {
+			params: [],
+		},
+		fontsSourcesLabel: {
+			params: [],
+		},
+		fontSourceLabel: {
+			params: [],
+		},
+		fontSourceCustom: {
+			params: [],
+		},
+		fontSourceSearchPlaceholder: {
+			params: [],
+		},
+		fontSourceNoResults: {
+			params: [],
+		},
+		fontSans: {
+			params: [],
+		},
+		fontHeading: {
+			params: [],
+		},
+		fontMono: {
+			params: [],
+		},
+		fontPreviewLabel: {
+			params: [],
+		},
+		fontPreviewText: {
+			params: [],
+		},
+		fontAxesLabel: {
+			params: [],
+		},
+		brandTitle: {
+			params: [],
+		},
+		brandAppName: {
+			params: [],
+		},
+		previewTitle: {
+			params: [],
+		},
+		previewDescription: {
+			params: [],
+		},
+		contrastTitle: {
+			params: [],
+		},
+		contrastLight: {
+			params: [],
+		},
+		contrastDark: {
+			params: [],
+		},
+		contrastPass: {
+			params: [],
+		},
+		contrastFail: {
+			params: [],
+		},
+		publish: {
+			params: [],
+		},
+		publishing: {
+			params: [],
+		},
+		published: {
+			params: [],
+		},
+		publishError: {
+			params: [],
+		},
+		listTitle: {
+			params: [],
+		},
+		colScope: {
+			params: [],
+		},
+		colScopeId: {
+			params: [],
+		},
+		colName: {
+			params: [],
+		},
+		colEnabled: {
+			params: [],
+		},
+		colVersion: {
+			params: [],
+		},
+		colActions: {
+			params: [],
+		},
+		emptyList: {
+			params: [],
+		},
+		previewAction: {
+			params: [],
+		},
+		previewing: {
+			params: [],
+		},
+		edit: {
+			params: [],
+		},
+		enable: {
+			params: [],
+		},
+		disable: {
+			params: [],
+		},
+		badgeMain: {
+			params: [],
+		},
+		setMain: {
+			params: [],
+		},
+		mainSet: {
+			params: [],
+		},
+		deleteTheme: {
+			params: [],
+		},
+		deleteConfirm: {
+			params: [],
+		},
+		deleteError: {
+			params: [],
+		},
+		assetTodo: {
+			params: [],
+		},
+		assetsTitle: {
+			params: [],
+		},
+		assetThemeLabel: {
+			params: [],
+		},
+		assetKindLabel: {
+			params: [],
+		},
+		assetFileLabel: {
+			params: [],
+		},
+		assetUpload: {
+			params: [],
+		},
+		assetUploading: {
+			params: [],
+		},
+		assetUploaded: {
+			params: [],
+		},
+		assetUploadError: {
+			params: [],
+		},
+		assetFontFamily: {
+			params: [],
+		},
+		assetFontSlot: {
+			params: [],
+		},
+		assetGoogleFetch: {
+			params: [],
+		},
+		assetGoogleFetching: {
+			params: [],
+		},
+		assetGoogleError: {
+			params: [],
+		},
+		bannerText: {
+			params: [],
+		},
+		bannerExit: {
+			params: [],
+		},
+		headerLabel: {
+			params: [],
+		},
+		headerEmpty: {
+			params: [],
+		},
+		headerPreview: {
+			params: [],
+		},
+		headerManage: {
+			params: [],
+		},
+		schemeLabel: {
+			params: [],
+		},
+		schemeSystem: {
+			params: [],
+		},
+		searchPlaceholder: {
+			params: [],
+		},
+		searchLabel: {
+			params: [],
+		},
+		newTheme: {
+			params: [],
+		},
+		noResults: {
+			params: [],
+		},
+		dialogCreateTitle: {
+			params: [],
+		},
+		dialogEditTitle: {
+			params: [],
+		},
+		tabGeneral: {
+			params: [],
+		},
+		tabColors: {
+			params: [],
+		},
+		tabTypography: {
+			params: [],
+		},
+		tabAssets: {
+			params: [],
+		},
+		cancel: {
+			params: [],
+		},
+		assetsNeedSave: {
+			params: [],
+		},
+		assetsListTitle: {
+			params: [],
+		},
+		assetsEmpty: {
+			params: [],
+		},
+		assetKindLogoLight: {
+			params: [],
+		},
+		assetKindLogoDark: {
+			params: [],
+		},
+		assetKindWordmark: {
+			params: [],
+		},
+		assetKindFavicon: {
+			params: [],
+		},
+		assetKindOgImage: {
+			params: [],
+		},
+		assetKindFont: {
+			params: [],
+		},
+		assetFontUpload: {
+			params: [],
+		},
+		assetStatusPending: {
+			params: [],
+		},
+		assetStatusReady: {
+			params: [],
+		},
+		assetStatusFailed: {
+			params: [],
+		},
+		assetGoogleFamily: {
+			params: [],
+		},
+		assetGoogleSlot: {
+			params: [],
+		},
+		brandRefsTitle: {
+			params: [],
+		},
+		editorBack: {
+			params: [],
+		},
+		editorThemeLabel: {
+			params: [],
+		},
+		editorNotFound: {
+			params: [],
+		},
+		dirtyBadge: {
+			params: [],
+		},
+		tabTokens: {
+			params: [],
+		},
+		tabComponents: {
+			params: [],
+		},
+		tabBlocks: {
+			params: [],
+		},
+		tokensTitle: {
+			params: [],
+		},
+		tokensDescription: {
+			params: [],
+		},
+		componentsTitle: {
+			params: [],
+		},
+		componentsDescription: {
+			params: [],
+		},
+		blocksTitle: {
+			params: [],
+		},
+		blocksDescription: {
+			params: [],
+		},
+		schemeLight: {
+			params: [],
+		},
+		schemeDark: {
+			params: [],
+		},
+		discardedToast: {
+			params: [],
+		},
+		galleryButtons: {
+			params: [],
+		},
+		galleryForms: {
+			params: [],
+		},
+		galleryFeedback: {
+			params: [],
+		},
+		gallerySurfaces: {
+			params: [],
+		},
+		blockStats: {
+			params: [],
+		},
+		blockSettings: {
+			params: [],
+		},
+		blockEmpty: {
+			params: [],
+		},
+		blockTable: {
+			params: [],
+		},
+		colStatus: {
+			params: [],
+		},
+		colColor: {
+			params: [],
+		},
+		contrastColPairing: {
+			params: [],
+		},
+		contrastColRatio: {
+			params: [],
+		},
+		contrastColMin: {
+			params: [],
+		},
+		tokenRefTitle: {
+			params: [],
+		},
+		tokenColToken: {
+			params: [],
+		},
+		tokenColValue: {
+			params: [],
+		},
+		tokenColSwatch: {
+			params: [],
+		},
+		radiusCurrent: {
+			params: [],
+		},
+		galleryBtnDefault: {
+			params: [],
+		},
+		galleryBtnSecondary: {
+			params: [],
+		},
+		galleryBtnOutline: {
+			params: [],
+		},
+		galleryBtnGhost: {
+			params: [],
+		},
+		galleryBtnDestructive: {
+			params: [],
+		},
+		galleryBtnLink: {
+			params: [],
+		},
+		galleryBtnSmall: {
+			params: [],
+		},
+		galleryBtnLarge: {
+			params: [],
+		},
+		galleryBtnDisabled: {
+			params: [],
+		},
+		galleryInputLabel: {
+			params: [],
+		},
+		galleryInputPlaceholder: {
+			params: [],
+		},
+		galleryTextareaLabel: {
+			params: [],
+		},
+		galleryTextareaPlaceholder: {
+			params: [],
+		},
+		gallerySelectLabel: {
+			params: [],
+		},
+		galleryOptionA: {
+			params: [],
+		},
+		galleryOptionB: {
+			params: [],
+		},
+		galleryOptionOne: {
+			params: [],
+		},
+		galleryOptionTwo: {
+			params: [],
+		},
+		gallerySwitchNotifications: {
+			params: [],
+		},
+		gallerySwitchMarketing: {
+			params: [],
+		},
+		galleryAlertOkTitle: {
+			params: [],
+		},
+		galleryAlertOkDesc: {
+			params: [],
+		},
+		galleryAlertFailTitle: {
+			params: [],
+		},
+		galleryAlertFailDesc: {
+			params: [],
+		},
+		gallerySurfaceTeam: {
+			params: [],
+		},
+		gallerySurfaceRole: {
+			params: [],
+		},
+		gallerySurfaceMuted: {
+			params: [],
+		},
+		galleryStatActive: {
+			params: [],
+		},
+		galleryStatAssets: {
+			params: [],
+		},
+		galleryStatContrast: {
+			params: [],
+		},
+		gallerySettingsName: {
+			params: [],
+		},
+		gallerySettingsDesc: {
+			params: [],
+		},
+		gallerySettingsDescValue: {
+			params: [],
+		},
+		gallerySettingsEnabled: {
+			params: [],
+		},
+		gallerySettingsHighContrast: {
+			params: [],
+		},
+		gallerySettingsSave: {
+			params: [],
+		},
+		gallerySettingsReset: {
+			params: [],
+		},
+		galleryEmptyTitle: {
+			params: [],
+		},
+		galleryEmptyDesc: {
+			params: [],
+		},
+		galleryStatusReady: {
+			params: [],
+		},
+		galleryStatusDraft: {
+			params: [],
+		},
+		fontSampleHeading: {
+			params: [],
+		},
+		fontSampleSans: {
+			params: [],
+		},
+		fontSampleMono: {
 			params: [],
 		},
 	},
@@ -3887,6 +8191,238 @@ export const I18N_MANIFEST = {
 			params: [],
 		},
 		cannotDeleteAdmin: {
+			params: [],
+		},
+	},
+	"verify-email": {
+		metaTitle: {
+			params: [],
+		},
+		heading: {
+			params: [],
+		},
+		descSigned: {
+			params: [
+				{
+					name: "email",
+				},
+			],
+			template: "We sent a verification link to {email}. Open it to confirm your address.",
+		},
+		descAnon: {
+			params: [],
+		},
+		unavailable: {
+			params: [],
+		},
+		doneHeading: {
+			params: [],
+		},
+		doneDesc: {
+			params: [
+				{
+					name: "email",
+				},
+			],
+			template: "Your address {email} is confirmed.",
+		},
+		continueLabel: {
+			params: [],
+		},
+		emailLabel: {
+			params: [],
+		},
+		pending: {
+			params: [],
+		},
+		submit: {
+			params: [],
+		},
+		sent: {
+			params: [],
+		},
+		errorFallback: {
+			params: [],
+		},
+	},
+	views: {
+		notFoundTitle: {
+			params: [],
+		},
+		notFoundDescription: {
+			params: [],
+		},
+		recordNotFoundTitle: {
+			params: [],
+		},
+		recordNotFoundDescription: {
+			params: [],
+		},
+		filtersLabel: {
+			params: [],
+		},
+		resetFilters: {
+			params: [],
+		},
+		prevPage: {
+			params: [],
+		},
+		nextPage: {
+			params: [],
+		},
+		pageInfo: {
+			params: [
+				{
+					name: "current",
+				},
+				{
+					name: "total",
+				},
+			],
+			template: "Page {current} of {total}",
+		},
+		emptyTitle: {
+			params: [],
+		},
+		emptyDescription: {
+			params: [],
+		},
+		backToView: {
+			params: [
+				{
+					name: "title",
+				},
+			],
+			template: "Back to {title}",
+		},
+		loadFailed: {
+			params: [],
+		},
+		tableSelectAll: {
+			params: [],
+		},
+		tableSelectRow: {
+			params: [],
+		},
+		tableNoMatch: {
+			params: [],
+		},
+	},
+	wizards: {
+		notFoundTitle: {
+			params: [],
+		},
+		notFoundDescription: {
+			params: [],
+		},
+		loading: {
+			params: [],
+		},
+		runError: {
+			params: [],
+		},
+		stepProgress: {
+			params: [
+				{
+					name: "current",
+				},
+				{
+					name: "total",
+				},
+			],
+			template: "Step {current} of {total}",
+		},
+		back: {
+			params: [],
+		},
+		continueLabel: {
+			params: [],
+		},
+		submit: {
+			params: [],
+		},
+		abandon: {
+			params: [],
+		},
+		completedTitle: {
+			params: [],
+		},
+		completedDescription: {
+			params: [],
+		},
+		abandonedTitle: {
+			params: [],
+		},
+		abandonedDescription: {
+			params: [],
+		},
+		adminTitle: {
+			params: [],
+		},
+		adminDescription: {
+			params: [],
+		},
+		defsHeading: {
+			params: [],
+		},
+		codeDefsHeading: {
+			params: [],
+		},
+		codeDefsHint: {
+			params: [],
+		},
+		emptyDefs: {
+			params: [],
+		},
+		fieldKey: {
+			params: [],
+		},
+		fieldTitle: {
+			params: [],
+		},
+		fieldDescription: {
+			params: [],
+		},
+		fieldDefinition: {
+			params: [],
+		},
+		fieldPublished: {
+			params: [],
+		},
+		save: {
+			params: [],
+		},
+		deleteLabel: {
+			params: [],
+		},
+		newDef: {
+			params: [],
+		},
+		editDef: {
+			params: [],
+		},
+		confirmDelete: {
+			params: [],
+		},
+		invalidJson: {
+			params: [],
+		},
+		saveFailed: {
+			params: [],
+		},
+		cancel: {
+			params: [],
+		},
+		saved: {
+			params: [],
+		},
+		deleted: {
+			params: [],
+		},
+		unpublishedBadge: {
+			params: [],
+		},
+		publishedBadge: {
 			params: [],
 		},
 	},

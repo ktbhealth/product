@@ -14,10 +14,10 @@ root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 kernel_ids, route_ids = {}, {}
 for f in glob.glob(os.path.join(root, 'node_modules/@physal/framework/packages/*/src/*.ts')):
     src = open(f).read()
-    for m in re.finditer(r'declare module "@physal/kernel" \{\s*interface PluginRegistry \{(.*?)\}\s*\}', src, re.S):
+    for m in re.finditer(r'declare module "(?:@physal/kernel|\.\./\.\./kernel/src/index\.ts)" \{\s*interface PluginRegistry \{(.*?)\}\s*\}', src, re.S):
         for km in re.finditer(r'"([^"]+)"\s*:\s*true', m.group(1)):
             kernel_ids[km.group(1)] = True
-    for m in re.finditer(r'declare module "@physal/platform/routes" \{\s*interface RouteRegistry \{(.*?)\}\s*\}', src, re.S):
+    for m in re.finditer(r'declare module "(?:@physal/platform/routes|\.\./\.\./platform/src/routes\.ts)" \{\s*interface RouteRegistry \{(.*?)\}\s*\}', src, re.S):
         for km in re.finditer(r'"([^"]+)"\s*:\s*"([^"]+)"', m.group(1)):
             route_ids[km.group(1)] = km.group(2)
 

@@ -9,7 +9,7 @@
         "@better-auth/api-key": "1.7.25",
         "@cf-wasm/photon": "^0.4.0",
         "@cfworker/json-schema": "4.1.6",
-        "@physal/framework": "github:9aia/physal#v0.1.0",
+        "@physal/framework": "github:9aia/physal#v0.2.0",
         "@platejs/basic-nodes": "53.0.0",
         "@platejs/link": "53.3.5",
         "@platejs/list": "53.3.13",
@@ -115,7 +115,6 @@
         "@ktb/app-host": "workspace:*",
         "@ktb/auth-plugin": "workspace:*",
         "@ktb/consultations": "workspace:*",
-        "@ktb/credentials": "workspace:*",
         "@ktb/doctors": "workspace:*",
         "@ktb/eval-consultation": "workspace:*",
         "@ktb/eval-persona": "workspace:*",
@@ -125,7 +124,6 @@
         "@ktb/interop-fhir": "workspace:*",
         "@ktb/interop-openehr": "workspace:*",
         "@ktb/jobs": "workspace:*",
-        "@ktb/notifications": "workspace:*",
         "@ktb/patient-access": "workspace:*",
         "@ktb/patient-portal": "workspace:*",
         "@ktb/patients": "workspace:*",
@@ -494,7 +492,6 @@
       "name": "@ktb/ai-provider",
       "dependencies": {
         "@ktb/app-db": "workspace:*",
-        "@ktb/credentials": "workspace:*",
         "@ktb/eval-consultation": "workspace:*",
         "@ktb/eval-validator": "workspace:*",
         "@ktb/orchestrator-ai": "workspace:*",
@@ -583,25 +580,6 @@
         "@types/react": "^19.2.0",
         "@types/react-dom": "^19.2.0",
         "better-sqlite3": "^13.0.3",
-        "react": "^19.2.0",
-        "react-dom": "^19.2.0",
-      },
-      "peerDependencies": {
-        "react": "^19.2.0",
-      },
-    },
-    "plugins/credentials": {
-      "name": "@ktb/credentials",
-      "dependencies": {
-        "@ktb/app-db": "workspace:*",
-        "@ktb/eval-validator": "workspace:*",
-        "@tanstack/react-start": "1.169.5",
-        "effect": "4.1.2",
-        "lucide-react": "0.544.0",
-      },
-      "devDependencies": {
-        "@types/react": "^19.2.0",
-        "@types/react-dom": "^19.2.0",
         "react": "^19.2.0",
         "react-dom": "^19.2.0",
       },
@@ -720,31 +698,6 @@
         "@ktb/eval-consultation": "workspace:*",
       },
     },
-    "plugins/notifications": {
-      "name": "@ktb/notifications",
-      "dependencies": {
-        "@effect-server-utils/cqrs": "0.1.0-beta.10",
-        "@ktb/app-db": "workspace:*",
-        "@tanstack/react-router": "1.170.46",
-        "@tanstack/react-start": "1.169.5",
-        "@tanstack/virtual-file-routes": "1.162.0",
-        "drizzle-orm": "^0.45.1",
-        "effect": "4.1.2",
-        "lucide-react": "0.544.0",
-      },
-      "devDependencies": {
-        "@ktb/agenda": "workspace:*",
-        "@ktb/consultations": "workspace:*",
-        "@ktb/patients": "workspace:*",
-        "@types/react": "^19.2.0",
-        "@types/react-dom": "^19.2.0",
-        "react": "^19.2.0",
-        "react-dom": "^19.2.0",
-      },
-      "peerDependencies": {
-        "react": "^19.2.0",
-      },
-    },
     "plugins/patient-access": {
       "name": "@ktb/patient-access",
       "dependencies": {
@@ -829,7 +782,6 @@
       "name": "@ktb/secretaries",
       "dependencies": {
         "@ktb/app-db": "workspace:*",
-        "@ktb/auth-plugin": "workspace:*",
         "@ktb/doctors": "workspace:*",
         "@tanstack/react-router": "1.170.46",
         "@tanstack/react-start": "1.169.5",
@@ -843,26 +795,6 @@
         "@types/react-dom": "^19.2.0",
         "react": "^19.2.0",
         "react-dom": "^19.2.0",
-      },
-      "peerDependencies": {
-        "react": "^19.2.0",
-      },
-    },
-    "plugins/sign-in-page": {
-      "name": "@ktb/sign-in-page",
-      "dependencies": {
-        "@ktb/auth-plugin": "workspace:*",
-        "@ktb/doctors": "workspace:*",
-        "@tanstack/react-router": "1.170.46",
-        "@tanstack/react-start": "1.169.5",
-        "effect": "4.1.2",
-        "react": "^19.2.0",
-      },
-      "devDependencies": {
-        "@types/react": "^19.2.0",
-        "@types/react-dom": "^19.2.0",
-        "react-dom": "^19.2.0",
-        "vitest": "5.1.0",
       },
       "peerDependencies": {
         "react": "^19.2.0",
@@ -884,27 +816,6 @@
       "name": "@ktb/transcription-tts",
       "dependencies": {
         "@ktb/eval-consultation": "workspace:*",
-      },
-    },
-    "plugins/users": {
-      "name": "@ktb/users",
-      "dependencies": {
-        "@effect-server-utils/cqrs": "0.1.0-beta.10",
-        "@ktb/app-db": "workspace:*",
-        "@tanstack/react-router": "1.170.46",
-        "@tanstack/react-start": "1.169.5",
-        "drizzle-orm": "^0.45.1",
-        "effect": "4.1.2",
-        "lucide-react": "0.544.0",
-      },
-      "devDependencies": {
-        "@types/react": "^19.2.0",
-        "@types/react-dom": "^19.2.0",
-        "react": "^19.2.0",
-        "react-dom": "^19.2.0",
-      },
-      "peerDependencies": {
-        "react": "^19.2.0",
       },
     },
   },
@@ -1324,8 +1235,6 @@
 
     "@ktb/consultations": ["@ktb/consultations@workspace:plugins/consultations"],
 
-    "@ktb/credentials": ["@ktb/credentials@workspace:plugins/credentials"],
-
     "@ktb/dev-capture-test": ["@ktb/dev-capture-test@workspace:plugins/dev-capture-test"],
 
     "@ktb/doctors": ["@ktb/doctors@workspace:plugins/doctors"],
@@ -1366,8 +1275,6 @@
 
     "@ktb/llm-eval": ["@ktb/llm-eval@workspace:plugins/llm-eval"],
 
-    "@ktb/notifications": ["@ktb/notifications@workspace:plugins/notifications"],
-
     "@ktb/orchestrator-ai": ["@ktb/orchestrator-ai@workspace:packages/orchestrator-ai"],
 
     "@ktb/patient-access": ["@ktb/patient-access@workspace:plugins/patient-access"],
@@ -1379,8 +1286,6 @@
     "@ktb/plugin-pipeline-transcript": ["@ktb/plugin-pipeline-transcript@workspace:plugins/pipeline-transcript"],
 
     "@ktb/secretaries": ["@ktb/secretaries@workspace:plugins/secretaries"],
-
-    "@ktb/sign-in-page": ["@ktb/sign-in-page@workspace:plugins/sign-in-page"],
 
     "@ktb/storage-dataset": ["@ktb/storage-dataset@workspace:plugins/storage-dataset"],
 
@@ -1395,8 +1300,6 @@
     "@ktb/transcription-webspeech": ["@ktb/transcription-webspeech@workspace:packages/transcription-webspeech"],
 
     "@ktb/transcription-whisper": ["@ktb/transcription-whisper@workspace:packages/transcription-whisper"],
-
-    "@ktb/users": ["@ktb/users@workspace:plugins/users"],
 
     "@ktb/web": ["@ktb/web@workspace:apps/web"],
 
@@ -1608,7 +1511,7 @@
 
     "@pdf-lib/upng": ["@pdf-lib/upng@1.0.1", "", { "dependencies": { "pako": "^1.0.10" } }, "sha512-dQK2FUMQtowVP00mtIksrlZhdFXQZPC+taih1q4CvPZ5vqdxR/LKBaFg0oAfzd1GlHZXXSPdQfzQnt+ViGvEIQ=="],
 
-    "@physal/framework": ["@physal/framework@github:9aia/physal#0c4e305", { "peerDependencies": { "vite": ">=6" } }, "9aia-physal-0c4e305", "sha512-mbGjYAPkPOpqFU0ncI2Xza+3j+AG2UQ32eX+vEMhyPT08TreF7cJwY5mzuRMbYCZI7wLby0p4sdymjbEaewtkw=="],
+    "@physal/framework": ["@physal/framework@github:9aia/physal#78f352d", { "peerDependencies": { "vite": ">=6" } }, "9aia-physal-78f352d", "sha512-ufhvtEh0LAQ2W5l9QVrL6gLa7J5rABvWT/Jf5Sr0oJJDSHxjUqkcT3nH+rWmlssRCidzMiTZLxTIep85Gki8Yw=="],
 
     "@platejs/basic-nodes": ["@platejs/basic-nodes@53.0.0", "", { "dependencies": { "react-compiler-runtime": "^1.0.0" }, "peerDependencies": { "platejs": ">=53.0.0", "react": ">=18.0.0", "react-dom": ">=18.0.0" } }, "sha512-ZL5ULASsWVTcKfBgIHoloh5aa8ZmFKEFef+j9fN2/CSCElU4nadndv9uxb7gor+RowzCBfxH8cLT9RGV7Z6b6A=="],
 

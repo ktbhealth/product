@@ -13,7 +13,8 @@ env.TURNSTILE_SECRET_KEY = "test-turnstile-secret";
 // The route module lives in plugins/auth; importing platform.ts
 // composes the app runtime (authHandler capability + Captcha layer) the
 // route reaches through @physal/server-fns.
-const { Route } = await import("@ktb/auth-plugin/api-route");
+const { Route } =
+	await import("../../../../../node_modules/@physal/framework/packages/auth-plugin/src/api-routes/auth.$.ts");
 await import("#/lib/platform.ts");
 
 const handlersOf = (r: unknown) =>

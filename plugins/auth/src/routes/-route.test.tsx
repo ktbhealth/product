@@ -34,7 +34,7 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
 		getRouteApi: () => ({ useLoaderData: () => ({ i18n: undefined }) }),
 	};
 });
-vi.mock("../fns.ts", () => ({
+vi.mock("@physal/framework/auth-plugin/fns", () => ({
 	localeFn: vi.fn(async () => "pt-BR"),
 	emailEnabledFn: vi.fn(async () => true),
 }));

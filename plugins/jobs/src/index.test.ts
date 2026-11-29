@@ -21,7 +21,7 @@ import {
 	queueServicesPlugin,
 } from "./index.ts";
 import { Ops } from "./ops.ts";
-import { QueueAdmin } from "./queue-admin.ts";
+import { QueueAdmin } from "@physal/framework/jobs";
 import type { JobsPageData } from "./platform-page.tsx";
 import {
 	isAudioRetryable,

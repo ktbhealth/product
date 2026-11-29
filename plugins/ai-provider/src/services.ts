@@ -3,7 +3,7 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import { and, desc, eq, ne } from "drizzle-orm";
 
-import { Credentials } from "@ktb/credentials";
+import { Credentials } from "@physal/framework/credentials";
 import { Db } from "@physal/framework/db";
 import {
 	DecisionsFactory,

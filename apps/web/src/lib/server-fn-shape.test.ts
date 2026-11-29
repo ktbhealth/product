@@ -29,7 +29,9 @@ describe("server functions", () => {
 	it("scans the app, the plugins and the packages", () => {
 		const files = Object.keys(sources);
 		expect(files).toContain("./fns.ts");
-		expect(files.some((f) => f.endsWith("/plugins/auth/src/fns.ts"))).toBe(true);
+		// plugins/auth's generic fns moved to @physal/framework/auth-plugin
+		// on the v0.2.0 swap; plugins/jobs keeps the product audio fns.
+		expect(files.some((f) => f.endsWith("/plugins/jobs/src/fns.ts"))).toBe(true);
 		expect(files.some((f) => f.endsWith("/packages/app-host/src/index.ts"))).toBe(true);
 		expect(files.some((f) => f.includes(".test."))).toBe(false);
 	});

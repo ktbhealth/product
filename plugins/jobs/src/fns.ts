@@ -7,7 +7,10 @@ import { AUDIO_TRANSCRIPTION_JOB_KIND, Consultations } from "@ktb/consultations"
 import { forbiddenTo, getServerRuntime, sessionHandler } from "@physal/framework/server-fns";
 
 import { isAudioRetryable } from "./jobs.ts";
-import { QueueAdmin, type EnqueueJobResult } from "./queue-admin.ts";
+
+// The generic test-enqueue fn moved to @physal/framework/jobs on the
+// v0.2.0 swap — re-exported so existing "./fns.ts" importers keep working.
+export { enqueueJobFn } from "@physal/framework/jobs";
 
 // Ops console server function: retry a failed/stored audio
 // transcription job. Mirrors the upload route's enqueue path — the
@@ -84,33 +87,5 @@ export const retryAudioJobFn = createServerFn({ method: "POST" })
 				}).pipe(Effect.catchTag("Forbidden", () => Effect.void)),
 			);
 			return { ok: true };
-		}),
-	);
-
-// Jobs console server function: admin test-enqueue of a job kind onto
-// the bound transport. The service re-checks PlatformAdmin; Forbidden
-// collapses to the same "forbidden" shape non-admins would get anyway
-// (the /platform guard 404s them first).
-
-const EnqueueInput = Schema.Struct({
-	kind: Schema.NonEmptyString,
-	payload: Schema.optionalKey(Schema.Unknown),
-});
-const decodeEnqueueInput = Schema.decodeUnknownSync(EnqueueInput);
-
-export const enqueueJobFn = createServerFn({ method: "POST" })
-	.validator((input: unknown) => decodeEnqueueInput(input))
-	.handler(
-		sessionHandler(async ({ data, run }): Promise<EnqueueJobResult> => {
-			return run(
-				Effect.gen(function* () {
-					const admin = yield* QueueAdmin;
-					return yield* admin.enqueue(data.kind, data.payload);
-				}).pipe(
-					Effect.catchTag("Forbidden", () =>
-						Effect.succeed<EnqueueJobResult>({ ok: false, reason: "forbidden" }),
-					),
-				),
-			);
 		}),
 	);

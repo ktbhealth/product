@@ -13,7 +13,7 @@ import { pluginDuration, pluginInvocations, tagged } from "@physal/framework/obs
 import {
 	NotificationsMarkAllRead,
 	NotificationsUnreadCount,
-} from "../../../plugins/notifications/src/api.ts";
+} from "@physal/framework/notifications";
 import * as Effect from "effect/Effect";
 import * as Metric from "effect/Metric";
 

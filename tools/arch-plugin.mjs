@@ -220,6 +220,22 @@ const pluginContract = {
 				}
 
 				for (const el of elements) {
+					// Migrated-plugin composition: a plugins/* manifest may
+					// register plugin objects re-exported from
+					// `@physal/framework/*` — the v0.2.0 swap moved generic
+					// halves into physal packages while the local package
+					// keeps the product `pkg` stamp and its own manifests
+					// (e.g. plugins/jobs re-exports physal's queue/chrome
+					// plugins alongside its clinical feed).
+					if (el?.type === "Identifier") {
+						const binding = imports.get(el.name);
+						if (
+							typeof binding?.source === "string" &&
+							binding.source.startsWith("@physal/framework")
+						) {
+							continue;
+						}
+					}
 					const init =
 						el?.type === "Identifier"
 							? decls.get(el.name)?.init

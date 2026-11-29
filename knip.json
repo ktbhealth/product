@@ -52,14 +52,6 @@
 			// member, with its own package.json/lockfile; its @pulumi/*
 			// deps are intentionally not declared on @ktb/infra-oci.
 			"ignore": ["pulumi/**"]
-		},
-		"plugins/notifications": {
-			// Only referenced by generated src/route-types.d.ts
-			// (`import type {} from "@tanstack/react-start"` / `AnyRoute`
-			// from "@tanstack/react-router"`) and a
-			// vi.mock("@tanstack/react-start/server") factory — no static
-			// import for knip to count.
-			"ignoreDependencies": []
 		}
 	}
 }

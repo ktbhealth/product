@@ -4,10 +4,7 @@
 	"type": "module",
 	"exports": {
 		".": "./src/index.ts",
-		"./client": "./src/client.ts",
-		"./i18n": "./src/i18n.ts",
-		"./views": "./src/views/index.ts",
-		"./api-route": "./src/api-routes/auth.$.ts"
+		"./client": "./src/client.ts"
 	},
 	"dependencies": {
 		"@ktb/doctors": "workspace:*",

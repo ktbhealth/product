@@ -1,9 +1,9 @@
-import { ListTodoIcon } from "lucide-react";
 import { physical } from "@tanstack/virtual-file-routes";
 import * as Effect from "effect/Effect";
 
 import { consultationsServicesPlugin } from "@ktb/consultations";
 import { definePlugin, type Plugin } from "@physal/framework/kernel";
+import { jobsChromePlugin, queueServicesPlugin, QueueAdmin } from "@physal/framework/jobs";
 import { platformHeaderPlugin } from "@physal/framework/platform-header";
 import {
 	adminConsolePage,
@@ -13,7 +13,6 @@ import {
 } from "@physal/framework/platform";
 
 import { Ops, OpsLive } from "./ops.ts";
-import { QueueAdmin, QueueAdminLive } from "./queue-admin.ts";
 import { JobsPlatformPage } from "./platform-page.tsx";
 import { JobsHeaderAction } from "./views/JobsHeaderAction.tsx";
 
@@ -23,6 +22,10 @@ import { JobsHeaderAction } from "./views/JobsHeaderAction.tsx";
  * `platform.header` extension point is present — hence the optional dep
  * documenting the graceful-degradation contract. Job data reaches the
  * component through JobsDataContext, which the host route provides.
+ *
+ * Product-only surface: the consultation audio-pipeline feed was severed
+ * from @physal/jobs on migration (physal owns no clinical domain) — this
+ * package keeps it under the same `jobs` package stamp.
  */
 export const jobsHeaderPlugin = definePlugin({
 	id: "jobs.header",
@@ -65,7 +68,8 @@ export const jobsRoutesPlugin = definePlugin({
  * audio-pipeline job projection (delegated to Consultations, which
  * re-checks PlatformAdmin) and the host-published queue/storage
  * probes. The dep edge orders it after the consultations services it
- * consumes and the env-composed admin gate.
+ * consumes and the env-composed admin gate. This is the PRODUCT Ops
+ * (adds `audioJobs` over @physal/jobs's generic Ops shape).
  */
 export const opsServicesPlugin = definePlugin({
 	id: "jobs.ops.services",
@@ -75,54 +79,20 @@ export const opsServicesPlugin = definePlugin({
 });
 
 /**
- * Queue console services: the `QueueAdmin` port aggregates the
- * queue-side signals behind /platform/jobs — the bound-transport
- * registry probe, the job_runs projection and the enqueue path (ported
- * from the retired plugins/queue console). The dep edge orders it
- * after the env-composed admin gate.
+ * Queue console services + sidebar chrome: the generic halves of the
+ * jobs console, contributed by @physal/framework/jobs on the v0.2.0
+ * swap — re-exported here (not re-declared) so this package's `plugins`
+ * array stays the single registration point for the `jobs` package
+ * stamp.
  */
-export const queueServicesPlugin = definePlugin({
-	id: "jobs.queue.services",
-	meta: { keywords: ["jobs", "services"] },
-	requiredDeps: [platformAdminPlugin.id],
-	services: QueueAdminLive,
-});
-
-// Chrome contribution: the console sidebar entry lives in the
-// `portal.sidebar` chrome region under the Concurrency group (the jobs
-// console subsumes the retired /platform/queue entry); the dep edge
-// orders it after the shell.
-export const jobsChromePlugin = definePlugin({
-	i18nKeys: {
-		labels: {
-			"/platform/jobs": "panel_nav_jobs",
-		},
-		groups: { Concurrency: "panel_group_concurrency" },
-	},
-	id: "jobs.chrome",
-	meta: { keywords: ["jobs", "ui"] },
-	requiredDeps: [platformPanelPlugin.id],
-	chrome: [
-		{
-			id: "jobs.sidebar",
-			region: "portal.sidebar",
-			content: {
-				kind: "sidebarItem",
-				item: {
-					to: "/platform/jobs",
-					label: "Jobs",
-					icon: ListTodoIcon,
-					group: "Concurrency",
-				},
-			},
-		},
-	],
-});
+export { queueServicesPlugin, jobsChromePlugin };
 
 // Panel (system console) contribution: /platform/jobs is mounted by the
 // platform plugin's physical route subtree; this plugin declares the
-// page descriptor. The dep edge orders it after the shell and both
-// service ports its loader consumes.
+// page descriptor — the product variant of physal's jobsPanelPlugin,
+// whose loader additionally reads `ops.audioJobs()` for the audio tab.
+// The dep edge orders it after the shell and both service ports its
+// loader consumes.
 export const jobsPanelPlugin = definePlugin({
 	id: "jobs.panel",
 	meta: { keywords: ["jobs", "ui"] },
@@ -181,9 +151,9 @@ export {
 	type AudioJobRow,
 } from "./jobs.ts";
 export { Ops } from "./ops.ts";
-export { QueueAdmin, knownJobKinds } from "./queue-admin.ts";
-export type { EnqueueJobResult, QueueRunFilter } from "./queue-admin.ts";
-export { enqueueJobFn, retryAudioJobFn } from "./fns.ts";
+export { QueueAdmin, knownJobKinds, enqueueJobFn } from "@physal/framework/jobs";
+export type { EnqueueJobResult, QueueRunFilter } from "@physal/framework/jobs";
+export { retryAudioJobFn } from "./fns.ts";
 export type { JobsPageData } from "./platform-page.tsx";
 
 // Compile-time dep registry: ids declared here are referenceable in

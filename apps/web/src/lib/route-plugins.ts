@@ -1,16 +1,17 @@
 import type { Plugin } from "@physal/framework/kernel";
 import { plugins as aiProviderPlugins } from "@ktb/ai-provider";
 import { plugins as apiPlugins } from "@physal/framework/api";
-import { plugins as authPlugins } from "@ktb/auth-plugin";
+import { plugins as authPlugins } from "@physal/framework/auth-plugin";
+import { plugins as authDoctorPlugins } from "@ktb/auth-plugin";
 import { plugins as consultationsPlugins } from "@ktb/consultations";
-import { plugins as credentialsPlugins } from "@ktb/credentials";
+import { plugins as credentialsPlugins } from "@physal/framework/credentials";
 import { plugins as doctorsPlugins } from "@ktb/doctors";
 import { plugins as evalPersonaPlugins } from "@ktb/eval-persona";
 import { plugins as evalValidatorPlugins } from "@ktb/eval-validator";
 import { plugins as imagePlugins } from "@physal/framework/image";
 import { plugins as invitesPlugins } from "@physal/framework/invites";
 import { plugins as jobsPlugins } from "@ktb/jobs";
-import { plugins as notificationsPlugins } from "@ktb/notifications";
+import { plugins as notificationsPlugins } from "@physal/framework/notifications";
 import { plugins as patientAccessPlugins } from "@ktb/patient-access";
 import { plugins as patientPortalPlugins } from "@ktb/patient-portal";
 import { plugins as patientsPlugins } from "@ktb/patients";
@@ -37,16 +38,19 @@ export const routePluginEntries: ReadonlyArray<{
 }> = [
 	{ pkg: "@ktb/ai-provider", plugins: aiProviderPlugins },
 	{ pkg: "@physal/api", plugins: apiPlugins },
-	{ pkg: "@ktb/auth-plugin", plugins: authPlugins },
+	{ pkg: "@physal/framework/auth-plugin", plugins: authPlugins },
+	// Doctor sign-in surface — the clinical half physal severed; lives in
+	// the slim local plugins/auth package (same `auth` pkg stamp).
+	{ pkg: "@ktb/auth-plugin", plugins: authDoctorPlugins },
 	{ pkg: "@ktb/consultations", plugins: consultationsPlugins },
-	{ pkg: "@ktb/credentials", plugins: credentialsPlugins },
+	{ pkg: "@physal/framework/credentials", plugins: credentialsPlugins },
 	{ pkg: "@ktb/doctors", plugins: doctorsPlugins },
 	{ pkg: "@ktb/eval-persona", plugins: evalPersonaPlugins },
 	{ pkg: "@ktb/eval-validator", plugins: evalValidatorPlugins },
 	{ pkg: "@physal/image", plugins: imagePlugins },
 	{ pkg: "@physal/invites", plugins: invitesPlugins },
 	{ pkg: "@ktb/jobs", plugins: jobsPlugins },
-	{ pkg: "@ktb/notifications", plugins: notificationsPlugins },
+	{ pkg: "@physal/framework/notifications", plugins: notificationsPlugins },
 	{ pkg: "@ktb/patient-access", plugins: patientAccessPlugins },
 	{ pkg: "@ktb/patient-portal", plugins: patientPortalPlugins },
 	{ pkg: "@ktb/patients", plugins: patientsPlugins },
@@ -63,10 +67,22 @@ export const routePluginEntries: ReadonlyArray<{
  * directory prefix to node_modules for @physal/* entries only; local
  * plugins keep their real plugins/<dir> mounts.
  */
+/**
+ * Legacy `plugins/<dir>` names whose physal package dir differs —
+ * auth-plugin kept the pre-migration `plugins/auth` layout paths in its
+ * manifests (same convention as physal-plugins.ts's pkg labels:
+ * i18n-plugin→i18n, plugin-pipeline→pipeline, rbac-plugin→rbac,
+ * tenant-plugin→tenant have no route mounts, so only auth needs a row).
+ */
+const PHYSAL_LEGACY_DIRS: Readonly<Record<string, string>> = {
+	auth: "auth-plugin",
+};
+
 const physalRouteDir = (directory: string): string =>
 	directory.replace(
 		/^((?:\.\.\/)+)plugins\/([^/]+)/,
-		"$1node_modules/@physal/framework/packages/$2",
+		(_m, prefix: string, dir: string) =>
+			`${prefix}node_modules/@physal/framework/packages/${PHYSAL_LEGACY_DIRS[dir] ?? dir}`,
 	);
 
 const rewritePhysalRoutes = (entry: (typeof routePluginEntries)[number]): readonly Plugin[] =>
@@ -78,7 +94,9 @@ const rewritePhysalRoutes = (entry: (typeof routePluginEntries)[number]): readon
 							routes: plugin.routes.map((node) =>
 								node.type === "physical"
 									? { ...node, directory: physalRouteDir(node.directory) }
-									: node,
+									: node.type === "route" && typeof node.file === "string"
+										? { ...node, file: physalRouteDir(node.file) }
+										: node,
 							),
 						} as Plugin)
 					: plugin,

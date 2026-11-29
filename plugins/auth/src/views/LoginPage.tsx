@@ -21,8 +21,8 @@ import { Spinner } from "@physal/framework/ui/components/spinner";
 import { Tabs, TabsList, TabsTrigger } from "@physal/framework/ui/components/tabs";
 import { Turnstile } from "@physal/framework/ui/components/turnstile";
 
-import { authMessages, I18N_NAMESPACE } from "../i18n.ts";
-import { ForgotPasswordLink } from "./ForgotPasswordLink.tsx";
+import { authMessages, I18N_NAMESPACE } from "@physal/framework/auth-plugin/i18n";
+import { ForgotPasswordLink } from "@physal/framework/auth-plugin/views";
 
 /**
  * Sign-in / create-account page. `locale` arrives via the route loader (localeFn) — plugins

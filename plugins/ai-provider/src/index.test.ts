@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { ApiKeys } from "@physal/framework/auth";
 import { Principal } from "@physal/framework/authz";
-import { Credentials, CredentialsLive } from "@ktb/credentials";
+import { Credentials, CredentialsLive } from "@physal/framework/credentials";
 import { Db } from "@physal/framework/db";
 import { makeDb } from "@ktb/app-db/db";
 import { makeTestD1 } from "@ktb/app-db/testing";

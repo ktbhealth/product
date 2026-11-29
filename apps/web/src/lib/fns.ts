@@ -467,5 +467,5 @@ export const appPageDataFn = createServerFn({ method: "GET" })
 // when the manager plugin itself is disabled.
 //
 // Console-notification fns live in the notifications plugin
-// (@ktb/notifications/fns) — the /platform shell imports them from
+// (@physal/framework/notifications/fns) — the /platform shell imports them from
 // there like every other plugin surface.

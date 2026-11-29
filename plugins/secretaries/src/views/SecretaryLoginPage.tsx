@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { authClient } from "@physal/framework/auth-better/client";
-import { ForgotPasswordLink } from "@ktb/auth-plugin/views";
+import { ForgotPasswordLink } from "@physal/framework/auth-plugin/views";
 import { sliceMessages } from "@physal/framework/i18n";
 import type { PageI18nSlice } from "@physal/framework/kernel";
 

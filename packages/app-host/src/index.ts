@@ -32,7 +32,7 @@ import {
 	type MiddlewareRouteInfo,
 	type MiddlewareStage,
 } from "@physal/framework/kernel";
-import { collectPages } from "./pages.ts";
+import { collectPages } from "@physal/framework/app-host/client";
 import { physalPluginModules } from "./physal-plugins.ts";
 import { MiddlewareStages, makeMiddlewareStages } from "@physal/framework/platform/middleware";
 import {
@@ -62,7 +62,7 @@ import {
 	NotificationIngestions,
 	makeNotificationIngestions,
 } from "@physal/framework/notifications-port";
-import { packageLive } from "./plugin-state.ts";
+import { packageLive } from "@physal/framework/app-host/client";
 import { Bot, stubBotDriver } from "@ktb/bot";
 import { recallDriver } from "@ktb/bot-recall";
 import {
@@ -168,14 +168,16 @@ export const plugins: readonly Plugin[] = orderPlugins(
 	}),
 );
 
-// Route → i18n namespace derivation: pure registry helpers,
-// safe on both edges.
-export * from "./namespaces.ts";
-
-// ServerRuntime capability factory — the generic console-capability
-// block every composition root wires identically (queues, crons,
-// schedules, job kinds, pub/sub, plugin-state probe).
-export * from "./server-runtime.ts";
+// Generic app-host surface delegated to @physal/framework on the v0.2.0
+// swap: route → i18n namespace derivation (namespaces.ts), the
+// ServerRuntime capability factory (server-runtime.ts), and every other
+// shared helper the local copies used to provide (pages, dispatch,
+// boundaries, chrome, i18n-keys, login-tiles, plugin-state,
+// portal-chrome, app-dispatch). This package's explicit exports below
+// (plugins, cqrsGroups, AppEnv, defaultDrivers, buildApp, createApp,
+// …) shadow physal's generic same-named declarations — consumers keep
+// the product composition while the helpers stay single-sourced.
+export * from "@physal/framework/app-host";
 
 /**
  * CQRS groups are manifest-declared (E.20): a plugin's `cqrs` field
@@ -805,7 +807,7 @@ export const buildApp = <E extends AppEnv>(spec: BuildAppSpec<E>) => {
 	// at startRun, so toggles apply without a layer rebuild.
 	const WizardDefinitionsLive = Layer.succeed(WizardDefinitions, makeWizardDefinitions(plugins));
 	// Notification-ingestion registry (notificationIngestions manifest
-	// field): same composition-time collection — the @ktb/notifications
+	// field): same composition-time collection — the @physal/framework/notifications
 	// service layer consumes it via `NotificationIngestions` and
 	// subscribes each `{ event, project }` entry on the app-wide
 	// EventBus. Enablement is NOT filtered here (same contract as the

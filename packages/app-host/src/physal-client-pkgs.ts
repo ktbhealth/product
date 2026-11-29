@@ -9,7 +9,7 @@
  * both feed plugins in the same sequence. Keys are the LEGACY plugin
  * dir names — the same names the pre-swap `plugins/<dir>` glob stamped
  * as `pkg` (physal package dirs differ for i18n-plugin→i18n,
- * plugin-pipeline→pipeline, rbac-plugin→rbac, tenant-plugin→tenant);
+ * plugin-pipeline→pipeline, rbac-plugin→rbac, tenant-plugin→tenant, auth-plugin→auth);
  * values are the @physal/framework package dir names used by the
  * node_modules glob in client.ts. Parity with physal.config.ts is
  * asserted by client.test.ts.
@@ -20,7 +20,9 @@ export const PHYSAL_CLIENT_PKGS: ReadonlyMap<string, string> = new Map([
 	["api", "api"],
 	["audience", "audience"],
 	["audit", "audit"],
+	["auth", "auth-plugin"],
 	["builder-blocks", "builder-blocks"],
+	["credentials", "credentials"],
 	["cron", "cron"],
 	["dashboard", "dashboard"],
 	["document-store", "document-store"],
@@ -39,6 +41,7 @@ export const PHYSAL_CLIENT_PKGS: ReadonlyMap<string, string> = new Map([
 	["manager", "manager"],
 	["middleware", "middleware"],
 	["not-found-page", "not-found-page"],
+	["notifications", "notifications"],
 	["pages", "pages"],
 	["platform-header", "platform-header"],
 	["pipeline", "plugin-pipeline"],
@@ -47,12 +50,14 @@ export const PHYSAL_CLIENT_PKGS: ReadonlyMap<string, string> = new Map([
 	["rbac", "rbac-plugin"],
 	["rich-text", "rich-text"],
 	["schemas", "schemas"],
+	["sign-in-page", "sign-in-page"],
 	["site", "site"],
 	["site-builder", "site-builder"],
 	["templates", "templates"],
 	["tenant", "tenant-plugin"],
 	["theme", "theme"],
 	["triggers", "triggers"],
+	["users", "users"],
 	["verify-email", "verify-email"],
 	["views", "views"],
 	["vault", "vault"],

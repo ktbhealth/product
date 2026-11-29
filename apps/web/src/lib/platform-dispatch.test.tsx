@@ -1,7 +1,10 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { createElement, useContext } from "react";
-import { NotificationsActionsContext, type NotificationsActions } from "@ktb/notifications/context";
+import {
+	NotificationsActionsContext,
+	type NotificationsActions,
+} from "@physal/framework/notifications";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 const platformAdminFn = vi.fn(async () => true);
@@ -58,7 +61,7 @@ vi.mock("#/lib/fns.ts", () => ({
 // The dispatcher imports the notification fns from the notifications
 // plugin and the dashboard feed fns from the domain plugins — stub
 // those modules the same way.
-vi.mock("@ktb/notifications/fns", () => ({
+vi.mock("@physal/framework/notifications/fns", () => ({
 	listMyNotificationsFn: () => listMyNotificationsFn(),
 	countMyUnreadNotificationsFn: () => countMyUnreadNotificationsFn(),
 	markMyNotificationsReadFn: (arg: unknown) => markMyNotificationsReadFn(arg),

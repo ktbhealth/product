@@ -31,8 +31,8 @@ import {
 	SelectValue,
 } from "@physal/framework/ui/components/select";
 
-import { listCredentialsFn } from "@ktb/credentials/fns";
-import type { CredentialCard } from "@ktb/credentials";
+import { listCredentialsFn } from "@physal/framework/credentials/fns";
+import type { CredentialCard } from "@physal/framework/credentials";
 import type { LlmEndpointPreset } from "@ktb/eval-consultation";
 
 import {

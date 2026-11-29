@@ -264,6 +264,157 @@ export type I18nKey =
 	| "app.verify_meta_title"
 	| "app.verify_sent"
 	| "app.verify_submit"
+	| "audience.audience_business"
+	| "audience.audience_developers"
+	| "audience.audience_doctors"
+	| "audience.audience_label"
+	| "audience.audience_patients"
+	| "audience.faq1_a"
+	| "audience.faq1_q"
+	| "audience.faq2_a"
+	| "audience.faq2_q"
+	| "audience.faq3_a"
+	| "audience.faq3_q"
+	| "audience.faq4_a"
+	| "audience.faq4_q"
+	| "audience.faq5_a"
+	| "audience.faq5_q"
+	| "audience.feat_anam_desc"
+	| "audience.feat_anam_title"
+	| "audience.feat_hpi"
+	| "audience.feat_privacy_desc"
+	| "audience.feat_privacy_p1"
+	| "audience.feat_privacy_p2"
+	| "audience.feat_privacy_p3"
+	| "audience.feat_privacy_title"
+	| "audience.feat_review_desc"
+	| "audience.feat_review_i1"
+	| "audience.feat_review_i2"
+	| "audience.feat_review_i3"
+	| "audience.feat_review_title"
+	| "audience.feat_trans_desc"
+	| "audience.feat_trans_title"
+	| "audience.foryou_business_p1"
+	| "audience.foryou_business_p2"
+	| "audience.foryou_business_p3"
+	| "audience.foryou_business_title"
+	| "audience.foryou_developers_p1"
+	| "audience.foryou_developers_p2"
+	| "audience.foryou_developers_p3"
+	| "audience.foryou_developers_title"
+	| "audience.foryou_doctors_p1"
+	| "audience.foryou_doctors_p2"
+	| "audience.foryou_doctors_p3"
+	| "audience.foryou_doctors_title"
+	| "audience.foryou_eyebrow"
+	| "audience.foryou_patients_p1"
+	| "audience.foryou_patients_p2"
+	| "audience.foryou_patients_p3"
+	| "audience.foryou_patients_title"
+	| "audience.hero_business_badge"
+	| "audience.hero_business_subtitle"
+	| "audience.hero_business_title_a"
+	| "audience.hero_business_title_b"
+	| "audience.hero_developers_badge"
+	| "audience.hero_developers_subtitle"
+	| "audience.hero_developers_title_a"
+	| "audience.hero_developers_title_b"
+	| "audience.hero_docs_cta"
+	| "audience.hero_doctors_badge"
+	| "audience.hero_doctors_subtitle"
+	| "audience.hero_doctors_title_a"
+	| "audience.hero_doctors_title_b"
+	| "audience.hero_how_cta"
+	| "audience.hero_patients_badge"
+	| "audience.hero_patients_subtitle"
+	| "audience.hero_patients_title_a"
+	| "audience.hero_patients_title_b"
+	| "audience.home_context_note"
+	| "audience.home_cta_button"
+	| "audience.home_cta_start"
+	| "audience.home_cta_sub"
+	| "audience.home_cta_title"
+	| "audience.home_cta_view"
+	| "audience.home_faq_eyebrow"
+	| "audience.home_faq_title"
+	| "audience.home_features_eyebrow"
+	| "audience.home_features_title"
+	| "audience.home_stats_1"
+	| "audience.home_stats_2"
+	| "audience.home_stats_3"
+	| "audience.home_stats_source"
+	| "audience.home_steps_eyebrow"
+	| "audience.home_steps_title"
+	| "audience.mock_a1"
+	| "audience.mock_anamnesis"
+	| "audience.mock_cc"
+	| "audience.mock_cc_evidence"
+	| "audience.mock_cc_text"
+	| "audience.mock_conf_high"
+	| "audience.mock_conf_high_short"
+	| "audience.mock_conf_med"
+	| "audience.mock_conf_med_short"
+	| "audience.mock_dr_ana"
+	| "audience.mock_live_transcription"
+	| "audience.mock_meds"
+	| "audience.mock_meds_text"
+	| "audience.mock_patient"
+	| "audience.mock_q1"
+	| "audience.mock_q2"
+	| "audience.mock_recording"
+	| "audience.mock_review_lead"
+	| "audience.mock_review_rest"
+	| "audience.mock_sample"
+	| "audience.never_1"
+	| "audience.never_2"
+	| "audience.never_3"
+	| "audience.never_4"
+	| "audience.never_eyebrow"
+	| "audience.never_quote_a"
+	| "audience.never_quote_b"
+	| "audience.never_title"
+	| "audience.step1_desc"
+	| "audience.step1_title"
+	| "audience.step2_desc"
+	| "audience.step2_title"
+	| "audience.step3_desc"
+	| "audience.step3_title"
+	| "audience.step4_desc"
+	| "audience.step4_title"
+	| "audit.activityTitle"
+	| "audit.allActions"
+	| "audit.allActors"
+	| "audit.allTargetTypes"
+	| "audit.colAction"
+	| "audit.colActor"
+	| "audit.colDetail"
+	| "audit.colHash"
+	| "audit.colId"
+	| "audit.colTarget"
+	| "audit.colTenant"
+	| "audit.colTime"
+	| "audit.dateFrom"
+	| "audit.dateTo"
+	| "audit.detailTitle"
+	| "audit.emptyDescription"
+	| "audit.emptyTitle"
+	| "audit.filteredCount"
+	| "audit.loadFailed"
+	| "audit.nextPage"
+	| "audit.noMatch"
+	| "audit.noTarget"
+	| "audit.noTargetType"
+	| "audit.noTenant"
+	| "audit.pageInfo"
+	| "audit.prevPage"
+	| "audit.searchLabel"
+	| "audit.searchPlaceholder"
+	| "audit.systemActor"
+	| "audit.title"
+	| "audit.verifyButton"
+	| "audit.verifyEmpty"
+	| "audit.verifyFailed"
+	| "audit.verifyRunning"
 	| "auth.adminLink"
 	| "auth.backToSignIn"
 	| "auth.confirmPassword"
@@ -309,6 +460,22 @@ export type I18nKey =
 	| "auth.tabIn"
 	| "auth.tabUp"
 	| "auth.verifyLink"
+	| "builder-blocks.categoryContent"
+	| "builder-blocks.categoryData"
+	| "builder-blocks.categoryDomain"
+	| "builder-blocks.categoryLayout"
+	| "builder-blocks.categoryMedia"
+	| "builder-blocks.categoryOther"
+	| "builder-blocks.description"
+	| "builder-blocks.emptyDescription"
+	| "builder-blocks.emptyTitle"
+	| "builder-blocks.kindCount"
+	| "builder-blocks.noProps"
+	| "builder-blocks.previewLabel"
+	| "builder-blocks.propsHeading"
+	| "builder-blocks.requiredMark"
+	| "builder-blocks.searchPlaceholder"
+	| "builder-blocks.title"
 	| "clinician.home.consultationsDesc"
 	| "clinician.home.consultationsTitle"
 	| "clinician.home.patientsDesc"
@@ -557,6 +724,87 @@ export type I18nKey =
 	| "consultations.zk.exportLocked"
 	| "consultations.zk.lockedHint"
 	| "consultations.zk.lockedRecord"
+	| "cron.actDelete"
+	| "cron.actPause"
+	| "cron.actResume"
+	| "cron.description"
+	| "cron.eColDescription"
+	| "cron.eColName"
+	| "cron.eColSource"
+	| "cron.eColTriggers"
+	| "cron.emptyJobsDescription"
+	| "cron.emptyJobsTitle"
+	| "cron.emptyRunsDescription"
+	| "cron.emptyRunsTitle"
+	| "cron.emptySchedulesDescription"
+	| "cron.emptySchedulesTitle"
+	| "cron.fCreate"
+	| "cron.fCreating"
+	| "cron.fCronExpr"
+	| "cron.fCronExprPlaceholder"
+	| "cron.fKind"
+	| "cron.fKindPlaceholder"
+	| "cron.fModeOnce"
+	| "cron.fModeRecurring"
+	| "cron.fParams"
+	| "cron.fRunAt"
+	| "cron.jColAction"
+	| "cron.jColDescription"
+	| "cron.jColJob"
+	| "cron.jColLastRun"
+	| "cron.jColSchedules"
+	| "cron.jobsDescription"
+	| "cron.jobsTitle"
+	| "cron.lastFailed"
+	| "cron.lastOk"
+	| "cron.lastRunning"
+	| "cron.neverRan"
+	| "cron.newScheduleTitle"
+	| "cron.rColError"
+	| "cron.rColId"
+	| "cron.rColJob"
+	| "cron.rColStarted"
+	| "cron.rColStatus"
+	| "cron.runFailed"
+	| "cron.runForbidden"
+	| "cron.running"
+	| "cron.runNow"
+	| "cron.runOk"
+	| "cron.runOkNoSummary"
+	| "cron.runsDescription"
+	| "cron.runsTitle"
+	| "cron.runUnavailable"
+	| "cron.runUnknown"
+	| "cron.schedCreated"
+	| "cron.schedDeleted"
+	| "cron.schedFailed"
+	| "cron.schedInvalid"
+	| "cron.schedulesDescription"
+	| "cron.schedulesTab"
+	| "cron.schedulesTitle"
+	| "cron.schedUpdated"
+	| "cron.sColAction"
+	| "cron.sColKind"
+	| "cron.sColLastRun"
+	| "cron.sColNextRun"
+	| "cron.sColSchedule"
+	| "cron.sColStatus"
+	| "cron.sourceCron"
+	| "cron.sourceRuntime"
+	| "cron.statusActive"
+	| "cron.statusDone"
+	| "cron.statusPaused"
+	| "cron.title"
+	| "cron.unavailableDescription"
+	| "cron.unavailableTitle"
+	| "dashboard.managePlugins"
+	| "dashboard.registeredPlugins"
+	| "dashboard.stateDisabled"
+	| "dashboard.stateEnabled"
+	| "dashboard.stateSystem"
+	| "dashboard.stats.plugins"
+	| "dashboard.subtitle"
+	| "dashboard.title"
 	| "dev-capture-test.description"
 	| "dev-capture-test.errorNoAudio"
 	| "dev-capture-test.level"
@@ -572,6 +820,59 @@ export type I18nKey =
 	| "doctors.roleSecretary"
 	| "doctors.selectDescription"
 	| "doctors.selectTitle"
+	| "document-store.allCollections"
+	| "document-store.back"
+	| "document-store.badgeUnregistered"
+	| "document-store.cancel"
+	| "document-store.colActions"
+	| "document-store.colCollection"
+	| "document-store.colData"
+	| "document-store.colFields"
+	| "document-store.colId"
+	| "document-store.colName"
+	| "document-store.colOwner"
+	| "document-store.colRecords"
+	| "document-store.colScope"
+	| "document-store.colStatus"
+	| "document-store.colUpdated"
+	| "document-store.colVersion"
+	| "document-store.create"
+	| "document-store.delete"
+	| "document-store.deleteBody"
+	| "document-store.deleteConfirm"
+	| "document-store.deleteInUse"
+	| "document-store.deleteTitle"
+	| "document-store.description"
+	| "document-store.documentsDescription"
+	| "document-store.documentsTitle"
+	| "document-store.edit"
+	| "document-store.editDocument"
+	| "document-store.emptyBrowseDescription"
+	| "document-store.emptyBrowseTitle"
+	| "document-store.emptyCollectionsDescription"
+	| "document-store.emptyCollectionsTitle"
+	| "document-store.emptyDocumentsDescription"
+	| "document-store.emptyDocumentsTitle"
+	| "document-store.invalidDate"
+	| "document-store.invalidJson"
+	| "document-store.invalidNumber"
+	| "document-store.loadFailed"
+	| "document-store.newDocument"
+	| "document-store.nextPage"
+	| "document-store.none"
+	| "document-store.open"
+	| "document-store.pageInfo"
+	| "document-store.prevPage"
+	| "document-store.save"
+	| "document-store.saveFailed"
+	| "document-store.saving"
+	| "document-store.scopeGlobal"
+	| "document-store.statusContributed"
+	| "document-store.statusDbOnly"
+	| "document-store.title"
+	| "error-page.body"
+	| "error-page.retry"
+	| "error-page.title"
 	| "eval.credentials.actionFailed"
 	| "eval.credentials.cancel"
 	| "eval.credentials.confirmDelete"
@@ -707,6 +1008,259 @@ export type I18nKey =
 	| "eval.validator.title"
 	| "eval.validator.view"
 	| "eval.validator.voices"
+	| "fonts.addProvider"
+	| "fonts.allProviders"
+	| "fonts.cancel"
+	| "fonts.colActions"
+	| "fonts.colEnabled"
+	| "fonts.colFamilies"
+	| "fonts.colFamily"
+	| "fonts.colKind"
+	| "fonts.colName"
+	| "fonts.colProvider"
+	| "fonts.colStatus"
+	| "fonts.colUpdated"
+	| "fonts.colWeights"
+	| "fonts.create"
+	| "fonts.createError"
+	| "fonts.creating"
+	| "fonts.deleteConfirm"
+	| "fonts.deleteError"
+	| "fonts.deleteProvider"
+	| "fonts.dialogAddTitle"
+	| "fonts.dialogUploadTitle"
+	| "fonts.emptyFamilies"
+	| "fonts.emptyProviders"
+	| "fonts.familyLabel"
+	| "fonts.familyPlaceholder"
+	| "fonts.fileLabel"
+	| "fonts.fontsDescription"
+	| "fonts.fontsTitle"
+	| "fonts.kindLabel"
+	| "fonts.nameLabel"
+	| "fonts.namePlaceholder"
+	| "fonts.noResults"
+	| "fonts.providerFilterLabel"
+	| "fonts.providersDescription"
+	| "fonts.providersTitle"
+	| "fonts.searchLabel"
+	| "fonts.searchPlaceholder"
+	| "fonts.statusFailed"
+	| "fonts.statusPending"
+	| "fonts.statusReady"
+	| "fonts.sync"
+	| "fonts.syncedToast"
+	| "fonts.syncError"
+	| "fonts.syncing"
+	| "fonts.upload"
+	| "fonts.uploadError"
+	| "fonts.uploadFont"
+	| "fonts.uploading"
+	| "fonts.uploadToast"
+	| "fonts.weightLabel"
+	| "fonts.weightPlaceholder"
+	| "fonts.weightsNone"
+	| "forms.addItem"
+	| "forms.chooseOption"
+	| "forms.invalidSummary"
+	| "forms.notFoundDescription"
+	| "forms.notFoundTitle"
+	| "forms.removeItem"
+	| "forms.submit"
+	| "forms.submittedPreview"
+	| "groups.addMember"
+	| "groups.cancel"
+	| "groups.colActions"
+	| "groups.colCreated"
+	| "groups.colId"
+	| "groups.colKind"
+	| "groups.colMember"
+	| "groups.colMembers"
+	| "groups.colName"
+	| "groups.colRole"
+	| "groups.colSlug"
+	| "groups.confirmDelete"
+	| "groups.count"
+	| "groups.createSubmit"
+	| "groups.createTitle"
+	| "groups.deleteGroup"
+	| "groups.deleteGroupDescription"
+	| "groups.deleteGroupTitle"
+	| "groups.emptyDescription"
+	| "groups.emptyTitle"
+	| "groups.fieldKind"
+	| "groups.fieldMeta"
+	| "groups.fieldName"
+	| "groups.fieldSlug"
+	| "groups.filteredCount"
+	| "groups.kindPlaceholder"
+	| "groups.memberIdPlaceholder"
+	| "groups.memberKindLabel"
+	| "groups.membersEmpty"
+	| "groups.membersLoading"
+	| "groups.membersTitle"
+	| "groups.metaPlaceholder"
+	| "groups.namePlaceholder"
+	| "groups.newGroup"
+	| "groups.noMatch"
+	| "groups.none"
+	| "groups.removeMember"
+	| "groups.removeMemberDescription"
+	| "groups.removeMemberTitle"
+	| "groups.rolePlaceholder"
+	| "groups.saveError"
+	| "groups.searchLabel"
+	| "groups.searchPlaceholder"
+	| "groups.slugPlaceholder"
+	| "groups.title"
+	| "i18n.admin.common.cancel"
+	| "i18n.admin.common.denied"
+	| "i18n.admin.common.disabled"
+	| "i18n.admin.common.discard"
+	| "i18n.admin.common.draft"
+	| "i18n.admin.common.global"
+	| "i18n.admin.common.loading"
+	| "i18n.admin.common.missing"
+	| "i18n.admin.common.portal"
+	| "i18n.admin.common.publish"
+	| "i18n.admin.common.tenant"
+	| "i18n.admin.drafts.bulkOk"
+	| "i18n.admin.drafts.bulkPartial"
+	| "i18n.admin.drafts.colDraft"
+	| "i18n.admin.drafts.colKey"
+	| "i18n.admin.drafts.colLive"
+	| "i18n.admin.drafts.colLocale"
+	| "i18n.admin.drafts.colScope"
+	| "i18n.admin.drafts.colUpdated"
+	| "i18n.admin.drafts.description"
+	| "i18n.admin.drafts.discardDesc"
+	| "i18n.admin.drafts.discardSelected"
+	| "i18n.admin.drafts.discardTitle"
+	| "i18n.admin.drafts.empty"
+	| "i18n.admin.drafts.filter"
+	| "i18n.admin.drafts.noMatch"
+	| "i18n.admin.drafts.noticeDiscarded"
+	| "i18n.admin.drafts.noticePublished"
+	| "i18n.admin.drafts.publishSelected"
+	| "i18n.admin.drafts.selectAll"
+	| "i18n.admin.drafts.selectRow"
+	| "i18n.admin.drafts.title"
+	| "i18n.admin.drafts.verbDiscarded"
+	| "i18n.admin.drafts.verbPublished"
+	| "i18n.admin.locales.colCode"
+	| "i18n.admin.locales.colEnabled"
+	| "i18n.admin.locales.colFallbacks"
+	| "i18n.admin.locales.colLocale"
+	| "i18n.admin.locales.description"
+	| "i18n.admin.locales.empty"
+	| "i18n.admin.locales.noticeDisabled"
+	| "i18n.admin.locales.noticeEnabled"
+	| "i18n.admin.locales.title"
+	| "i18n.admin.locales.toggle"
+	| "i18n.admin.locales.toggleDenied"
+	| "i18n.admin.messages.colKey"
+	| "i18n.admin.messages.compareEmpty"
+	| "i18n.admin.messages.compareNone"
+	| "i18n.admin.messages.compareWith"
+	| "i18n.admin.messages.description"
+	| "i18n.admin.messages.discardConfirm"
+	| "i18n.admin.messages.discardDesc"
+	| "i18n.admin.messages.discardDraft"
+	| "i18n.admin.messages.discardKeep"
+	| "i18n.admin.messages.discardTitle"
+	| "i18n.admin.messages.draftPending"
+	| "i18n.admin.messages.editCell"
+	| "i18n.admin.messages.editorRichAria"
+	| "i18n.admin.messages.emptyEnterScopeId"
+	| "i18n.admin.messages.emptyNone"
+	| "i18n.admin.messages.exportBtn"
+	| "i18n.admin.messages.exportDenied"
+	| "i18n.admin.messages.importBtn"
+	| "i18n.admin.messages.importConfirm"
+	| "i18n.admin.messages.importDenied"
+	| "i18n.admin.messages.importDesc"
+	| "i18n.admin.messages.importNotice"
+	| "i18n.admin.messages.importTitle"
+	| "i18n.admin.messages.invalidJson"
+	| "i18n.admin.messages.kindRich"
+	| "i18n.admin.messages.kindText"
+	| "i18n.admin.messages.lintExtra"
+	| "i18n.admin.messages.lintLiveValue"
+	| "i18n.admin.messages.lintLocaleLive"
+	| "i18n.admin.messages.lintMissing"
+	| "i18n.admin.messages.paramMismatch"
+	| "i18n.admin.messages.previewRichAria"
+	| "i18n.admin.messages.saveDraft"
+	| "i18n.admin.messages.scopeIdPortal"
+	| "i18n.admin.messages.scopeIdTenant"
+	| "i18n.admin.messages.title"
+	| "i18n.admin.namespaces.allTranslated"
+	| "i18n.admin.namespaces.cellMissing"
+	| "i18n.admin.namespaces.colDefaultLocale"
+	| "i18n.admin.namespaces.colKeys"
+	| "i18n.admin.namespaces.colNamespace"
+	| "i18n.admin.namespaces.colPlugin"
+	| "i18n.admin.namespaces.description"
+	| "i18n.admin.namespaces.driftBadge"
+	| "i18n.admin.namespaces.empty"
+	| "i18n.admin.namespaces.filterIncomplete"
+	| "i18n.admin.namespaces.missingDesc"
+	| "i18n.admin.namespaces.noMatch"
+	| "i18n.admin.namespaces.search"
+	| "i18n.admin.namespaces.showMissing"
+	| "i18n.admin.namespaces.sortKeys"
+	| "i18n.admin.namespaces.sortName"
+	| "i18n.admin.namespaces.sortWorst"
+	| "i18n.admin.namespaces.summary"
+	| "i18n.admin.namespaces.summaryDrift"
+	| "i18n.admin.namespaces.title"
+	| "image.cancel"
+	| "image.delete"
+	| "image.deleteActionPrompt"
+	| "image.deleteBody"
+	| "image.deleteConfirm"
+	| "image.deleted"
+	| "image.deleteFailed"
+	| "image.deleteInUse"
+	| "image.deleteTitle"
+	| "image.deleteUsedBy"
+	| "image.description"
+	| "image.edit"
+	| "image.emptyDescription"
+	| "image.emptyTitle"
+	| "image.fieldAlt"
+	| "image.fieldTitle"
+	| "image.loadFailed"
+	| "image.save"
+	| "image.saveFailed"
+	| "image.title"
+	| "image.untitled"
+	| "image.upload"
+	| "image.uploadFailed"
+	| "image.uploading"
+	| "invites.confirmPassword"
+	| "invites.createdSignIn"
+	| "invites.createdTitle"
+	| "invites.description"
+	| "invites.email"
+	| "invites.errorPasswordMismatch"
+	| "invites.errors.account_exists"
+	| "invites.errors.failed"
+	| "invites.errors.invalid"
+	| "invites.errors.invalid_name"
+	| "invites.errors.invalid_password"
+	| "invites.existsBody"
+	| "invites.existsTitle"
+	| "invites.heading.patient"
+	| "invites.heading.secretary"
+	| "invites.invalidBody"
+	| "invites.invalidTitle"
+	| "invites.metaTitle"
+	| "invites.name"
+	| "invites.password"
+	| "invites.pending"
+	| "invites.signIn"
+	| "invites.submit"
 	| "jobs.activeCount"
 	| "jobs.cancel"
 	| "jobs.colActions"
@@ -809,6 +1363,211 @@ export type I18nKey =
 	| "jobs.webhooksDescription"
 	| "jobs.webhooksTitle"
 	| "jobs.webhooksUnavailable"
+	| "kv.allNamespaces"
+	| "kv.cancel"
+	| "kv.colActions"
+	| "kv.colExpiry"
+	| "kv.colKey"
+	| "kv.colNamespace"
+	| "kv.colScope"
+	| "kv.colValue"
+	| "kv.colVersion"
+	| "kv.conflict"
+	| "kv.create"
+	| "kv.delete"
+	| "kv.deleteBody"
+	| "kv.deleteConfirm"
+	| "kv.deleteTitle"
+	| "kv.description"
+	| "kv.edit"
+	| "kv.emptyDescription"
+	| "kv.emptyTitle"
+	| "kv.fieldKey"
+	| "kv.fieldNamespace"
+	| "kv.fieldOwnerId"
+	| "kv.fieldTenantId"
+	| "kv.fieldTtl"
+	| "kv.fieldValue"
+	| "kv.fieldVersion"
+	| "kv.invalidJson"
+	| "kv.invalidTtl"
+	| "kv.loadFailed"
+	| "kv.namespacesTitle"
+	| "kv.newEntry"
+	| "kv.next"
+	| "kv.previous"
+	| "kv.save"
+	| "kv.saveFailed"
+	| "kv.saving"
+	| "kv.scopeGlobal"
+	| "kv.scopeHint"
+	| "kv.searchPlaceholder"
+	| "kv.statusExpired"
+	| "kv.statusNoExpiry"
+	| "kv.title"
+	| "kv.ttlCustom"
+	| "kv.ttlKeep"
+	| "kv.ttlNone"
+	| "kv.ttlSeconds"
+	| "kv.valueHint"
+	| "layouts.cancel"
+	| "layouts.colActions"
+	| "layouts.colDescription"
+	| "layouts.colName"
+	| "layouts.colSections"
+	| "layouts.colUpdated"
+	| "layouts.configHint"
+	| "layouts.create"
+	| "layouts.delete"
+	| "layouts.deleteBody"
+	| "layouts.deleteConfirm"
+	| "layouts.deleted"
+	| "layouts.deleteFailed"
+	| "layouts.deleteTitle"
+	| "layouts.description"
+	| "layouts.edit"
+	| "layouts.emptyDescription"
+	| "layouts.emptyTitle"
+	| "layouts.fieldConfig"
+	| "layouts.fieldDescription"
+	| "layouts.fieldName"
+	| "layouts.loadFailed"
+	| "layouts.namePlaceholder"
+	| "layouts.newLayout"
+	| "layouts.noSections"
+	| "layouts.openInBuilder"
+	| "layouts.save"
+	| "layouts.saveAsTemplate"
+	| "layouts.saved"
+	| "layouts.saveFailed"
+	| "layouts.saving"
+	| "layouts.sectionsPreview"
+	| "layouts.templateSaved"
+	| "layouts.templateSaveFailed"
+	| "layouts.title"
+	| "machines.actionFailed"
+	| "machines.add"
+	| "machines.cancel"
+	| "machines.capabilities"
+	| "machines.capabilitiesHint"
+	| "machines.check"
+	| "machines.checkAll"
+	| "machines.confirmDelete"
+	| "machines.delete"
+	| "machines.desc"
+	| "machines.disable"
+	| "machines.empty"
+	| "machines.enable"
+	| "machines.healthUrl"
+	| "machines.host"
+	| "machines.kind"
+	| "machines.lastCheck"
+	| "machines.lastSeen"
+	| "machines.name"
+	| "machines.port"
+	| "machines.save"
+	| "machines.secretRef"
+	| "machines.secretRefHint"
+	| "machines.status"
+	| "machines.statusDraining"
+	| "machines.statusOffline"
+	| "machines.statusOnline"
+	| "machines.statusUnknown"
+	| "machines.title"
+	| "manager.actionConfigure"
+	| "manager.blockedHint"
+	| "manager.cancel"
+	| "manager.colActions"
+	| "manager.colAvgDuration"
+	| "manager.colAvgLoad"
+	| "manager.colContext"
+	| "manager.colErrors"
+	| "manager.colFn"
+	| "manager.colKind"
+	| "manager.colLoads"
+	| "manager.colLookups"
+	| "manager.colPlugin"
+	| "manager.colRequests"
+	| "manager.colStatus"
+	| "manager.configDialogTitle"
+	| "manager.configSave"
+	| "manager.configSaved"
+	| "manager.configSaveFailed"
+	| "manager.confirmDisableAction"
+	| "manager.confirmDisableBody"
+	| "manager.confirmDisableTitle"
+	| "manager.dependentsSection"
+	| "manager.depsSection"
+	| "manager.description"
+	| "manager.disable"
+	| "manager.edgeKind"
+	| "manager.edgeOptional"
+	| "manager.edgeRegion"
+	| "manager.edgeRequired"
+	| "manager.edgeTree"
+	| "manager.empty"
+	| "manager.enable"
+	| "manager.filterAll"
+	| "manager.filteredCount"
+	| "manager.fullscreenEnter"
+	| "manager.fullscreenExit"
+	| "manager.keywordsLabel"
+	| "manager.layoutLoading"
+	| "manager.metricsEmpty"
+	| "manager.metricsError"
+	| "manager.metricsServerFns"
+	| "manager.metricsSessionContexts"
+	| "manager.metricsSinceStart"
+	| "manager.metricsTitle"
+	| "manager.noResults"
+	| "manager.paginationNext"
+	| "manager.paginationPage"
+	| "manager.paginationPrevious"
+	| "manager.regionsSection"
+	| "manager.requiredMark"
+	| "manager.rowActions"
+	| "manager.searchLabel"
+	| "manager.searchPlaceholder"
+	| "manager.statusBlocked"
+	| "manager.statusDisabled"
+	| "manager.statusEnabled"
+	| "manager.statusFilterLabel"
+	| "manager.statusSystem"
+	| "manager.systemHint"
+	| "manager.tabMap"
+	| "manager.tabTable"
+	| "manager.title"
+	| "manager.viewChannels"
+	| "manager.viewDependencies"
+	| "manager.viewDomains"
+	| "manager.viewHierarchy"
+	| "middleware.chainEmpty"
+	| "middleware.colChain"
+	| "middleware.colContext"
+	| "middleware.colEnabled"
+	| "middleware.colId"
+	| "middleware.colOrder"
+	| "middleware.colOrigin"
+	| "middleware.colPlugin"
+	| "middleware.colRoute"
+	| "middleware.colScope"
+	| "middleware.description"
+	| "middleware.disabled"
+	| "middleware.enabled"
+	| "middleware.originBuiltin"
+	| "middleware.originPlugin"
+	| "middleware.routeCount"
+	| "middleware.routesDescription"
+	| "middleware.routesTitle"
+	| "middleware.scopeAll"
+	| "middleware.stageCount"
+	| "middleware.stagesDescription"
+	| "middleware.stagesTitle"
+	| "middleware.title"
+	| "middleware.unavailableDescription"
+	| "middleware.unavailableTitle"
+	| "not-found-page.body"
+	| "not-found-page.title"
 	| "notifications.bodies.appointmentReminder"
 	| "notifications.bodies.appointmentReminderZk"
 	| "notifications.dashboard.consoleActivity"
@@ -823,6 +1582,54 @@ export type I18nKey =
 	| "notifications.titles.patientCreated"
 	| "notifications.titles.patientDeleted"
 	| "notifications.unreadCount"
+	| "pages.cancel"
+	| "pages.colActions"
+	| "pages.colNav"
+	| "pages.colOrder"
+	| "pages.colPath"
+	| "pages.colProvided"
+	| "pages.colStatus"
+	| "pages.colTitle"
+	| "pages.contentDocHint"
+	| "pages.contentDocNone"
+	| "pages.create"
+	| "pages.delete"
+	| "pages.deleteBody"
+	| "pages.deleteConfirm"
+	| "pages.deleteTitle"
+	| "pages.description"
+	| "pages.edit"
+	| "pages.emptyDescription"
+	| "pages.emptyTitle"
+	| "pages.fieldContentDoc"
+	| "pages.fieldLayout"
+	| "pages.fieldPath"
+	| "pages.fieldPublished"
+	| "pages.fieldSearchSchema"
+	| "pages.fieldShowInNav"
+	| "pages.fieldSortOrder"
+	| "pages.fieldTitle"
+	| "pages.layoutHint"
+	| "pages.layoutNone"
+	| "pages.manageDoc"
+	| "pages.manageDocs"
+	| "pages.manageLayouts"
+	| "pages.manageSchemas"
+	| "pages.navHidden"
+	| "pages.navShown"
+	| "pages.newPage"
+	| "pages.openInBuilder"
+	| "pages.pathHint"
+	| "pages.providedDatabase"
+	| "pages.save"
+	| "pages.saveFailed"
+	| "pages.saving"
+	| "pages.searchSchemaHint"
+	| "pages.searchSchemaNone"
+	| "pages.statusDraft"
+	| "pages.statusPublished"
+	| "pages.title"
+	| "pages.view"
 	| "patient-access.approve"
 	| "patient-access.back"
 	| "patient-access.cpfMatch"
@@ -1043,6 +1850,202 @@ export type I18nKey =
 	| "patients.zk.decryptFailed"
 	| "patients.zk.lockedHint"
 	| "patients.zk.lockedRecord"
+	| "pipeline.applyParams"
+	| "pipeline.backToList"
+	| "pipeline.cancel"
+	| "pipeline.colDescription"
+	| "pipeline.colId"
+	| "pipeline.colNodes"
+	| "pipeline.colUpdated"
+	| "pipeline.colVersion"
+	| "pipeline.connectConfirm"
+	| "pipeline.connectEventType"
+	| "pipeline.connectTitle"
+	| "pipeline.defDescription"
+	| "pipeline.defId"
+	| "pipeline.defSection"
+	| "pipeline.defVersion"
+	| "pipeline.deleteNode"
+	| "pipeline.description"
+	| "pipeline.editorEditTitle"
+	| "pipeline.editorMissing"
+	| "pipeline.editorNewTitle"
+	| "pipeline.empty"
+	| "pipeline.kindAiEcho"
+	| "pipeline.kindAiModel"
+	| "pipeline.kindAiTemplate"
+	| "pipeline.kindEmitEvents"
+	| "pipeline.kindGateEquals"
+	| "pipeline.kindGateFailEvent"
+	| "pipeline.kindGatePassEvent"
+	| "pipeline.kindGatePath"
+	| "pipeline.kindsLoading"
+	| "pipeline.newPipeline"
+	| "pipeline.nodeEmits"
+	| "pipeline.nodeId"
+	| "pipeline.nodeKind"
+	| "pipeline.nodeOn"
+	| "pipeline.nodeParams"
+	| "pipeline.nodeParamsInvalid"
+	| "pipeline.nodeParamsJson"
+	| "pipeline.nodeSection"
+	| "pipeline.onNodeError"
+	| "pipeline.onNodeErrorContinue"
+	| "pipeline.onNodeErrorHalt"
+	| "pipeline.paletteHint"
+	| "pipeline.paletteTitle"
+	| "pipeline.save"
+	| "pipeline.saved"
+	| "pipeline.saveFailed"
+	| "pipeline.selectNodeHint"
+	| "pipeline.title"
+	| "portal.backToApp"
+	| "portal.overview"
+	| "portal.signOut"
+	| "portal.switcherLabel"
+	| "portal.userFallback"
+	| "pubsub.dColDescription"
+	| "pubsub.dColPlugin"
+	| "pubsub.dColTopic"
+	| "pubsub.declaredDescription"
+	| "pubsub.declaredTitle"
+	| "pubsub.degradedDescription"
+	| "pubsub.degradedTitle"
+	| "pubsub.description"
+	| "pubsub.emptyTopicsDescription"
+	| "pubsub.emptyTopicsTitle"
+	| "pubsub.invalidJson"
+	| "pubsub.neverActive"
+	| "pubsub.noRecent"
+	| "pubsub.pPayload"
+	| "pubsub.pPayloadHint"
+	| "pubsub.pTopic"
+	| "pubsub.pTopicPlaceholder"
+	| "pubsub.publish"
+	| "pubsub.publishDescription"
+	| "pubsub.publishFailed"
+	| "pubsub.publishForbidden"
+	| "pubsub.publishing"
+	| "pubsub.publishOk"
+	| "pubsub.publishTitle"
+	| "pubsub.publishUnavailable"
+	| "pubsub.publishUnknown"
+	| "pubsub.subscribersUnknown"
+	| "pubsub.tColLastActivity"
+	| "pubsub.tColRecent"
+	| "pubsub.tColSubscribers"
+	| "pubsub.tColTopic"
+	| "pubsub.tColTransport"
+	| "pubsub.title"
+	| "pubsub.topicsDescription"
+	| "pubsub.topicsTitle"
+	| "pubsub.unavailableDescription"
+	| "pubsub.unavailableTitle"
+	| "rbac.assignmentsEmpty"
+	| "rbac.assignmentsTitle"
+	| "rbac.assignSubject"
+	| "rbac.cancel"
+	| "rbac.colActions"
+	| "rbac.colEffect"
+	| "rbac.colExpires"
+	| "rbac.colGrantedBy"
+	| "rbac.colPermission"
+	| "rbac.colRole"
+	| "rbac.colSubject"
+	| "rbac.colSubjectId"
+	| "rbac.colTenant"
+	| "rbac.createRole"
+	| "rbac.deleteRole"
+	| "rbac.deleteRoleDescription"
+	| "rbac.deleteRoleTitle"
+	| "rbac.editRole"
+	| "rbac.editRoleSubmit"
+	| "rbac.editRoleTitle"
+	| "rbac.effectAllow"
+	| "rbac.effectDeny"
+	| "rbac.effectNone"
+	| "rbac.expiresAt"
+	| "rbac.globalTenant"
+	| "rbac.matrixEmpty"
+	| "rbac.metaPlaceholder"
+	| "rbac.neverExpires"
+	| "rbac.newRole"
+	| "rbac.permissionsTitle"
+	| "rbac.roleDescription"
+	| "rbac.roleMeta"
+	| "rbac.roleName"
+	| "rbac.rolesEmpty"
+	| "rbac.rolesTitle"
+	| "rbac.saveError"
+	| "rbac.selectRole"
+	| "rbac.subjectId"
+	| "rbac.subjectKind"
+	| "rbac.subtitle"
+	| "rbac.tenantId"
+	| "rbac.title"
+	| "rbac.unassign"
+	| "rbac.unassignDescription"
+	| "rbac.unassignTitle"
+	| "rich-text.cancel"
+	| "rich-text.colActions"
+	| "rich-text.colTitle"
+	| "rich-text.colUpdated"
+	| "rich-text.create"
+	| "rich-text.delete"
+	| "rich-text.deleteActionPrompt"
+	| "rich-text.deleteBody"
+	| "rich-text.deleteConfirm"
+	| "rich-text.deleted"
+	| "rich-text.deletedEmpty"
+	| "rich-text.deleteFailed"
+	| "rich-text.deleteInUse"
+	| "rich-text.deleteTitle"
+	| "rich-text.deleteUsedBy"
+	| "rich-text.description"
+	| "rich-text.edit"
+	| "rich-text.emptyDescription"
+	| "rich-text.emptyTitle"
+	| "rich-text.fieldContent"
+	| "rich-text.fieldTitle"
+	| "rich-text.loadFailed"
+	| "rich-text.newDoc"
+	| "rich-text.save"
+	| "rich-text.saved"
+	| "rich-text.saveFailed"
+	| "rich-text.saving"
+	| "rich-text.title"
+	| "rich-text.untitled"
+	| "schemas.cancel"
+	| "schemas.colActions"
+	| "schemas.colDescription"
+	| "schemas.colName"
+	| "schemas.colUpdated"
+	| "schemas.create"
+	| "schemas.delete"
+	| "schemas.deleteBody"
+	| "schemas.deleteConfirm"
+	| "schemas.deleted"
+	| "schemas.deleteFailed"
+	| "schemas.deleteTitle"
+	| "schemas.description"
+	| "schemas.edit"
+	| "schemas.emptyDescription"
+	| "schemas.emptyTitle"
+	| "schemas.fieldDescription"
+	| "schemas.fieldName"
+	| "schemas.fieldSchema"
+	| "schemas.loadFailed"
+	| "schemas.namePlaceholder"
+	| "schemas.newSchema"
+	| "schemas.save"
+	| "schemas.saved"
+	| "schemas.saveFailed"
+	| "schemas.saving"
+	| "schemas.title"
+	| "schemas.validate"
+	| "schemas.validating"
+	| "schemas.validationFailed"
+	| "schemas.validationValid"
 	| "secretaries.description"
 	| "secretaries.emailLabel"
 	| "secretaries.emptyDescription"
@@ -1099,6 +2102,274 @@ export type I18nKey =
 	| "sign-in-page.submitUp"
 	| "sign-in-page.tabIn"
 	| "sign-in-page.tabUp"
+	| "site-builder.notFound"
+	| "site-builder.saved"
+	| "site-builder.saveError"
+	| "site-builder.saving"
+	| "site-builder.unsavedHint"
+	| "templates.cancel"
+	| "templates.colActions"
+	| "templates.colCreatedBy"
+	| "templates.colDescription"
+	| "templates.colName"
+	| "templates.colUpdated"
+	| "templates.create"
+	| "templates.delete"
+	| "templates.deleteBody"
+	| "templates.deleteConfirm"
+	| "templates.deleted"
+	| "templates.deleteFailed"
+	| "templates.deleteTitle"
+	| "templates.description"
+	| "templates.edit"
+	| "templates.emptyDescription"
+	| "templates.emptyTitle"
+	| "templates.fieldDescription"
+	| "templates.fieldKind"
+	| "templates.fieldName"
+	| "templates.fieldPayload"
+	| "templates.invalidJson"
+	| "templates.loadFailed"
+	| "templates.namePlaceholder"
+	| "templates.newTemplate"
+	| "templates.noKinds"
+	| "templates.payloadHint"
+	| "templates.save"
+	| "templates.saveAsBody"
+	| "templates.saveAsPrompt"
+	| "templates.saveAsTitle"
+	| "templates.saved"
+	| "templates.saveFailed"
+	| "templates.saving"
+	| "templates.title"
+	| "tenant.addMember"
+	| "tenant.cancel"
+	| "tenant.colActions"
+	| "tenant.colCreated"
+	| "tenant.colId"
+	| "tenant.colKind"
+	| "tenant.colMember"
+	| "tenant.colMembers"
+	| "tenant.colName"
+	| "tenant.colRole"
+	| "tenant.colSlug"
+	| "tenant.count"
+	| "tenant.emptyDescription"
+	| "tenant.emptyTitle"
+	| "tenant.filteredCount"
+	| "tenant.memberIdPlaceholder"
+	| "tenant.membersEmpty"
+	| "tenant.membersLoading"
+	| "tenant.membersTitle"
+	| "tenant.noMatch"
+	| "tenant.none"
+	| "tenant.removeMember"
+	| "tenant.removeMemberDescription"
+	| "tenant.removeMemberTitle"
+	| "tenant.roleAdmin"
+	| "tenant.roleMember"
+	| "tenant.roleOwner"
+	| "tenant.saveError"
+	| "tenant.searchLabel"
+	| "tenant.searchPlaceholder"
+	| "tenant.title"
+	| "theme.appNameLabel"
+	| "theme.appNamePlaceholder"
+	| "theme.assetFileLabel"
+	| "theme.assetFontFamily"
+	| "theme.assetFontSlot"
+	| "theme.assetFontUpload"
+	| "theme.assetGoogleError"
+	| "theme.assetGoogleFamily"
+	| "theme.assetGoogleFetch"
+	| "theme.assetGoogleFetching"
+	| "theme.assetGoogleSlot"
+	| "theme.assetKindFavicon"
+	| "theme.assetKindFont"
+	| "theme.assetKindLabel"
+	| "theme.assetKindLogoDark"
+	| "theme.assetKindLogoLight"
+	| "theme.assetKindOgImage"
+	| "theme.assetKindWordmark"
+	| "theme.assetsEmpty"
+	| "theme.assetsListTitle"
+	| "theme.assetsNeedSave"
+	| "theme.assetStatusFailed"
+	| "theme.assetStatusPending"
+	| "theme.assetStatusReady"
+	| "theme.assetsTitle"
+	| "theme.assetThemeLabel"
+	| "theme.assetTodo"
+	| "theme.assetUpload"
+	| "theme.assetUploaded"
+	| "theme.assetUploadError"
+	| "theme.assetUploading"
+	| "theme.badgeMain"
+	| "theme.bannerExit"
+	| "theme.bannerText"
+	| "theme.blockEmpty"
+	| "theme.blocksDescription"
+	| "theme.blockSettings"
+	| "theme.blockStats"
+	| "theme.blocksTitle"
+	| "theme.blockTable"
+	| "theme.brandAppName"
+	| "theme.brandRefsTitle"
+	| "theme.brandTitle"
+	| "theme.cancel"
+	| "theme.colActions"
+	| "theme.colColor"
+	| "theme.colEnabled"
+	| "theme.colName"
+	| "theme.colScope"
+	| "theme.colScopeId"
+	| "theme.colStatus"
+	| "theme.colVersion"
+	| "theme.componentsDescription"
+	| "theme.componentsTitle"
+	| "theme.contrastColMin"
+	| "theme.contrastColPairing"
+	| "theme.contrastColRatio"
+	| "theme.contrastDark"
+	| "theme.contrastFail"
+	| "theme.contrastLight"
+	| "theme.contrastPass"
+	| "theme.contrastTitle"
+	| "theme.darkDescription"
+	| "theme.darkTitle"
+	| "theme.deleteConfirm"
+	| "theme.deleteError"
+	| "theme.deleteTheme"
+	| "theme.dialogCreateTitle"
+	| "theme.dialogEditTitle"
+	| "theme.dirtyBadge"
+	| "theme.disable"
+	| "theme.discardedToast"
+	| "theme.edit"
+	| "theme.editorBack"
+	| "theme.editorNotFound"
+	| "theme.editorThemeLabel"
+	| "theme.emptyList"
+	| "theme.enable"
+	| "theme.fontAxesLabel"
+	| "theme.fontHeading"
+	| "theme.fontMono"
+	| "theme.fontPreviewLabel"
+	| "theme.fontPreviewText"
+	| "theme.fontSampleHeading"
+	| "theme.fontSampleMono"
+	| "theme.fontSampleSans"
+	| "theme.fontSans"
+	| "theme.fontsDeliveryLabel"
+	| "theme.fontsFamiliesLabel"
+	| "theme.fontsGoogle"
+	| "theme.fontsGoogleWarning"
+	| "theme.fontSourceCustom"
+	| "theme.fontSourceLabel"
+	| "theme.fontSourceNoResults"
+	| "theme.fontSourceSearchPlaceholder"
+	| "theme.fontsSelfHost"
+	| "theme.fontsSourcesLabel"
+	| "theme.fontsTitle"
+	| "theme.galleryAlertFailDesc"
+	| "theme.galleryAlertFailTitle"
+	| "theme.galleryAlertOkDesc"
+	| "theme.galleryAlertOkTitle"
+	| "theme.galleryBtnDefault"
+	| "theme.galleryBtnDestructive"
+	| "theme.galleryBtnDisabled"
+	| "theme.galleryBtnGhost"
+	| "theme.galleryBtnLarge"
+	| "theme.galleryBtnLink"
+	| "theme.galleryBtnOutline"
+	| "theme.galleryBtnSecondary"
+	| "theme.galleryBtnSmall"
+	| "theme.galleryButtons"
+	| "theme.galleryEmptyDesc"
+	| "theme.galleryEmptyTitle"
+	| "theme.galleryFeedback"
+	| "theme.galleryForms"
+	| "theme.galleryInputLabel"
+	| "theme.galleryInputPlaceholder"
+	| "theme.galleryOptionA"
+	| "theme.galleryOptionB"
+	| "theme.galleryOptionOne"
+	| "theme.galleryOptionTwo"
+	| "theme.gallerySelectLabel"
+	| "theme.gallerySettingsDesc"
+	| "theme.gallerySettingsDescValue"
+	| "theme.gallerySettingsEnabled"
+	| "theme.gallerySettingsHighContrast"
+	| "theme.gallerySettingsName"
+	| "theme.gallerySettingsReset"
+	| "theme.gallerySettingsSave"
+	| "theme.galleryStatActive"
+	| "theme.galleryStatAssets"
+	| "theme.galleryStatContrast"
+	| "theme.galleryStatusDraft"
+	| "theme.galleryStatusReady"
+	| "theme.gallerySurfaceMuted"
+	| "theme.gallerySurfaceRole"
+	| "theme.gallerySurfaces"
+	| "theme.gallerySurfaceTeam"
+	| "theme.gallerySwitchMarketing"
+	| "theme.gallerySwitchNotifications"
+	| "theme.galleryTextareaLabel"
+	| "theme.galleryTextareaPlaceholder"
+	| "theme.headerEmpty"
+	| "theme.headerLabel"
+	| "theme.headerManage"
+	| "theme.headerPreview"
+	| "theme.listTitle"
+	| "theme.mainSet"
+	| "theme.newTheme"
+	| "theme.noResults"
+	| "theme.pageDescription"
+	| "theme.pageTitle"
+	| "theme.previewAction"
+	| "theme.previewDescription"
+	| "theme.previewing"
+	| "theme.previewTitle"
+	| "theme.publish"
+	| "theme.published"
+	| "theme.publishError"
+	| "theme.publishing"
+	| "theme.radiusCurrent"
+	| "theme.schemeDark"
+	| "theme.schemeLabel"
+	| "theme.schemeLight"
+	| "theme.schemeSystem"
+	| "theme.scopeIdLabel"
+	| "theme.scopeIdPlaceholder"
+	| "theme.scopeLabel"
+	| "theme.scopePlatform"
+	| "theme.scopePortalInstance"
+	| "theme.scopeTenant"
+	| "theme.searchLabel"
+	| "theme.searchPlaceholder"
+	| "theme.seedAccent"
+	| "theme.seedBackground"
+	| "theme.seedDestructive"
+	| "theme.seedForeground"
+	| "theme.seedPrimary"
+	| "theme.seedRadius"
+	| "theme.seedsDescription"
+	| "theme.seedSecondary"
+	| "theme.seedsTitle"
+	| "theme.setMain"
+	| "theme.tabAssets"
+	| "theme.tabBlocks"
+	| "theme.tabColors"
+	| "theme.tabComponents"
+	| "theme.tabGeneral"
+	| "theme.tabTokens"
+	| "theme.tabTypography"
+	| "theme.tokenColSwatch"
+	| "theme.tokenColToken"
+	| "theme.tokenColValue"
+	| "theme.tokenRefTitle"
+	| "theme.tokensDescription"
+	| "theme.tokensTitle"
 	| "users.cancel"
 	| "users.cannotDeleteAdmin"
 	| "users.colActions"
@@ -1150,7 +2421,72 @@ export type I18nKey =
 	| "users.suspendDescription"
 	| "users.suspendTitle"
 	| "users.title"
-	| "users.yes";
+	| "users.yes"
+	| "verify-email.continueLabel"
+	| "verify-email.descAnon"
+	| "verify-email.descSigned"
+	| "verify-email.doneDesc"
+	| "verify-email.doneHeading"
+	| "verify-email.emailLabel"
+	| "verify-email.errorFallback"
+	| "verify-email.heading"
+	| "verify-email.metaTitle"
+	| "verify-email.pending"
+	| "verify-email.sent"
+	| "verify-email.submit"
+	| "verify-email.unavailable"
+	| "views.backToView"
+	| "views.emptyDescription"
+	| "views.emptyTitle"
+	| "views.filtersLabel"
+	| "views.loadFailed"
+	| "views.nextPage"
+	| "views.notFoundDescription"
+	| "views.notFoundTitle"
+	| "views.pageInfo"
+	| "views.prevPage"
+	| "views.recordNotFoundDescription"
+	| "views.recordNotFoundTitle"
+	| "views.resetFilters"
+	| "views.tableNoMatch"
+	| "views.tableSelectAll"
+	| "views.tableSelectRow"
+	| "wizards.abandon"
+	| "wizards.abandonedDescription"
+	| "wizards.abandonedTitle"
+	| "wizards.adminDescription"
+	| "wizards.adminTitle"
+	| "wizards.back"
+	| "wizards.cancel"
+	| "wizards.codeDefsHeading"
+	| "wizards.codeDefsHint"
+	| "wizards.completedDescription"
+	| "wizards.completedTitle"
+	| "wizards.confirmDelete"
+	| "wizards.continueLabel"
+	| "wizards.defsHeading"
+	| "wizards.deleted"
+	| "wizards.deleteLabel"
+	| "wizards.editDef"
+	| "wizards.emptyDefs"
+	| "wizards.fieldDefinition"
+	| "wizards.fieldDescription"
+	| "wizards.fieldKey"
+	| "wizards.fieldPublished"
+	| "wizards.fieldTitle"
+	| "wizards.invalidJson"
+	| "wizards.loading"
+	| "wizards.newDef"
+	| "wizards.notFoundDescription"
+	| "wizards.notFoundTitle"
+	| "wizards.publishedBadge"
+	| "wizards.runError"
+	| "wizards.save"
+	| "wizards.saved"
+	| "wizards.saveFailed"
+	| "wizards.stepProgress"
+	| "wizards.submit"
+	| "wizards.unpublishedBadge";
 
 /** Per-key parameter shapes — the compile-time half of the contract. */
 export interface I18nTypedT {
@@ -1465,6 +2801,169 @@ export interface I18nTypedT {
 	(key: "app.verify_meta_title"): Effect.Effect<string>;
 	(key: "app.verify_sent"): Effect.Effect<string>;
 	(key: "app.verify_submit"): Effect.Effect<string>;
+	(key: "audience.audience_business"): Effect.Effect<string>;
+	(key: "audience.audience_developers"): Effect.Effect<string>;
+	(key: "audience.audience_doctors"): Effect.Effect<string>;
+	(key: "audience.audience_label"): Effect.Effect<string>;
+	(key: "audience.audience_patients"): Effect.Effect<string>;
+	(key: "audience.faq1_a"): Effect.Effect<string>;
+	(key: "audience.faq1_q"): Effect.Effect<string>;
+	(key: "audience.faq2_a"): Effect.Effect<string>;
+	(key: "audience.faq2_q"): Effect.Effect<string>;
+	(key: "audience.faq3_a"): Effect.Effect<string>;
+	(key: "audience.faq3_q"): Effect.Effect<string>;
+	(key: "audience.faq4_a"): Effect.Effect<string>;
+	(key: "audience.faq4_q"): Effect.Effect<string>;
+	(key: "audience.faq5_a"): Effect.Effect<string>;
+	(key: "audience.faq5_q"): Effect.Effect<string>;
+	(key: "audience.feat_anam_desc"): Effect.Effect<string>;
+	(key: "audience.feat_anam_title"): Effect.Effect<string>;
+	(key: "audience.feat_hpi"): Effect.Effect<string>;
+	(key: "audience.feat_privacy_desc"): Effect.Effect<string>;
+	(key: "audience.feat_privacy_p1"): Effect.Effect<string>;
+	(key: "audience.feat_privacy_p2"): Effect.Effect<string>;
+	(key: "audience.feat_privacy_p3"): Effect.Effect<string>;
+	(key: "audience.feat_privacy_title"): Effect.Effect<string>;
+	(key: "audience.feat_review_desc"): Effect.Effect<string>;
+	(key: "audience.feat_review_i1"): Effect.Effect<string>;
+	(key: "audience.feat_review_i2"): Effect.Effect<string>;
+	(key: "audience.feat_review_i3"): Effect.Effect<string>;
+	(key: "audience.feat_review_title"): Effect.Effect<string>;
+	(key: "audience.feat_trans_desc"): Effect.Effect<string>;
+	(key: "audience.feat_trans_title"): Effect.Effect<string>;
+	(key: "audience.foryou_business_p1"): Effect.Effect<string>;
+	(key: "audience.foryou_business_p2"): Effect.Effect<string>;
+	(key: "audience.foryou_business_p3"): Effect.Effect<string>;
+	(key: "audience.foryou_business_title"): Effect.Effect<string>;
+	(key: "audience.foryou_developers_p1"): Effect.Effect<string>;
+	(key: "audience.foryou_developers_p2"): Effect.Effect<string>;
+	(key: "audience.foryou_developers_p3"): Effect.Effect<string>;
+	(key: "audience.foryou_developers_title"): Effect.Effect<string>;
+	(key: "audience.foryou_doctors_p1"): Effect.Effect<string>;
+	(key: "audience.foryou_doctors_p2"): Effect.Effect<string>;
+	(key: "audience.foryou_doctors_p3"): Effect.Effect<string>;
+	(key: "audience.foryou_doctors_title"): Effect.Effect<string>;
+	(key: "audience.foryou_eyebrow"): Effect.Effect<string>;
+	(key: "audience.foryou_patients_p1"): Effect.Effect<string>;
+	(key: "audience.foryou_patients_p2"): Effect.Effect<string>;
+	(key: "audience.foryou_patients_p3"): Effect.Effect<string>;
+	(key: "audience.foryou_patients_title"): Effect.Effect<string>;
+	(key: "audience.hero_business_badge"): Effect.Effect<string>;
+	(key: "audience.hero_business_subtitle"): Effect.Effect<string>;
+	(key: "audience.hero_business_title_a"): Effect.Effect<string>;
+	(key: "audience.hero_business_title_b"): Effect.Effect<string>;
+	(key: "audience.hero_developers_badge"): Effect.Effect<string>;
+	(key: "audience.hero_developers_subtitle"): Effect.Effect<string>;
+	(key: "audience.hero_developers_title_a"): Effect.Effect<string>;
+	(key: "audience.hero_developers_title_b"): Effect.Effect<string>;
+	(key: "audience.hero_docs_cta"): Effect.Effect<string>;
+	(key: "audience.hero_doctors_badge"): Effect.Effect<string>;
+	(key: "audience.hero_doctors_subtitle"): Effect.Effect<string>;
+	(key: "audience.hero_doctors_title_a"): Effect.Effect<string>;
+	(key: "audience.hero_doctors_title_b"): Effect.Effect<string>;
+	(key: "audience.hero_how_cta"): Effect.Effect<string>;
+	(key: "audience.hero_patients_badge"): Effect.Effect<string>;
+	(key: "audience.hero_patients_subtitle"): Effect.Effect<string>;
+	(key: "audience.hero_patients_title_a"): Effect.Effect<string>;
+	(key: "audience.hero_patients_title_b"): Effect.Effect<string>;
+	(key: "audience.home_context_note"): Effect.Effect<string>;
+	(key: "audience.home_cta_button"): Effect.Effect<string>;
+	(key: "audience.home_cta_start"): Effect.Effect<string>;
+	(key: "audience.home_cta_sub"): Effect.Effect<string>;
+	(key: "audience.home_cta_title"): Effect.Effect<string>;
+	(key: "audience.home_cta_view"): Effect.Effect<string>;
+	(key: "audience.home_faq_eyebrow"): Effect.Effect<string>;
+	(key: "audience.home_faq_title"): Effect.Effect<string>;
+	(key: "audience.home_features_eyebrow"): Effect.Effect<string>;
+	(key: "audience.home_features_title"): Effect.Effect<string>;
+	(key: "audience.home_stats_1"): Effect.Effect<string>;
+	(key: "audience.home_stats_2"): Effect.Effect<string>;
+	(key: "audience.home_stats_3"): Effect.Effect<string>;
+	(key: "audience.home_stats_source"): Effect.Effect<string>;
+	(key: "audience.home_steps_eyebrow"): Effect.Effect<string>;
+	(key: "audience.home_steps_title"): Effect.Effect<string>;
+	(key: "audience.mock_a1"): Effect.Effect<string>;
+	(key: "audience.mock_anamnesis"): Effect.Effect<string>;
+	(key: "audience.mock_cc"): Effect.Effect<string>;
+	(key: "audience.mock_cc_evidence"): Effect.Effect<string>;
+	(key: "audience.mock_cc_text"): Effect.Effect<string>;
+	(key: "audience.mock_conf_high"): Effect.Effect<string>;
+	(key: "audience.mock_conf_high_short"): Effect.Effect<string>;
+	(key: "audience.mock_conf_med"): Effect.Effect<string>;
+	(key: "audience.mock_conf_med_short"): Effect.Effect<string>;
+	(key: "audience.mock_dr_ana"): Effect.Effect<string>;
+	(key: "audience.mock_live_transcription"): Effect.Effect<string>;
+	(key: "audience.mock_meds"): Effect.Effect<string>;
+	(key: "audience.mock_meds_text"): Effect.Effect<string>;
+	(key: "audience.mock_patient"): Effect.Effect<string>;
+	(key: "audience.mock_q1"): Effect.Effect<string>;
+	(key: "audience.mock_q2"): Effect.Effect<string>;
+	(key: "audience.mock_recording"): Effect.Effect<string>;
+	(key: "audience.mock_review_lead"): Effect.Effect<string>;
+	(key: "audience.mock_review_rest"): Effect.Effect<string>;
+	(key: "audience.mock_sample"): Effect.Effect<string>;
+	(key: "audience.never_1"): Effect.Effect<string>;
+	(key: "audience.never_2"): Effect.Effect<string>;
+	(key: "audience.never_3"): Effect.Effect<string>;
+	(key: "audience.never_4"): Effect.Effect<string>;
+	(key: "audience.never_eyebrow"): Effect.Effect<string>;
+	(key: "audience.never_quote_a"): Effect.Effect<string>;
+	(key: "audience.never_quote_b"): Effect.Effect<string>;
+	(key: "audience.never_title"): Effect.Effect<string>;
+	(key: "audience.step1_desc"): Effect.Effect<string>;
+	(key: "audience.step1_title"): Effect.Effect<string>;
+	(key: "audience.step2_desc"): Effect.Effect<string>;
+	(key: "audience.step2_title"): Effect.Effect<string>;
+	(key: "audience.step3_desc"): Effect.Effect<string>;
+	(key: "audience.step3_title"): Effect.Effect<string>;
+	(key: "audience.step4_desc"): Effect.Effect<string>;
+	(key: "audience.step4_title"): Effect.Effect<string>;
+	(key: "audit.activityTitle"): Effect.Effect<string>;
+	(key: "audit.allActions"): Effect.Effect<string>;
+	(key: "audit.allActors"): Effect.Effect<string>;
+	(key: "audit.allTargetTypes"): Effect.Effect<string>;
+	(key: "audit.colAction"): Effect.Effect<string>;
+	(key: "audit.colActor"): Effect.Effect<string>;
+	(key: "audit.colDetail"): Effect.Effect<string>;
+	(key: "audit.colHash"): Effect.Effect<string>;
+	(key: "audit.colId"): Effect.Effect<string>;
+	(key: "audit.colTarget"): Effect.Effect<string>;
+	(key: "audit.colTenant"): Effect.Effect<string>;
+	(key: "audit.colTime"): Effect.Effect<string>;
+	(key: "audit.dateFrom"): Effect.Effect<string>;
+	(key: "audit.dateTo"): Effect.Effect<string>;
+	(key: "audit.detailTitle"): Effect.Effect<string>;
+	(key: "audit.emptyDescription"): Effect.Effect<string>;
+	(key: "audit.emptyTitle"): Effect.Effect<string>;
+	(
+		key: "audit.filteredCount",
+		params: {
+			shown: unknown;
+			total: unknown;
+		},
+	): Effect.Effect<string>;
+	(key: "audit.loadFailed"): Effect.Effect<string>;
+	(key: "audit.nextPage"): Effect.Effect<string>;
+	(key: "audit.noMatch"): Effect.Effect<string>;
+	(key: "audit.noTarget"): Effect.Effect<string>;
+	(key: "audit.noTargetType"): Effect.Effect<string>;
+	(key: "audit.noTenant"): Effect.Effect<string>;
+	(
+		key: "audit.pageInfo",
+		params: {
+			current: unknown;
+			total: unknown;
+		},
+	): Effect.Effect<string>;
+	(key: "audit.prevPage"): Effect.Effect<string>;
+	(key: "audit.searchLabel"): Effect.Effect<string>;
+	(key: "audit.searchPlaceholder"): Effect.Effect<string>;
+	(key: "audit.systemActor"): Effect.Effect<string>;
+	(key: "audit.title"): Effect.Effect<string>;
+	(key: "audit.verifyButton"): Effect.Effect<string>;
+	(key: "audit.verifyEmpty"): Effect.Effect<string>;
+	(key: "audit.verifyFailed"): Effect.Effect<string>;
+	(key: "audit.verifyRunning"): Effect.Effect<string>;
 	(key: "auth.adminLink"): Effect.Effect<string>;
 	(key: "auth.backToSignIn"): Effect.Effect<string>;
 	(key: "auth.confirmPassword"): Effect.Effect<string>;
@@ -1510,6 +3009,27 @@ export interface I18nTypedT {
 	(key: "auth.tabIn"): Effect.Effect<string>;
 	(key: "auth.tabUp"): Effect.Effect<string>;
 	(key: "auth.verifyLink"): Effect.Effect<string>;
+	(key: "builder-blocks.categoryContent"): Effect.Effect<string>;
+	(key: "builder-blocks.categoryData"): Effect.Effect<string>;
+	(key: "builder-blocks.categoryDomain"): Effect.Effect<string>;
+	(key: "builder-blocks.categoryLayout"): Effect.Effect<string>;
+	(key: "builder-blocks.categoryMedia"): Effect.Effect<string>;
+	(key: "builder-blocks.categoryOther"): Effect.Effect<string>;
+	(key: "builder-blocks.description"): Effect.Effect<string>;
+	(key: "builder-blocks.emptyDescription"): Effect.Effect<string>;
+	(key: "builder-blocks.emptyTitle"): Effect.Effect<string>;
+	(
+		key: "builder-blocks.kindCount",
+		params: {
+			count: number;
+		},
+	): Effect.Effect<string>;
+	(key: "builder-blocks.noProps"): Effect.Effect<string>;
+	(key: "builder-blocks.previewLabel"): Effect.Effect<string>;
+	(key: "builder-blocks.propsHeading"): Effect.Effect<string>;
+	(key: "builder-blocks.requiredMark"): Effect.Effect<string>;
+	(key: "builder-blocks.searchPlaceholder"): Effect.Effect<string>;
+	(key: "builder-blocks.title"): Effect.Effect<string>;
 	(key: "clinician.home.consultationsDesc"): Effect.Effect<string>;
 	(key: "clinician.home.consultationsTitle"): Effect.Effect<string>;
 	(key: "clinician.home.patientsDesc"): Effect.Effect<string>;
@@ -1905,6 +3425,97 @@ export interface I18nTypedT {
 	(key: "consultations.zk.exportLocked"): Effect.Effect<string>;
 	(key: "consultations.zk.lockedHint"): Effect.Effect<string>;
 	(key: "consultations.zk.lockedRecord"): Effect.Effect<string>;
+	(key: "cron.actDelete"): Effect.Effect<string>;
+	(key: "cron.actPause"): Effect.Effect<string>;
+	(key: "cron.actResume"): Effect.Effect<string>;
+	(
+		key: "cron.description",
+		params: {
+			n: number;
+		},
+	): Effect.Effect<string>;
+	(key: "cron.eColDescription"): Effect.Effect<string>;
+	(key: "cron.eColName"): Effect.Effect<string>;
+	(key: "cron.eColSource"): Effect.Effect<string>;
+	(key: "cron.eColTriggers"): Effect.Effect<string>;
+	(key: "cron.emptyJobsDescription"): Effect.Effect<string>;
+	(key: "cron.emptyJobsTitle"): Effect.Effect<string>;
+	(key: "cron.emptyRunsDescription"): Effect.Effect<string>;
+	(key: "cron.emptyRunsTitle"): Effect.Effect<string>;
+	(key: "cron.emptySchedulesDescription"): Effect.Effect<string>;
+	(key: "cron.emptySchedulesTitle"): Effect.Effect<string>;
+	(key: "cron.fCreate"): Effect.Effect<string>;
+	(key: "cron.fCreating"): Effect.Effect<string>;
+	(key: "cron.fCronExpr"): Effect.Effect<string>;
+	(key: "cron.fCronExprPlaceholder"): Effect.Effect<string>;
+	(key: "cron.fKind"): Effect.Effect<string>;
+	(key: "cron.fKindPlaceholder"): Effect.Effect<string>;
+	(key: "cron.fModeOnce"): Effect.Effect<string>;
+	(key: "cron.fModeRecurring"): Effect.Effect<string>;
+	(key: "cron.fParams"): Effect.Effect<string>;
+	(key: "cron.fRunAt"): Effect.Effect<string>;
+	(key: "cron.jColAction"): Effect.Effect<string>;
+	(key: "cron.jColDescription"): Effect.Effect<string>;
+	(key: "cron.jColJob"): Effect.Effect<string>;
+	(key: "cron.jColLastRun"): Effect.Effect<string>;
+	(key: "cron.jColSchedules"): Effect.Effect<string>;
+	(key: "cron.jobsDescription"): Effect.Effect<string>;
+	(key: "cron.jobsTitle"): Effect.Effect<string>;
+	(key: "cron.lastFailed"): Effect.Effect<string>;
+	(key: "cron.lastOk"): Effect.Effect<string>;
+	(key: "cron.lastRunning"): Effect.Effect<string>;
+	(key: "cron.neverRan"): Effect.Effect<string>;
+	(key: "cron.newScheduleTitle"): Effect.Effect<string>;
+	(key: "cron.rColError"): Effect.Effect<string>;
+	(key: "cron.rColId"): Effect.Effect<string>;
+	(key: "cron.rColJob"): Effect.Effect<string>;
+	(key: "cron.rColStarted"): Effect.Effect<string>;
+	(key: "cron.rColStatus"): Effect.Effect<string>;
+	(key: "cron.runFailed"): Effect.Effect<string>;
+	(key: "cron.runForbidden"): Effect.Effect<string>;
+	(key: "cron.running"): Effect.Effect<string>;
+	(key: "cron.runNow"): Effect.Effect<string>;
+	(
+		key: "cron.runOk",
+		params: {
+			summary: unknown;
+		},
+	): Effect.Effect<string>;
+	(key: "cron.runOkNoSummary"): Effect.Effect<string>;
+	(key: "cron.runsDescription"): Effect.Effect<string>;
+	(key: "cron.runsTitle"): Effect.Effect<string>;
+	(key: "cron.runUnavailable"): Effect.Effect<string>;
+	(key: "cron.runUnknown"): Effect.Effect<string>;
+	(key: "cron.schedCreated"): Effect.Effect<string>;
+	(key: "cron.schedDeleted"): Effect.Effect<string>;
+	(key: "cron.schedFailed"): Effect.Effect<string>;
+	(key: "cron.schedInvalid"): Effect.Effect<string>;
+	(key: "cron.schedulesDescription"): Effect.Effect<string>;
+	(key: "cron.schedulesTab"): Effect.Effect<string>;
+	(key: "cron.schedulesTitle"): Effect.Effect<string>;
+	(key: "cron.schedUpdated"): Effect.Effect<string>;
+	(key: "cron.sColAction"): Effect.Effect<string>;
+	(key: "cron.sColKind"): Effect.Effect<string>;
+	(key: "cron.sColLastRun"): Effect.Effect<string>;
+	(key: "cron.sColNextRun"): Effect.Effect<string>;
+	(key: "cron.sColSchedule"): Effect.Effect<string>;
+	(key: "cron.sColStatus"): Effect.Effect<string>;
+	(key: "cron.sourceCron"): Effect.Effect<string>;
+	(key: "cron.sourceRuntime"): Effect.Effect<string>;
+	(key: "cron.statusActive"): Effect.Effect<string>;
+	(key: "cron.statusDone"): Effect.Effect<string>;
+	(key: "cron.statusPaused"): Effect.Effect<string>;
+	(key: "cron.title"): Effect.Effect<string>;
+	(key: "cron.unavailableDescription"): Effect.Effect<string>;
+	(key: "cron.unavailableTitle"): Effect.Effect<string>;
+	(key: "dashboard.managePlugins"): Effect.Effect<string>;
+	(key: "dashboard.registeredPlugins"): Effect.Effect<string>;
+	(key: "dashboard.stateDisabled"): Effect.Effect<string>;
+	(key: "dashboard.stateEnabled"): Effect.Effect<string>;
+	(key: "dashboard.stateSystem"): Effect.Effect<string>;
+	(key: "dashboard.stats.plugins"): Effect.Effect<string>;
+	(key: "dashboard.subtitle"): Effect.Effect<string>;
+	(key: "dashboard.title"): Effect.Effect<string>;
 	(key: "dev-capture-test.description"): Effect.Effect<string>;
 	(key: "dev-capture-test.errorNoAudio"): Effect.Effect<string>;
 	(
@@ -1931,6 +3542,75 @@ export interface I18nTypedT {
 	(key: "doctors.roleSecretary"): Effect.Effect<string>;
 	(key: "doctors.selectDescription"): Effect.Effect<string>;
 	(key: "doctors.selectTitle"): Effect.Effect<string>;
+	(key: "document-store.allCollections"): Effect.Effect<string>;
+	(key: "document-store.back"): Effect.Effect<string>;
+	(key: "document-store.badgeUnregistered"): Effect.Effect<string>;
+	(key: "document-store.cancel"): Effect.Effect<string>;
+	(key: "document-store.colActions"): Effect.Effect<string>;
+	(key: "document-store.colCollection"): Effect.Effect<string>;
+	(key: "document-store.colData"): Effect.Effect<string>;
+	(key: "document-store.colFields"): Effect.Effect<string>;
+	(key: "document-store.colId"): Effect.Effect<string>;
+	(key: "document-store.colName"): Effect.Effect<string>;
+	(key: "document-store.colOwner"): Effect.Effect<string>;
+	(key: "document-store.colRecords"): Effect.Effect<string>;
+	(key: "document-store.colScope"): Effect.Effect<string>;
+	(key: "document-store.colStatus"): Effect.Effect<string>;
+	(key: "document-store.colUpdated"): Effect.Effect<string>;
+	(key: "document-store.colVersion"): Effect.Effect<string>;
+	(key: "document-store.create"): Effect.Effect<string>;
+	(key: "document-store.delete"): Effect.Effect<string>;
+	(
+		key: "document-store.deleteBody",
+		params: {
+			id: unknown;
+		},
+	): Effect.Effect<string>;
+	(key: "document-store.deleteConfirm"): Effect.Effect<string>;
+	(
+		key: "document-store.deleteInUse",
+		params: {
+			referrers: unknown;
+		},
+	): Effect.Effect<string>;
+	(key: "document-store.deleteTitle"): Effect.Effect<string>;
+	(key: "document-store.description"): Effect.Effect<string>;
+	(key: "document-store.documentsDescription"): Effect.Effect<string>;
+	(key: "document-store.documentsTitle"): Effect.Effect<string>;
+	(key: "document-store.edit"): Effect.Effect<string>;
+	(key: "document-store.editDocument"): Effect.Effect<string>;
+	(key: "document-store.emptyBrowseDescription"): Effect.Effect<string>;
+	(key: "document-store.emptyBrowseTitle"): Effect.Effect<string>;
+	(key: "document-store.emptyCollectionsDescription"): Effect.Effect<string>;
+	(key: "document-store.emptyCollectionsTitle"): Effect.Effect<string>;
+	(key: "document-store.emptyDocumentsDescription"): Effect.Effect<string>;
+	(key: "document-store.emptyDocumentsTitle"): Effect.Effect<string>;
+	(key: "document-store.invalidDate"): Effect.Effect<string>;
+	(key: "document-store.invalidJson"): Effect.Effect<string>;
+	(key: "document-store.invalidNumber"): Effect.Effect<string>;
+	(key: "document-store.loadFailed"): Effect.Effect<string>;
+	(key: "document-store.newDocument"): Effect.Effect<string>;
+	(key: "document-store.nextPage"): Effect.Effect<string>;
+	(key: "document-store.none"): Effect.Effect<string>;
+	(key: "document-store.open"): Effect.Effect<string>;
+	(
+		key: "document-store.pageInfo",
+		params: {
+			current: unknown;
+			total: unknown;
+		},
+	): Effect.Effect<string>;
+	(key: "document-store.prevPage"): Effect.Effect<string>;
+	(key: "document-store.save"): Effect.Effect<string>;
+	(key: "document-store.saveFailed"): Effect.Effect<string>;
+	(key: "document-store.saving"): Effect.Effect<string>;
+	(key: "document-store.scopeGlobal"): Effect.Effect<string>;
+	(key: "document-store.statusContributed"): Effect.Effect<string>;
+	(key: "document-store.statusDbOnly"): Effect.Effect<string>;
+	(key: "document-store.title"): Effect.Effect<string>;
+	(key: "error-page.body"): Effect.Effect<string>;
+	(key: "error-page.retry"): Effect.Effect<string>;
+	(key: "error-page.title"): Effect.Effect<string>;
 	(key: "eval.credentials.actionFailed"): Effect.Effect<string>;
 	(key: "eval.credentials.cancel"): Effect.Effect<string>;
 	(key: "eval.credentials.confirmDelete"): Effect.Effect<string>;
@@ -2066,6 +3746,453 @@ export interface I18nTypedT {
 	(key: "eval.validator.title"): Effect.Effect<string>;
 	(key: "eval.validator.view"): Effect.Effect<string>;
 	(key: "eval.validator.voices"): Effect.Effect<string>;
+	(key: "fonts.addProvider"): Effect.Effect<string>;
+	(key: "fonts.allProviders"): Effect.Effect<string>;
+	(key: "fonts.cancel"): Effect.Effect<string>;
+	(key: "fonts.colActions"): Effect.Effect<string>;
+	(key: "fonts.colEnabled"): Effect.Effect<string>;
+	(key: "fonts.colFamilies"): Effect.Effect<string>;
+	(key: "fonts.colFamily"): Effect.Effect<string>;
+	(key: "fonts.colKind"): Effect.Effect<string>;
+	(key: "fonts.colName"): Effect.Effect<string>;
+	(key: "fonts.colProvider"): Effect.Effect<string>;
+	(key: "fonts.colStatus"): Effect.Effect<string>;
+	(key: "fonts.colUpdated"): Effect.Effect<string>;
+	(key: "fonts.colWeights"): Effect.Effect<string>;
+	(key: "fonts.create"): Effect.Effect<string>;
+	(key: "fonts.createError"): Effect.Effect<string>;
+	(key: "fonts.creating"): Effect.Effect<string>;
+	(key: "fonts.deleteConfirm"): Effect.Effect<string>;
+	(key: "fonts.deleteError"): Effect.Effect<string>;
+	(key: "fonts.deleteProvider"): Effect.Effect<string>;
+	(key: "fonts.dialogAddTitle"): Effect.Effect<string>;
+	(key: "fonts.dialogUploadTitle"): Effect.Effect<string>;
+	(key: "fonts.emptyFamilies"): Effect.Effect<string>;
+	(key: "fonts.emptyProviders"): Effect.Effect<string>;
+	(key: "fonts.familyLabel"): Effect.Effect<string>;
+	(key: "fonts.familyPlaceholder"): Effect.Effect<string>;
+	(key: "fonts.fileLabel"): Effect.Effect<string>;
+	(key: "fonts.fontsDescription"): Effect.Effect<string>;
+	(key: "fonts.fontsTitle"): Effect.Effect<string>;
+	(key: "fonts.kindLabel"): Effect.Effect<string>;
+	(key: "fonts.nameLabel"): Effect.Effect<string>;
+	(key: "fonts.namePlaceholder"): Effect.Effect<string>;
+	(key: "fonts.noResults"): Effect.Effect<string>;
+	(key: "fonts.providerFilterLabel"): Effect.Effect<string>;
+	(key: "fonts.providersDescription"): Effect.Effect<string>;
+	(key: "fonts.providersTitle"): Effect.Effect<string>;
+	(key: "fonts.searchLabel"): Effect.Effect<string>;
+	(key: "fonts.searchPlaceholder"): Effect.Effect<string>;
+	(key: "fonts.statusFailed"): Effect.Effect<string>;
+	(key: "fonts.statusPending"): Effect.Effect<string>;
+	(key: "fonts.statusReady"): Effect.Effect<string>;
+	(key: "fonts.sync"): Effect.Effect<string>;
+	(key: "fonts.syncedToast"): Effect.Effect<string>;
+	(key: "fonts.syncError"): Effect.Effect<string>;
+	(key: "fonts.syncing"): Effect.Effect<string>;
+	(key: "fonts.upload"): Effect.Effect<string>;
+	(key: "fonts.uploadError"): Effect.Effect<string>;
+	(key: "fonts.uploadFont"): Effect.Effect<string>;
+	(key: "fonts.uploading"): Effect.Effect<string>;
+	(key: "fonts.uploadToast"): Effect.Effect<string>;
+	(key: "fonts.weightLabel"): Effect.Effect<string>;
+	(key: "fonts.weightPlaceholder"): Effect.Effect<string>;
+	(key: "fonts.weightsNone"): Effect.Effect<string>;
+	(key: "forms.addItem"): Effect.Effect<string>;
+	(key: "forms.chooseOption"): Effect.Effect<string>;
+	(
+		key: "forms.invalidSummary",
+		params: {
+			count: number;
+		},
+	): Effect.Effect<string>;
+	(key: "forms.notFoundDescription"): Effect.Effect<string>;
+	(key: "forms.notFoundTitle"): Effect.Effect<string>;
+	(key: "forms.removeItem"): Effect.Effect<string>;
+	(key: "forms.submit"): Effect.Effect<string>;
+	(key: "forms.submittedPreview"): Effect.Effect<string>;
+	(key: "groups.addMember"): Effect.Effect<string>;
+	(key: "groups.cancel"): Effect.Effect<string>;
+	(key: "groups.colActions"): Effect.Effect<string>;
+	(key: "groups.colCreated"): Effect.Effect<string>;
+	(key: "groups.colId"): Effect.Effect<string>;
+	(key: "groups.colKind"): Effect.Effect<string>;
+	(key: "groups.colMember"): Effect.Effect<string>;
+	(key: "groups.colMembers"): Effect.Effect<string>;
+	(key: "groups.colName"): Effect.Effect<string>;
+	(key: "groups.colRole"): Effect.Effect<string>;
+	(key: "groups.colSlug"): Effect.Effect<string>;
+	(key: "groups.confirmDelete"): Effect.Effect<string>;
+	(
+		key: "groups.count",
+		params: {
+			n: number;
+		},
+	): Effect.Effect<string>;
+	(key: "groups.createSubmit"): Effect.Effect<string>;
+	(key: "groups.createTitle"): Effect.Effect<string>;
+	(key: "groups.deleteGroup"): Effect.Effect<string>;
+	(
+		key: "groups.deleteGroupDescription",
+		params: {
+			name: unknown;
+		},
+	): Effect.Effect<string>;
+	(key: "groups.deleteGroupTitle"): Effect.Effect<string>;
+	(key: "groups.emptyDescription"): Effect.Effect<string>;
+	(key: "groups.emptyTitle"): Effect.Effect<string>;
+	(key: "groups.fieldKind"): Effect.Effect<string>;
+	(key: "groups.fieldMeta"): Effect.Effect<string>;
+	(key: "groups.fieldName"): Effect.Effect<string>;
+	(key: "groups.fieldSlug"): Effect.Effect<string>;
+	(
+		key: "groups.filteredCount",
+		params: {
+			shown: unknown;
+			total: unknown;
+		},
+	): Effect.Effect<string>;
+	(key: "groups.kindPlaceholder"): Effect.Effect<string>;
+	(key: "groups.memberIdPlaceholder"): Effect.Effect<string>;
+	(key: "groups.memberKindLabel"): Effect.Effect<string>;
+	(key: "groups.membersEmpty"): Effect.Effect<string>;
+	(key: "groups.membersLoading"): Effect.Effect<string>;
+	(key: "groups.membersTitle"): Effect.Effect<string>;
+	(key: "groups.metaPlaceholder"): Effect.Effect<string>;
+	(key: "groups.namePlaceholder"): Effect.Effect<string>;
+	(key: "groups.newGroup"): Effect.Effect<string>;
+	(key: "groups.noMatch"): Effect.Effect<string>;
+	(key: "groups.none"): Effect.Effect<string>;
+	(key: "groups.removeMember"): Effect.Effect<string>;
+	(
+		key: "groups.removeMemberDescription",
+		params: {
+			memberId: unknown;
+		},
+	): Effect.Effect<string>;
+	(key: "groups.removeMemberTitle"): Effect.Effect<string>;
+	(key: "groups.rolePlaceholder"): Effect.Effect<string>;
+	(key: "groups.saveError"): Effect.Effect<string>;
+	(key: "groups.searchLabel"): Effect.Effect<string>;
+	(key: "groups.searchPlaceholder"): Effect.Effect<string>;
+	(key: "groups.slugPlaceholder"): Effect.Effect<string>;
+	(key: "groups.title"): Effect.Effect<string>;
+	(key: "i18n.admin.common.cancel"): Effect.Effect<string>;
+	(key: "i18n.admin.common.denied"): Effect.Effect<string>;
+	(key: "i18n.admin.common.disabled"): Effect.Effect<string>;
+	(key: "i18n.admin.common.discard"): Effect.Effect<string>;
+	(key: "i18n.admin.common.draft"): Effect.Effect<string>;
+	(key: "i18n.admin.common.global"): Effect.Effect<string>;
+	(key: "i18n.admin.common.loading"): Effect.Effect<string>;
+	(key: "i18n.admin.common.missing"): Effect.Effect<string>;
+	(key: "i18n.admin.common.portal"): Effect.Effect<string>;
+	(key: "i18n.admin.common.publish"): Effect.Effect<string>;
+	(key: "i18n.admin.common.tenant"): Effect.Effect<string>;
+	(
+		key: "i18n.admin.drafts.bulkOk",
+		params: {
+			verb: unknown;
+			count: number;
+		},
+	): Effect.Effect<string>;
+	(
+		key: "i18n.admin.drafts.bulkPartial",
+		params: {
+			verb: unknown;
+			ok: unknown;
+			failed: unknown;
+			errorSuffix: unknown;
+		},
+	): Effect.Effect<string>;
+	(key: "i18n.admin.drafts.colDraft"): Effect.Effect<string>;
+	(key: "i18n.admin.drafts.colKey"): Effect.Effect<string>;
+	(key: "i18n.admin.drafts.colLive"): Effect.Effect<string>;
+	(key: "i18n.admin.drafts.colLocale"): Effect.Effect<string>;
+	(key: "i18n.admin.drafts.colScope"): Effect.Effect<string>;
+	(key: "i18n.admin.drafts.colUpdated"): Effect.Effect<string>;
+	(key: "i18n.admin.drafts.description"): Effect.Effect<string>;
+	(key: "i18n.admin.drafts.discardDesc"): Effect.Effect<string>;
+	(
+		key: "i18n.admin.drafts.discardSelected",
+		params: {
+			count: unknown;
+		},
+	): Effect.Effect<string>;
+	(
+		key: "i18n.admin.drafts.discardTitle",
+		params: {
+			count: number;
+		},
+	): Effect.Effect<string>;
+	(key: "i18n.admin.drafts.empty"): Effect.Effect<string>;
+	(key: "i18n.admin.drafts.filter"): Effect.Effect<string>;
+	(key: "i18n.admin.drafts.noMatch"): Effect.Effect<string>;
+	(
+		key: "i18n.admin.drafts.noticeDiscarded",
+		params: {
+			label: unknown;
+		},
+	): Effect.Effect<string>;
+	(
+		key: "i18n.admin.drafts.noticePublished",
+		params: {
+			label: unknown;
+		},
+	): Effect.Effect<string>;
+	(
+		key: "i18n.admin.drafts.publishSelected",
+		params: {
+			count: unknown;
+		},
+	): Effect.Effect<string>;
+	(key: "i18n.admin.drafts.selectAll"): Effect.Effect<string>;
+	(
+		key: "i18n.admin.drafts.selectRow",
+		params: {
+			label: unknown;
+		},
+	): Effect.Effect<string>;
+	(key: "i18n.admin.drafts.title"): Effect.Effect<string>;
+	(key: "i18n.admin.drafts.verbDiscarded"): Effect.Effect<string>;
+	(key: "i18n.admin.drafts.verbPublished"): Effect.Effect<string>;
+	(key: "i18n.admin.locales.colCode"): Effect.Effect<string>;
+	(key: "i18n.admin.locales.colEnabled"): Effect.Effect<string>;
+	(key: "i18n.admin.locales.colFallbacks"): Effect.Effect<string>;
+	(key: "i18n.admin.locales.colLocale"): Effect.Effect<string>;
+	(key: "i18n.admin.locales.description"): Effect.Effect<string>;
+	(key: "i18n.admin.locales.empty"): Effect.Effect<string>;
+	(
+		key: "i18n.admin.locales.noticeDisabled",
+		params: {
+			code: unknown;
+		},
+	): Effect.Effect<string>;
+	(
+		key: "i18n.admin.locales.noticeEnabled",
+		params: {
+			code: unknown;
+		},
+	): Effect.Effect<string>;
+	(key: "i18n.admin.locales.title"): Effect.Effect<string>;
+	(
+		key: "i18n.admin.locales.toggle",
+		params: {
+			code: unknown;
+		},
+	): Effect.Effect<string>;
+	(
+		key: "i18n.admin.locales.toggleDenied",
+		params: {
+			code: unknown;
+		},
+	): Effect.Effect<string>;
+	(key: "i18n.admin.messages.colKey"): Effect.Effect<string>;
+	(
+		key: "i18n.admin.messages.compareEmpty",
+		params: {
+			locale: unknown;
+		},
+	): Effect.Effect<string>;
+	(key: "i18n.admin.messages.compareNone"): Effect.Effect<string>;
+	(key: "i18n.admin.messages.compareWith"): Effect.Effect<string>;
+	(key: "i18n.admin.messages.description"): Effect.Effect<string>;
+	(key: "i18n.admin.messages.discardConfirm"): Effect.Effect<string>;
+	(key: "i18n.admin.messages.discardDesc"): Effect.Effect<string>;
+	(key: "i18n.admin.messages.discardDraft"): Effect.Effect<string>;
+	(key: "i18n.admin.messages.discardKeep"): Effect.Effect<string>;
+	(key: "i18n.admin.messages.discardTitle"): Effect.Effect<string>;
+	(key: "i18n.admin.messages.draftPending"): Effect.Effect<string>;
+	(
+		key: "i18n.admin.messages.editCell",
+		params: {
+			key: unknown;
+			locale: unknown;
+		},
+	): Effect.Effect<string>;
+	(key: "i18n.admin.messages.editorRichAria"): Effect.Effect<string>;
+	(
+		key: "i18n.admin.messages.emptyEnterScopeId",
+		params: {
+			scope: unknown;
+		},
+	): Effect.Effect<string>;
+	(key: "i18n.admin.messages.emptyNone"): Effect.Effect<string>;
+	(key: "i18n.admin.messages.exportBtn"): Effect.Effect<string>;
+	(key: "i18n.admin.messages.exportDenied"): Effect.Effect<string>;
+	(key: "i18n.admin.messages.importBtn"): Effect.Effect<string>;
+	(key: "i18n.admin.messages.importConfirm"): Effect.Effect<string>;
+	(key: "i18n.admin.messages.importDenied"): Effect.Effect<string>;
+	(
+		key: "i18n.admin.messages.importDesc",
+		params: {
+			locales: unknown;
+			keys: unknown;
+			entries: unknown;
+		},
+	): Effect.Effect<string>;
+	(
+		key: "i18n.admin.messages.importNotice",
+		params: {
+			entries: unknown;
+			namespace: unknown;
+		},
+	): Effect.Effect<string>;
+	(
+		key: "i18n.admin.messages.importTitle",
+		params: {
+			namespace: unknown;
+		},
+	): Effect.Effect<string>;
+	(key: "i18n.admin.messages.invalidJson"): Effect.Effect<string>;
+	(key: "i18n.admin.messages.kindRich"): Effect.Effect<string>;
+	(key: "i18n.admin.messages.kindText"): Effect.Effect<string>;
+	(
+		key: "i18n.admin.messages.lintExtra",
+		params: {
+			params: unknown;
+		},
+	): Effect.Effect<string>;
+	(key: "i18n.admin.messages.lintLiveValue"): Effect.Effect<string>;
+	(
+		key: "i18n.admin.messages.lintLocaleLive",
+		params: {
+			locale: unknown;
+		},
+	): Effect.Effect<string>;
+	(
+		key: "i18n.admin.messages.lintMissing",
+		params: {
+			params: unknown;
+		},
+	): Effect.Effect<string>;
+	(
+		key: "i18n.admin.messages.paramMismatch",
+		params: {
+			label: unknown;
+			detail: unknown;
+		},
+	): Effect.Effect<string>;
+	(key: "i18n.admin.messages.previewRichAria"): Effect.Effect<string>;
+	(key: "i18n.admin.messages.saveDraft"): Effect.Effect<string>;
+	(key: "i18n.admin.messages.scopeIdPortal"): Effect.Effect<string>;
+	(key: "i18n.admin.messages.scopeIdTenant"): Effect.Effect<string>;
+	(key: "i18n.admin.messages.title"): Effect.Effect<string>;
+	(key: "i18n.admin.namespaces.allTranslated"): Effect.Effect<string>;
+	(
+		key: "i18n.admin.namespaces.cellMissing",
+		params: {
+			count: unknown;
+		},
+	): Effect.Effect<string>;
+	(key: "i18n.admin.namespaces.colDefaultLocale"): Effect.Effect<string>;
+	(key: "i18n.admin.namespaces.colKeys"): Effect.Effect<string>;
+	(key: "i18n.admin.namespaces.colNamespace"): Effect.Effect<string>;
+	(key: "i18n.admin.namespaces.colPlugin"): Effect.Effect<string>;
+	(key: "i18n.admin.namespaces.description"): Effect.Effect<string>;
+	(key: "i18n.admin.namespaces.driftBadge"): Effect.Effect<string>;
+	(key: "i18n.admin.namespaces.empty"): Effect.Effect<string>;
+	(key: "i18n.admin.namespaces.filterIncomplete"): Effect.Effect<string>;
+	(
+		key: "i18n.admin.namespaces.missingDesc",
+		params: {
+			locale: unknown;
+		},
+	): Effect.Effect<string>;
+	(key: "i18n.admin.namespaces.noMatch"): Effect.Effect<string>;
+	(key: "i18n.admin.namespaces.search"): Effect.Effect<string>;
+	(
+		key: "i18n.admin.namespaces.showMissing",
+		params: {
+			count: unknown;
+			namespace: unknown;
+			locale: unknown;
+		},
+	): Effect.Effect<string>;
+	(key: "i18n.admin.namespaces.sortKeys"): Effect.Effect<string>;
+	(key: "i18n.admin.namespaces.sortName"): Effect.Effect<string>;
+	(key: "i18n.admin.namespaces.sortWorst"): Effect.Effect<string>;
+	(
+		key: "i18n.admin.namespaces.summary",
+		params: {
+			namespaces: number;
+			keys: number;
+			locales: number;
+		},
+	): Effect.Effect<string>;
+	(
+		key: "i18n.admin.namespaces.summaryDrift",
+		params: {
+			namespaces: number;
+		},
+	): Effect.Effect<string>;
+	(key: "i18n.admin.namespaces.title"): Effect.Effect<string>;
+	(key: "image.cancel"): Effect.Effect<string>;
+	(key: "image.delete"): Effect.Effect<string>;
+	(key: "image.deleteActionPrompt"): Effect.Effect<string>;
+	(
+		key: "image.deleteBody",
+		params: {
+			title: unknown;
+		},
+	): Effect.Effect<string>;
+	(key: "image.deleteConfirm"): Effect.Effect<string>;
+	(key: "image.deleted"): Effect.Effect<string>;
+	(key: "image.deleteFailed"): Effect.Effect<string>;
+	(key: "image.deleteInUse"): Effect.Effect<string>;
+	(key: "image.deleteTitle"): Effect.Effect<string>;
+	(key: "image.deleteUsedBy"): Effect.Effect<string>;
+	(key: "image.description"): Effect.Effect<string>;
+	(key: "image.edit"): Effect.Effect<string>;
+	(key: "image.emptyDescription"): Effect.Effect<string>;
+	(key: "image.emptyTitle"): Effect.Effect<string>;
+	(key: "image.fieldAlt"): Effect.Effect<string>;
+	(key: "image.fieldTitle"): Effect.Effect<string>;
+	(key: "image.loadFailed"): Effect.Effect<string>;
+	(key: "image.save"): Effect.Effect<string>;
+	(key: "image.saveFailed"): Effect.Effect<string>;
+	(key: "image.title"): Effect.Effect<string>;
+	(key: "image.untitled"): Effect.Effect<string>;
+	(key: "image.upload"): Effect.Effect<string>;
+	(key: "image.uploadFailed"): Effect.Effect<string>;
+	(key: "image.uploading"): Effect.Effect<string>;
+	(key: "invites.confirmPassword"): Effect.Effect<string>;
+	(key: "invites.createdSignIn"): Effect.Effect<string>;
+	(key: "invites.createdTitle"): Effect.Effect<string>;
+	(key: "invites.description"): Effect.Effect<string>;
+	(key: "invites.email"): Effect.Effect<string>;
+	(key: "invites.errorPasswordMismatch"): Effect.Effect<string>;
+	(key: "invites.errors.account_exists"): Effect.Effect<string>;
+	(key: "invites.errors.failed"): Effect.Effect<string>;
+	(key: "invites.errors.invalid"): Effect.Effect<string>;
+	(key: "invites.errors.invalid_name"): Effect.Effect<string>;
+	(key: "invites.errors.invalid_password"): Effect.Effect<string>;
+	(
+		key: "invites.existsBody",
+		params: {
+			email: unknown;
+		},
+	): Effect.Effect<string>;
+	(key: "invites.existsTitle"): Effect.Effect<string>;
+	(
+		key: "invites.heading.patient",
+		params: {
+			inviter: unknown;
+		},
+	): Effect.Effect<string>;
+	(
+		key: "invites.heading.secretary",
+		params: {
+			inviter: unknown;
+		},
+	): Effect.Effect<string>;
+	(key: "invites.invalidBody"): Effect.Effect<string>;
+	(key: "invites.invalidTitle"): Effect.Effect<string>;
+	(key: "invites.metaTitle"): Effect.Effect<string>;
+	(key: "invites.name"): Effect.Effect<string>;
+	(key: "invites.password"): Effect.Effect<string>;
+	(key: "invites.pending"): Effect.Effect<string>;
+	(key: "invites.signIn"): Effect.Effect<string>;
+	(key: "invites.submit"): Effect.Effect<string>;
 	(
 		key: "jobs.activeCount",
 		params: {
@@ -2193,6 +4320,262 @@ export interface I18nTypedT {
 	(key: "jobs.webhooksDescription"): Effect.Effect<string>;
 	(key: "jobs.webhooksTitle"): Effect.Effect<string>;
 	(key: "jobs.webhooksUnavailable"): Effect.Effect<string>;
+	(key: "kv.allNamespaces"): Effect.Effect<string>;
+	(key: "kv.cancel"): Effect.Effect<string>;
+	(key: "kv.colActions"): Effect.Effect<string>;
+	(key: "kv.colExpiry"): Effect.Effect<string>;
+	(key: "kv.colKey"): Effect.Effect<string>;
+	(key: "kv.colNamespace"): Effect.Effect<string>;
+	(key: "kv.colScope"): Effect.Effect<string>;
+	(key: "kv.colValue"): Effect.Effect<string>;
+	(key: "kv.colVersion"): Effect.Effect<string>;
+	(key: "kv.conflict"): Effect.Effect<string>;
+	(key: "kv.create"): Effect.Effect<string>;
+	(key: "kv.delete"): Effect.Effect<string>;
+	(
+		key: "kv.deleteBody",
+		params: {
+			key: unknown;
+		},
+	): Effect.Effect<string>;
+	(key: "kv.deleteConfirm"): Effect.Effect<string>;
+	(key: "kv.deleteTitle"): Effect.Effect<string>;
+	(key: "kv.description"): Effect.Effect<string>;
+	(key: "kv.edit"): Effect.Effect<string>;
+	(key: "kv.emptyDescription"): Effect.Effect<string>;
+	(key: "kv.emptyTitle"): Effect.Effect<string>;
+	(key: "kv.fieldKey"): Effect.Effect<string>;
+	(key: "kv.fieldNamespace"): Effect.Effect<string>;
+	(key: "kv.fieldOwnerId"): Effect.Effect<string>;
+	(key: "kv.fieldTenantId"): Effect.Effect<string>;
+	(key: "kv.fieldTtl"): Effect.Effect<string>;
+	(key: "kv.fieldValue"): Effect.Effect<string>;
+	(key: "kv.fieldVersion"): Effect.Effect<string>;
+	(key: "kv.invalidJson"): Effect.Effect<string>;
+	(key: "kv.invalidTtl"): Effect.Effect<string>;
+	(key: "kv.loadFailed"): Effect.Effect<string>;
+	(key: "kv.namespacesTitle"): Effect.Effect<string>;
+	(key: "kv.newEntry"): Effect.Effect<string>;
+	(key: "kv.next"): Effect.Effect<string>;
+	(key: "kv.previous"): Effect.Effect<string>;
+	(key: "kv.save"): Effect.Effect<string>;
+	(key: "kv.saveFailed"): Effect.Effect<string>;
+	(key: "kv.saving"): Effect.Effect<string>;
+	(key: "kv.scopeGlobal"): Effect.Effect<string>;
+	(key: "kv.scopeHint"): Effect.Effect<string>;
+	(key: "kv.searchPlaceholder"): Effect.Effect<string>;
+	(key: "kv.statusExpired"): Effect.Effect<string>;
+	(key: "kv.statusNoExpiry"): Effect.Effect<string>;
+	(key: "kv.title"): Effect.Effect<string>;
+	(key: "kv.ttlCustom"): Effect.Effect<string>;
+	(key: "kv.ttlKeep"): Effect.Effect<string>;
+	(key: "kv.ttlNone"): Effect.Effect<string>;
+	(key: "kv.ttlSeconds"): Effect.Effect<string>;
+	(key: "kv.valueHint"): Effect.Effect<string>;
+	(key: "layouts.cancel"): Effect.Effect<string>;
+	(key: "layouts.colActions"): Effect.Effect<string>;
+	(key: "layouts.colDescription"): Effect.Effect<string>;
+	(key: "layouts.colName"): Effect.Effect<string>;
+	(key: "layouts.colSections"): Effect.Effect<string>;
+	(key: "layouts.colUpdated"): Effect.Effect<string>;
+	(key: "layouts.configHint"): Effect.Effect<string>;
+	(key: "layouts.create"): Effect.Effect<string>;
+	(key: "layouts.delete"): Effect.Effect<string>;
+	(
+		key: "layouts.deleteBody",
+		params: {
+			name: unknown;
+		},
+	): Effect.Effect<string>;
+	(key: "layouts.deleteConfirm"): Effect.Effect<string>;
+	(key: "layouts.deleted"): Effect.Effect<string>;
+	(key: "layouts.deleteFailed"): Effect.Effect<string>;
+	(key: "layouts.deleteTitle"): Effect.Effect<string>;
+	(key: "layouts.description"): Effect.Effect<string>;
+	(key: "layouts.edit"): Effect.Effect<string>;
+	(key: "layouts.emptyDescription"): Effect.Effect<string>;
+	(key: "layouts.emptyTitle"): Effect.Effect<string>;
+	(key: "layouts.fieldConfig"): Effect.Effect<string>;
+	(key: "layouts.fieldDescription"): Effect.Effect<string>;
+	(key: "layouts.fieldName"): Effect.Effect<string>;
+	(key: "layouts.loadFailed"): Effect.Effect<string>;
+	(key: "layouts.namePlaceholder"): Effect.Effect<string>;
+	(key: "layouts.newLayout"): Effect.Effect<string>;
+	(key: "layouts.noSections"): Effect.Effect<string>;
+	(key: "layouts.openInBuilder"): Effect.Effect<string>;
+	(key: "layouts.save"): Effect.Effect<string>;
+	(key: "layouts.saveAsTemplate"): Effect.Effect<string>;
+	(key: "layouts.saved"): Effect.Effect<string>;
+	(key: "layouts.saveFailed"): Effect.Effect<string>;
+	(key: "layouts.saving"): Effect.Effect<string>;
+	(key: "layouts.sectionsPreview"): Effect.Effect<string>;
+	(key: "layouts.templateSaved"): Effect.Effect<string>;
+	(key: "layouts.templateSaveFailed"): Effect.Effect<string>;
+	(key: "layouts.title"): Effect.Effect<string>;
+	(key: "machines.actionFailed"): Effect.Effect<string>;
+	(key: "machines.add"): Effect.Effect<string>;
+	(key: "machines.cancel"): Effect.Effect<string>;
+	(key: "machines.capabilities"): Effect.Effect<string>;
+	(key: "machines.capabilitiesHint"): Effect.Effect<string>;
+	(key: "machines.check"): Effect.Effect<string>;
+	(key: "machines.checkAll"): Effect.Effect<string>;
+	(key: "machines.confirmDelete"): Effect.Effect<string>;
+	(key: "machines.delete"): Effect.Effect<string>;
+	(key: "machines.desc"): Effect.Effect<string>;
+	(key: "machines.disable"): Effect.Effect<string>;
+	(key: "machines.empty"): Effect.Effect<string>;
+	(key: "machines.enable"): Effect.Effect<string>;
+	(key: "machines.healthUrl"): Effect.Effect<string>;
+	(key: "machines.host"): Effect.Effect<string>;
+	(key: "machines.kind"): Effect.Effect<string>;
+	(key: "machines.lastCheck"): Effect.Effect<string>;
+	(key: "machines.lastSeen"): Effect.Effect<string>;
+	(key: "machines.name"): Effect.Effect<string>;
+	(key: "machines.port"): Effect.Effect<string>;
+	(key: "machines.save"): Effect.Effect<string>;
+	(key: "machines.secretRef"): Effect.Effect<string>;
+	(key: "machines.secretRefHint"): Effect.Effect<string>;
+	(key: "machines.status"): Effect.Effect<string>;
+	(key: "machines.statusDraining"): Effect.Effect<string>;
+	(key: "machines.statusOffline"): Effect.Effect<string>;
+	(key: "machines.statusOnline"): Effect.Effect<string>;
+	(key: "machines.statusUnknown"): Effect.Effect<string>;
+	(key: "machines.title"): Effect.Effect<string>;
+	(key: "manager.actionConfigure"): Effect.Effect<string>;
+	(
+		key: "manager.blockedHint",
+		params: {
+			deps: unknown;
+		},
+	): Effect.Effect<string>;
+	(key: "manager.cancel"): Effect.Effect<string>;
+	(key: "manager.colActions"): Effect.Effect<string>;
+	(key: "manager.colAvgDuration"): Effect.Effect<string>;
+	(key: "manager.colAvgLoad"): Effect.Effect<string>;
+	(key: "manager.colContext"): Effect.Effect<string>;
+	(key: "manager.colErrors"): Effect.Effect<string>;
+	(key: "manager.colFn"): Effect.Effect<string>;
+	(key: "manager.colKind"): Effect.Effect<string>;
+	(key: "manager.colLoads"): Effect.Effect<string>;
+	(key: "manager.colLookups"): Effect.Effect<string>;
+	(key: "manager.colPlugin"): Effect.Effect<string>;
+	(key: "manager.colRequests"): Effect.Effect<string>;
+	(key: "manager.colStatus"): Effect.Effect<string>;
+	(
+		key: "manager.configDialogTitle",
+		params: {
+			name: unknown;
+		},
+	): Effect.Effect<string>;
+	(key: "manager.configSave"): Effect.Effect<string>;
+	(key: "manager.configSaved"): Effect.Effect<string>;
+	(key: "manager.configSaveFailed"): Effect.Effect<string>;
+	(key: "manager.confirmDisableAction"): Effect.Effect<string>;
+	(
+		key: "manager.confirmDisableBody",
+		params: {
+			names: unknown;
+		},
+	): Effect.Effect<string>;
+	(key: "manager.confirmDisableTitle"): Effect.Effect<string>;
+	(key: "manager.dependentsSection"): Effect.Effect<string>;
+	(key: "manager.depsSection"): Effect.Effect<string>;
+	(key: "manager.description"): Effect.Effect<string>;
+	(key: "manager.disable"): Effect.Effect<string>;
+	(key: "manager.edgeKind"): Effect.Effect<string>;
+	(key: "manager.edgeOptional"): Effect.Effect<string>;
+	(key: "manager.edgeRegion"): Effect.Effect<string>;
+	(key: "manager.edgeRequired"): Effect.Effect<string>;
+	(key: "manager.edgeTree"): Effect.Effect<string>;
+	(key: "manager.empty"): Effect.Effect<string>;
+	(key: "manager.enable"): Effect.Effect<string>;
+	(key: "manager.filterAll"): Effect.Effect<string>;
+	(
+		key: "manager.filteredCount",
+		params: {
+			shown: unknown;
+			total: unknown;
+		},
+	): Effect.Effect<string>;
+	(key: "manager.fullscreenEnter"): Effect.Effect<string>;
+	(key: "manager.fullscreenExit"): Effect.Effect<string>;
+	(key: "manager.keywordsLabel"): Effect.Effect<string>;
+	(key: "manager.layoutLoading"): Effect.Effect<string>;
+	(key: "manager.metricsEmpty"): Effect.Effect<string>;
+	(key: "manager.metricsError"): Effect.Effect<string>;
+	(key: "manager.metricsServerFns"): Effect.Effect<string>;
+	(key: "manager.metricsSessionContexts"): Effect.Effect<string>;
+	(key: "manager.metricsSinceStart"): Effect.Effect<string>;
+	(key: "manager.metricsTitle"): Effect.Effect<string>;
+	(key: "manager.noResults"): Effect.Effect<string>;
+	(key: "manager.paginationNext"): Effect.Effect<string>;
+	(
+		key: "manager.paginationPage",
+		params: {
+			page: unknown;
+		},
+	): Effect.Effect<string>;
+	(key: "manager.paginationPrevious"): Effect.Effect<string>;
+	(key: "manager.regionsSection"): Effect.Effect<string>;
+	(key: "manager.requiredMark"): Effect.Effect<string>;
+	(
+		key: "manager.rowActions",
+		params: {
+			name: unknown;
+		},
+	): Effect.Effect<string>;
+	(key: "manager.searchLabel"): Effect.Effect<string>;
+	(key: "manager.searchPlaceholder"): Effect.Effect<string>;
+	(key: "manager.statusBlocked"): Effect.Effect<string>;
+	(key: "manager.statusDisabled"): Effect.Effect<string>;
+	(key: "manager.statusEnabled"): Effect.Effect<string>;
+	(key: "manager.statusFilterLabel"): Effect.Effect<string>;
+	(key: "manager.statusSystem"): Effect.Effect<string>;
+	(key: "manager.systemHint"): Effect.Effect<string>;
+	(key: "manager.tabMap"): Effect.Effect<string>;
+	(key: "manager.tabTable"): Effect.Effect<string>;
+	(key: "manager.title"): Effect.Effect<string>;
+	(key: "manager.viewChannels"): Effect.Effect<string>;
+	(key: "manager.viewDependencies"): Effect.Effect<string>;
+	(key: "manager.viewDomains"): Effect.Effect<string>;
+	(key: "manager.viewHierarchy"): Effect.Effect<string>;
+	(key: "middleware.chainEmpty"): Effect.Effect<string>;
+	(key: "middleware.colChain"): Effect.Effect<string>;
+	(key: "middleware.colContext"): Effect.Effect<string>;
+	(key: "middleware.colEnabled"): Effect.Effect<string>;
+	(key: "middleware.colId"): Effect.Effect<string>;
+	(key: "middleware.colOrder"): Effect.Effect<string>;
+	(key: "middleware.colOrigin"): Effect.Effect<string>;
+	(key: "middleware.colPlugin"): Effect.Effect<string>;
+	(key: "middleware.colRoute"): Effect.Effect<string>;
+	(key: "middleware.colScope"): Effect.Effect<string>;
+	(key: "middleware.description"): Effect.Effect<string>;
+	(key: "middleware.disabled"): Effect.Effect<string>;
+	(key: "middleware.enabled"): Effect.Effect<string>;
+	(key: "middleware.originBuiltin"): Effect.Effect<string>;
+	(key: "middleware.originPlugin"): Effect.Effect<string>;
+	(
+		key: "middleware.routeCount",
+		params: {
+			n: number;
+		},
+	): Effect.Effect<string>;
+	(key: "middleware.routesDescription"): Effect.Effect<string>;
+	(key: "middleware.routesTitle"): Effect.Effect<string>;
+	(key: "middleware.scopeAll"): Effect.Effect<string>;
+	(
+		key: "middleware.stageCount",
+		params: {
+			n: number;
+		},
+	): Effect.Effect<string>;
+	(key: "middleware.stagesDescription"): Effect.Effect<string>;
+	(key: "middleware.stagesTitle"): Effect.Effect<string>;
+	(key: "middleware.title"): Effect.Effect<string>;
+	(key: "middleware.unavailableDescription"): Effect.Effect<string>;
+	(key: "middleware.unavailableTitle"): Effect.Effect<string>;
+	(key: "not-found-page.body"): Effect.Effect<string>;
+	(key: "not-found-page.title"): Effect.Effect<string>;
 	(
 		key: "notifications.bodies.appointmentReminder",
 		params: {
@@ -2228,6 +4611,59 @@ export interface I18nTypedT {
 			n: unknown;
 		},
 	): Effect.Effect<string>;
+	(key: "pages.cancel"): Effect.Effect<string>;
+	(key: "pages.colActions"): Effect.Effect<string>;
+	(key: "pages.colNav"): Effect.Effect<string>;
+	(key: "pages.colOrder"): Effect.Effect<string>;
+	(key: "pages.colPath"): Effect.Effect<string>;
+	(key: "pages.colProvided"): Effect.Effect<string>;
+	(key: "pages.colStatus"): Effect.Effect<string>;
+	(key: "pages.colTitle"): Effect.Effect<string>;
+	(key: "pages.contentDocHint"): Effect.Effect<string>;
+	(key: "pages.contentDocNone"): Effect.Effect<string>;
+	(key: "pages.create"): Effect.Effect<string>;
+	(key: "pages.delete"): Effect.Effect<string>;
+	(
+		key: "pages.deleteBody",
+		params: {
+			path: unknown;
+		},
+	): Effect.Effect<string>;
+	(key: "pages.deleteConfirm"): Effect.Effect<string>;
+	(key: "pages.deleteTitle"): Effect.Effect<string>;
+	(key: "pages.description"): Effect.Effect<string>;
+	(key: "pages.edit"): Effect.Effect<string>;
+	(key: "pages.emptyDescription"): Effect.Effect<string>;
+	(key: "pages.emptyTitle"): Effect.Effect<string>;
+	(key: "pages.fieldContentDoc"): Effect.Effect<string>;
+	(key: "pages.fieldLayout"): Effect.Effect<string>;
+	(key: "pages.fieldPath"): Effect.Effect<string>;
+	(key: "pages.fieldPublished"): Effect.Effect<string>;
+	(key: "pages.fieldSearchSchema"): Effect.Effect<string>;
+	(key: "pages.fieldShowInNav"): Effect.Effect<string>;
+	(key: "pages.fieldSortOrder"): Effect.Effect<string>;
+	(key: "pages.fieldTitle"): Effect.Effect<string>;
+	(key: "pages.layoutHint"): Effect.Effect<string>;
+	(key: "pages.layoutNone"): Effect.Effect<string>;
+	(key: "pages.manageDoc"): Effect.Effect<string>;
+	(key: "pages.manageDocs"): Effect.Effect<string>;
+	(key: "pages.manageLayouts"): Effect.Effect<string>;
+	(key: "pages.manageSchemas"): Effect.Effect<string>;
+	(key: "pages.navHidden"): Effect.Effect<string>;
+	(key: "pages.navShown"): Effect.Effect<string>;
+	(key: "pages.newPage"): Effect.Effect<string>;
+	(key: "pages.openInBuilder"): Effect.Effect<string>;
+	(key: "pages.pathHint"): Effect.Effect<string>;
+	(key: "pages.providedDatabase"): Effect.Effect<string>;
+	(key: "pages.save"): Effect.Effect<string>;
+	(key: "pages.saveFailed"): Effect.Effect<string>;
+	(key: "pages.saving"): Effect.Effect<string>;
+	(key: "pages.searchSchemaHint"): Effect.Effect<string>;
+	(key: "pages.searchSchemaNone"): Effect.Effect<string>;
+	(key: "pages.statusDraft"): Effect.Effect<string>;
+	(key: "pages.statusPublished"): Effect.Effect<string>;
+	(key: "pages.title"): Effect.Effect<string>;
+	(key: "pages.view"): Effect.Effect<string>;
 	(key: "patient-access.approve"): Effect.Effect<string>;
 	(key: "patient-access.back"): Effect.Effect<string>;
 	(key: "patient-access.cpfMatch"): Effect.Effect<string>;
@@ -2525,6 +4961,238 @@ export interface I18nTypedT {
 	(key: "patients.zk.decryptFailed"): Effect.Effect<string>;
 	(key: "patients.zk.lockedHint"): Effect.Effect<string>;
 	(key: "patients.zk.lockedRecord"): Effect.Effect<string>;
+	(key: "pipeline.applyParams"): Effect.Effect<string>;
+	(key: "pipeline.backToList"): Effect.Effect<string>;
+	(key: "pipeline.cancel"): Effect.Effect<string>;
+	(key: "pipeline.colDescription"): Effect.Effect<string>;
+	(key: "pipeline.colId"): Effect.Effect<string>;
+	(key: "pipeline.colNodes"): Effect.Effect<string>;
+	(key: "pipeline.colUpdated"): Effect.Effect<string>;
+	(key: "pipeline.colVersion"): Effect.Effect<string>;
+	(key: "pipeline.connectConfirm"): Effect.Effect<string>;
+	(key: "pipeline.connectEventType"): Effect.Effect<string>;
+	(key: "pipeline.connectTitle"): Effect.Effect<string>;
+	(key: "pipeline.defDescription"): Effect.Effect<string>;
+	(key: "pipeline.defId"): Effect.Effect<string>;
+	(key: "pipeline.defSection"): Effect.Effect<string>;
+	(key: "pipeline.defVersion"): Effect.Effect<string>;
+	(key: "pipeline.deleteNode"): Effect.Effect<string>;
+	(key: "pipeline.description"): Effect.Effect<string>;
+	(
+		key: "pipeline.editorEditTitle",
+		params: {
+			id: unknown;
+		},
+	): Effect.Effect<string>;
+	(key: "pipeline.editorMissing"): Effect.Effect<string>;
+	(key: "pipeline.editorNewTitle"): Effect.Effect<string>;
+	(key: "pipeline.empty"): Effect.Effect<string>;
+	(key: "pipeline.kindAiEcho"): Effect.Effect<string>;
+	(key: "pipeline.kindAiModel"): Effect.Effect<string>;
+	(key: "pipeline.kindAiTemplate"): Effect.Effect<string>;
+	(key: "pipeline.kindEmitEvents"): Effect.Effect<string>;
+	(key: "pipeline.kindGateEquals"): Effect.Effect<string>;
+	(key: "pipeline.kindGateFailEvent"): Effect.Effect<string>;
+	(key: "pipeline.kindGatePassEvent"): Effect.Effect<string>;
+	(key: "pipeline.kindGatePath"): Effect.Effect<string>;
+	(key: "pipeline.kindsLoading"): Effect.Effect<string>;
+	(key: "pipeline.newPipeline"): Effect.Effect<string>;
+	(key: "pipeline.nodeEmits"): Effect.Effect<string>;
+	(key: "pipeline.nodeId"): Effect.Effect<string>;
+	(key: "pipeline.nodeKind"): Effect.Effect<string>;
+	(key: "pipeline.nodeOn"): Effect.Effect<string>;
+	(key: "pipeline.nodeParams"): Effect.Effect<string>;
+	(key: "pipeline.nodeParamsInvalid"): Effect.Effect<string>;
+	(key: "pipeline.nodeParamsJson"): Effect.Effect<string>;
+	(key: "pipeline.nodeSection"): Effect.Effect<string>;
+	(key: "pipeline.onNodeError"): Effect.Effect<string>;
+	(key: "pipeline.onNodeErrorContinue"): Effect.Effect<string>;
+	(key: "pipeline.onNodeErrorHalt"): Effect.Effect<string>;
+	(key: "pipeline.paletteHint"): Effect.Effect<string>;
+	(key: "pipeline.paletteTitle"): Effect.Effect<string>;
+	(key: "pipeline.save"): Effect.Effect<string>;
+	(key: "pipeline.saved"): Effect.Effect<string>;
+	(key: "pipeline.saveFailed"): Effect.Effect<string>;
+	(key: "pipeline.selectNodeHint"): Effect.Effect<string>;
+	(key: "pipeline.title"): Effect.Effect<string>;
+	(key: "portal.backToApp"): Effect.Effect<string>;
+	(key: "portal.overview"): Effect.Effect<string>;
+	(key: "portal.signOut"): Effect.Effect<string>;
+	(key: "portal.switcherLabel"): Effect.Effect<string>;
+	(key: "portal.userFallback"): Effect.Effect<string>;
+	(key: "pubsub.dColDescription"): Effect.Effect<string>;
+	(key: "pubsub.dColPlugin"): Effect.Effect<string>;
+	(key: "pubsub.dColTopic"): Effect.Effect<string>;
+	(key: "pubsub.declaredDescription"): Effect.Effect<string>;
+	(key: "pubsub.declaredTitle"): Effect.Effect<string>;
+	(
+		key: "pubsub.degradedDescription",
+		params: {
+			sources: unknown;
+		},
+	): Effect.Effect<string>;
+	(key: "pubsub.degradedTitle"): Effect.Effect<string>;
+	(
+		key: "pubsub.description",
+		params: {
+			n: number;
+		},
+	): Effect.Effect<string>;
+	(key: "pubsub.emptyTopicsDescription"): Effect.Effect<string>;
+	(key: "pubsub.emptyTopicsTitle"): Effect.Effect<string>;
+	(key: "pubsub.invalidJson"): Effect.Effect<string>;
+	(key: "pubsub.neverActive"): Effect.Effect<string>;
+	(key: "pubsub.noRecent"): Effect.Effect<string>;
+	(key: "pubsub.pPayload"): Effect.Effect<string>;
+	(key: "pubsub.pPayloadHint"): Effect.Effect<string>;
+	(key: "pubsub.pTopic"): Effect.Effect<string>;
+	(key: "pubsub.pTopicPlaceholder"): Effect.Effect<string>;
+	(key: "pubsub.publish"): Effect.Effect<string>;
+	(key: "pubsub.publishDescription"): Effect.Effect<string>;
+	(key: "pubsub.publishFailed"): Effect.Effect<string>;
+	(key: "pubsub.publishForbidden"): Effect.Effect<string>;
+	(key: "pubsub.publishing"): Effect.Effect<string>;
+	(key: "pubsub.publishOk"): Effect.Effect<string>;
+	(key: "pubsub.publishTitle"): Effect.Effect<string>;
+	(key: "pubsub.publishUnavailable"): Effect.Effect<string>;
+	(key: "pubsub.publishUnknown"): Effect.Effect<string>;
+	(key: "pubsub.subscribersUnknown"): Effect.Effect<string>;
+	(key: "pubsub.tColLastActivity"): Effect.Effect<string>;
+	(key: "pubsub.tColRecent"): Effect.Effect<string>;
+	(key: "pubsub.tColSubscribers"): Effect.Effect<string>;
+	(key: "pubsub.tColTopic"): Effect.Effect<string>;
+	(key: "pubsub.tColTransport"): Effect.Effect<string>;
+	(key: "pubsub.title"): Effect.Effect<string>;
+	(key: "pubsub.topicsDescription"): Effect.Effect<string>;
+	(key: "pubsub.topicsTitle"): Effect.Effect<string>;
+	(key: "pubsub.unavailableDescription"): Effect.Effect<string>;
+	(key: "pubsub.unavailableTitle"): Effect.Effect<string>;
+	(key: "rbac.assignmentsEmpty"): Effect.Effect<string>;
+	(key: "rbac.assignmentsTitle"): Effect.Effect<string>;
+	(key: "rbac.assignSubject"): Effect.Effect<string>;
+	(key: "rbac.cancel"): Effect.Effect<string>;
+	(key: "rbac.colActions"): Effect.Effect<string>;
+	(key: "rbac.colEffect"): Effect.Effect<string>;
+	(key: "rbac.colExpires"): Effect.Effect<string>;
+	(key: "rbac.colGrantedBy"): Effect.Effect<string>;
+	(key: "rbac.colPermission"): Effect.Effect<string>;
+	(key: "rbac.colRole"): Effect.Effect<string>;
+	(key: "rbac.colSubject"): Effect.Effect<string>;
+	(key: "rbac.colSubjectId"): Effect.Effect<string>;
+	(key: "rbac.colTenant"): Effect.Effect<string>;
+	(key: "rbac.createRole"): Effect.Effect<string>;
+	(key: "rbac.deleteRole"): Effect.Effect<string>;
+	(
+		key: "rbac.deleteRoleDescription",
+		params: {
+			name: unknown;
+		},
+	): Effect.Effect<string>;
+	(key: "rbac.deleteRoleTitle"): Effect.Effect<string>;
+	(key: "rbac.editRole"): Effect.Effect<string>;
+	(key: "rbac.editRoleSubmit"): Effect.Effect<string>;
+	(key: "rbac.editRoleTitle"): Effect.Effect<string>;
+	(key: "rbac.effectAllow"): Effect.Effect<string>;
+	(key: "rbac.effectDeny"): Effect.Effect<string>;
+	(key: "rbac.effectNone"): Effect.Effect<string>;
+	(key: "rbac.expiresAt"): Effect.Effect<string>;
+	(key: "rbac.globalTenant"): Effect.Effect<string>;
+	(key: "rbac.matrixEmpty"): Effect.Effect<string>;
+	(key: "rbac.metaPlaceholder"): Effect.Effect<string>;
+	(key: "rbac.neverExpires"): Effect.Effect<string>;
+	(key: "rbac.newRole"): Effect.Effect<string>;
+	(key: "rbac.permissionsTitle"): Effect.Effect<string>;
+	(key: "rbac.roleDescription"): Effect.Effect<string>;
+	(key: "rbac.roleMeta"): Effect.Effect<string>;
+	(key: "rbac.roleName"): Effect.Effect<string>;
+	(key: "rbac.rolesEmpty"): Effect.Effect<string>;
+	(key: "rbac.rolesTitle"): Effect.Effect<string>;
+	(key: "rbac.saveError"): Effect.Effect<string>;
+	(key: "rbac.selectRole"): Effect.Effect<string>;
+	(key: "rbac.subjectId"): Effect.Effect<string>;
+	(key: "rbac.subjectKind"): Effect.Effect<string>;
+	(key: "rbac.subtitle"): Effect.Effect<string>;
+	(key: "rbac.tenantId"): Effect.Effect<string>;
+	(key: "rbac.title"): Effect.Effect<string>;
+	(key: "rbac.unassign"): Effect.Effect<string>;
+	(
+		key: "rbac.unassignDescription",
+		params: {
+			subjectId: unknown;
+			roleName: unknown;
+		},
+	): Effect.Effect<string>;
+	(key: "rbac.unassignTitle"): Effect.Effect<string>;
+	(key: "rich-text.cancel"): Effect.Effect<string>;
+	(key: "rich-text.colActions"): Effect.Effect<string>;
+	(key: "rich-text.colTitle"): Effect.Effect<string>;
+	(key: "rich-text.colUpdated"): Effect.Effect<string>;
+	(key: "rich-text.create"): Effect.Effect<string>;
+	(key: "rich-text.delete"): Effect.Effect<string>;
+	(key: "rich-text.deleteActionPrompt"): Effect.Effect<string>;
+	(
+		key: "rich-text.deleteBody",
+		params: {
+			title: unknown;
+		},
+	): Effect.Effect<string>;
+	(key: "rich-text.deleteConfirm"): Effect.Effect<string>;
+	(key: "rich-text.deleted"): Effect.Effect<string>;
+	(key: "rich-text.deletedEmpty"): Effect.Effect<string>;
+	(key: "rich-text.deleteFailed"): Effect.Effect<string>;
+	(key: "rich-text.deleteInUse"): Effect.Effect<string>;
+	(key: "rich-text.deleteTitle"): Effect.Effect<string>;
+	(key: "rich-text.deleteUsedBy"): Effect.Effect<string>;
+	(key: "rich-text.description"): Effect.Effect<string>;
+	(key: "rich-text.edit"): Effect.Effect<string>;
+	(key: "rich-text.emptyDescription"): Effect.Effect<string>;
+	(key: "rich-text.emptyTitle"): Effect.Effect<string>;
+	(key: "rich-text.fieldContent"): Effect.Effect<string>;
+	(key: "rich-text.fieldTitle"): Effect.Effect<string>;
+	(key: "rich-text.loadFailed"): Effect.Effect<string>;
+	(key: "rich-text.newDoc"): Effect.Effect<string>;
+	(key: "rich-text.save"): Effect.Effect<string>;
+	(key: "rich-text.saved"): Effect.Effect<string>;
+	(key: "rich-text.saveFailed"): Effect.Effect<string>;
+	(key: "rich-text.saving"): Effect.Effect<string>;
+	(key: "rich-text.title"): Effect.Effect<string>;
+	(key: "rich-text.untitled"): Effect.Effect<string>;
+	(key: "schemas.cancel"): Effect.Effect<string>;
+	(key: "schemas.colActions"): Effect.Effect<string>;
+	(key: "schemas.colDescription"): Effect.Effect<string>;
+	(key: "schemas.colName"): Effect.Effect<string>;
+	(key: "schemas.colUpdated"): Effect.Effect<string>;
+	(key: "schemas.create"): Effect.Effect<string>;
+	(key: "schemas.delete"): Effect.Effect<string>;
+	(
+		key: "schemas.deleteBody",
+		params: {
+			name: unknown;
+		},
+	): Effect.Effect<string>;
+	(key: "schemas.deleteConfirm"): Effect.Effect<string>;
+	(key: "schemas.deleted"): Effect.Effect<string>;
+	(key: "schemas.deleteFailed"): Effect.Effect<string>;
+	(key: "schemas.deleteTitle"): Effect.Effect<string>;
+	(key: "schemas.description"): Effect.Effect<string>;
+	(key: "schemas.edit"): Effect.Effect<string>;
+	(key: "schemas.emptyDescription"): Effect.Effect<string>;
+	(key: "schemas.emptyTitle"): Effect.Effect<string>;
+	(key: "schemas.fieldDescription"): Effect.Effect<string>;
+	(key: "schemas.fieldName"): Effect.Effect<string>;
+	(key: "schemas.fieldSchema"): Effect.Effect<string>;
+	(key: "schemas.loadFailed"): Effect.Effect<string>;
+	(key: "schemas.namePlaceholder"): Effect.Effect<string>;
+	(key: "schemas.newSchema"): Effect.Effect<string>;
+	(key: "schemas.save"): Effect.Effect<string>;
+	(key: "schemas.saved"): Effect.Effect<string>;
+	(key: "schemas.saveFailed"): Effect.Effect<string>;
+	(key: "schemas.saving"): Effect.Effect<string>;
+	(key: "schemas.title"): Effect.Effect<string>;
+	(key: "schemas.validate"): Effect.Effect<string>;
+	(key: "schemas.validating"): Effect.Effect<string>;
+	(key: "schemas.validationFailed"): Effect.Effect<string>;
+	(key: "schemas.validationValid"): Effect.Effect<string>;
 	(key: "secretaries.description"): Effect.Effect<string>;
 	(key: "secretaries.emailLabel"): Effect.Effect<string>;
 	(key: "secretaries.emptyDescription"): Effect.Effect<string>;
@@ -2593,6 +5261,300 @@ export interface I18nTypedT {
 	(key: "sign-in-page.submitUp"): Effect.Effect<string>;
 	(key: "sign-in-page.tabIn"): Effect.Effect<string>;
 	(key: "sign-in-page.tabUp"): Effect.Effect<string>;
+	(key: "site-builder.notFound"): Effect.Effect<string>;
+	(key: "site-builder.saved"): Effect.Effect<string>;
+	(key: "site-builder.saveError"): Effect.Effect<string>;
+	(key: "site-builder.saving"): Effect.Effect<string>;
+	(key: "site-builder.unsavedHint"): Effect.Effect<string>;
+	(key: "templates.cancel"): Effect.Effect<string>;
+	(key: "templates.colActions"): Effect.Effect<string>;
+	(key: "templates.colCreatedBy"): Effect.Effect<string>;
+	(key: "templates.colDescription"): Effect.Effect<string>;
+	(key: "templates.colName"): Effect.Effect<string>;
+	(key: "templates.colUpdated"): Effect.Effect<string>;
+	(key: "templates.create"): Effect.Effect<string>;
+	(key: "templates.delete"): Effect.Effect<string>;
+	(
+		key: "templates.deleteBody",
+		params: {
+			name: unknown;
+		},
+	): Effect.Effect<string>;
+	(key: "templates.deleteConfirm"): Effect.Effect<string>;
+	(key: "templates.deleted"): Effect.Effect<string>;
+	(key: "templates.deleteFailed"): Effect.Effect<string>;
+	(key: "templates.deleteTitle"): Effect.Effect<string>;
+	(key: "templates.description"): Effect.Effect<string>;
+	(key: "templates.edit"): Effect.Effect<string>;
+	(key: "templates.emptyDescription"): Effect.Effect<string>;
+	(key: "templates.emptyTitle"): Effect.Effect<string>;
+	(key: "templates.fieldDescription"): Effect.Effect<string>;
+	(key: "templates.fieldKind"): Effect.Effect<string>;
+	(key: "templates.fieldName"): Effect.Effect<string>;
+	(key: "templates.fieldPayload"): Effect.Effect<string>;
+	(key: "templates.invalidJson"): Effect.Effect<string>;
+	(key: "templates.loadFailed"): Effect.Effect<string>;
+	(key: "templates.namePlaceholder"): Effect.Effect<string>;
+	(key: "templates.newTemplate"): Effect.Effect<string>;
+	(key: "templates.noKinds"): Effect.Effect<string>;
+	(key: "templates.payloadHint"): Effect.Effect<string>;
+	(key: "templates.save"): Effect.Effect<string>;
+	(
+		key: "templates.saveAsBody",
+		params: {
+			name: unknown;
+		},
+	): Effect.Effect<string>;
+	(key: "templates.saveAsPrompt"): Effect.Effect<string>;
+	(key: "templates.saveAsTitle"): Effect.Effect<string>;
+	(key: "templates.saved"): Effect.Effect<string>;
+	(key: "templates.saveFailed"): Effect.Effect<string>;
+	(key: "templates.saving"): Effect.Effect<string>;
+	(key: "templates.title"): Effect.Effect<string>;
+	(key: "tenant.addMember"): Effect.Effect<string>;
+	(key: "tenant.cancel"): Effect.Effect<string>;
+	(key: "tenant.colActions"): Effect.Effect<string>;
+	(key: "tenant.colCreated"): Effect.Effect<string>;
+	(key: "tenant.colId"): Effect.Effect<string>;
+	(key: "tenant.colKind"): Effect.Effect<string>;
+	(key: "tenant.colMember"): Effect.Effect<string>;
+	(key: "tenant.colMembers"): Effect.Effect<string>;
+	(key: "tenant.colName"): Effect.Effect<string>;
+	(key: "tenant.colRole"): Effect.Effect<string>;
+	(key: "tenant.colSlug"): Effect.Effect<string>;
+	(
+		key: "tenant.count",
+		params: {
+			n: number;
+		},
+	): Effect.Effect<string>;
+	(key: "tenant.emptyDescription"): Effect.Effect<string>;
+	(key: "tenant.emptyTitle"): Effect.Effect<string>;
+	(
+		key: "tenant.filteredCount",
+		params: {
+			shown: unknown;
+			total: unknown;
+		},
+	): Effect.Effect<string>;
+	(key: "tenant.memberIdPlaceholder"): Effect.Effect<string>;
+	(key: "tenant.membersEmpty"): Effect.Effect<string>;
+	(key: "tenant.membersLoading"): Effect.Effect<string>;
+	(key: "tenant.membersTitle"): Effect.Effect<string>;
+	(key: "tenant.noMatch"): Effect.Effect<string>;
+	(key: "tenant.none"): Effect.Effect<string>;
+	(key: "tenant.removeMember"): Effect.Effect<string>;
+	(
+		key: "tenant.removeMemberDescription",
+		params: {
+			memberId: unknown;
+		},
+	): Effect.Effect<string>;
+	(key: "tenant.removeMemberTitle"): Effect.Effect<string>;
+	(key: "tenant.roleAdmin"): Effect.Effect<string>;
+	(key: "tenant.roleMember"): Effect.Effect<string>;
+	(key: "tenant.roleOwner"): Effect.Effect<string>;
+	(key: "tenant.saveError"): Effect.Effect<string>;
+	(key: "tenant.searchLabel"): Effect.Effect<string>;
+	(key: "tenant.searchPlaceholder"): Effect.Effect<string>;
+	(key: "tenant.title"): Effect.Effect<string>;
+	(key: "theme.appNameLabel"): Effect.Effect<string>;
+	(key: "theme.appNamePlaceholder"): Effect.Effect<string>;
+	(key: "theme.assetFileLabel"): Effect.Effect<string>;
+	(key: "theme.assetFontFamily"): Effect.Effect<string>;
+	(key: "theme.assetFontSlot"): Effect.Effect<string>;
+	(key: "theme.assetFontUpload"): Effect.Effect<string>;
+	(key: "theme.assetGoogleError"): Effect.Effect<string>;
+	(key: "theme.assetGoogleFamily"): Effect.Effect<string>;
+	(key: "theme.assetGoogleFetch"): Effect.Effect<string>;
+	(key: "theme.assetGoogleFetching"): Effect.Effect<string>;
+	(key: "theme.assetGoogleSlot"): Effect.Effect<string>;
+	(key: "theme.assetKindFavicon"): Effect.Effect<string>;
+	(key: "theme.assetKindFont"): Effect.Effect<string>;
+	(key: "theme.assetKindLabel"): Effect.Effect<string>;
+	(key: "theme.assetKindLogoDark"): Effect.Effect<string>;
+	(key: "theme.assetKindLogoLight"): Effect.Effect<string>;
+	(key: "theme.assetKindOgImage"): Effect.Effect<string>;
+	(key: "theme.assetKindWordmark"): Effect.Effect<string>;
+	(key: "theme.assetsEmpty"): Effect.Effect<string>;
+	(key: "theme.assetsListTitle"): Effect.Effect<string>;
+	(key: "theme.assetsNeedSave"): Effect.Effect<string>;
+	(key: "theme.assetStatusFailed"): Effect.Effect<string>;
+	(key: "theme.assetStatusPending"): Effect.Effect<string>;
+	(key: "theme.assetStatusReady"): Effect.Effect<string>;
+	(key: "theme.assetsTitle"): Effect.Effect<string>;
+	(key: "theme.assetThemeLabel"): Effect.Effect<string>;
+	(key: "theme.assetTodo"): Effect.Effect<string>;
+	(key: "theme.assetUpload"): Effect.Effect<string>;
+	(key: "theme.assetUploaded"): Effect.Effect<string>;
+	(key: "theme.assetUploadError"): Effect.Effect<string>;
+	(key: "theme.assetUploading"): Effect.Effect<string>;
+	(key: "theme.badgeMain"): Effect.Effect<string>;
+	(key: "theme.bannerExit"): Effect.Effect<string>;
+	(key: "theme.bannerText"): Effect.Effect<string>;
+	(key: "theme.blockEmpty"): Effect.Effect<string>;
+	(key: "theme.blocksDescription"): Effect.Effect<string>;
+	(key: "theme.blockSettings"): Effect.Effect<string>;
+	(key: "theme.blockStats"): Effect.Effect<string>;
+	(key: "theme.blocksTitle"): Effect.Effect<string>;
+	(key: "theme.blockTable"): Effect.Effect<string>;
+	(key: "theme.brandAppName"): Effect.Effect<string>;
+	(key: "theme.brandRefsTitle"): Effect.Effect<string>;
+	(key: "theme.brandTitle"): Effect.Effect<string>;
+	(key: "theme.cancel"): Effect.Effect<string>;
+	(key: "theme.colActions"): Effect.Effect<string>;
+	(key: "theme.colColor"): Effect.Effect<string>;
+	(key: "theme.colEnabled"): Effect.Effect<string>;
+	(key: "theme.colName"): Effect.Effect<string>;
+	(key: "theme.colScope"): Effect.Effect<string>;
+	(key: "theme.colScopeId"): Effect.Effect<string>;
+	(key: "theme.colStatus"): Effect.Effect<string>;
+	(key: "theme.colVersion"): Effect.Effect<string>;
+	(key: "theme.componentsDescription"): Effect.Effect<string>;
+	(key: "theme.componentsTitle"): Effect.Effect<string>;
+	(key: "theme.contrastColMin"): Effect.Effect<string>;
+	(key: "theme.contrastColPairing"): Effect.Effect<string>;
+	(key: "theme.contrastColRatio"): Effect.Effect<string>;
+	(key: "theme.contrastDark"): Effect.Effect<string>;
+	(key: "theme.contrastFail"): Effect.Effect<string>;
+	(key: "theme.contrastLight"): Effect.Effect<string>;
+	(key: "theme.contrastPass"): Effect.Effect<string>;
+	(key: "theme.contrastTitle"): Effect.Effect<string>;
+	(key: "theme.darkDescription"): Effect.Effect<string>;
+	(key: "theme.darkTitle"): Effect.Effect<string>;
+	(key: "theme.deleteConfirm"): Effect.Effect<string>;
+	(key: "theme.deleteError"): Effect.Effect<string>;
+	(key: "theme.deleteTheme"): Effect.Effect<string>;
+	(key: "theme.dialogCreateTitle"): Effect.Effect<string>;
+	(key: "theme.dialogEditTitle"): Effect.Effect<string>;
+	(key: "theme.dirtyBadge"): Effect.Effect<string>;
+	(key: "theme.disable"): Effect.Effect<string>;
+	(key: "theme.discardedToast"): Effect.Effect<string>;
+	(key: "theme.edit"): Effect.Effect<string>;
+	(key: "theme.editorBack"): Effect.Effect<string>;
+	(key: "theme.editorNotFound"): Effect.Effect<string>;
+	(key: "theme.editorThemeLabel"): Effect.Effect<string>;
+	(key: "theme.emptyList"): Effect.Effect<string>;
+	(key: "theme.enable"): Effect.Effect<string>;
+	(key: "theme.fontAxesLabel"): Effect.Effect<string>;
+	(key: "theme.fontHeading"): Effect.Effect<string>;
+	(key: "theme.fontMono"): Effect.Effect<string>;
+	(key: "theme.fontPreviewLabel"): Effect.Effect<string>;
+	(key: "theme.fontPreviewText"): Effect.Effect<string>;
+	(key: "theme.fontSampleHeading"): Effect.Effect<string>;
+	(key: "theme.fontSampleMono"): Effect.Effect<string>;
+	(key: "theme.fontSampleSans"): Effect.Effect<string>;
+	(key: "theme.fontSans"): Effect.Effect<string>;
+	(key: "theme.fontsDeliveryLabel"): Effect.Effect<string>;
+	(key: "theme.fontsFamiliesLabel"): Effect.Effect<string>;
+	(key: "theme.fontsGoogle"): Effect.Effect<string>;
+	(key: "theme.fontsGoogleWarning"): Effect.Effect<string>;
+	(key: "theme.fontSourceCustom"): Effect.Effect<string>;
+	(key: "theme.fontSourceLabel"): Effect.Effect<string>;
+	(key: "theme.fontSourceNoResults"): Effect.Effect<string>;
+	(key: "theme.fontSourceSearchPlaceholder"): Effect.Effect<string>;
+	(key: "theme.fontsSelfHost"): Effect.Effect<string>;
+	(key: "theme.fontsSourcesLabel"): Effect.Effect<string>;
+	(key: "theme.fontsTitle"): Effect.Effect<string>;
+	(key: "theme.galleryAlertFailDesc"): Effect.Effect<string>;
+	(key: "theme.galleryAlertFailTitle"): Effect.Effect<string>;
+	(key: "theme.galleryAlertOkDesc"): Effect.Effect<string>;
+	(key: "theme.galleryAlertOkTitle"): Effect.Effect<string>;
+	(key: "theme.galleryBtnDefault"): Effect.Effect<string>;
+	(key: "theme.galleryBtnDestructive"): Effect.Effect<string>;
+	(key: "theme.galleryBtnDisabled"): Effect.Effect<string>;
+	(key: "theme.galleryBtnGhost"): Effect.Effect<string>;
+	(key: "theme.galleryBtnLarge"): Effect.Effect<string>;
+	(key: "theme.galleryBtnLink"): Effect.Effect<string>;
+	(key: "theme.galleryBtnOutline"): Effect.Effect<string>;
+	(key: "theme.galleryBtnSecondary"): Effect.Effect<string>;
+	(key: "theme.galleryBtnSmall"): Effect.Effect<string>;
+	(key: "theme.galleryButtons"): Effect.Effect<string>;
+	(key: "theme.galleryEmptyDesc"): Effect.Effect<string>;
+	(key: "theme.galleryEmptyTitle"): Effect.Effect<string>;
+	(key: "theme.galleryFeedback"): Effect.Effect<string>;
+	(key: "theme.galleryForms"): Effect.Effect<string>;
+	(key: "theme.galleryInputLabel"): Effect.Effect<string>;
+	(key: "theme.galleryInputPlaceholder"): Effect.Effect<string>;
+	(key: "theme.galleryOptionA"): Effect.Effect<string>;
+	(key: "theme.galleryOptionB"): Effect.Effect<string>;
+	(key: "theme.galleryOptionOne"): Effect.Effect<string>;
+	(key: "theme.galleryOptionTwo"): Effect.Effect<string>;
+	(key: "theme.gallerySelectLabel"): Effect.Effect<string>;
+	(key: "theme.gallerySettingsDesc"): Effect.Effect<string>;
+	(key: "theme.gallerySettingsDescValue"): Effect.Effect<string>;
+	(key: "theme.gallerySettingsEnabled"): Effect.Effect<string>;
+	(key: "theme.gallerySettingsHighContrast"): Effect.Effect<string>;
+	(key: "theme.gallerySettingsName"): Effect.Effect<string>;
+	(key: "theme.gallerySettingsReset"): Effect.Effect<string>;
+	(key: "theme.gallerySettingsSave"): Effect.Effect<string>;
+	(key: "theme.galleryStatActive"): Effect.Effect<string>;
+	(key: "theme.galleryStatAssets"): Effect.Effect<string>;
+	(key: "theme.galleryStatContrast"): Effect.Effect<string>;
+	(key: "theme.galleryStatusDraft"): Effect.Effect<string>;
+	(key: "theme.galleryStatusReady"): Effect.Effect<string>;
+	(key: "theme.gallerySurfaceMuted"): Effect.Effect<string>;
+	(key: "theme.gallerySurfaceRole"): Effect.Effect<string>;
+	(key: "theme.gallerySurfaces"): Effect.Effect<string>;
+	(key: "theme.gallerySurfaceTeam"): Effect.Effect<string>;
+	(key: "theme.gallerySwitchMarketing"): Effect.Effect<string>;
+	(key: "theme.gallerySwitchNotifications"): Effect.Effect<string>;
+	(key: "theme.galleryTextareaLabel"): Effect.Effect<string>;
+	(key: "theme.galleryTextareaPlaceholder"): Effect.Effect<string>;
+	(key: "theme.headerEmpty"): Effect.Effect<string>;
+	(key: "theme.headerLabel"): Effect.Effect<string>;
+	(key: "theme.headerManage"): Effect.Effect<string>;
+	(key: "theme.headerPreview"): Effect.Effect<string>;
+	(key: "theme.listTitle"): Effect.Effect<string>;
+	(key: "theme.mainSet"): Effect.Effect<string>;
+	(key: "theme.newTheme"): Effect.Effect<string>;
+	(key: "theme.noResults"): Effect.Effect<string>;
+	(key: "theme.pageDescription"): Effect.Effect<string>;
+	(key: "theme.pageTitle"): Effect.Effect<string>;
+	(key: "theme.previewAction"): Effect.Effect<string>;
+	(key: "theme.previewDescription"): Effect.Effect<string>;
+	(key: "theme.previewing"): Effect.Effect<string>;
+	(key: "theme.previewTitle"): Effect.Effect<string>;
+	(key: "theme.publish"): Effect.Effect<string>;
+	(key: "theme.published"): Effect.Effect<string>;
+	(key: "theme.publishError"): Effect.Effect<string>;
+	(key: "theme.publishing"): Effect.Effect<string>;
+	(key: "theme.radiusCurrent"): Effect.Effect<string>;
+	(key: "theme.schemeDark"): Effect.Effect<string>;
+	(key: "theme.schemeLabel"): Effect.Effect<string>;
+	(key: "theme.schemeLight"): Effect.Effect<string>;
+	(key: "theme.schemeSystem"): Effect.Effect<string>;
+	(key: "theme.scopeIdLabel"): Effect.Effect<string>;
+	(key: "theme.scopeIdPlaceholder"): Effect.Effect<string>;
+	(key: "theme.scopeLabel"): Effect.Effect<string>;
+	(key: "theme.scopePlatform"): Effect.Effect<string>;
+	(key: "theme.scopePortalInstance"): Effect.Effect<string>;
+	(key: "theme.scopeTenant"): Effect.Effect<string>;
+	(key: "theme.searchLabel"): Effect.Effect<string>;
+	(key: "theme.searchPlaceholder"): Effect.Effect<string>;
+	(key: "theme.seedAccent"): Effect.Effect<string>;
+	(key: "theme.seedBackground"): Effect.Effect<string>;
+	(key: "theme.seedDestructive"): Effect.Effect<string>;
+	(key: "theme.seedForeground"): Effect.Effect<string>;
+	(key: "theme.seedPrimary"): Effect.Effect<string>;
+	(key: "theme.seedRadius"): Effect.Effect<string>;
+	(key: "theme.seedsDescription"): Effect.Effect<string>;
+	(key: "theme.seedSecondary"): Effect.Effect<string>;
+	(key: "theme.seedsTitle"): Effect.Effect<string>;
+	(key: "theme.setMain"): Effect.Effect<string>;
+	(key: "theme.tabAssets"): Effect.Effect<string>;
+	(key: "theme.tabBlocks"): Effect.Effect<string>;
+	(key: "theme.tabColors"): Effect.Effect<string>;
+	(key: "theme.tabComponents"): Effect.Effect<string>;
+	(key: "theme.tabGeneral"): Effect.Effect<string>;
+	(key: "theme.tabTokens"): Effect.Effect<string>;
+	(key: "theme.tabTypography"): Effect.Effect<string>;
+	(key: "theme.tokenColSwatch"): Effect.Effect<string>;
+	(key: "theme.tokenColToken"): Effect.Effect<string>;
+	(key: "theme.tokenColValue"): Effect.Effect<string>;
+	(key: "theme.tokenRefTitle"): Effect.Effect<string>;
+	(key: "theme.tokensDescription"): Effect.Effect<string>;
+	(key: "theme.tokensTitle"): Effect.Effect<string>;
 	(key: "users.cancel"): Effect.Effect<string>;
 	(key: "users.cannotDeleteAdmin"): Effect.Effect<string>;
 	(key: "users.colActions"): Effect.Effect<string>;
@@ -2666,6 +5628,98 @@ export interface I18nTypedT {
 	(key: "users.suspendTitle"): Effect.Effect<string>;
 	(key: "users.title"): Effect.Effect<string>;
 	(key: "users.yes"): Effect.Effect<string>;
+	(key: "verify-email.continueLabel"): Effect.Effect<string>;
+	(key: "verify-email.descAnon"): Effect.Effect<string>;
+	(
+		key: "verify-email.descSigned",
+		params: {
+			email: unknown;
+		},
+	): Effect.Effect<string>;
+	(
+		key: "verify-email.doneDesc",
+		params: {
+			email: unknown;
+		},
+	): Effect.Effect<string>;
+	(key: "verify-email.doneHeading"): Effect.Effect<string>;
+	(key: "verify-email.emailLabel"): Effect.Effect<string>;
+	(key: "verify-email.errorFallback"): Effect.Effect<string>;
+	(key: "verify-email.heading"): Effect.Effect<string>;
+	(key: "verify-email.metaTitle"): Effect.Effect<string>;
+	(key: "verify-email.pending"): Effect.Effect<string>;
+	(key: "verify-email.sent"): Effect.Effect<string>;
+	(key: "verify-email.submit"): Effect.Effect<string>;
+	(key: "verify-email.unavailable"): Effect.Effect<string>;
+	(
+		key: "views.backToView",
+		params: {
+			title: unknown;
+		},
+	): Effect.Effect<string>;
+	(key: "views.emptyDescription"): Effect.Effect<string>;
+	(key: "views.emptyTitle"): Effect.Effect<string>;
+	(key: "views.filtersLabel"): Effect.Effect<string>;
+	(key: "views.loadFailed"): Effect.Effect<string>;
+	(key: "views.nextPage"): Effect.Effect<string>;
+	(key: "views.notFoundDescription"): Effect.Effect<string>;
+	(key: "views.notFoundTitle"): Effect.Effect<string>;
+	(
+		key: "views.pageInfo",
+		params: {
+			current: unknown;
+			total: unknown;
+		},
+	): Effect.Effect<string>;
+	(key: "views.prevPage"): Effect.Effect<string>;
+	(key: "views.recordNotFoundDescription"): Effect.Effect<string>;
+	(key: "views.recordNotFoundTitle"): Effect.Effect<string>;
+	(key: "views.resetFilters"): Effect.Effect<string>;
+	(key: "views.tableNoMatch"): Effect.Effect<string>;
+	(key: "views.tableSelectAll"): Effect.Effect<string>;
+	(key: "views.tableSelectRow"): Effect.Effect<string>;
+	(key: "wizards.abandon"): Effect.Effect<string>;
+	(key: "wizards.abandonedDescription"): Effect.Effect<string>;
+	(key: "wizards.abandonedTitle"): Effect.Effect<string>;
+	(key: "wizards.adminDescription"): Effect.Effect<string>;
+	(key: "wizards.adminTitle"): Effect.Effect<string>;
+	(key: "wizards.back"): Effect.Effect<string>;
+	(key: "wizards.cancel"): Effect.Effect<string>;
+	(key: "wizards.codeDefsHeading"): Effect.Effect<string>;
+	(key: "wizards.codeDefsHint"): Effect.Effect<string>;
+	(key: "wizards.completedDescription"): Effect.Effect<string>;
+	(key: "wizards.completedTitle"): Effect.Effect<string>;
+	(key: "wizards.confirmDelete"): Effect.Effect<string>;
+	(key: "wizards.continueLabel"): Effect.Effect<string>;
+	(key: "wizards.defsHeading"): Effect.Effect<string>;
+	(key: "wizards.deleted"): Effect.Effect<string>;
+	(key: "wizards.deleteLabel"): Effect.Effect<string>;
+	(key: "wizards.editDef"): Effect.Effect<string>;
+	(key: "wizards.emptyDefs"): Effect.Effect<string>;
+	(key: "wizards.fieldDefinition"): Effect.Effect<string>;
+	(key: "wizards.fieldDescription"): Effect.Effect<string>;
+	(key: "wizards.fieldKey"): Effect.Effect<string>;
+	(key: "wizards.fieldPublished"): Effect.Effect<string>;
+	(key: "wizards.fieldTitle"): Effect.Effect<string>;
+	(key: "wizards.invalidJson"): Effect.Effect<string>;
+	(key: "wizards.loading"): Effect.Effect<string>;
+	(key: "wizards.newDef"): Effect.Effect<string>;
+	(key: "wizards.notFoundDescription"): Effect.Effect<string>;
+	(key: "wizards.notFoundTitle"): Effect.Effect<string>;
+	(key: "wizards.publishedBadge"): Effect.Effect<string>;
+	(key: "wizards.runError"): Effect.Effect<string>;
+	(key: "wizards.save"): Effect.Effect<string>;
+	(key: "wizards.saved"): Effect.Effect<string>;
+	(key: "wizards.saveFailed"): Effect.Effect<string>;
+	(
+		key: "wizards.stepProgress",
+		params: {
+			current: unknown;
+			total: unknown;
+		},
+	): Effect.Effect<string>;
+	(key: "wizards.submit"): Effect.Effect<string>;
+	(key: "wizards.unpublishedBadge"): Effect.Effect<string>;
 	/** Fallback for keys added to the manifest after this file was
 	 * generated (CI drift check should prevent this). */
 	(key: I18nKey, params?: Record<string, unknown>): Effect.Effect<string>;

@@ -41,7 +41,7 @@ vi.mock("@physal/framework/server-fns", async (importOriginal) => {
 	const withOverrides = async (effect: any) => {
 		let e = effect;
 		if (hoisted.overrides.notifications) {
-			const { Notifications } = await import("@ktb/notifications");
+			const { Notifications } = await import("@physal/framework/notifications");
 			e = e.pipe(Effect.provideService(Notifications, hoisted.overrides.notifications as never));
 		}
 		if (hoisted.overrides.patients) {
@@ -75,7 +75,7 @@ vi.mock("#/lib/platform.ts", async (importOriginal) => {
 		runAs: async (user: never, effect: any) => {
 			let e = effect;
 			if (hoisted.overrides.notifications) {
-				const { Notifications } = await import("@ktb/notifications");
+				const { Notifications } = await import("@physal/framework/notifications");
 				e = e.pipe(Effect.provideService(Notifications, hoisted.overrides.notifications as never));
 			}
 			if (hoisted.overrides.patients) {
@@ -98,7 +98,10 @@ import {
 	updatePatientFn,
 } from "@ktb/patients/fns";
 import { appPageDataFn, portalPageDataFn } from "./fns.ts";
-import { markAllMyNotificationsReadFn, markMyNotificationsReadFn } from "@ktb/notifications/fns";
+import {
+	markAllMyNotificationsReadFn,
+	markMyNotificationsReadFn,
+} from "@physal/framework/notifications/fns";
 
 afterEach(() => {
 	hoisted.overrides = {};

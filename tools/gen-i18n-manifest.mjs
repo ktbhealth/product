@@ -111,13 +111,26 @@ const toParams = (params) =>
 // metadata) become manifest keys; plain function leaves stay skipped —
 // they are call-site code, not t() templates.
 const pluginsDir = join(root, "plugins");
+// Migrated plugin catalogs live inside the installed @physal/framework
+// package — physal.config.ts's `plugins` list names the package dirs;
+// each contributes src/i18n.ts under packages/<dir>/ in node_modules.
+const physalPackagesDir = join(root, "node_modules/@physal/framework/packages");
+const { default: physalConfig } = await import(pathToFileURL(join(root, "physal.config.ts")).href);
+const physalPluginDirs = (physalConfig.plugins ?? []).map((specifier) =>
+	specifier.replace(/^@physal\/framework\//, ""),
+);
 // qps is a pseudo-locale — catalogs render it from the default locale
 // at slice time, so plugins don't need qps baseline entries.
 const pluginLocales = Object.keys(LOCALE_META).filter((l) => l !== PSEUDO_LOCALE);
-// readdir order is filesystem-dependent — sort so generated output is
-// byte-identical across machines (ci:i18n diffs regenerated files).
-for (const dir of readdirSync(pluginsDir).sort()) {
-	const file = join(pluginsDir, dir, "src/i18n.ts");
+const i18nFiles = [
+	// readdir order is filesystem-dependent — sort so generated output is
+	// byte-identical across machines (ci:i18n diffs regenerated files).
+	...readdirSync(pluginsDir)
+		.sort()
+		.map((dir) => join(pluginsDir, dir, "src/i18n.ts")),
+	...physalPluginDirs.map((dir) => join(physalPackagesDir, dir, "src/i18n.ts")),
+];
+for (const file of i18nFiles) {
 	if (!existsSync(file)) continue;
 	const mod = await import(pathToFileURL(file).href);
 	if (typeof mod.I18N_NAMESPACE !== "string" || typeof mod.i18nMessagesFor !== "function") {

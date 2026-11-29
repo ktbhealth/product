@@ -9,13 +9,13 @@ import {
 	NotificationsDataContext,
 	NotificationsUnreadContext,
 	type NotificationsActions,
-} from "@ktb/notifications/context";
+} from "@physal/framework/notifications";
 import {
 	countMyUnreadNotificationsFn,
 	listMyNotificationsFn,
 	markAllMyNotificationsReadFn,
 	markMyNotificationsReadFn,
-} from "@ktb/notifications/fns";
+} from "@physal/framework/notifications/fns";
 import { PatientsDashboardContext } from "@ktb/patients/context";
 import { adminListPatientsFn } from "@ktb/patients/fns";
 

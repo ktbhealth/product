@@ -1,7 +1,10 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
 import { createElement, useContext } from "react";
-import { NotificationsActionsContext, type NotificationsActions } from "@ktb/notifications/context";
+import {
+	NotificationsActionsContext,
+	type NotificationsActions,
+} from "@physal/framework/notifications";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 // A host that registers none of the optional header plugins: the shell
@@ -27,7 +30,7 @@ vi.mock("#/lib/fns.ts", () => ({
 // The dispatcher imports the notification fns from the notifications
 // plugin and the dashboard feed fns from the domain plugins — stub
 // those modules the same way.
-vi.mock("@ktb/notifications/fns", () => ({
+vi.mock("@physal/framework/notifications/fns", () => ({
 	listMyNotificationsFn: () => listMyNotificationsFn(),
 	countMyUnreadNotificationsFn: () => countMyUnreadNotificationsFn(),
 	markMyNotificationsReadFn: vi.fn(),

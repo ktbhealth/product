@@ -2,9 +2,16 @@ import { definePhysalConfig } from "@physal/framework/config";
 
 /**
  * Phase-1 physal swap (T-005): the migrated platform packages now come
- * from `@physal/framework` (git tag v0.1.0). This config lists the
+ * from `@physal/framework` (git tag v0.2.0). This config lists the
  * migrated registry plugins; product-local plugins stay under
  * `plugins/*` and are discovered by the `localPlugins` glob.
+ *
+ * `jobs` is intentionally absent: physal's jobs plugin lost its
+ * clinical-domain halves on migration, so the slim local
+ * plugins/jobs package re-exports physal's generic plugins and owns
+ * the `jobs` package stamp end to end (same for plugins/auth, which
+ * keeps only the doctor sign-in surface alongside physal's
+ * auth-plugin).
  *
  * `@physal/framework/platform` is host infrastructure (wired
  * explicitly in @ktb/app-host), not a registry plugin — it is not
@@ -17,7 +24,9 @@ export default definePhysalConfig({
 		"@physal/framework/api",
 		"@physal/framework/audience",
 		"@physal/framework/audit",
+		"@physal/framework/auth-plugin",
 		"@physal/framework/builder-blocks",
+		"@physal/framework/credentials",
 		"@physal/framework/cron",
 		"@physal/framework/dashboard",
 		"@physal/framework/document-store",
@@ -36,6 +45,7 @@ export default definePhysalConfig({
 		"@physal/framework/manager",
 		"@physal/framework/middleware",
 		"@physal/framework/not-found-page",
+		"@physal/framework/notifications",
 		"@physal/framework/pages",
 		"@physal/framework/platform-header",
 		"@physal/framework/plugin-pipeline",
@@ -44,12 +54,14 @@ export default definePhysalConfig({
 		"@physal/framework/rbac-plugin",
 		"@physal/framework/rich-text",
 		"@physal/framework/schemas",
+		"@physal/framework/sign-in-page",
 		"@physal/framework/site",
 		"@physal/framework/site-builder",
 		"@physal/framework/templates",
 		"@physal/framework/tenant-plugin",
 		"@physal/framework/theme",
 		"@physal/framework/triggers",
+		"@physal/framework/users",
 		"@physal/framework/verify-email",
 		"@physal/framework/views",
 		"@physal/framework/vault",

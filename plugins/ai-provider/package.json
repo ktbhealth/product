@@ -10,7 +10,6 @@
 	},
 	"dependencies": {
 		"@ktb/app-db": "workspace:*",
-		"@ktb/credentials": "workspace:*",
 		"@ktb/eval-consultation": "workspace:*",
 		"@ktb/eval-validator": "workspace:*",
 		"@ktb/orchestrator-ai": "workspace:*",

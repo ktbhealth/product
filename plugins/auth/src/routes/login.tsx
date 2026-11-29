@@ -1,7 +1,7 @@
 import { createPluginFileRoute, pluginEnabledFn } from "@physal/framework/server-fns";
 
-import { emailEnabledFn, localeFn } from "../fns.ts";
-import { authMessages } from "../i18n.ts";
+import { emailEnabledFn, localeFn } from "@physal/framework/auth-plugin/fns";
+import { authMessages } from "@physal/framework/auth-plugin/i18n";
 import { LoginPage } from "../views/LoginPage.tsx";
 
 /**

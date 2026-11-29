@@ -262,14 +262,11 @@ export default defineConfig({
 					"apps/web/src/lib/portal-dispatch.tsx",
 					"apps/web/src/lib/portal-chrome.tsx",
 					"apps/web/src/**/*.test.{ts,tsx}",
-					"plugins/auth/src/views/ForgotPasswordPage.tsx",
+					// Forgot/reset/admin sign-in views moved to
+					// @physal/framework/auth-plugin on the v0.2.0 swap —
+					// node_modules sources are outside this lint scope.
 					"plugins/auth/src/views/LoginPage.tsx",
-					"plugins/auth/src/views/ResetPasswordPage.tsx",
-					// /login/admin is the same impl-bound sign-in surface.
-					"plugins/auth/src/views/AdminLoginPage.tsx",
 					"plugins/secretaries/src/views/SecretaryLoginPage.tsx",
-					// Plugin-owned sign-in/verify surfaces (P-099 pages).
-					"plugins/sign-in-page/src/views/PortalSignInPage.tsx",
 					"plugins/consultations/src/routes/new.tsx",
 					"plugins/consultations/src/backend.ts",
 					// api-routes.test.ts wires the real @ktb/interop-* exporters
