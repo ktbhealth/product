@@ -831,6 +831,78 @@ export const I18N_MANIFEST = {
 			],
 			template: "{minutes} min",
 		},
+		"calendar.importGoogle": {
+			params: [],
+		},
+		"calendar.connectGoogle": {
+			params: [],
+		},
+		"calendar.importing": {
+			params: [],
+		},
+		"calendar.connected": {
+			params: [],
+		},
+		"calendar.result": {
+			params: [
+				{
+					name: "imported",
+				},
+				{
+					name: "existing",
+				},
+				{
+					name: "review",
+				},
+				{
+					name: "conflicts",
+				},
+			],
+			template:
+				"{imported} imported · {existing} already existed · {review} need review · {conflicts} conflicts",
+		},
+		"calendar.unavailable": {
+			params: [],
+		},
+		"calendar.failed": {
+			params: [],
+		},
+		"calendar.review.title": {
+			params: [],
+		},
+		"calendar.review.patientNeeded": {
+			params: [],
+		},
+		"calendar.review.ambiguousPatient": {
+			params: [],
+		},
+		"calendar.review.allDay": {
+			params: [],
+		},
+		"calendar.review.cancelled": {
+			params: [],
+		},
+		"calendar.review.pickPatient": {
+			params: [],
+		},
+		"calendar.review.schedule": {
+			params: [],
+		},
+		"calendar.review.scheduling": {
+			params: [],
+		},
+		"calendar.review.ignore": {
+			params: [],
+		},
+		"calendar.review.close": {
+			params: [],
+		},
+		"calendar.review.conflict": {
+			params: [],
+		},
+		"calendar.review.failed": {
+			params: [],
+		},
 	},
 	audience: {
 		faq1_a: {
