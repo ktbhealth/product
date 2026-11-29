@@ -555,7 +555,15 @@ const fail = (error: DocumentStoreError): Effect.Effect<never, DocumentStoreErro
  * JSON-safe document data. */
 const canonicalJson = (value: unknown): string => {
 	if (Array.isArray(value)) {
-		return `[${value.map((v) => canonicalJson(v === undefined ? null : v)).join(",")}]`;
+		return `[${value
+			.map((v) =>
+				canonicalJson(
+					v === undefined
+						? /* v8 ignore next -- validated/JSON.parse'd data never holds undefined members */ null
+						: v,
+				),
+			)
+			.join(",")}]`;
 	}
 	if (typeof value === "object" && value !== null) {
 		const entries = Object.entries(value as Record<string, unknown>)
