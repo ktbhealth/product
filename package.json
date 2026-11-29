@@ -43,7 +43,7 @@
 		"@better-auth/api-key": "1.7.25",
 		"@cf-wasm/photon": "^0.4.0",
 		"@cfworker/json-schema": "4.1.6",
-		"@physal/framework": "github:9aia/physal#v0.3.3",
+		"@physal/framework": "github:9aia/physal#v0.3.4",
 		"@platejs/basic-nodes": "53.0.0",
 		"@platejs/link": "53.3.5",
 		"@platejs/list": "53.3.13",

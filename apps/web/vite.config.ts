@@ -38,13 +38,13 @@ const envAlias = (environmentName: string, find: string, subpath: string): Plugi
 	},
 });
 
-// The Whisper ASR worker (packages/transcription-whisper) is browser-only:
+// The Whisper ASR worker (physal packages/transcription-whisper) is browser-only:
 // whisper-worker.ts loads onnxruntime's ~27 MB ort wasm at runtime through
 // the /api/cdn proxy (see its wasmPaths override), never from the bundle.
 // The SSR build still emits the worker chunk — and with it the wasm asset
 // referenced by `new URL("…wasm", import.meta.url)` inside onnxruntime-web —
 // because route modules import the consultations views that pull in
-// @ktb/transcription-whisper. workerd never executes that chunk (the worker
+// @physal/framework/transcription-whisper. workerd never executes that chunk (the worker
 // is created client-side only), so the emitted wasm is dead weight that
 // would count toward the Worker size limit (tools/bundle-budget.mjs).
 // Drop it — plus the worker chunk itself, which is equally unreachable

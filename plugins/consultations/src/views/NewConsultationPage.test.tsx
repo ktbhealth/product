@@ -13,7 +13,7 @@ import type {
 	TranscriptionEngineMessage,
 	TranscriptionStatus,
 	TranscriptEvent,
-} from "@ktb/transcription";
+} from "@physal/framework/transcription";
 import type { NewConsultationApi } from "./NewConsultationPage.tsx";
 import type { ConsultationZk } from "../zk.ts";
 

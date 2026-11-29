@@ -1,6 +1,6 @@
-import { resolveTranscriptionBackend } from "@ktb/transcription";
-import { webSpeechBackend, webSpeechCandidate } from "@ktb/transcription-webspeech";
-import { whisperCandidate } from "@ktb/transcription-whisper";
+import { resolveTranscriptionBackend } from "@physal/framework/transcription";
+import { webSpeechBackend, webSpeechCandidate } from "@physal/framework/transcription-webspeech";
+import { whisperCandidate } from "@physal/framework/transcription-whisper";
 
 // Documented client-side injection point (see vite.config.ts): backend
 // selection is data — the first supported driver wins and array order

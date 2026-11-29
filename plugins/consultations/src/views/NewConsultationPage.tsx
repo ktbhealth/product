@@ -70,7 +70,7 @@ import {
 	needsServerFallback,
 	type Transcriber,
 	type TranscriptionBackend,
-} from "@ktb/transcription";
+} from "@physal/framework/transcription";
 
 import { CONF_BAR, CONF_STYLE } from "./-ui.ts";
 import { consultationMessages, I18N_NAMESPACE } from "../i18n.ts";

@@ -3,7 +3,10 @@ import { AudioLinesIcon, CheckIcon, CircleAlertIcon, XIcon } from "lucide-react"
 
 import { sliceMessages } from "@physal/framework/i18n";
 import type { PageI18nSlice } from "@physal/framework/kernel";
-import type { TranscriptionBackend, TranscriptionEngineMessage } from "@ktb/transcription";
+import type {
+	TranscriptionBackend,
+	TranscriptionEngineMessage,
+} from "@physal/framework/transcription";
 
 import { Button } from "@physal/framework/ui/components/button";
 import { Card, CardContent } from "@physal/framework/ui/components/card";

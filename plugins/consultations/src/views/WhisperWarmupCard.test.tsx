@@ -9,7 +9,7 @@ import type {
 	TranscriptionEngineMessage,
 	TranscriptionStatus,
 	TranscriptEvent,
-} from "@ktb/transcription";
+} from "@physal/framework/transcription";
 
 import { WhisperWarmupCard, WHISPER_WARMUP_DISMISSED_KEY } from "./WhisperWarmupCard.tsx";
 
