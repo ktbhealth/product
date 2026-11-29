@@ -20,16 +20,19 @@ vi.mock("#/lib/fns.ts", () => ({
 	portalAudiencesFn: vi.fn(async () => [] as string[]),
 	portalPageDataFn: (arg: { data: string }) => portalPageDataFn(arg.data),
 	pluginStatesFn: () => pluginStatesFn(),
-	listMyNotificationsFn: () => listMyNotificationsFn(),
-	countMyUnreadNotificationsFn: () => countMyUnreadNotificationsFn(),
-	markMyNotificationsReadFn: vi.fn(),
-	markAllMyNotificationsReadFn: vi.fn(),
 	getSessionUserFn: vi.fn(async () => ({ id: "u1", email: "a@x.com", name: "A" })),
 	consoleDeniedFn: vi.fn(async (): Promise<string[]> => []),
 	i18nRouteFn: vi.fn(async () => undefined),
 }));
-// The dispatcher imports the audio-jobs and dashboard feed fns from the
-// domain plugins directly — stub those modules the same way.
+// The dispatcher imports the notification fns from the notifications
+// plugin and the dashboard feed fns from the domain plugins — stub
+// those modules the same way.
+vi.mock("@ktb/notifications/fns", () => ({
+	listMyNotificationsFn: () => listMyNotificationsFn(),
+	countMyUnreadNotificationsFn: () => countMyUnreadNotificationsFn(),
+	markMyNotificationsReadFn: vi.fn(),
+	markAllMyNotificationsReadFn: vi.fn(),
+}));
 vi.mock("@ktb/consultations/fns", () => ({
 	adminListAudioJobsFn: () => adminListAudioJobsFn(),
 	adminListConsultationsFn: () => adminListConsultationsFn(),

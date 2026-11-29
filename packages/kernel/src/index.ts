@@ -25,6 +25,7 @@ export {
 	defOwnerEnabled,
 	entryEnabled,
 	packageLive,
+	packagePresent,
 	type DefOwnerIndex,
 	type PackagedPlugin,
 	type PluginEntryRef,

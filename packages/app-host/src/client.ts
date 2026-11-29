@@ -41,6 +41,7 @@ export * from "./login-tiles.ts";
 export * from "./namespaces.ts";
 export * from "./pages.ts";
 export * from "./plugin-state.ts";
+export * from "./portal-chrome.tsx";
 
 /** Every contributed page by path (first in topo order wins). */
 export const { pages, appPages, portalPages } = collectPages(plugins);

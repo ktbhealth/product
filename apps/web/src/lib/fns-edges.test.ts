@@ -97,12 +97,8 @@ import {
 	sessionUserFn as patientsSessionUserFn,
 	updatePatientFn,
 } from "@ktb/patients/fns";
-import {
-	appPageDataFn,
-	markAllMyNotificationsReadFn,
-	markMyNotificationsReadFn,
-	portalPageDataFn,
-} from "./fns.ts";
+import { appPageDataFn, portalPageDataFn } from "./fns.ts";
+import { markAllMyNotificationsReadFn, markMyNotificationsReadFn } from "@ktb/notifications/fns";
 
 afterEach(() => {
 	hoisted.overrides = {};

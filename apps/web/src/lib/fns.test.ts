@@ -47,18 +47,20 @@ import {
 } from "@ktb/patients/fns";
 import {
 	boundTenantFn,
-	countMyUnreadNotificationsFn,
 	emailEnabledFn,
 	getSessionUserFn,
-	listMyNotificationsFn,
-	markAllMyNotificationsReadFn,
-	markMyNotificationsReadFn,
 	platformAdminFn,
 	consoleDeniedFn,
 	portalPageDataFn,
 	appPageDataFn,
 	sessionFn,
 } from "./fns.ts";
+import {
+	countMyUnreadNotificationsFn,
+	listMyNotificationsFn,
+	markAllMyNotificationsReadFn,
+	markMyNotificationsReadFn,
+} from "@ktb/notifications/fns";
 
 /** Registers a patient through the server fn, failing the test on validation errors. */
 async function newPatient(name: string, extra: Record<string, string> = {}) {

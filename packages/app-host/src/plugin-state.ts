@@ -34,5 +34,5 @@ export const enabledPlugins = <T extends { readonly id: string }>(
 // so composition roots can use them without pulling the client
 // registry; re-exported here so @ktb/app-host/client consumers keep a
 // single import surface.
-export { entryEnabled, packageLive } from "@ktb/kernel";
+export { entryEnabled, packageLive, packagePresent } from "@ktb/kernel";
 export type { PackagedPlugin, PluginEntryRef } from "@ktb/kernel";

@@ -47,18 +47,21 @@ vi.mock("#/lib/fns.ts", () => ({
 	platformAdminFn: () => platformAdminFn(),
 	consoleDeniedFn: () => consoleDeniedFn(),
 	portalPageDataFn: (arg: { data: string }) => portalPageDataFn(arg.data),
-	listMyNotificationsFn: () => listMyNotificationsFn(),
-	countMyUnreadNotificationsFn: () => countMyUnreadNotificationsFn(),
-	markMyNotificationsReadFn: (arg: unknown) => markMyNotificationsReadFn(arg),
-	markAllMyNotificationsReadFn: () => markAllMyNotificationsReadFn(),
 	getSessionUserFn: () => getSessionUserFn(),
 	pluginStatesFn: () => pluginStatesFn(),
 	portalAudiencesFn: () => portalAudiencesFn(),
 	appPageDataFn: vi.fn(),
 	i18nRouteFn: vi.fn(async () => undefined),
 }));
-// The dispatcher imports the audio-jobs feed fn from the consultations
-// plugin directly — stub that module the same way.
+// The dispatcher imports the notification fns from the notifications
+// plugin and the dashboard feed fns from the domain plugins — stub
+// those modules the same way.
+vi.mock("@ktb/notifications/fns", () => ({
+	listMyNotificationsFn: () => listMyNotificationsFn(),
+	countMyUnreadNotificationsFn: () => countMyUnreadNotificationsFn(),
+	markMyNotificationsReadFn: (arg: unknown) => markMyNotificationsReadFn(arg),
+	markAllMyNotificationsReadFn: () => markAllMyNotificationsReadFn(),
+}));
 vi.mock("@ktb/consultations/fns", () => ({
 	adminListAudioJobsFn: () => adminListAudioJobsFn(),
 	adminListConsultationsFn: () => adminListConsultationsFn(),

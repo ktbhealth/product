@@ -18,6 +18,7 @@ export {
 	loginTileTargets,
 	namespacesForPath,
 	packageLive,
+	packagePresent,
 	portalInstances,
 	portalInstanceIdForPath,
 	portalPages,
