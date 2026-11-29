@@ -36,9 +36,16 @@
     "apps/jobs-worker": {
       "name": "@ktb/app-jobs-worker",
       "dependencies": {
+        "@ktb/ai-adapter-acp": "workspace:*",
+        "@ktb/ai-adapter-systemone": "workspace:*",
+        "@ktb/ai-provider": "workspace:*",
+        "@ktb/anamnesis-llm": "workspace:*",
+        "@ktb/app-host": "workspace:*",
         "@ktb/db": "workspace:*",
         "@ktb/db-sqlite": "workspace:*",
         "@ktb/db-testing": "workspace:*",
+        "@ktb/eval-adapter-local": "workspace:*",
+        "@ktb/eval-consultation": "workspace:*",
         "@ktb/jobs-port": "workspace:*",
         "@ktb/jobs-transport-redis": "workspace:*",
         "@ktb/orchestrator": "workspace:*",

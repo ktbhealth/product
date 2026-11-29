@@ -94,10 +94,13 @@ kind-dispatched consumer + `job_runs` projection):
   the audio/theme bindings; the Redis path is for new job kinds
   (eval runner first). `orchestrator.step` is registered here too
   (apps/jobs-worker/src/orchestration.ts) so durable orchestration
-  runs locally — builtin kinds + `orchestration_defs` rows only (the
-  worker composes no plugins, and ambientContext carries just the
-  OrchestratorRegistry, so pack kinds and the `ai` kind's ports
-  degrade honestly; see that module's doc).
+  runs locally — builtin kinds + the explicit `orchestrations` pack
+  list in packs.ts + `orchestration_defs` rows. The worker composes
+  no plugin manifests, but ambientContext carries the ./ambient.ts
+  service slice (Db, Llm/Decisions factories, PlatformLlm/
+  PlatformDecisions, EnvCorrector, optional LlmPort) so pack kinds
+  resolve their ports; job kinds like `eval.run` still stay
+  unregistered. See that module's doc.
 
 ## Conventions
 

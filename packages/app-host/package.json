@@ -5,6 +5,7 @@
 	"exports": {
 		".": "./src/index.ts",
 		"./client": "./src/client.ts",
+		"./llm-config": "./src/llm-config.ts",
 		"./server": "./src/server.ts"
 	},
 	"scripts": {

@@ -1,29 +1,30 @@
 /**
  * orchestration.ts — `orchestrator.step` wiring for the local jobs
  * worker. Mirrors apps/web/src/lib/orchestration.ts's lazy host, minus
- * the app runtime: this process composes no plugins, so the registry
- * is `builtinKinds` + the eval-port `ai` kind (@ktb/orchestrator-ai,
- * imported directly — it is a package, not a plugin contribution) +
- * the explicit pack list in ./packs.ts + `loadStoredDefs`.
+ * the app runtime: this process composes no plugin MANIFESTS, so the
+ * registry is `builtinKinds` + every pack in the explicit ./packs.ts
+ * list (pipeline.transcript's consultation-transcript def and
+ * ai.provider.services' kinds-only `ai` pack today) + `loadStoredDefs`.
  *
  * KNOWN GAPS (honest dev-mode limits):
  * - Plugin-contributed `orchestrations` packs ARE loaded — see
- *   ./packs.ts for the explicit list (pipeline.transcript's
- *   consultation-transcript def today). Adding a pack-contributing
+ *   ./packs.ts for the explicit list. Adding a pack-contributing
  *   plugin requires listing it there; there is no glob in Bun.
  *   Stored defs or admin-started runs that reference kinds outside
  *   this set fail kind resolution and mark the run "failed"; defs
- *   using builtin kinds (emit/gate/poll/subworkflow) or the `ai` kind
- *   run end to end.
- * - ambientContext carries ONLY the OrchestratorRegistry (so the
- *   `subworkflow` kind's serviceOption probe resolves for nested
- *   in-memory runs). EnvCorrector lives in @ktb/plugin-pipeline-transcript
- *   and the eval AI ports (LlmPort/DecisionsPort/AsrPort and the
- *   PlatformLlm/PlatformDecisions factories the `ai` kind probes via
- *   @ktb/orchestrator-ai) need provider bindings this process does not
- *   compose — the `ai` kind therefore degrades to
- *   `{skipped: true, reason: "no-port"}` by design (the configured
- *   event is still emitted, graphs keep routing).
+ *   using builtin kinds (emit/gate/poll/subworkflow) or pack kinds
+ *   (the transcript stages, `ai`) run end to end.
+ * - ambientContext is the ./ambient.ts slice — Db, the LlmFactory/
+ *   DecisionsFactory drivers, PlatformLlm/PlatformDecisions
+ *   (ai-provider's ./services layers over the shared ai_endpoint
+ *   table), EnvCorrector, and LlmPort when EVAL_ACP_URL is set — plus
+ *   the OrchestratorRegistry added here (so the `subworkflow` kind's
+ *   serviceOption probe resolves for nested in-memory runs). It is
+ *   NOT the app runtime's full capture: AiEndpoints (admin CRUD),
+ *   AsrPort, direct DecisionsPort, Credentials/Secrets/Machines and
+ *   request-scoped services stay absent, so pack kinds degrade
+ *   honestly where they probe them (`{skipped: true}` / disabled
+ *   state, never run failures). See ./ambient.ts for the exact list.
  *
  * Requires the worker db (orchestration_* tables live beside
  * job_runs): callers register only when `openWorkerDb()` returned a
@@ -47,8 +48,8 @@ import {
 	type OrchestrationRunnerService,
 	type RunOptions,
 } from "@ktb/orchestrator";
-import { aiOrchestrationKind } from "@ktb/orchestrator-ai";
 
+import { buildAmbientContext } from "./ambient.ts";
 import { ORCHESTRATION_PACKS } from "./packs.ts";
 
 export interface OrchestrationWorkerDeps {
@@ -58,11 +59,15 @@ export interface OrchestrationWorkerDeps {
 	/** Jobs enqueuer bound to the SAME Redis transport the worker
 	 * consumes — `orchestrator.step` re-enqueues itself through it. */
 	readonly jobs: JobsEnqueuer;
+	/** Env the ambient pack ports resolve against (driver factories,
+	 * llm config) — defaults to process.env; tests inject a record. */
+	readonly env?: NodeJS.ProcessEnv;
 }
 
 export interface OrchestrationWorker {
-	/** The memoized runner — first call pays the stored-def load; a
-	 * failed build clears the memo so the next call retries. */
+	/** The memoized runner — first call pays the stored-def load and
+	 * the ambient-context layer build; a failed build clears the memo
+	 * so the next call retries. */
 	readonly runner: () => Promise<OrchestrationRunnerService>;
 	/** `runner.start` — persists a run and enqueues its first step job.
 	 * The worker exposes no admin surface today; this exists for tests
@@ -78,19 +83,13 @@ export const makeOrchestrationWorker = (deps: OrchestrationWorkerDeps): Orchestr
 	let runnerPromise: Promise<OrchestrationRunnerService> | undefined;
 	const runner = (): Promise<OrchestrationRunnerService> => {
 		runnerPromise ??= (async () => {
-			// builtinKinds + the eval-port `ai` kind + every pack kind:
-			// the `ai` kind is a plain value in @ktb/orchestrator-ai
-			// (not a plugin pack), so the plugin-free worker registers
-			// it directly and keeps the degrade contract — stored defs
-			// with `ai` nodes still run and degrade to no-port instead
-			// of failing kind resolution. Pack kinds come from
-			// ./packs.ts (same ordering contract as app-host's
-			// orchestratorRegistryLive — a pack kind shadowing a
-			// builtin id throws DuplicateKindError here, loudly, at
-			// first use).
+			// builtinKinds + every pack kind: the `ai` kind arrives via
+			// aiOrchestrationPack in ./packs.ts (same ordering contract
+			// as app-host's orchestratorRegistryLive — a pack kind
+			// shadowing a builtin id throws DuplicateKindError here,
+			// loudly, at first use).
 			const registry = makeOrchestratorRegistry([
 				...builtinKinds,
-				aiOrchestrationKind,
 				...ORCHESTRATION_PACKS.flatMap((pack) => pack.kinds),
 			]);
 			for (const pack of ORCHESTRATION_PACKS) {
@@ -101,14 +100,16 @@ export const makeOrchestrationWorker = (deps: OrchestrationWorkerDeps): Orchestr
 				if (pack.def !== undefined) registry.registerDef(pack.def);
 			}
 			await loadStoredDefs(registry, deps.db);
+			// The ambient slice pack kinds probe — ./ambient.ts mirrors
+			// the app-host core services durable steps can bind here.
+			// OrchestratorRegistry is added on top (the subworkflow
+			// kind's serviceOption probe target), same as before.
+			const ambient = await buildAmbientContext({ db: deps.db, env: deps.env });
 			return makeOrchestrationRunner({
 				db: deps.db,
 				jobs: deps.jobs,
 				registry,
-				// Only the registry is ambient — see the module doc for
-				// what is deliberately absent (EnvCorrector, the eval
-				// LlmPort/DecisionsPort/AsrPort/Platform* services).
-				ambientContext: Context.make(OrchestratorRegistry, registry),
+				ambientContext: Context.add(ambient, OrchestratorRegistry, registry),
 			});
 		})().catch((error: unknown) => {
 			runnerPromise = undefined;
