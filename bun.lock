@@ -9,7 +9,7 @@
         "@better-auth/api-key": "1.7.25",
         "@cf-wasm/photon": "^0.4.0",
         "@cfworker/json-schema": "4.1.6",
-        "@physal/framework": "github:9aia/physal#v0.3.0",
+        "@physal/framework": "github:9aia/physal#v0.3.1",
         "@platejs/basic-nodes": "53.0.0",
         "@platejs/link": "53.3.5",
         "@platejs/list": "53.3.13",
@@ -1517,7 +1517,7 @@
 
     "@pdf-lib/upng": ["@pdf-lib/upng@1.0.1", "", { "dependencies": { "pako": "^1.0.10" } }, "sha512-dQK2FUMQtowVP00mtIksrlZhdFXQZPC+taih1q4CvPZ5vqdxR/LKBaFg0oAfzd1GlHZXXSPdQfzQnt+ViGvEIQ=="],
 
-    "@physal/framework": ["@physal/framework@github:9aia/physal#f0a7bd0", { "peerDependencies": { "vite": ">=6" } }, "9aia-physal-f0a7bd0", "sha512-vqhE8Xh/PHYJqP/UB38CwP7T+s7qFJpB79nktHr4YGBywfD/L4AHE5V2KIaFY1CCYfyjcYjKXh0zx17ruwcbvQ=="],
+    "@physal/framework": ["@physal/framework@github:9aia/physal#f77d549", { "peerDependencies": { "vite": ">=6" } }, "9aia-physal-f77d549", "sha512-SbAqucbZd6CJpgSJeI3ahvCExvK8UikFMyHAApjfWd+WvJ5XMPh9SQBlP8rybpKS7gKAhvROXu8LdY/w0aOFvg=="],
 
     "@platejs/basic-nodes": ["@platejs/basic-nodes@53.0.0", "", { "dependencies": { "react-compiler-runtime": "^1.0.0" }, "peerDependencies": { "platejs": ">=53.0.0", "react": ">=18.0.0", "react-dom": ">=18.0.0" } }, "sha512-ZL5ULASsWVTcKfBgIHoloh5aa8ZmFKEFef+j9fN2/CSCElU4nadndv9uxb7gor+RowzCBfxH8cLT9RGV7Z6b6A=="],
 

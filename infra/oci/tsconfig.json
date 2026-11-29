@@ -1,5 +1,5 @@
 {
-	"include": ["**/*.ts", "../../types/physal-augment.d.ts"],
+	"include": ["**/*.ts"],
 	"exclude": ["pulumi"],
 	"compilerOptions": {
 		"target": "ES2023",

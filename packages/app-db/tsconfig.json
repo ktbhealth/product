@@ -1,5 +1,5 @@
 {
-	"include": ["**/*.ts", "../../types/physal-augment.d.ts"],
+	"include": ["**/*.ts"],
 	"compilerOptions": {
 		"target": "ES2022",
 		"module": "ESNext",

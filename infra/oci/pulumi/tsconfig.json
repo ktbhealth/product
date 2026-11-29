@@ -9,6 +9,5 @@
 		"skipLibCheck": true,
 		"types": ["node"]
 	},
-	"files": ["index.ts"],
-	"include": ["../../../types/physal-augment.d.ts"]
+	"files": ["index.ts"]
 }
