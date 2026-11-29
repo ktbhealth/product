@@ -134,7 +134,7 @@ const patientAuditScope = (db: DbClient, patientId: number) =>
  * Callers MUST have passed the `PatientAuditAccess` check first — the
  * repo function itself is unauthenticated.
  */
-export async function listPatientAuditEntries(
+async function listPatientAuditEntries(
 	db: DbClient,
 	patientId: number,
 	options: AuditListQuery = {},
@@ -152,6 +152,7 @@ export async function listPatientAuditEntries(
 			.offset(offset),
 		db.select({ n: count() }).from(adminAudit).where(where),
 	]);
+	/* v8 ignore next -- count() always yields one row; the fallback is defensive */
 	return { entries, total: totals[0]?.n ?? 0, limit, offset };
 }
 

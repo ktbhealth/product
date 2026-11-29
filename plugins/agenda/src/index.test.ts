@@ -996,6 +996,38 @@ describe("agenda plugins", () => {
 		}
 	});
 
+	it("projects AppointmentReminderDue into a localized notification draft", () => {
+		const ingestion = agendaServicesPlugin.notificationIngestions?.[0];
+		expect(ingestion?.event).toBe(AppointmentReminderDue);
+		const event = {
+			id: 7,
+			ownerId: "u1",
+			patientName: "Ana",
+			startsAt: new Date("2026-01-02T14:30:00Z"),
+		};
+		const draft = ingestion!.project(event, { zk: false, locale: "en" });
+		expect(draft).toMatchObject({
+			userId: "u1",
+			kind: "appointment.reminder",
+			title: "Appointment starting soon",
+			payload: JSON.stringify({ appointmentId: 7 }),
+		});
+		expect(draft.body).toContain("Ana");
+		expect(draft.body).toMatch(/11:30|14:30/);
+
+		// ZK tenants get the metadata-only body — the patient name never lands.
+		const zkDraft = ingestion!.project(event, { zk: true, locale: "pt-BR" });
+		expect(zkDraft.title).toBe("Consulta prestes a começar");
+		expect(zkDraft.body).not.toContain("Ana");
+
+		// A null patientName degrades to the ZK-safe body too.
+		const nullName = ingestion!.project(
+			{ ...event, patientName: null },
+			{ zk: false, locale: "en" },
+		);
+		expect(nullName.body).toContain("Starts at");
+	});
+
 	it("exports the discovery plugins array", () => {
 		expect(plugins.map((p) => p.id)).toEqual([
 			"agenda.tables",
