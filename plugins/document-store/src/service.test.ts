@@ -724,6 +724,12 @@ describe("DocumentStoreLive", () => {
 		);
 		expect(noCode.data.code).toBeUndefined();
 
+		// A stored row lacking the field compares as JSON null —
+		// never equal to a present object value.
+		await as(
+			"u1",
+			call((s) => s.insert(uniqJson, {})),
+		);
 		// JSON unique: structural equality, not reference.
 		await as(
 			"u1",
