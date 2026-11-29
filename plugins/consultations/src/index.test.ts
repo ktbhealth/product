@@ -1372,6 +1372,43 @@ describe("audio pipeline", () => {
 		expect(row?.audioError).toBe("too large");
 	});
 
+	it("machine-guarded writes refuse undeclared sources", async () => {
+		const status = async (id: number) =>
+			(
+				await testDb.query.consultations.findFirst({
+					where: (t, { eq }) => eq(t.id, id),
+				})
+			)?.audioStatus;
+		// `none` has no enqueue edge — a route mark must no-op instead of
+		// dragging the row forward (the upload route always attaches
+		// first). `begin` IS legal from `none`: attach+enqueue markers
+		// both lost still lets the payload-carried job through.
+		const fresh = (await createConsultation(testDb, { userId: "u1", source: "browser" }))!;
+		await markAudioQueued(testDb, fresh);
+		expect(await status(fresh)).toBe("none");
+		expect(await beginAudioJob(testDb, fresh)).toBe(true);
+		expect(await status(fresh)).toBe("processing");
+		// Drive a second row to `done`, then prove every job write is
+		// refused: done is terminal for begin/complete/fail.
+		const id = (await createConsultation(testDb, { userId: "u1", source: "browser" }))!;
+		await attachAudioRecord(testDb, id, { audioKey: "k-guard", size: 1 });
+		await markAudioQueued(testDb, id);
+		expect(await beginAudioJob(testDb, id)).toBe(true);
+		await completeAudioJob(testDb, id, "server text");
+		expect(await status(id)).toBe("done");
+		expect(await beginAudioJob(testDb, id)).toBe(false);
+		await completeAudioJob(testDb, id, "late transcript");
+		await failAudioJob(testDb, id, "late failure");
+		const row = await testDb.query.consultations.findFirst({
+			where: (t, { eq }) => eq(t.id, id),
+		});
+		expect(row).toMatchObject({
+			audioStatus: "done",
+			serverTranscript: "server text",
+			audioError: null,
+		});
+	});
+
 	it("attachAudio/updateAudioStatus enforce ownership", async () => {
 		const id = (await createConsultation(testDb, { userId: "u1", source: "browser" }))!;
 		await asUser(
