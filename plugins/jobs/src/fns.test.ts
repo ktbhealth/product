@@ -20,10 +20,12 @@ import { Auth } from "@ktb/auth";
 import { Forbidden } from "@ktb/authz";
 import {
 	attachAudioRecord,
+	beginAudioJob,
 	ConsultationsLive,
 	completeAudioJob,
 	createConsultation,
 	failAudioJob,
+	markAudioQueued,
 } from "@ktb/consultations";
 import { consultations } from "@ktb/db/schema";
 import { Db, makeDb } from "@ktb/db";
@@ -171,6 +173,12 @@ describe("retryAudioJobFn", () => {
 			source: "browser",
 		}))!;
 		await attachAudioRecord(db, id, { audioKey: "k-done", size: 1 });
+		// Drive the real lifecycle — `complete` may only leave
+		// `processing` (the consumer's begin claim), so attach →
+		// complete without begin would be refused by the machine guard
+		// and leave the row retryable.
+		await markAudioQueued(db, id);
+		await beginAudioJob(db, id);
 		await completeAudioJob(db, id, "done transcript");
 		expect(await retryAudioJobFn({ data: { consultationId: id } })).toEqual({
 			ok: false,

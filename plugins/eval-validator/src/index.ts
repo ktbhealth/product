@@ -32,10 +32,13 @@ import { evalRun, evalRunRecord, evalRunSample, type EvalRunSample } from "./sch
 export { evalRun, evalRunRecord, evalRunSample } from "./schema.ts";
 export {
 	evalRunMachine,
+	evalRunSampleMachine,
 	EVAL_RUN_FAIL_SOURCES,
 	EVAL_RUN_FINALIZE_SOURCES,
+	EVAL_RUN_SAMPLE_SOURCES,
 	EVAL_RUN_START_SOURCES,
 	type EvalRunEvent,
+	type EvalRunSampleStatus,
 	type EvalRunStatus,
 } from "./status-machine.ts";
 export {
