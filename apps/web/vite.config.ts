@@ -1,5 +1,5 @@
 /// <reference types="vitest/config" />
-import { readFileSync, realpathSync } from "node:fs";
+import { realpathSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -90,37 +90,6 @@ export default defineConfig(({ command, isPreview }) => {
 		}
 	})();
 
-	// Server-fn entries of @physal/framework ("…/<pkg>/fns"). When the
-	// client optimizer pre-bundles one, the Start compiler runs over the
-	// bundled chunk and mints server-fn ids that point at it
-	// (/node_modules/.vite/deps/fns-<hash>.js). The dev server then
-	// executes that *client* chunk to answer the RPC — a private copy of
-	// the framework whose server-fns registry was never given the
-	// runtime — and every signed-in call fails with "runtime not
-	// initialized" (themeScopeFn in the portal loader: client navigation
-	// breaks, a full reload works because SSR calls the handler
-	// in-process). Left out of the optimizer they are served as source,
-	// so their ids point at the real file and the handler runs against
-	// the source instance that src/lib/platform.ts registers. Dev only —
-	// a production build has no optimizer.
-	const physalServerFnEntries = (() => {
-		try {
-			// The manifest is not in the package's own exports map, so it is
-			// read by path from the root node_modules (root-level dep).
-			const manifest = JSON.parse(
-				readFileSync(
-					new URL("../../node_modules/@physal/framework/package.json", import.meta.url),
-					"utf8",
-				),
-			) as { exports?: Record<string, unknown> };
-			return Object.keys(manifest.exports ?? {})
-				.filter((subpath) => subpath.endsWith("/fns"))
-				.map((subpath) => `@physal/framework${subpath.slice(1)}`);
-		} catch {
-			return [];
-		}
-	})();
-
 	return {
 		server: {
 			fs: {
@@ -190,7 +159,25 @@ export default defineConfig(({ command, isPreview }) => {
 			// uninitialized WASM and kills hydration. Excluding it keeps raw
 			// resolution, where the client-env alias below selects the
 			// self-initializing `browser` build.
-			exclude: ["loro-crdt", ...physalServerFnEntries],
+			//
+			// @physal/framework: it ships TypeScript source that declares
+			// server functions. A server fn's id is the path of the module
+			// the CLIENT imported it from, and the dev server answers the RPC
+			// by loading that same path in the SSR environment. Pre-bundled,
+			// the id points into node_modules/.vite/deps — a client chunk
+			// carrying its own copy of the framework's module state, so the
+			// handler sees an unregistered server runtime ("runtime not
+			// initialized") and the first client-side navigation that calls
+			// one (/login → /login/doctor) lands on the error page. Excluded,
+			// the framework is served as source like the workspace packages,
+			// and under `dev:node` — where SSR also runs from source — client
+			// and server agree on one module instance. workerd dev still
+			// pre-bundles the framework for SSR, and excluding it there leaks
+			// raw CJS into workerd ("exports is not defined"); `bun run dev`
+			// therefore keeps two server-side instances (pre-bundled + source),
+			// which src/lib/platform.ts bridges by registering the runtime on
+			// both.
+			exclude: ["loro-crdt", "@physal/framework"],
 		},
 		environments: {
 			ssr: {
@@ -256,7 +243,13 @@ export default defineConfig(({ command, isPreview }) => {
 			// `browser`'s sync-XHR loader doesn't exist in workerd.
 			envAlias("client", "loro-crdt", "loro-crdt/browser"),
 			envAlias("ssr", "loro-crdt", "loro-crdt/bundler"),
-			devtools(),
+			// Console piping off: Vite+ already forwards browser console output
+			// to this terminal, and the devtools pipe sends server output back
+			// to the browser console — together every browser warning echoes
+			// between the two without end, each pass a longer line, and the
+			// dev terminal fills with megabytes of nested "[Server] … [Server]"
+			// noise that buries the real request log.
+			devtools({ consolePiping: { enabled: false } }),
 			dropSsrBrowserOnlyWasm(),
 			tailwindcss(),
 			// Custom server entry (src/server.ts) adds the Cloudflare Queue
