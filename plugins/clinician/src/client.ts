@@ -185,6 +185,8 @@ export const clinicianChromePlugin = definePlugin({
 		labels: {
 			"/portal/doctor/activity": "panel_nav_activity",
 			"/portal/secretary/activity": "panel_nav_activity",
+			"/portal/doctor/review": "nav_review",
+			"/portal/secretary/review": "nav_review",
 		},
 		groups: { Governance: "panel_group_governance" },
 	},
