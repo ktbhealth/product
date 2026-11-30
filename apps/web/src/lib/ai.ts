@@ -39,7 +39,7 @@ const enabled = (value: unknown): boolean => value === true || value === "1" || 
  * full golden path with zero external services (hackathon judges run
  * the repo locally; regulamento requires it to be real).
  */
-export const STUB_TRANSCRIPT = [
+const STUB_SENTENCES = [
 	"Paciente refere cefaleia há três dias, de intensidade progressiva, associada a náusea e tontura.",
 	"Refere também insônia e ansiedade desde a semana passada.",
 	"Nega alergias medicamentosas.",
@@ -50,13 +50,36 @@ export const STUB_TRANSCRIPT = [
 	"Relata uso eventual de dipirona para a dor.",
 	"Refere que os sintomas pioram ao esforço.",
 	"Paciente nega tabagismo e etilismo.",
-].join(" ");
+] as const;
+
+export const STUB_TRANSCRIPT = STUB_SENTENCES.join(" ");
+
+/** Seconds each canned sentence occupies on the stub timeline. */
+const STUB_SEGMENT_SEC = 2;
+
+/**
+ * Timed segments for the canned transcript, in the verbose-JSON shape
+ * the real Whisper models return (`start`/`end`/`text`/`avg_logprob`).
+ * Without them every dev consultation lands in the review cockpit as
+ * "legacy audio" — no karaoke, no click-to-seek, no uncertainty triage,
+ * no evidence-to-audio anchors — so the local golden path would never
+ * exercise the screen physicians actually use. The timeline is
+ * synthetic (it does not track the recorded audio, just like the text
+ * does not); one sentence carries a low score so the triage has
+ * something to flag.
+ */
+export const STUB_SEGMENTS = STUB_SENTENCES.map((text, i) => ({
+	start: i * STUB_SEGMENT_SEC,
+	end: (i + 1) * STUB_SEGMENT_SEC,
+	text,
+	avg_logprob: i === 3 ? -0.9 : -0.15,
+}));
 
 const stubAi: AiBinding = {
 	run: async (_model, inputs) => {
 		const i = inputs as Record<string, unknown> | null;
 		if (i !== null && typeof i === "object" && "audio" in i) {
-			return { text: STUB_TRANSCRIPT };
+			return { text: STUB_TRANSCRIPT, segments: STUB_SEGMENTS };
 		}
 		// Chat-shaped inputs (anamnesis extraction/cleanup) get an empty
 		// JSON object — downstream drivers fall back to heuristics.

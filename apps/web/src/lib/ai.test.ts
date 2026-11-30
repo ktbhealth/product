@@ -30,9 +30,16 @@ describe("resolveAi", () => {
 			AI_STUB: "1",
 			AI_BASE_URL: "http://localhost:1",
 		});
-		expect(await ai!.run("@cf/x", { audio: "aGk=" })).toEqual({
-			text: STUB_TRANSCRIPT,
-		});
+		// Audio gets the canned transcript plus timed segments, in the
+		// shape the real Whisper models return.
+		const audio = (await ai!.run("@cf/x", { audio: "aGk=" })) as {
+			text: string;
+			segments: { start: number; end: number; text: string; avg_logprob: number }[];
+		};
+		expect(audio.text).toBe(STUB_TRANSCRIPT);
+		expect(audio.segments.map((s) => s.text).join(" ")).toBe(STUB_TRANSCRIPT);
+		expect(audio.segments[0]).toMatchObject({ start: 0, end: 2 });
+		expect(audio.segments.some((s) => s.avg_logprob < -0.5)).toBe(true);
 		expect(await ai!.run("m", { messages: [] })).toEqual({ response: "{}" });
 	});
 
