@@ -37,10 +37,19 @@ export const I18N_MANIFEST = {
 		capture_title: {
 			params: [],
 		},
+		crumb_activity: {
+			params: [],
+		},
+		crumb_consultations: {
+			params: [],
+		},
 		crumb_edit: {
 			params: [],
 		},
 		crumb_new: {
+			params: [],
+		},
+		crumb_patients: {
 			params: [],
 		},
 		crumb_review: {
@@ -9362,6 +9371,9 @@ export const I18N_BASE_CATALOG = {
 	crumb_new: "New",
 	crumb_edit: "Edit",
 	crumb_review: "Review",
+	crumb_activity: "Activity",
+	crumb_consultations: "Consultations",
+	crumb_patients: "Patients",
 	step1_desc:
 		"Captures the consultation, only with consent: microphone, video call tab or a pasted transcript.",
 	step1_title: "Listens",

@@ -1290,6 +1290,24 @@ export const I18N_BASELINE = [
 	},
 	{
 		namespace: "app",
+		key: "crumb_activity",
+		locale: "en",
+		value: "Activity",
+	},
+	{
+		namespace: "app",
+		key: "crumb_consultations",
+		locale: "en",
+		value: "Consultations",
+	},
+	{
+		namespace: "app",
+		key: "crumb_patients",
+		locale: "en",
+		value: "Patients",
+	},
+	{
+		namespace: "app",
 		key: "step1_desc",
 		locale: "en",
 		value:
@@ -2686,6 +2704,24 @@ export const I18N_BASELINE = [
 	},
 	{
 		namespace: "app",
+		key: "crumb_activity",
+		locale: "es",
+		value: "Actividad",
+	},
+	{
+		namespace: "app",
+		key: "crumb_consultations",
+		locale: "es",
+		value: "Consultas",
+	},
+	{
+		namespace: "app",
+		key: "crumb_patients",
+		locale: "es",
+		value: "Pacientes",
+	},
+	{
+		namespace: "app",
 		key: "step1_desc",
 		locale: "es",
 		value:
@@ -4079,6 +4115,24 @@ export const I18N_BASELINE = [
 		key: "crumb_review",
 		locale: "pt-BR",
 		value: "Revisão",
+	},
+	{
+		namespace: "app",
+		key: "crumb_activity",
+		locale: "pt-BR",
+		value: "Atividade",
+	},
+	{
+		namespace: "app",
+		key: "crumb_consultations",
+		locale: "pt-BR",
+		value: "Consultas",
+	},
+	{
+		namespace: "app",
+		key: "crumb_patients",
+		locale: "pt-BR",
+		value: "Pacientes",
 	},
 	{
 		namespace: "app",

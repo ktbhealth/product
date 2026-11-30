@@ -90,8 +90,11 @@ export type I18nKey =
 	| "app.capture_status_requesting"
 	| "app.capture_stop"
 	| "app.capture_title"
+	| "app.crumb_activity"
+	| "app.crumb_consultations"
 	| "app.crumb_edit"
 	| "app.crumb_new"
+	| "app.crumb_patients"
 	| "app.crumb_review"
 	| "app.email_reset_body"
 	| "app.email_reset_greeting"
@@ -2816,8 +2819,11 @@ export interface I18nTypedT {
 	(key: "app.capture_status_requesting"): Effect.Effect<string>;
 	(key: "app.capture_stop"): Effect.Effect<string>;
 	(key: "app.capture_title"): Effect.Effect<string>;
+	(key: "app.crumb_activity"): Effect.Effect<string>;
+	(key: "app.crumb_consultations"): Effect.Effect<string>;
 	(key: "app.crumb_edit"): Effect.Effect<string>;
 	(key: "app.crumb_new"): Effect.Effect<string>;
+	(key: "app.crumb_patients"): Effect.Effect<string>;
 	(key: "app.crumb_review"): Effect.Effect<string>;
 	(key: "app.email_reset_body"): Effect.Effect<string>;
 	(
