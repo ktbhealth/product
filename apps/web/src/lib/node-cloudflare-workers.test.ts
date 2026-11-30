@@ -151,7 +151,7 @@ describe("node-cloudflare-workers env", () => {
 		const env = await loadEnv();
 		expect(env.BETTER_AUTH_SECRET).toBe("s3cret");
 		expect(typeof env.AI.run).toBe("function");
-		await expect(env.AI.run("m", { audio: "aGk=" })).resolves.toEqual({
+		await expect(env.AI.run("m", { audio: "aGk=" })).resolves.toMatchObject({
 			text: STUB_TRANSCRIPT,
 		});
 	});

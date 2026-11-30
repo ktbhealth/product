@@ -52,12 +52,25 @@ interface TranscriptInput {
 	readonly segments?: readonly { readonly text: string }[];
 }
 
+/**
+ * A cleanup pass fixes punctuation, casing and misheard terms — it does
+ * not summarize. An output that keeps less than this share of the
+ * source length is not a correction (an empty JSON object from a stub
+ * or misconfigured model, a refusal, a truncated completion), and
+ * storing it would replace the transcript the physician reviews and
+ * the text the anamnesis is regenerated from.
+ */
+const MIN_CORRECTION_RATIO = 0.3;
+
 /** `state.cleanup` → the public contract. Both engines produce the
  * identical fragment (the orchestration kinds return the stage's
  * StageResult.state verbatim), so one extractor serves both. The
  * `pipeline:` engine prefix is part of the return contract — kept for
  * both engines since they run the same stages. */
-const cleanupOutcome = (state: Readonly<Record<string, unknown>>): CorrectedTranscript | null => {
+const cleanupOutcome = (
+	state: Readonly<Record<string, unknown>>,
+	source: string,
+): CorrectedTranscript | null => {
 	const cleanup = state.cleanup as
 		| {
 				readonly enabled?: unknown;
@@ -74,7 +87,9 @@ const cleanupOutcome = (state: Readonly<Record<string, unknown>>): CorrectedTran
 	}
 	// Contract: trimmed text, and an empty correction is no correction.
 	const corrected = cleanup.corrected.trim();
-	return corrected === "" ? null : { corrected, engine: `pipeline:${cleanup.engine}` };
+	if (corrected === "") return null;
+	if (corrected.length < source.trim().length * MIN_CORRECTION_RATIO) return null;
+	return { corrected, engine: `pipeline:${cleanup.engine}` };
 };
 
 /** Probe OrchestratorRegistry first, PipelineRegistry second, extract
@@ -110,7 +125,7 @@ export const correctTranscriptEffect = (
 						}).pipe(Effect.as(null)),
 					),
 				);
-			return result === null ? null : cleanupOutcome(result.state);
+			return result === null ? null : cleanupOutcome(result.state, input.text);
 		}
 
 		const registryOpt = yield* Effect.serviceOption(PipelineRegistry);
@@ -131,7 +146,7 @@ export const correctTranscriptEffect = (
 					}).pipe(Effect.as(null)),
 				),
 			);
-		return result === null ? null : cleanupOutcome(result.state);
+		return result === null ? null : cleanupOutcome(result.state, input.text);
 	}).pipe(
 		// Lift the explicit argument into the ambient EnvCorrector port
 		// for the duration of the run — env-cleanup prefers the port, so

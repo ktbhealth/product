@@ -206,6 +206,25 @@ describe("correctTranscriptEffect probe order", () => {
 		).resolves.toBeNull();
 	});
 
+	it("rejects an output far shorter than the source — not a correction", async () => {
+		const text =
+			"Paciente refere cefaleia há três dias, de intensidade progressiva, associada a náusea.";
+		// A stub or misconfigured model answering a chat prompt with an
+		// empty JSON object must not replace the transcript.
+		const layer = (corrected: string) =>
+			orchLayer(cleanupState({ enabled: true, corrected, engine: "stub-orch" }));
+		await expect(run(layer("{}"), { text })).resolves.toBeNull();
+		await expect(
+			run(pipeLayer(cleanupState({ enabled: true, corrected: "{}", engine: "p" })), { text }),
+		).resolves.toBeNull();
+		// A real cleanup keeps roughly the same length and still passes.
+		const cleaned = "Paciente refere cefaleia há três dias, progressiva, associada a náusea.";
+		await expect(run(layer(cleaned), { text })).resolves.toEqual({
+			corrected: cleaned,
+			engine: "pipeline:stub-orch",
+		});
+	});
+
 	it("forwards segments to the wire input", async () => {
 		const seen: unknown[] = [];
 		const layer = orchLayer(cleanupState({ enabled: false }), (ctx) => {

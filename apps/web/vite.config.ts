@@ -173,8 +173,10 @@ export default defineConfig(({ command, isPreview }) => {
 			// and under `dev:node` — where SSR also runs from source — client
 			// and server agree on one module instance. workerd dev still
 			// pre-bundles the framework for SSR, and excluding it there leaks
-			// raw CJS into workerd ("exports is not defined"), so `bun run dev`
-			// keeps the mismatch: use `dev:node` to exercise the UI locally.
+			// raw CJS into workerd ("exports is not defined"); `bun run dev`
+			// therefore keeps two server-side instances (pre-bundled + source),
+			// which src/lib/platform.ts bridges by registering the runtime on
+			// both.
 			exclude: ["loro-crdt", "@physal/framework"],
 		},
 		environments: {

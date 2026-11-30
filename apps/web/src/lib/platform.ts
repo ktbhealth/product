@@ -7,6 +7,12 @@ import {
 	getTenantSelector,
 	setServerRuntime,
 } from "@physal/framework/server-fns";
+// Dev-only second instance of the framework's runtime registry — see
+// the registration at the bottom of this module. The by-path import is
+// the point: it has to bypass the export map to reach the same raw
+// module the framework's route files load.
+// eslint-disable-next-line arch/package-boundary -- deliberate, temporary workaround for the dev-server dual-instance split
+import { setServerRuntime as setSourceServerRuntime } from "../../../../node_modules/@physal/framework/packages/server-fns/src/runtime.ts";
 import type { TenantSelector } from "@physal/framework/tenant/selector";
 import {
 	makeTenantResolver,
@@ -499,14 +505,26 @@ const serverRuntime = makeServerRuntime({
 	authHandler: (request) => auth.handler(request),
 	aiBridgeCli,
 });
-setServerRuntime({
+const composedRuntime = {
 	...serverRuntime.runtime,
 	// P-118: speaker-diarization capability — a KTB extension beyond the
 	// framework ServerRuntime contract; the consultations audio consumer
 	// reads it back through getServerRuntime().
 	audioDiarization,
 	audioDiarizationAi,
-} as typeof serverRuntime.runtime);
+} as typeof serverRuntime.runtime;
+setServerRuntime(composedRuntime);
+// Workaround for a dev-server split: the dep optimizer pre-bundles
+// "@physal/framework/server-fns" (the import above), while the
+// framework's own API route files — mounted by file path from
+// node_modules — load server-fns as raw source. Two module instances,
+// two registries: without this second registration /api/auth/* and
+// /api/notifications throw "runtime not initialized" in dev, so every
+// client-side call to them fails while SSR (which reads the session
+// in-process) keeps working. A production build bundles the module
+// once, where both names are the same function and this is a no-op
+// repeat. Remove once the framework keeps a single registry.
+setSourceServerRuntime(composedRuntime);
 
 /**
  * `scheduled()` entry point (src/server.ts): fire every cron job bound
