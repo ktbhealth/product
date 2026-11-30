@@ -1,8 +1,9 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
-import { EventBus, type EventBusShape } from "@effect-server-utils/cqrs";
+import { EventBus, makeEventBus, type EventBusShape } from "@effect-server-utils/cqrs";
 
 import * as Effect from "effect/Effect";
+import * as ManagedRuntime from "effect/ManagedRuntime";
 
 import { Db, type DbClient } from "@physal/framework/db";
 import { makeDb } from "@ktb/app-db/db";
@@ -17,14 +18,18 @@ import {
 } from "@physal/framework/server-fns";
 import type { AudioJobMessage } from "@physal/framework/server-fns";
 
+import { ConsultationAudioUpdated } from "./api.ts";
 import {
 	AUDIO_TRANSCRIPTION_JOB_KIND,
 	attachAudioRecord,
 	markAudioRouteStatus,
 } from "./audio-jobs.ts";
 import {
+	assignSpeakers,
 	bytesToBase64,
 	defaultAudioJobDeps,
+	diarizeAudio,
+	extractDiarizedSegments,
 	extractWhisperResult,
 	extractWhisperText,
 	handleAudioQueueBatch,
@@ -189,6 +194,92 @@ describe("audio-consumer pure helpers", () => {
 		const result = await transcribeAudio(ai, new Uint8Array([65]), TEST_MODEL);
 		expect(result.segments).toEqual([{ start: 0, end: 0.5, text: "um" }]);
 	});
+
+	it("transcribeAudio surfaces verbose_json segments when the provider returns them", async () => {
+		const ai = {
+			run: async () => ({
+				text: "fala",
+				segments: [
+					{ start: 0, end: 1.25, text: "fala", avg_logprob: -0.3 },
+					{ start: 1.25, end: 2, text: "mundo" },
+				],
+			}),
+		};
+		const result = await transcribeAudio(ai, new Uint8Array([65]), TEST_MODEL);
+		expect(result.text).toBe("fala");
+		expect(result.segments).toEqual([
+			{ start: 0, end: 1.25, text: "fala", avgLogprob: -0.3 },
+			{ start: 1.25, end: 2, text: "mundo" },
+		]);
+	});
+	it("extractDiarizedSegments parses speaker turns and skips malformed entries", () => {
+		expect(
+			extractDiarizedSegments({
+				segments: [
+					null,
+					42,
+					"SPEAKER_00",
+					{ start: 0.5, end: 4.2, speaker: "SPEAKER_00" },
+					{ start: "bad", end: 9, speaker: "SPEAKER_01" },
+					{ start: 5, end: 6, speaker: "" },
+					{ start: 7, end: 8, speaker: "Doctor" },
+				],
+			}),
+		).toEqual([
+			{ start: 0.5, end: 4.2, speaker: "SPEAKER_00" },
+			{ start: 7, end: 8, speaker: "Doctor" },
+		]);
+		expect(extractDiarizedSegments(null)).toBeNull();
+		expect(extractDiarizedSegments({ segments: "x" })).toBeNull();
+		expect(extractDiarizedSegments({ segments: [] })).toBeNull();
+	});
+
+	it("assignSpeakers labels ASR segments by max overlap and drops blip turns", () => {
+		const segs = [
+			{ start: 0, end: 4, text: "a" },
+			{ start: 4, end: 8, text: "b" },
+			{ start: 8, end: 12, text: "c" },
+			{ start: 20, end: 22, text: "d" },
+		];
+		const diarized = [
+			{ start: 0, end: 5, speaker: "SPEAKER_00" },
+			{ start: 4.1, end: 4.3, speaker: "SPEAKER_99" }, // 0.2s blip — below floor
+			{ start: 5, end: 12, speaker: "SPEAKER_01" },
+		];
+		const out = assignSpeakers(segs, diarized)!;
+		expect(out.map((s) => s.speaker)).toEqual([
+			"SPEAKER_00",
+			"SPEAKER_01",
+			"SPEAKER_01",
+			undefined, // no overlap → stays unspeaker'd
+		]);
+	});
+
+	it("assignSpeakers passthrough on missing sides and filters all-blips", () => {
+		const segs = [{ start: 0, end: 4, text: "a" }];
+		expect(assignSpeakers(segs, null)).toEqual(segs);
+		expect(assignSpeakers(null, [{ start: 0, end: 4, speaker: "S" }])).toBeNull();
+		expect(
+			assignSpeakers(segs, [{ start: 0, end: 0.2, speaker: "S" }])![0]!.speaker,
+		).toBeUndefined();
+	});
+
+	it("diarizeAudio resolves null on provider failure", async () => {
+		const ok = await diarizeAudio(
+			{ run: async () => ({ segments: [{ start: 0, end: 2, speaker: "SPEAKER_00" }] }) },
+			new Uint8Array([1]),
+		);
+		expect(ok).toEqual([{ start: 0, end: 2, speaker: "SPEAKER_00" }]);
+		const missing = await diarizeAudio(
+			{
+				run: async () => {
+					throw new Error("HTTP 404");
+				},
+			},
+			new Uint8Array([1]),
+		);
+		expect(missing).toBeNull();
+	});
 });
 
 describe("processAudioJob", () => {
@@ -244,6 +335,110 @@ describe("processAudioJob", () => {
 				detail: { segments: 2 },
 			},
 		]);
+	});
+
+	it("labels transcript segments with diarized speakers when enabled (P-118)", async () => {
+		const diarizeCalls: unknown[] = [];
+		const { db, deps } = makeDeps({
+			diarization: true,
+			ai: {
+				run: async (_model: string, inputs: unknown) => {
+					if ((inputs as { diarize?: boolean }).diarize === true) {
+						diarizeCalls.push(inputs);
+						return {
+							segments: [
+								{ start: 0, end: 3, speaker: "SPEAKER_00" },
+								{ start: 3, end: 8, speaker: "SPEAKER_01" },
+							],
+						};
+					}
+					return {
+						text: "oi tchau",
+						segments: [
+							{ start: 0, end: 2.5, text: "oi" },
+							{ start: 3.5, end: 7, text: "tchau" },
+						],
+					};
+				},
+			},
+		});
+		const id = (await createConsultation(db, { userId: "u1", source: "browser" }))!;
+		await attachAudioRecord(db, id, { audioKey: "audio/u1/1/a.webm", size: 3 });
+
+		await processAudioJob(job(id), deps);
+
+		expect(diarizeCalls).toHaveLength(1);
+		const r = await row(db, id);
+		const segs = JSON.parse(r?.transcriptSegments as string) as {
+			text: string;
+			speaker?: string;
+		}[];
+		expect(segs.map((s) => s.speaker)).toEqual(["SPEAKER_00", "SPEAKER_01"]);
+	});
+
+	it("prefers the dedicated diarization runner when bound", async () => {
+		const calls: string[] = [];
+		const { db, deps } = makeDeps({
+			diarization: true,
+			diarizationAi: {
+				run: async (_model: string, inputs: unknown) => {
+					calls.push("diarization-ai");
+					expect((inputs as { diarize?: boolean }).diarize).toBe(true);
+					return { segments: [{ start: 0, end: 5, speaker: "SPEAKER_00" }] };
+				},
+			},
+			ai: {
+				run: async (_model: string, inputs: unknown) => {
+					if ((inputs as { diarize?: boolean }).diarize === true) {
+						calls.push("shared-ai");
+						return { segments: [] };
+					}
+					return { text: "oi", segments: [{ start: 0, end: 2, text: "oi" }] };
+				},
+			},
+		});
+		const id = (await createConsultation(db, { userId: "u1", source: "browser" }))!;
+		await attachAudioRecord(db, id, { audioKey: "audio/u1/1/a.webm", size: 3 });
+		await processAudioJob(job(id), deps);
+		expect(calls).toEqual(["diarization-ai"]);
+	});
+
+	it("skips diarization entirely when the flag is off", async () => {
+		const diarizeCalls: unknown[] = [];
+		const { db, deps } = makeDeps({
+			// flag omitted — default off
+			ai: {
+				run: async (_model: string, inputs: unknown) => {
+					if ((inputs as { diarize?: boolean }).diarize === true) diarizeCalls.push(inputs);
+					return { text: "oi" };
+				},
+			},
+		});
+		const id = (await createConsultation(db, { userId: "u1", source: "browser" }))!;
+		await attachAudioRecord(db, id, { audioKey: "audio/u1/1/a.webm", size: 3 });
+		await processAudioJob(job(id), deps);
+		expect(diarizeCalls).toHaveLength(0);
+	});
+
+	it("keeps unspeaker'd segments when diarization fails", async () => {
+		const { db, deps } = makeDeps({
+			diarization: true,
+			ai: {
+				run: async (_model: string, inputs: unknown) => {
+					if ((inputs as { diarize?: boolean }).diarize === true) {
+						throw new Error("HTTP 404");
+					}
+					return { text: "oi", segments: [{ start: 0, end: 2, text: "oi" }] };
+				},
+			},
+		});
+		const id = (await createConsultation(db, { userId: "u1", source: "browser" }))!;
+		await attachAudioRecord(db, id, { audioKey: "audio/u1/1/a.webm", size: 3 });
+		await processAudioJob(job(id), deps);
+		const r = await row(db, id);
+		expect(r?.audioStatus).toBe("done");
+		const segs = JSON.parse(r?.transcriptSegments as string) as { speaker?: string }[];
+		expect(segs[0]!.speaker).toBeUndefined();
 	});
 
 	it("refuses to send zero-knowledge audio to Whisper", async () => {
@@ -503,6 +698,51 @@ describe("processAudioJob", () => {
 		expect(r?.audioStatus).toBe("done");
 		expect(r?.correctedTranscript).toBeNull();
 	});
+
+	it("persists ASR segments and calls regenerateAnamnesis with the corrected text", async () => {
+		const regenerateAnamnesis = vi.fn(async () => {});
+		const { db, deps } = makeDeps({
+			ai: {
+				run: async () => ({
+					text: "transcrição servidor",
+					segments: [{ start: 0, end: 2.5, text: "transcrição servidor" }],
+				}),
+			},
+			regenerateAnamnesis,
+		});
+		const id = (await createConsultation(db, { userId: "u1", source: "browser" }))!;
+		await attachAudioRecord(db, id, { audioKey: "audio/u1/1/a.webm", size: 3 });
+		await processAudioJob(job(id), deps);
+		const r = await row(db, id);
+		expect(r?.audioStatus).toBe("done");
+		expect(JSON.parse(r!.transcriptSegments!)).toEqual([
+			{ start: 0, end: 2.5, text: "transcrição servidor" },
+		]);
+		expect(regenerateAnamnesis).toHaveBeenCalledWith(id, "transcrição servidor (corrigido)");
+	});
+
+	it("tolerates a failing anamnesis regeneration — corrected transcript still lands", async () => {
+		const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+		try {
+			const { db, deps } = makeDeps({
+				regenerateAnamnesis: async () => {
+					throw new Error("engine down");
+				},
+			});
+			const id = (await createConsultation(db, { userId: "u1", source: "browser" }))!;
+			await attachAudioRecord(db, id, { audioKey: "audio/u1/1/a.webm", size: 3 });
+			await processAudioJob(job(id), deps);
+			const r = await row(db, id);
+			expect(r?.audioStatus).toBe("done");
+			expect(r?.correctedTranscript).toBe("transcrição servidor (corrigido)");
+			expect(warn).toHaveBeenCalledWith(
+				"anamnesis regeneration failed; review can regenerate manually",
+				expect.objectContaining({ consultationId: id }),
+			);
+		} finally {
+			warn.mockRestore();
+		}
+	});
 });
 
 describe("transcription audit trail", () => {
@@ -655,15 +895,18 @@ describe("handleAudioQueueBatch", () => {
 	// needed — deps carry it; EventBus-dependent side effects degrade
 	// to the same caught failures as a missing bus).
 	beforeAll(() => {
+		// A real EventBus layer so the default publish path dispatches
+		// ConsultationAudioUpdated instead of dying on the missing service.
+		const busRuntime = ManagedRuntime.make(makeEventBus());
 		setServerRuntime({
 			run: <A, E>(effect: Effect.Effect<A, E, unknown>) =>
-				Effect.runPromise(effect as Effect.Effect<A, E, never>),
+				busRuntime.runPromise(effect as Effect.Effect<A, E, never>),
 			runAs: () => Promise.reject(new Error("unused")),
 			audioTranscribeModel: TEST_MODEL,
 			getLocale: () => "en",
 		} as unknown as ServerRuntime);
 	});
-	afterAll(() => {
+	afterAll(async () => {
 		resetServerRuntime();
 	});
 
@@ -821,5 +1064,89 @@ describe("handleAudioQueueBatch", () => {
 				getLocale: () => "en",
 			} as unknown as ServerRuntime);
 		}
+	});
+
+	it("default publish dispatches ConsultationAudioUpdated through the runtime EventBus", async () => {
+		const busRuntime = ManagedRuntime.make(makeEventBus());
+		const bus = await busRuntime.runPromise(EventBus);
+		const seen: { consultationId: number; audioStatus: string }[] = [];
+		await Effect.runPromise(
+			bus.subscribe(ConsultationAudioUpdated, (e) =>
+				Effect.sync(() => {
+					seen.push({ consultationId: e.consultationId, audioStatus: e.audioStatus });
+				}),
+			),
+		);
+		const plainRun = <A, E>(effect: Effect.Effect<A, E, unknown>) =>
+			Effect.runPromise(effect as Effect.Effect<A, E, never>);
+		setServerRuntime({
+			run: <A, E>(effect: Effect.Effect<A, E, unknown>) =>
+				plainRun((effect as Effect.Effect<A, E, never>).pipe(Effect.provideService(EventBus, bus))),
+			runAs: () => Promise.reject(new Error("unused")),
+			audioTranscribeModel: TEST_MODEL,
+			getLocale: () => "en",
+		} as unknown as ServerRuntime);
+		try {
+			const { db, deps } = makeDeps();
+			const id = (await createConsultation(db, { userId: "u1", source: "browser" }))!;
+			await attachAudioRecord(db, id, { audioKey: "audio/u1/1/a.webm", size: 3 });
+			const log: string[] = [];
+			// deps carry no publishAudioUpdate → the default side-effect
+			// dispatches through the bound runtime's EventBus.
+			await handleAudioQueueBatch([msg(job(id), log)], deps);
+			expect(log).toEqual(["ack"]);
+			// notify() defers the publish — flush microtasks until it lands.
+			for (let i = 0; i < 50 && seen.length === 0; i++) {
+				await new Promise((r) => setTimeout(r, 5));
+			}
+			expect(seen.map((e) => e.audioStatus)).toContain("done");
+			expect(seen.find((e) => e.audioStatus === "done")?.consultationId).toBe(id);
+		} finally {
+			setServerRuntime({
+				run: plainRun,
+				runAs: () => Promise.reject(new Error("unused")),
+				audioTranscribeModel: TEST_MODEL,
+				getLocale: () => "en",
+			} as unknown as ServerRuntime);
+			await busRuntime.dispose();
+		}
+	});
+});
+
+describe("processAudioJob anamnesis regeneration", () => {
+	it("chains regenerateAnamnesis after cleanup and survives its failure", async () => {
+		const regen = vi.fn(async () => {});
+		const { db, deps } = makeDeps({ regenerateAnamnesis: regen });
+		const id = (await createConsultation(db, { userId: "u1", source: "browser" }))!;
+		await attachAudioRecord(db, id, { audioKey: "audio/u1/1/a.webm", size: 3 });
+
+		await processAudioJob(job(id), deps);
+		expect(regen).toHaveBeenCalledWith(id, "transcrição servidor (corrigido)");
+		expect((await row(db, id))?.audioStatus).toBe("done");
+
+		// A throwing regen only logs — the job stays done.
+		const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+		regen.mockRejectedValueOnce(new Error("regen boom"));
+		const id2 = (await createConsultation(db, { userId: "u1", source: "browser" }))!;
+		await attachAudioRecord(db, id2, { audioKey: "audio/u1/1/a.webm", size: 3 });
+		await processAudioJob(job(id2), deps);
+		expect(warn).toHaveBeenCalledWith(
+			"anamnesis regeneration failed; review can regenerate manually",
+			expect.objectContaining({ consultationId: id2 }),
+		);
+		expect((await row(db, id2))?.audioStatus).toBe("done");
+		warn.mockRestore();
+	});
+
+	it("skips regeneration when cleanup produces no correction", async () => {
+		const regen = vi.fn(async () => {});
+		const { db, deps } = makeDeps({
+			correctTranscript: async () => null,
+			regenerateAnamnesis: regen,
+		});
+		const id = (await createConsultation(db, { userId: "u1", source: "browser" }))!;
+		await attachAudioRecord(db, id, { audioKey: "audio/u1/1/a.webm", size: 3 });
+		await processAudioJob(job(id), deps);
+		expect(regen).not.toHaveBeenCalled();
 	});
 });

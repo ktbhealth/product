@@ -7,6 +7,7 @@ import {
 	approveAnamnesisFn,
 	attachAnamnesisFn,
 	deferConsultationFn,
+	editAnamnesisFn,
 	extractAnamnesisFn,
 	getConsultationFn,
 	getLiveConsultationFn,
@@ -14,6 +15,7 @@ import {
 	recordConsentFn,
 	reviewTranscriptFn,
 	saveConsultationFn,
+	saveTranscriptEditsFn,
 	verifyConsultationIntegrityFn,
 } from "./fns.ts";
 
@@ -31,6 +33,7 @@ export const consultationDetailApi: ConsultationDetailApi = {
 	approveAnamnesis: (input: { data: number }) => approveAnamnesisFn(input),
 	deferConsultation: (input) => deferConsultationFn({ data: input.data }),
 	nextPendingReview: (input: { data: number }) => nextPendingReviewFn(input),
+	saveTranscriptEdits: (input) => saveTranscriptEditsFn({ data: input.data }),
 	// Detail-page "Generate anamnesis": server-side extract + attach in
 	// one adapter call so the view stays a single button. ZK tenants get
 	// `null` from extract (client-side BYOK is a different path, T-146).
@@ -49,6 +52,10 @@ export const consultationDetailApi: ConsultationDetailApi = {
 			},
 		} as never);
 	},
+	// Manual section edit (T-227): the view sends the merged doc — it
+	// lands via attachAnamnesis under engine `manual-edit`, bumping
+	// anamnesisVersion so an approved row goes stale on its own.
+	editAnamnesis: (input: { data: unknown }) => editAnamnesisFn(input as never),
 };
 
 export const newConsultationApi: NewConsultationApi = {

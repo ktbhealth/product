@@ -540,6 +540,13 @@
       "when": 1795998504436,
       "tag": "0077_third_menace",
       "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "6",
+      "when": 1796001414601,
+      "tag": "0078_sour_chimera",
+      "breakpoints": true
     }
   ]
 }

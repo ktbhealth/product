@@ -19,6 +19,7 @@ import { runAsTenantId } from "@physal/framework/tenant";
 import { tenantIsZk } from "@physal/framework/vault";
 
 import { ConsultationAudioUpdated } from "./api.ts";
+import { extractTranscriptSegments, type TranscriptSegment } from "./segments.ts";
 import {
 	AUDIO_TRANSCRIPTION_JOB_KIND,
 	audioJobRecord,
@@ -98,7 +99,10 @@ export interface WhisperSegment {
  */
 export interface TranscriptionResult {
 	readonly text: string;
-	readonly segments?: readonly WhisperSegment[];
+	/** Timed segments when the provider returns them — `TranscriptSegment`
+	 * carries the whisper `avgLogprob` confidence proxy the review-mode
+	 * uncertainty markers need (PL-023). */
+	readonly segments?: readonly TranscriptSegment[];
 }
 
 export interface AudioJobDeps {
@@ -108,6 +112,15 @@ export interface AudioJobDeps {
 	/** Transcription model id — host-resolved deploy config
 	 * (AUDIO_TRANSCRIBE_MODEL via the runtime registry). */
 	readonly model: string;
+	/** Speaker diarization (P-118): when true and `ai` is bound, the
+	 * job diarizes the same audio and labels transcript segments —
+	 * best-effort, failures keep them unspeaker'd. */
+	readonly diarization?: boolean;
+	/** Dedicated diarization backend (P-118): when the host splits ASR
+	 * and diarization across endpoints (e.g. proven Whisper keeps VAD
+	 * segmentation while a newer Speaches serves `/audio/diarization`),
+	 * this runner takes the diarize call. Absent = `ai`. */
+	readonly diarizationAi?: AudioTranscriber;
 	/**
 	 * LLM cleanup pass. Receives the transcript text plus the
 	 * provider's timed segments when available — the
@@ -119,6 +132,15 @@ export interface AudioJobDeps {
 		readonly text: string;
 		readonly segments?: readonly WhisperSegment[];
 	}) => Promise<CorrectedTranscript | null>;
+	/**
+	 * Post-cleanup hook (PL-023): the save-time anamnesis was extracted
+	 * from the raw transcript, so it goes stale the moment the LLM
+	 * cleanup lands. The host regenerates it from the corrected text —
+	 * skipping rows the physician already approved. Optional: hosts
+	 * without an anamnesis engine omit it; failures are logged, never
+	 * fatal (corrected transcript and audio status are already saved).
+	 */
+	readonly regenerateAnamnesis?: (consultationId: number, corrected: string) => Promise<void>;
 	/**
 	 * Live fan-out for the /platform jobs feed: the consumer is a system
 	 * path (no Principal), so the default wiring dispatches a
@@ -189,18 +211,6 @@ export function whisperInputs(audioBase64: string) {
 	};
 }
 
-/** Tolerant segment decode — drops malformed entries rather than
- * failing the whole transcription (a partially-timed response is
- * still usable; the gate scores what it gets). */
-const asWhisperSegment = (s: unknown): WhisperSegment | null => {
-	if (typeof s !== "object" || s === null) return null;
-	const r = s as Record<string, unknown>;
-	if (typeof r.text !== "string") return null;
-	if (typeof r.start !== "number" || typeof r.end !== "number") return null;
-	if (!Number.isFinite(r.start) || !Number.isFinite(r.end)) return null;
-	return { start: r.start, end: r.end, text: r.text };
-};
-
 /**
  * Tolerant extraction across Workers AI response shapes — flat text
  * plus optional `segments` (whisper-large-v3-turbo returns them in the
@@ -219,9 +229,11 @@ export function extractWhisperResult(raw: unknown): TranscriptionResult {
 		if (text === undefined) {
 			throw new Error("Workers AI returned an unrecognized transcription shape");
 		}
-		const segments = Array.isArray(r.segments)
-			? r.segments.map(asWhisperSegment).filter((s): s is WhisperSegment => s !== null)
-			: undefined;
+		// `extractTranscriptSegments` (segments.ts) is the tolerant decoder
+		// shared with the persistence path — it also captures the whisper
+		// `avg_logprob` confidence proxy (PL-023) and returns null when the
+		// response carries no usable segments.
+		const segments = extractTranscriptSegments(raw) ?? undefined;
 		return { text, ...(segments !== undefined ? { segments } : {}) };
 	}
 	throw new Error("Workers AI returned an unrecognized transcription shape");
@@ -240,6 +252,87 @@ export async function transcribeAudio(
 ): Promise<TranscriptionResult> {
 	const raw = await transcriber.run(model, whisperInputs(bytesToBase64(audio)));
 	return extractWhisperResult(raw);
+}
+
+/** Diarized speaker turn (P-118): provider output shape —
+ * `{start, end, speaker}` with `SPEAKER_NN` labels or matched
+ * reference names. */
+export interface DiarizedSegment {
+	readonly start: number;
+	readonly end: number;
+	readonly speaker: string;
+}
+
+const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
+
+/** Tolerant extraction of a diarization response — same contract as
+ * `extractTranscriptSegments`: skip malformed entries, null when
+ * nothing usable arrives. */
+export function extractDiarizedSegments(raw: unknown): DiarizedSegment[] | null {
+	if (!raw || typeof raw !== "object") return null;
+	const list = (raw as Record<string, unknown>).segments;
+	if (!Array.isArray(list)) return null;
+	const out: DiarizedSegment[] = [];
+	for (const item of list) {
+		if (!item || typeof item !== "object") continue;
+		const s = item as Record<string, unknown>;
+		const start = num(s.start);
+		const end = num(s.end);
+		if (start === null || end === null || typeof s.speaker !== "string" || !s.speaker) continue;
+		out.push({ start, end, speaker: s.speaker });
+	}
+	return out.length ? out : null;
+}
+
+export function diarizeInputs(audioBase64: string) {
+	return { audio: audioBase64, diarize: true };
+}
+
+/** Diarized turns below this are blips — pyannote's known <0.5s
+ * false-positives (breaths, clicks, overlap). Dropped before overlap
+ * matching so a noise frame never steals an ASR segment's label. */
+const DIARIZATION_MIN_TURN_SEC = 0.5;
+
+/** Speaker attribution onto ASR segments (P-118): each segment takes
+ * the diarized speaker it overlaps most; sub-floor turns are filtered
+ * first. Returns null when either side is empty — callers persist
+ * unspeaker'd segments rather than guessing. */
+export function assignSpeakers(
+	segments: readonly TranscriptSegment[] | null,
+	diarized: readonly DiarizedSegment[] | null,
+): readonly TranscriptSegment[] | null {
+	if (!segments?.length || !diarized?.length) return segments ?? null;
+	const turns = diarized.filter((t) => t.end - t.start >= DIARIZATION_MIN_TURN_SEC);
+	if (!turns.length) return segments;
+	return segments.map((seg) => {
+		let best: DiarizedSegment | null = null;
+		let bestOverlap = 0;
+		for (const t of turns) {
+			const overlap = Math.min(seg.end, t.end) - Math.max(seg.start, t.start);
+			if (overlap > bestOverlap) {
+				bestOverlap = overlap;
+				best = t;
+			}
+		}
+		// No overlap at all → leave the segment unspeaker'd instead of
+		// attaching the nearest voice — a wrong label is worse than none.
+		return best === null ? seg : { ...seg, speaker: best.speaker };
+	});
+}
+
+/** Best-effort diarization — a missing endpoint/model resolves to
+ * null so the job keeps unspeaker'd segments; it never fails the
+ * transcription job that produced them. */
+export async function diarizeAudio(
+	transcriber: AudioTranscriber,
+	audio: Uint8Array,
+): Promise<DiarizedSegment[] | null> {
+	try {
+		const raw = await transcriber.run("diarization", diarizeInputs(bytesToBase64(audio)));
+		return extractDiarizedSegments(raw);
+	} catch {
+		return null;
+	}
 }
 
 /** Best-effort live notification — publishing is a side channel, so a
@@ -385,14 +478,25 @@ export async function processAudioJob(job: AudioJobMessage, deps: AudioJobDeps):
 	// Segment presence is part of the provider contract for whisper
 	// models — surface its absence honestly (audit detail + warning)
 	// instead of letting downstream stages guess at pseudo-timings.
-	const segments = result.segments;
+	let segments = result.segments;
+	// Speaker diarization (P-118): same audio, best-effort — nulls and
+	// failures keep the segments unspeaker'd rather than failing the job.
+	const diarizer = deps.diarizationAi ?? deps.ai;
+	if (deps.diarization === true && segments != null) {
+		/* v8 ignore next -- assignSpeakers only returns null for a null
+		 * segment list, which the guard above already excludes. */
+		segments = assignSpeakers(segments, await diarizeAudio(diarizer, bytes)) ?? segments;
+	}
 	if (segments === undefined) {
 		console.warn("transcription provider returned no segments", {
 			consultationId: job.consultationId,
 			model: deps.model,
 		});
 	}
-	await completeAudioJob(deps.db, job.consultationId, transcript);
+	// PL-023: persist the timed segments (with avgLogprob) alongside the
+	// raw transcript — review-mode karaoke sync and uncertainty markers
+	// read them back; ZK rows skip persistence inside completeAudioJob.
+	await completeAudioJob(deps.db, job.consultationId, transcript, segments);
 	await notify(deps, job.consultationId, "done", null, tenantId);
 	// transcription itself is complete — audit before the
 	// best-effort cleanup block below. `segments` records how many
@@ -420,6 +524,14 @@ export async function processAudioJob(job: AudioJobMessage, deps: AudioJobDeps):
 				corrected.corrected,
 				corrected.engine,
 			);
+			try {
+				await deps.regenerateAnamnesis?.(job.consultationId, corrected.corrected);
+			} catch (error) {
+				console.warn("anamnesis regeneration failed; review can regenerate manually", {
+					consultationId: job.consultationId,
+					error: String(error),
+				});
+			}
 		}
 	} catch (error) {
 		console.warn("transcript cleanup failed; keeping original only", {
@@ -572,7 +684,13 @@ export const normalizeAudioJobBody = (body: unknown): NormalizedJob | null => {
 export const defaultAudioJobDeps = async (
 	correctTranscript: AudioJobDeps["correctTranscript"],
 ): Promise<AudioJobDeps> => {
-	const runtime = getServerRuntime();
+	// P-118: the composition root (apps/web platform.ts) extends the
+	// framework ServerRuntime with the diarization capability — cast to
+	// the KTB-extended shape here.
+	const runtime = getServerRuntime() as ReturnType<typeof getServerRuntime> & {
+		readonly audioDiarization?: boolean;
+		readonly audioDiarizationAi?: unknown;
+	};
 	const db = await run(
 		Effect.gen(function* () {
 			return yield* Db;
@@ -585,6 +703,8 @@ export const defaultAudioJobDeps = async (
 		bucket: runtime.audio as unknown as AudioBucketLike | undefined,
 		ai: runtime.ai as AudioTranscriber | undefined,
 		model: runtime.audioTranscribeModel,
+		diarization: runtime.audioDiarization === true,
+		diarizationAi: runtime.audioDiarizationAi as AudioTranscriber | undefined,
 		correctTranscript,
 	};
 };

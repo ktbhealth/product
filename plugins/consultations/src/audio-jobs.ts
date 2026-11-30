@@ -4,6 +4,7 @@ import type { DbClient } from "@physal/framework/db";
 import { consultations, patients } from "@ktb/app-db/schema";
 
 import { rowTenantIsZk } from "./lifecycle.ts";
+import { serializeTranscriptSegments, type TranscriptSegment } from "./segments.ts";
 import {
 	AUDIO_BEGIN_SOURCES,
 	AUDIO_COMPLETE_SOURCES,
@@ -137,17 +138,28 @@ export async function beginAudioJob(db: DbClient, consultationId: number): Promi
 	return rows.length > 0;
 }
 
-/** Server transcript persisted — the raw ASR evidence. No-op under
- * ZK: the Whisper pipeline never runs there, and a plaintext
- * server transcript would defeat the cipher spec. */
-export async function completeAudioJob(db: DbClient, consultationId: number, transcript: string) {
+/** Server transcript persisted — the raw ASR evidence, plus the
+ * verbose_json segments when the provider returns them (PL-023).
+ * No-op under ZK: the Whisper pipeline never runs there (T-147),
+ * and a plaintext server transcript would defeat the cipher spec. */
+export async function completeAudioJob(
+	db: DbClient,
+	consultationId: number,
+	transcript: string,
+	segments?: readonly TranscriptSegment[] | null,
+) {
 	if (await rowTenantIsZk(db, consultationId)) return;
 	// `complete` may only leave `processing` — a stale delivery can't
 	// overwrite a row another lineage already finished (or re-opened
 	// via attach → stored).
 	await db
 		.update(consultations)
-		.set({ serverTranscript: transcript, audioStatus: "done", audioError: null })
+		.set({
+			serverTranscript: transcript,
+			transcriptSegments: serializeTranscriptSegments(segments),
+			audioStatus: "done",
+			audioError: null,
+		})
 		.where(
 			and(
 				eq(consultations.id, consultationId),

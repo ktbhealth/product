@@ -46,7 +46,7 @@ import {
 	resolveRequestI18n,
 } from "@physal/framework/i18n-plugin";
 
-import { resolveAi, type AiEnv } from "./ai.ts";
+import { createLocalAi, resolveAi, type AiEnv } from "./ai.ts";
 import { resolveAiBridgeCli } from "./ai-bridge-cli.ts";
 import { emailCatalogT, passwordResetEmail, verificationEmail } from "./emails.ts";
 import { makeOrchestrationHost } from "./orchestration.ts";
@@ -209,6 +209,24 @@ const DEFAULT_AUDIO_MODEL = "@cf/openai/whisper-large-v3-turbo";
  * stand-ins). Defaults to the recommended Workers AI Whisper model. */
 export const audioTranscribeModel =
 	appEnv.AUDIO_TRANSCRIBE_MODEL?.toString() ?? DEFAULT_AUDIO_MODEL;
+
+/** Speaker diarization on the audio pipeline (P-118): opt-in flag.
+ * `AUDIO_DIARIZATION_URL` points at the diarization backend (Speaches
+ * >= 0.9 `/v1/audio/diarization`); unset falls back to `ai` — a single
+ * OpenAI-compatible server can serve both, but a dedicated URL lets the
+ * proven ASR image keep VAD segmentation while a newer backend does
+ * the diarizing. `AUDIO_DIARIZATION_API_KEY` maps to Speaches'
+ * `SPEACHES_API_KEY` — the diarization endpoint is unauthenticated by
+ * default and its pyannote loader resolves model-repo class paths, so
+ * any deployed instance must sit behind the key. Off by default:
+ * Workers AI has no such endpoint and a wasted call per job is cost. */
+export const audioDiarization = appEnv.AUDIO_DIARIZATION?.toString() === "1";
+const diarizationUrl = appEnv.AUDIO_DIARIZATION_URL?.toString();
+const diarizationApiKey = appEnv.AUDIO_DIARIZATION_API_KEY?.toString();
+export const audioDiarizationAi =
+	audioDiarization && diarizationUrl
+		? createLocalAi(diarizationUrl, fetch, diarizationApiKey)
+		: undefined;
 
 /** Interop adapters behind the @ktb/interop port, one per supported standard. */
 const recordExporters: Record<ExportFormat, RecordExporter> = {
@@ -481,7 +499,14 @@ const serverRuntime = makeServerRuntime({
 	authHandler: (request) => auth.handler(request),
 	aiBridgeCli,
 });
-setServerRuntime(serverRuntime.runtime);
+setServerRuntime({
+	...serverRuntime.runtime,
+	// P-118: speaker-diarization capability — a KTB extension beyond the
+	// framework ServerRuntime contract; the consultations audio consumer
+	// reads it back through getServerRuntime().
+	audioDiarization,
+	audioDiarizationAi,
+} as typeof serverRuntime.runtime);
 
 /**
  * `scheduled()` entry point (src/server.ts): fire every cron job bound

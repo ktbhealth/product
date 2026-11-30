@@ -572,6 +572,45 @@ export const reviewTranscriptFn = createServerFn({ method: "POST" })
 		),
 	);
 
+const EditAnamnesisInput = Schema.Struct({
+	consultationId: Schema.Number,
+	anamnesis: AnamnesisPayload,
+	// ZK rows send the encrypted envelope + client signature; plaintext
+	// rows send the parsed doc — same gate as attachAnamnesis.
+	ciphered: Schema.optionalKey(Schema.Literal(true)),
+	version: Schema.optionalKey(SignedVersionInput),
+});
+const decodeEditAnamnesisInput = Schema.decodeUnknownSync(EditAnamnesisInput);
+
+/**
+ * Manual anamnesis edit (T-227) — the client merges the doctor's
+ * section edits into the doc and sends the whole updated anamnesis;
+ * it lands through `attachAnamnesis` with engine `manual-edit`, so the
+ * version bump + integrity chain + audit trail are identical to a
+ * generated attach, and an already-approved row automatically goes
+ * stale (anamnesisVersion > anamnesisReviewedVersion) → back into the
+ * review queue.
+ */
+export const editAnamnesisFn = createServerFn({ method: "POST" })
+	.validator((input) => decodeEditAnamnesisInput(input))
+	.handler(
+		optionalDoctorHandler(
+			() => ({ ok: false }),
+			async ({ data: { ciphered, version, ...rest }, user, run }) => {
+				if (!cipheredPayloadOk({ ciphered, ...rest, version })) return { ok: false };
+				return run(
+					Effect.gen(function* () {
+						const consultations = yield* Consultations;
+						const ok = yield* consultations
+							.attachAnamnesis(user.id, { ...rest, engine: "manual-edit", version })
+							.pipe(forbiddenTo(false));
+						return { ok };
+					}),
+				);
+			},
+		),
+	);
+
 /** Stamp "anamnesis approved" bound to the current version — `{ ok: false }` on denial. */
 export const approveAnamnesisFn = createServerFn({ method: "POST" })
 	.validator((id: number) => decodeNumber(id))
@@ -584,6 +623,35 @@ export const approveAnamnesisFn = createServerFn({ method: "POST" })
 						const consultations = yield* Consultations;
 						const ok = yield* consultations
 							.approveAnamnesis(id, user.id)
+							.pipe(Effect.as(true), forbiddenTo(false));
+						return { ok };
+					}),
+				);
+			},
+		),
+	);
+
+const SaveTranscriptEditsInput = Schema.Struct({
+	id: Schema.Number,
+	/** Serialized edit log — plaintext JSON outside ZK, `v1.` envelope
+	 * under it. The server never decodes the Loro blobs inside. */
+	edits: Schema.String,
+});
+const decodeSaveTranscriptEditsInput = Schema.decodeUnknownSync(SaveTranscriptEditsInput);
+
+/** Persist the physician's transcript edit log (PL-023) — pins the
+ * projection base on first write. */
+export const saveTranscriptEditsFn = createServerFn({ method: "POST" })
+	.validator((input: unknown) => decodeSaveTranscriptEditsInput(input))
+	.handler(
+		optionalDoctorHandler(
+			() => ({ ok: false }),
+			async ({ data, user, run }) => {
+				return run(
+					Effect.gen(function* () {
+						const consultations = yield* Consultations;
+						const ok = yield* consultations
+							.saveTranscriptEdits(data.id, user.id, data.edits)
 							.pipe(Effect.as(true), forbiddenTo(false));
 						return { ok };
 					}),
@@ -620,6 +688,24 @@ export const deferConsultationFn = createServerFn({ method: "POST" })
 			},
 		),
 	);
+
+/** Caller's review-queue depth — the sidebar badge count (PL-023 F2). */
+export const countPendingReviewFn = createServerFn({ method: "POST" }).handler(
+	optionalDoctorHandler(
+		() => ({ count: 0 }),
+		async ({ user, run }) => {
+			return run(
+				Effect.gen(function* () {
+					const consultations = yield* Consultations;
+					return yield* consultations.countPendingReview(user.id).pipe(
+						Effect.map((count) => ({ count })),
+						forbiddenTo({ count: 0 }),
+					);
+				}),
+			);
+		},
+	),
+);
 
 /** Next unsigned record in the caller's review queue — `{ id }` or `{ id: null }`. */
 export const nextPendingReviewFn = createServerFn({ method: "POST" })

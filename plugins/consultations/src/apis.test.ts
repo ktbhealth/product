@@ -30,6 +30,7 @@ vi.mock("./fns.ts", () => ({
 	approveAnamnesisFn: vi.fn(),
 	attachAnamnesisFn: vi.fn(),
 	deferConsultationFn: vi.fn(),
+	editAnamnesisFn: vi.fn(),
 	extractAnamnesisFn: vi.fn(),
 	getConsultationFn: mocks.getConsultationFn,
 	getLiveConsultationFn: vi.fn(),
@@ -37,6 +38,7 @@ vi.mock("./fns.ts", () => ({
 	recordConsentFn: vi.fn(),
 	reviewTranscriptFn: vi.fn(),
 	saveConsultationFn: vi.fn(),
+	saveTranscriptEditsFn: vi.fn(),
 	verifyConsultationIntegrityFn: vi.fn(),
 }));
 
@@ -163,6 +165,42 @@ describe("api delegates forward to the server fns", () => {
 		expect(fns.deferConsultationFn).toHaveBeenCalledWith({ data: { id: 9, until } });
 		await consultationDetailApi.nextPendingReview!({ data: 10 });
 		expect(fns.nextPendingReviewFn).toHaveBeenCalledWith({ data: 10 });
+		await consultationDetailApi.saveTranscriptEdits!({
+			data: { id: 11, edits: "[]" },
+		});
+		expect(fns.saveTranscriptEditsFn).toHaveBeenCalledWith({
+			data: { id: 11, edits: "[]" },
+		});
+		await consultationDetailApi.editAnamnesis!({
+			data: { consultationId: 11, anamnesis: { queixa_principal: {} } },
+		});
+		expect(fns.editAnamnesisFn).toHaveBeenCalledWith({
+			data: { consultationId: 11, anamnesis: { queixa_principal: {} } },
+		});
+	});
+
+	it("generateAnamnesis extracts then attaches; a null draft short-circuits", async () => {
+		const fns = await import("./fns.ts");
+		const draft = { anamnesis: { q: 1 }, engine: "heuristic" };
+		vi.mocked(fns.extractAnamnesisFn).mockResolvedValue(draft as never);
+		vi.mocked(fns.attachAnamnesisFn).mockResolvedValue({ ok: true } as never);
+		await expect(
+			consultationDetailApi.generateAnamnesis!({
+				data: { consultationId: 5, transcript: "t", patientId: 2 },
+			}),
+		).resolves.toEqual({ ok: true });
+		expect(fns.extractAnamnesisFn).toHaveBeenCalledWith({
+			data: { transcript: "t", patientId: 2 },
+		});
+		expect(fns.attachAnamnesisFn).toHaveBeenCalledWith({
+			data: { consultationId: 5, anamnesis: draft.anamnesis, engine: "heuristic" },
+		});
+
+		vi.mocked(fns.extractAnamnesisFn).mockResolvedValue(null as never);
+		await expect(
+			consultationDetailApi.generateAnamnesis!({ data: { consultationId: 5, transcript: "t" } }),
+		).resolves.toEqual({ ok: false });
+		expect(fns.attachAnamnesisFn).toHaveBeenCalledTimes(1);
 	});
 });
 
@@ -239,5 +277,33 @@ describe("newConsultationLoader", () => {
 		mocks.listPatientsFn.mockResolvedValue([{ id: 1, name: "Maria" }]);
 		await expect(newConsultationLoader()).resolves.toEqual([{ id: 1, name: "Maria" }]);
 		expect(mocks.listPatientsFn).toHaveBeenCalledWith();
+	});
+});
+
+describe("consultationDetailApi.generateAnamnesis", () => {
+	const run = () =>
+		consultationDetailApi.generateAnamnesis!({
+			data: { consultationId: 42, transcript: "t", patientId: 7 },
+		});
+
+	it("returns ok:false when extraction yields no draft (ZK client-side path)", async () => {
+		const fns = await import("./fns.ts");
+		vi.mocked(fns.extractAnamnesisFn).mockResolvedValue(null as never);
+		await expect(run()).resolves.toEqual({ ok: false });
+		expect(fns.extractAnamnesisFn).toHaveBeenCalledWith({
+			data: { transcript: "t", patientId: 7 },
+		});
+		expect(fns.attachAnamnesisFn).not.toHaveBeenCalled();
+	});
+
+	it("attaches the extracted draft to the consultation", async () => {
+		const fns = await import("./fns.ts");
+		const draft = { anamnesis: { queixa_principal: {} }, engine: "e" };
+		vi.mocked(fns.extractAnamnesisFn).mockResolvedValue(draft as never);
+		vi.mocked(fns.attachAnamnesisFn).mockResolvedValue({ id: 42 } as never);
+		await expect(run()).resolves.toEqual({ id: 42 });
+		expect(fns.attachAnamnesisFn).toHaveBeenCalledWith({
+			data: { consultationId: 42, anamnesis: draft.anamnesis, engine: "e" },
+		});
 	});
 });

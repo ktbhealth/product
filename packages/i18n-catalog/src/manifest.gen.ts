@@ -468,6 +468,9 @@ export const I18N_MANIFEST = {
 		nav_platform_console: {
 			params: [],
 		},
+		nav_review: {
+			params: [],
+		},
 		nav_secretaries: {
 			params: [],
 		},
@@ -1224,6 +1227,14 @@ export const I18N_MANIFEST = {
 		"list.transcriptReviewedBadge": {
 			params: [],
 		},
+		"list.sidebarPendingReview": {
+			params: [
+				{
+					name: "n",
+				},
+			],
+			template: "{n} pending review",
+		},
 		"list.liveNow": {
 			params: [],
 		},
@@ -1393,6 +1404,149 @@ export const I18N_MANIFEST = {
 		"detail.queueDoneToast": {
 			params: [],
 		},
+		"detail.audioFailed": {
+			params: [],
+		},
+		"review.title": {
+			params: [],
+		},
+		"review.queueLabel": {
+			params: [],
+		},
+		"review.pendingCount": {
+			params: [
+				{
+					name: "n",
+				},
+			],
+			template: "{n} pending",
+		},
+		"review.sessionDone": {
+			params: [
+				{
+					name: "n",
+				},
+			],
+			template: "{n} reviewed this session",
+		},
+		"review.queueEmptyTitle": {
+			params: [],
+		},
+		"review.queueEmptyDescription": {
+			params: [],
+		},
+		"review.missingTitle": {
+			params: [],
+		},
+		"review.missingDescription": {
+			params: [],
+		},
+		"review.backToConsultations": {
+			params: [],
+		},
+		"review.stepTranscript": {
+			params: [],
+		},
+		"review.stepAnamnesis": {
+			params: [],
+		},
+		"review.legacyAudioBadge": {
+			params: [],
+		},
+		"review.noAudioBadge": {
+			params: [],
+		},
+		"review.nextUncertain": {
+			params: [],
+		},
+		"review.uncertainQueue": {
+			params: [],
+		},
+		"review.uncertainProgress": {
+			params: [
+				{
+					name: "done",
+				},
+				{
+					name: "total",
+				},
+			],
+			template: "{done} of {total} checked",
+		},
+		"review.unverifySegment": {
+			params: [],
+		},
+		"review.highConfTitle": {
+			params: [],
+		},
+		"review.highConfHint": {
+			params: [],
+		},
+		"review.editSegment": {
+			params: [],
+		},
+		"review.editSection": {
+			params: [],
+		},
+		"review.editFullText": {
+			params: [],
+		},
+		"review.saveEdit": {
+			params: [],
+		},
+		"review.cancelEdit": {
+			params: [],
+		},
+		"review.editedTag": {
+			params: [],
+		},
+		"review.pendingEdits": {
+			params: [
+				{
+					name: "n",
+				},
+			],
+			template: "{n} unconfirmed edits",
+		},
+		"review.confirmAndContinue": {
+			params: [],
+		},
+		"review.shortcutsTitle": {
+			params: [],
+		},
+		"review.shortcutPlayPause": {
+			params: [],
+		},
+		"review.shortcutSeekBack": {
+			params: [],
+		},
+		"review.shortcutKeySpace": {
+			params: [],
+		},
+		"review.shortcutConfirm": {
+			params: [],
+		},
+		"review.chapters": {
+			params: [],
+		},
+		"review.staleAnamnesis": {
+			params: [],
+		},
+		"review.regenerateAnamnesis": {
+			params: [],
+		},
+		"review.deferredTag": {
+			params: [],
+		},
+		"review.noAudioTag": {
+			params: [],
+		},
+		"review.audioProcessingTag": {
+			params: [],
+		},
+		"review.notFound": {
+			params: [],
+		},
 		"transcriptPanel.sourceServer": {
 			params: [],
 		},
@@ -1417,10 +1571,39 @@ export const I18N_MANIFEST = {
 		"transcriptPanel.audioLabel": {
 			params: [],
 		},
+		"transcriptPanel.playbackRate": {
+			params: [],
+		},
+		"transcriptPanel.skipSilence": {
+			params: [],
+		},
 		"transcriptPanel.tabCorrected": {
 			params: [],
 		},
+		"transcriptPanel.tabChanges": {
+			params: [],
+		},
+		"transcriptPanel.tabTranscript": {
+			params: [],
+		},
+		"transcriptPanel.noChanges": {
+			params: [],
+		},
 		"transcriptPanel.tabOriginal": {
+			params: [],
+		},
+		"transcriptPanel.speakerN": {
+			params: [
+				{
+					name: "n",
+				},
+			],
+			template: "Speaker {n}",
+		},
+		"transcriptPanel.speakerUnknown": {
+			params: [],
+		},
+		"transcriptPanel.encryptionNote": {
 			params: [],
 		},
 		"newConsultation.title": {
@@ -1599,6 +1782,23 @@ export const I18N_MANIFEST = {
 			params: [],
 		},
 		"newConsultation.useSample": {
+			params: [],
+		},
+		"newConsultation.draftRecovered": {
+			params: [
+				{
+					name: "time",
+				},
+			],
+			template: "Draft recovered — recording finished at {time}",
+		},
+		"newConsultation.restoreDraft": {
+			params: [],
+		},
+		"newConsultation.discardDraft": {
+			params: [],
+		},
+		"newConsultation.draftAudio": {
 			params: [],
 		},
 		"newConsultation.clear": {
@@ -1802,6 +2002,35 @@ export const I18N_MANIFEST = {
 		"newConsultation.patientFallback": {
 			params: [],
 		},
+		"newConsultation.anamnesisDrawer": {
+			params: [],
+		},
+		"newConsultation.anamnesisDrawerDescription": {
+			params: [],
+		},
+		"newConsultation.stopCapture": {
+			params: [],
+		},
+		"newConsultation.copyTranscript": {
+			params: [],
+		},
+		"newConsultation.transcriptCopied": {
+			params: [],
+		},
+		"newConsultation.exportTranscript": {
+			params: [],
+		},
+		"newConsultation.yearsOld": {
+			params: [
+				{
+					name: "age",
+				},
+			],
+			template: "{age} years",
+		},
+		"newConsultation.listening": {
+			params: [],
+		},
 		"admin.title": {
 			params: [],
 		},
@@ -1974,6 +2203,182 @@ export const I18N_MANIFEST = {
 			params: [],
 		},
 		"warmup.dismiss": {
+			params: [],
+		},
+		"liveFlow.brandName": {
+			params: [],
+		},
+		"liveFlow.roomTitle": {
+			params: [],
+		},
+		"liveFlow.readyTitle": {
+			params: [],
+		},
+		"liveFlow.consentTitle": {
+			params: [],
+		},
+		"liveFlow.consentDescription": {
+			params: [],
+		},
+		"liveFlow.changePatient": {
+			params: [],
+		},
+		"liveFlow.testAudio": {
+			params: [],
+		},
+		"liveFlow.testingAudio": {
+			params: [],
+		},
+		"liveFlow.calibratedAudio": {
+			params: [],
+		},
+		"liveFlow.startSession": {
+			params: [],
+		},
+		"liveFlow.startingSession": {
+			params: [],
+		},
+		"liveFlow.secondaryAction": {
+			params: [],
+		},
+		"liveFlow.modalityInPerson": {
+			params: [],
+		},
+		"liveFlow.modalityTelemedicine": {
+			params: [],
+		},
+		"liveFlow.captureInPerson": {
+			params: [],
+		},
+		"liveFlow.captureTelemedicine": {
+			params: [],
+		},
+		"liveFlow.deviceInPerson": {
+			params: [],
+		},
+		"liveFlow.deviceTelemedicine": {
+			params: [],
+		},
+		"liveFlow.engineInPerson": {
+			params: [],
+		},
+		"liveFlow.engineTelemedicine": {
+			params: [],
+		},
+		"liveFlow.audioStatus.ready": {
+			params: [],
+		},
+		"liveFlow.audioStatus.muted": {
+			params: [],
+		},
+		"liveFlow.audioStatus.testing": {
+			params: [],
+		},
+		"liveFlow.audioStatus.calibrated": {
+			params: [],
+		},
+		"liveFlow.networkStatus": {
+			params: [],
+		},
+		"liveFlow.encryption": {
+			params: [],
+		},
+		"liveFlow.connectionStable": {
+			params: [],
+		},
+		"liveFlow.pickerDone": {
+			params: [],
+		},
+		"liveFlow.audioSettingsTitle": {
+			params: [],
+		},
+		"liveFlow.inputDevice": {
+			params: [],
+		},
+		"liveFlow.systemDefaultDevice": {
+			params: [],
+		},
+		"liveFlow.live": {
+			params: [],
+		},
+		"liveFlow.paused": {
+			params: [],
+		},
+		"liveFlow.ended": {
+			params: [],
+		},
+		"liveFlow.anamnesis": {
+			params: [],
+		},
+		"liveFlow.endConsultation": {
+			params: [],
+		},
+		"liveFlow.transcriptTitle": {
+			params: [],
+		},
+		"liveFlow.diarizationActive": {
+			params: [],
+		},
+		"liveFlow.diarizationPaused": {
+			params: [],
+		},
+		"liveFlow.diarizationEnded": {
+			params: [],
+		},
+		"liveFlow.copy": {
+			params: [],
+		},
+		"liveFlow.export": {
+			params: [],
+		},
+		"liveFlow.listening": {
+			params: [],
+		},
+		"liveFlow.pausedListening": {
+			params: [],
+		},
+		"liveFlow.endedListening": {
+			params: [],
+		},
+		"liveFlow.audioSourceInPerson": {
+			params: [],
+		},
+		"liveFlow.audioSourceTelemedicine": {
+			params: [],
+		},
+		"liveFlow.yearsOld": {
+			params: [],
+		},
+		"liveFlow.recordPrefix": {
+			params: [],
+		},
+		"reviewUi.playback": {
+			params: [],
+		},
+		"reviewUi.syncBadge": {
+			params: [],
+		},
+		"reviewUi.volume": {
+			params: [],
+		},
+		"reviewUi.confirming": {
+			params: [],
+		},
+		"reviewUi.flaggedTitle": {
+			params: [
+				{
+					name: "n",
+				},
+			],
+			template: "{n} passages flagged",
+		},
+		"reviewUi.flaggedHint": {
+			params: [],
+		},
+		"reviewUi.pendingTitle": {
+			params: [],
+		},
+		"reviewUi.approveHint": {
 			params: [],
 		},
 	},
@@ -8834,6 +9239,7 @@ export const I18N_BASE_CATALOG = {
 	nav_patient_login: "I am a patient",
 	nav_patient_portal: "Patient portal",
 	nav_patients: "Patients",
+	nav_review: "Review",
 	nav_platform_console: "Platform console",
 	nav_secretaries: "Secretaries",
 	nav_secretary_login: "I am a secretary",

@@ -4,6 +4,8 @@ import { getRouteApi, notFound, redirect } from "@tanstack/react-router";
 import { themeScopeFn } from "@physal/framework/theme/fns";
 import type { ResolvedTheme } from "@physal/framework/theme/types";
 import type { TenantRole } from "@physal/framework/tenant";
+import { countPendingReviewFn } from "@ktb/consultations/fns";
+import { PendingReviewCountContext } from "@ktb/consultations/context";
 
 import { boundTenantFn, pluginStatesFn, portalAudiencesFn, portalPageDataFn } from "#/lib/fns.ts";
 import { requireSession } from "#/lib/guard.ts";
@@ -13,6 +15,7 @@ import {
 	entryEnabled,
 	findPage,
 	findPortalInstance,
+	packageLive,
 	portalInstances,
 	portalPages,
 } from "#/lib/registry.ts";
@@ -53,19 +56,27 @@ export const portalLoader = async ({
 	if (entry === undefined) throw notFound();
 	const pageEntry = findPage(portalPages, path);
 	if (pageEntry === undefined) throw notFound();
+	const statesP = pluginStatesFn();
+	// Sidebar review badge (PL-023 F2): gated on the consultations
+	// package like every other plugin feed; resolves in parallel.
+	const pendingReviewP = statesP.then((s) =>
+		packageLive(plugins, enabledIdSet(s), "consultations") ? countPendingReviewFn() : { count: 0 },
+	);
+
 	// Enablement resolves BEFORE the page-data server fn is invoked:
 	// the side-effect-free reads (states/audiences/theme/tenant) race,
 	// the package gate runs, and only a live entry reaches
 	// portalPageDataFn — the same ordering the server-side pageData
 	// middleware stages enforce, so a disabled plugin's loader work
 	// never starts.
-	const [states, audiences, theme, tenant] = await Promise.all([
-		pluginStatesFn(),
+	const [states, audiences, theme, tenant, pendingReview] = await Promise.all([
+		statesP,
 		portalAudiencesFn(),
-		// Instance → tenant → platform fallback.
+		// Instance → tenant → platform fallback (P-082).
 		themeScopeFn({ data: { scope: "portal-instance", id: instanceId } }),
 		// Bound tenant for `when.minUserCounts` chrome gates.
 		boundTenantFn(),
+		pendingReviewP,
 	]);
 	const enabled = enabledIdSet(states);
 	// Package-granular gates: both the page's package and the
@@ -77,7 +88,16 @@ export const portalLoader = async ({
 	const result = await portalPageDataFn({ data: path });
 	if (result.status === "notfound") throw notFound();
 	if (result.status === "redirect") throw redirect({ href: result.to });
-	return { path, instanceId, data: result.data, audiences, pluginStates: states, theme, tenant };
+	return {
+		path,
+		instanceId,
+		data: result.data,
+		audiences,
+		pluginStates: states,
+		theme,
+		tenant,
+		pendingReviewCount: pendingReview.count,
+	};
 };
 
 export interface PortalLoaderData {
@@ -94,10 +114,12 @@ export interface PortalLoaderData {
 		readonly role: TenantRole;
 		readonly roleRank: number;
 	} | null;
+	pendingReviewCount: number;
 }
 
 export function PortalInstanceShell({ loaderData }: { loaderData: PortalLoaderData }) {
-	const { path, instanceId, data, audiences, pluginStates, theme, tenant } = loaderData;
+	const { path, instanceId, data, audiences, pluginStates, theme, tenant, pendingReviewCount } =
+		loaderData;
 	const { user, i18n } = rootApi.useLoaderData();
 	const locale = i18n?.locale ?? "en";
 	const entry = findPortalInstance(portalInstances, instanceId);
@@ -109,20 +131,22 @@ export function PortalInstanceShell({ loaderData }: { loaderData: PortalLoaderDa
 	const chromeUser =
 		user === null || user === undefined ? user : { ...user, tenantRoleRank: tenant?.roleRank };
 	return (
-		<PortalChrome
-			instance={entry.instance}
-			pluginStates={pluginStates}
-			audiences={audiences}
-			theme={theme}
-			chromeUser={chromeUser}
-			// A pinned portal locale leaves the picker a single
-			// option — effectively hidden, since the cookie can't win.
-			locales={entry.instance.locale === undefined ? undefined : [entry.instance.locale]}
-		>
-			{createElement(pageEntry.page.component, {
-				data,
-				ctx: { plugins, locale, user, i18n },
-			})}
-		</PortalChrome>
+		<PendingReviewCountContext.Provider value={pendingReviewCount}>
+			<PortalChrome
+				instance={entry.instance}
+				pluginStates={pluginStates}
+				audiences={audiences}
+				theme={theme}
+				chromeUser={chromeUser}
+				// A pinned portal locale leaves the picker a single
+				// option — effectively hidden, since the cookie can't win.
+				locales={entry.instance.locale === undefined ? undefined : [entry.instance.locale]}
+			>
+				{createElement(pageEntry.page.component, {
+					data,
+					ctx: { plugins, locale, user, i18n },
+				})}
+			</PortalChrome>
+		</PendingReviewCountContext.Provider>
 	);
 }

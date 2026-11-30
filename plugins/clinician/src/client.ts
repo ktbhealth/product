@@ -1,4 +1,10 @@
-import { ActivityIcon, ClipboardListIcon, HouseIcon, UsersIcon } from "lucide-react";
+import {
+	ActivityIcon,
+	ClipboardCheckIcon,
+	ClipboardListIcon,
+	HouseIcon,
+	UsersIcon,
+} from "lucide-react";
 
 import { AuditActivityPage } from "@physal/framework/audit/activity-page";
 import {
@@ -8,11 +14,14 @@ import {
 	type Plugin,
 } from "@physal/framework/kernel";
 
+import { ReviewQueueBadge } from "./review-queue-badge.tsx";
+
 import { ClinicianConsultationRecordPage } from "./views/ClinicianConsultationRecordPage.tsx";
 import { ClinicianConsultationsPage } from "./views/ClinicianConsultationsPage.tsx";
 import { ClinicianHomePage } from "./views/ClinicianHomePage.tsx";
 import { ClinicianPatientRecordPage } from "./views/ClinicianPatientRecordPage.tsx";
 import { ClinicianPatientsPage } from "./views/ClinicianPatientsPage.tsx";
+import { ClinicianReviewPage } from "./views/ClinicianReviewPage.tsx";
 
 /**
  * Client-safe mirror of ./index.ts — discovered by the browser bundle
@@ -56,6 +65,16 @@ const clinicalPages = (instance: ClinicalInstanceId): Page[] => {
 			id: `clinician.${instance}.consultations.record`,
 			path: `${base}/consultations/*`,
 			component: ClinicianConsultationRecordPage,
+		},
+		{
+			id: `clinician.${instance}.review`,
+			path: `${base}/review`,
+			component: ClinicianReviewPage,
+		},
+		{
+			id: `clinician.${instance}.review.item`,
+			path: `${base}/review/*`,
+			component: ClinicianReviewPage,
 		},
 		{
 			id: `clinician.${instance}.activity`,
@@ -106,6 +125,23 @@ const sidebarChrome = (instance: ClinicalInstanceId): ChromeContribution[] => {
 			},
 		},
 		{
+			id: `clinician.${instance}.nav.review`,
+			region: "portal.sidebar",
+			portal: instance,
+			content: {
+				kind: "sidebarItem",
+				item: {
+					to: `${base}/review`,
+					label: "Review",
+					icon: ClipboardCheckIcon,
+					group: "Care",
+					// Pending-review count pill (PL-023) — mirrors the
+					// server manifest; hidden at 0.
+					badge: ReviewQueueBadge,
+				},
+			},
+		},
+		{
 			id: `clinician.${instance}.activity.sidebar`,
 			region: "portal.sidebar",
 			portal: instance,
@@ -149,6 +185,8 @@ export const clinicianChromePlugin = definePlugin({
 		labels: {
 			"/portal/doctor/activity": "panel_nav_activity",
 			"/portal/secretary/activity": "panel_nav_activity",
+			"/portal/doctor/review": "nav_review",
+			"/portal/secretary/review": "nav_review",
 		},
 		groups: { Governance: "panel_group_governance" },
 	},
