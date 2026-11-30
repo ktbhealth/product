@@ -1,16 +1,17 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
-import { makeDb, type DbClient, type SqlDatabase } from "@ktb/db";
-import { makeTestD1 } from "@ktb/db-testing";
-import type { JobEnvelope, JobsEnqueuer } from "@ktb/jobs-port";
-import { jobHandlers } from "@ktb/jobs-port";
+import { type DbClient, type SqlDatabase } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
+import { makeTestD1 } from "@ktb/app-db/testing";
+import type { JobEnvelope, JobsEnqueuer } from "@physal/framework/jobs-port";
+import { makeJobHandlerRegistry } from "@physal/framework/jobs-port";
 import {
 	ORCHESTRATOR_STEP_KIND,
 	getOrchestrationRun,
 	upsertOrchestrationDef,
 	type OrchestrationDef,
 	type OrchestrationNode,
-} from "@ktb/orchestrator";
+} from "@physal/framework/orchestrator";
 
 import { openWorkerDb } from "./db.ts";
 import { makeOrchestrationWorker } from "./orchestration.ts";
@@ -59,19 +60,16 @@ const stepEnvelope = (payload: unknown): JobEnvelope => ({
 	tenantId: null,
 });
 
-afterEach(() => {
-	delete jobHandlers[ORCHESTRATOR_STEP_KIND];
-});
-
 describe("makeOrchestrationWorker", () => {
 	it("registers orchestrator.step: decodes {runId}, is idempotent, and a ghost run no-ops", async () => {
 		const db = makeTestDb();
 		const { jobs } = fakeJobs();
 		const worker = makeOrchestrationWorker({ db, jobs });
-		worker.registerStepHandler();
-		worker.registerStepHandler();
+		const registry = makeJobHandlerRegistry();
+		worker.registerStepHandler(registry);
+		worker.registerStepHandler(registry);
 
-		const registration = jobHandlers[ORCHESTRATOR_STEP_KIND];
+		const registration = registry.lookup(ORCHESTRATOR_STEP_KIND);
 		expect(registration).toBeDefined();
 		expect(registration?.idempotent).toBe(true);
 		expect(registration?.decodePayload?.({ runId: "r1" })).toEqual({ runId: "r1" });
@@ -87,7 +85,8 @@ describe("makeOrchestrationWorker", () => {
 		await upsertOrchestrationDef(db, emitDef("stored-emit"));
 		const { jobs, sent } = fakeJobs();
 		const worker = makeOrchestrationWorker({ db, jobs });
-		worker.registerStepHandler();
+		const registry = makeJobHandlerRegistry();
+		worker.registerStepHandler(registry);
 
 		const runId = await worker.startRun("stored-emit");
 		expect(runId).toMatch(/^orun-/);
@@ -97,7 +96,7 @@ describe("makeOrchestrationWorker", () => {
 			payload: { runId },
 		});
 
-		const registration = jobHandlers[ORCHESTRATOR_STEP_KIND];
+		const registration = registry.lookup(ORCHESTRATOR_STEP_KIND);
 		const payload = registration?.decodePayload?.(sent[0]?.payload);
 		await registration?.handle(payload, stepEnvelope(sent[0]?.payload));
 		expect((await getOrchestrationRun(db, runId))?.status).toBe("done");
@@ -116,10 +115,11 @@ describe("makeOrchestrationWorker", () => {
 		);
 		const { jobs, sent } = fakeJobs();
 		const worker = makeOrchestrationWorker({ db, jobs });
-		worker.registerStepHandler();
+		const registry = makeJobHandlerRegistry();
+		worker.registerStepHandler(registry);
 
 		const runId = await worker.startRun("parent");
-		const registration = jobHandlers[ORCHESTRATOR_STEP_KIND];
+		const registration = registry.lookup(ORCHESTRATOR_STEP_KIND);
 		const payload = registration?.decodePayload?.(sent[0]?.payload);
 		await registration?.handle(payload, stepEnvelope(sent[0]?.payload));
 
@@ -131,6 +131,35 @@ describe("makeOrchestrationWorker", () => {
 		const sub = record?.state["sub"] as { status?: string; skipped?: boolean } | undefined;
 		expect(sub?.skipped).not.toBe(true);
 		expect(sub?.status).toBe("done");
+	});
+
+	it("resolves plugin pack defs and kinds (pipeline-transcript)", async () => {
+		const db = makeTestDb();
+		const { jobs, sent } = fakeJobs();
+		const worker = makeOrchestrationWorker({ db, jobs });
+		const registry = makeJobHandlerRegistry();
+		worker.registerStepHandler(registry);
+
+		// start() validates kind resolution up front — an unknown pack
+		// kind would reject here, so a resolved runId proves the pack
+		// kinds registered.
+		const runId = await worker.startRun("consultation-transcript", {
+			consultationId: 1,
+		});
+		expect(runId).toMatch(/^orun-/);
+
+		// Drive every enqueued step job (FIFO — continuations append).
+		const registration = registry.lookup(ORCHESTRATOR_STEP_KIND);
+		for (let i = 0; i < sent.length; i += 1) {
+			const payload = registration?.decodePayload?.(sent[i]?.payload);
+			await registration?.handle(payload, stepEnvelope(sent[i]?.payload));
+		}
+		// The pack's stage kinds degrade honestly without ambient ports
+		// (no PlatformLlm/EnvCorrector in this process) — degraded state
+		// is data, so the run still drains to a terminal status.
+		const record = await getOrchestrationRun(db, runId);
+		expect(["done", "failed"]).toContain(record?.status);
+		expect(record?.status).toBe("done");
 	});
 
 	it("clears the memoized build on failure so the next call retries", async () => {

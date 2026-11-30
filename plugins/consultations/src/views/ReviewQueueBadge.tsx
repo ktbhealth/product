@@ -1,5 +1,5 @@
-import { sliceMessages } from "@ktb/i18n";
-import type { PageI18nSlice } from "@ktb/kernel";
+import { sliceMessages } from "@physal/framework/i18n";
+import type { PageI18nSlice } from "@physal/framework/kernel";
 import { useContext } from "react";
 
 import { PendingReviewCountContext } from "../context.ts";

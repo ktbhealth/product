@@ -1,17 +1,17 @@
 /**
  * acp-client.ts — spawn-flavored entry to the shared ACP session
- * client (moved to @ktb/ai-adapter-acp in F3b): this wrapper builds
- * the stdio JSON-RPC transport for `argv` and delegates the
+ * client in @ktb/ai-adapter-acp: this wrapper builds the stdio
+ * JSON-RPC transport for `argv` and delegates the
  * `initialize` → `session/new` → `session/prompt` handshake to the
- * shared `openAcpSession`. Kept so existing callers/tests keep one
- * import path — the ACP semantics themselves are transport-agnostic.
+ * shared `openAcpSession`. The ACP semantics themselves are
+ * transport-agnostic.
  */
 
 import * as Effect from "effect/Effect";
 import type * as Scope from "effect/Scope";
 
 import { openAcpSession as openAcpSessionOver, type AcpClient } from "@ktb/ai-adapter-acp";
-import { PortError } from "@ktb/eval-core";
+import { PortError } from "@physal/framework/eval-core";
 
 import { makeStdioRpc, type SpawnImpl } from "./stdio-rpc.ts";
 

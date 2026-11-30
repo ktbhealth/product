@@ -12,6 +12,7 @@ const state = vi.hoisted(() => ({
 		patientProfiles?: number;
 	} | null,
 	pluginStates: null as { enabled: string[] } | null,
+	loaderDataMissing: false,
 	enabledIds: [] as string[],
 	theme: null as unknown,
 	chromeExtra: [] as {
@@ -28,11 +29,16 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
 		...actual,
 		createRootRoute: (opts: Record<string, unknown>) => ({
 			options: opts,
-			useLoaderData: () => ({
-				user: state.user,
-				pluginStates: state.pluginStates ?? { enabled: state.enabledIds },
-				theme: state.theme,
-			}),
+			useLoaderData: () => {
+				// A thrown root loader leaves match.loaderData undefined —
+				// the boundary components must degrade, not TypeError.
+				if (state.loaderDataMissing) return undefined;
+				return {
+					user: state.user,
+					pluginStates: state.pluginStates ?? { enabled: state.enabledIds },
+					theme: state.theme,
+				};
+			},
 		}),
 		useLocation: (opts?: { select?: (l: { pathname: string }) => unknown }) => {
 			const loc = { pathname: state.pathname };
@@ -48,7 +54,7 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
 });
 vi.mock("@tanstack/react-devtools", () => ({ TanStackDevtools: () => null }));
 vi.mock("@tanstack/react-router-devtools", () => ({ TanStackRouterDevtoolsPanel: () => null }));
-vi.mock("@ktb/auth-better/client", () => ({ authClient: { signOut: vi.fn() } }));
+vi.mock("@physal/framework/auth-better/client", () => ({ authClient: { signOut: vi.fn() } }));
 vi.mock("#/lib/registry.ts", async (importOriginal) => {
 	const actual = await importOriginal<typeof import("#/lib/registry.ts")>();
 	return {
@@ -69,14 +75,14 @@ vi.mock("#/lib/fns.ts", () => ({
 // Theme resolution is a server fn — stub it so the loader stays pure.
 // The built-in KTB default stands in for "a theme resolved" so the
 // theme.brand chrome contribution has brand data to render.
-vi.mock("@ktb/theme/fns", async () => {
-	const { KTB_DEFAULT_THEME } = await import("@ktb/theme/default-theme");
+vi.mock("@physal/framework/theme/fns", async () => {
+	const { KTB_DEFAULT_THEME } = await import("@physal/framework/theme/default-theme");
 	return { themeScopeFn: vi.fn(async () => KTB_DEFAULT_THEME) };
 });
 vi.mock("../styles.css?url", () => ({ default: "/styles.css" }));
 
 import { plugins } from "#/plugins.ts";
-import { KTB_DEFAULT_THEME } from "@ktb/theme/default-theme";
+import { KTB_DEFAULT_THEME } from "@physal/framework/theme/default-theme";
 import { Route } from "./__root.tsx";
 
 // Populated after the registry import resolves — the react-router mock
@@ -104,6 +110,7 @@ afterEach(() => {
 	state.pathname = "/";
 	state.user = null;
 	state.pluginStates = null;
+	state.loaderDataMissing = false;
 	state.theme = KTB_DEFAULT_THEME;
 	state.chromeExtra = [];
 });
@@ -167,6 +174,24 @@ describe("root route", () => {
 		expect(err).toContain("Try again");
 	});
 
+	it("degrades to empty chrome when the root loader threw", () => {
+		state.loaderDataMissing = true;
+		// useLoaderData() → undefined: every consumer reads through
+		// useRootLoaderData's EMPTY_ROOT_LOADER_DATA fallback, so the
+		// boundaries still render the built-in surfaces.
+		const nf = renderToStaticMarkup(opts.notFoundComponent());
+		expect(nf).toContain("Page not found");
+		const err = renderToStaticMarkup(
+			opts.errorComponent({ error: new Error("boom"), reset: vi.fn() }),
+		);
+		expect(err).toContain("Something went wrong");
+		// The document shell survives too — empty plugin states mean no
+		// contributed chrome, but the layout and children still render.
+		const html = render();
+		expect(html).toContain("<header");
+		expect(html).toContain('<div id="child">page</div>');
+	});
+
 	it("ignores non-link/component entries in the boundary action regions", () => {
 		const Marker = () => createElement("span", null, "BOUNDARY-COMPONENT");
 		state.chromeExtra = [
@@ -207,7 +232,7 @@ describe("root document", () => {
 
 	it("renders the plugin-owned chrome regions from the real registry", () => {
 		const html = render();
-		// theme.brand → app.header.brand (PL-006: brand lives in theme data)
+		// theme.brand → app.header.brand (brand lives in theme data)
 		expect(html).toContain("KTB Health");
 		expect(html).toContain('href="/"');
 		// auth.chrome → app.header.session (anonymous → single sign-in entry)
@@ -260,7 +285,7 @@ describe("root document", () => {
 		expect(html).not.toContain("My consultations");
 	});
 
-	it("hides a disabled plugin's chrome contributions (P-058)", () => {
+	it("hides a disabled plugin's chrome contributions", () => {
 		state.pluginStates = {
 			enabled: plugins.filter((p) => p.id !== "site.chrome").map((p) => p.id),
 		};

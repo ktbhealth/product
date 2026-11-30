@@ -7,7 +7,7 @@ import {
 	resetServerFnRuntime,
 	sessionUser,
 	stubAuth,
-} from "@ktb/server-fns/testing";
+} from "@physal/framework/server-fns/testing";
 
 const vaultMocks = vi.hoisted(() => ({
 	vaultDevicesFn: vi.fn(async () => ["dev-1"]),
@@ -17,17 +17,18 @@ const vaultMocks = vi.hoisted(() => ({
 
 vi.mock("@tanstack/react-start/server", () => reactStartServerMock());
 vi.mock("@tanstack/react-start", () => reactStartMock());
-vi.mock("@ktb/vault/fns", () => vaultMocks);
+vi.mock("@physal/framework/vault/fns", () => vaultMocks);
 
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as ManagedRuntime from "effect/ManagedRuntime";
 
-import { Principal } from "@ktb/authz";
-import { Db, makeDb } from "@ktb/db";
-import { makeTestD1 } from "@ktb/db-testing";
+import { Principal } from "@physal/framework/authz";
+import { Db } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
+import { makeTestD1 } from "@ktb/app-db/testing";
 
-import { Tenant } from "@ktb/tenant";
+import { Tenant } from "@physal/framework/tenant";
 
 import { consultationsZkApi } from "./apis.ts";
 import { extractAnamnesisFn, patientHistoryRowsFn } from "./fns.ts";

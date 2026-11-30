@@ -16,7 +16,7 @@ vi.mock("./fns.ts", () => ({
 	deletePatientFn: mocks.deletePatientFn,
 	patientDeletionImpactFn: mocks.patientDeletionImpactFn,
 }));
-vi.mock("@ktb/vault/fns", () => ({
+vi.mock("@physal/framework/vault/fns", () => ({
 	vaultDevicesFn: mocks.vaultDevicesFn,
 	vaultDekEnvelopesFn: mocks.vaultDekEnvelopesFn,
 	vaultGrantAccessFn: mocks.vaultGrantAccessFn,

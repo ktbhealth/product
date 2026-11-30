@@ -1,10 +1,9 @@
-import { definePlugin, type Plugin } from "@ktb/kernel";
-import { EvalStorePort, ReportPort, type Contribution } from "@ktb/eval-core";
+import { definePlugin, type Plugin } from "@physal/framework/kernel";
+import { EvalStorePort, ReportPort, type Contribution } from "@physal/framework/eval-core";
 import { DatasetStorePort } from "@ktb/eval-consultation/ports";
 
 /**
- * storage.dataset — dataset persistence + reporting capability plugin
- * (P-074 phase 3, P-070).
+ * storage.dataset — dataset persistence + reporting capability plugin.
  *
  * DATA-ONLY registrar, same contract as transcription.tts: declares
  * the eval-core contributions (on the manifest's `contributions`
@@ -58,7 +57,7 @@ export const storageDatasetContributions: readonly Contribution[] = [
 		},
 	},
 	{
-		// Framework-level artifact store (P-076): experiments, dataset
+		// Framework-level artifact store: experiments, dataset
 		// manifests, calibration reports — cross-suite registry state,
 		// same adapter packages as `store`.
 		kind: "eval.capability",
@@ -85,7 +84,7 @@ export const plugins: readonly Plugin[] = [storageDatasetPlugin];
 
 // Compile-time dep registry: ids declared here are referenceable in
 // requiredDeps/optionalDeps of any plugin that imports this module.
-declare module "@ktb/kernel" {
+declare module "@physal/framework/kernel" {
 	interface PluginRegistry {
 		"storage.dataset": true;
 	}

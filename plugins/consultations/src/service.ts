@@ -6,17 +6,18 @@ import * as Stream from "effect/Stream";
 import { Option } from "effect";
 import type { PatientHistory } from "@ktb/anamnesis";
 
-import { audit } from "@ktb/audit";
-import { Integrity, recordVersion, type IntegrityVerification } from "@ktb/integrity";
-import { Db } from "@ktb/db";
-import { PlatformAdmin } from "@ktb/platform";
-import { Forbidden, Principal, requirePrincipalUser } from "@ktb/authz";
-import { Permissions } from "@ktb/rbac";
+import { audit } from "@physal/framework/audit";
+import { Integrity, recordVersion, type IntegrityVerification } from "@physal/framework/integrity";
+import { Db } from "@physal/framework/db";
+import { PlatformAdmin } from "@physal/framework/platform";
+import { Forbidden, Principal, requirePrincipalUser } from "@physal/framework/authz";
+import { Permissions } from "@physal/framework/rbac";
 import { PatientsQueries } from "@ktb/patients/api";
 import { PortalAccess } from "@ktb/patient-access";
 import { ConsultationAudioUpdated, ConsultationCreated } from "./api.ts";
 import { EventBus, Query } from "@effect-server-utils/cqrs";
-import { runAsTenantId, Tenant, tenantScopeId } from "@ktb/tenant";
+import { runAsTenantId, Tenant, tenantIdAccessible, tenantScopeId } from "@physal/framework/tenant";
+import { requireCipheredWhenZk } from "@physal/framework/vault";
 
 import {
 	ANAMNESIS_ENTITY_TYPE,
@@ -82,12 +83,7 @@ import {
 	type ConsultationSummary,
 	type SaveConsultationInput,
 } from "./shared.ts";
-import {
-	authorizeConsultationRow,
-	consultationScope,
-	requireCipheredWhenZk,
-	tenantRowVisible,
-} from "./tenant-visibility.ts";
+import { authorizeConsultationRow, consultationScope } from "./tenant-visibility.ts";
 import { deriveEditsBase, parseTranscriptEdits } from "./transcript-edits.ts";
 
 /**
@@ -95,7 +91,7 @@ import { deriveEditsBase, parseTranscriptEdits } from "./transcript-edits.ts";
  *
  * User-facing methods (`create`, `save`, `list`, `get`, `getLive`,
  * `attachAnamnesis`, `recordConsent`) enforce authorization against the
- * request `Principal` (@ktb/authz) and fail `Forbidden` for non-owners
+ * request `Principal` (@physal/authz) and fail `Forbidden` for non-owners
  * or when no principal is bound. The bot-channel methods
  * (`appendTranscript`, `finish`, `ownedByBot`) are system paths: they do
  * not consult `Principal` — callers MUST authorize out-of-band first
@@ -139,7 +135,7 @@ export class Consultations extends Context.Service<
 		/** One-shot variant of the audioJobs projection — platform admins only. */
 		readonly adminAudioJobs: () => Effect.Effect<AudioJobRow[], Forbidden>;
 		/**
-		 * Single audio-job record for the admin retry path (T-035):
+		 * Single audio-job record for the admin retry path:
 		 * carries the R2 key + owner/tenant the re-enqueued
 		 * AudioJobMessage needs. Platform admins only.
 		 */
@@ -180,13 +176,15 @@ export class Consultations extends Context.Service<
 			id: number,
 			userId: string,
 		) => Effect.Effect<{ transcript: string; status: string } | null, Forbidden>;
+		/** Applies the anamnesis write — false when the row is missing or
+		 * outside the caller's scope (the UPDATE matched nothing). */
 		readonly attachAnamnesis: (
 			userId: string,
 			input: AttachAnamnesisInput,
-		) => Effect.Effect<void, Forbidden>;
+		) => Effect.Effect<boolean, Forbidden>;
 		/**
 		 * Materialize version-1 integrity rows for anamneses written
-		 * before record_versions existed (T-138 backfill) — idempotent,
+		 * before record_versions existed (backfill) — idempotent,
 		 * batched by BACKFILL_BATCH, platform admins only. `remaining`
 		 * reports rows still unversioned after this pass.
 		 */
@@ -195,7 +193,7 @@ export class Consultations extends Context.Service<
 			Forbidden
 		>;
 		/**
-		 * `verifyIntegrity(entity, id)` for anamneses (T-139): re-derives
+		 * `verifyIntegrity(entity, id)` for anamneses: re-derives
 		 * the version chain and checks the row's integrity columns still
 		 * point at the chain head. Same read authz as `get`; null when
 		 * the consultation does not exist.
@@ -204,7 +202,8 @@ export class Consultations extends Context.Service<
 			id: number,
 			userId: string,
 		) => Effect.Effect<ConsultationIntegrityReport | null, Forbidden>;
-		readonly recordConsent: (id: number, userId: string) => Effect.Effect<void, Forbidden>;
+		/** False when the row is missing or outside the caller's scope. */
+		readonly recordConsent: (id: number, userId: string) => Effect.Effect<boolean, Forbidden>;
 		/**
 		 * "I confirmed the transcript matches the encounter" (PL-022) —
 		 * stamps `transcriptReviewedAt/By`. Raw evidence; no version
@@ -246,24 +245,26 @@ export class Consultations extends Context.Service<
 		/** How many records sit in the caller's review queue — the
 		 * sidebar badge count (PL-023 F2). */
 		readonly countPendingReview: (userId: string) => Effect.Effect<number, Forbidden>;
-		/** Link a stored R2 audio object to the consultation (status "stored"). */
+		/** Link a stored R2 audio object to the consultation (status "stored").
+		 * False when the row is missing or outside the caller's scope. */
 		readonly attachAudio: (
 			userId: string,
 			input: { consultationId: number } & AudioJobFields,
-		) => Effect.Effect<void, Forbidden>;
-		/** Owner-facing status transition (stored | queued only). */
+		) => Effect.Effect<boolean, Forbidden>;
+		/** Owner-facing status transition (stored | queued only).
+		 * False when the row is missing or outside the caller's scope. */
 		readonly updateAudioStatus: (
 			userId: string,
 			consultationId: number,
 			status: AudioRouteStatus,
-		) => Effect.Effect<void, Forbidden>;
+		) => Effect.Effect<boolean, Forbidden>;
 		readonly history: (
 			patientId: number,
 			userId: string,
 			excludeId?: number,
 		) => Effect.Effect<PatientHistory | null, Forbidden>;
 		/**
-		 * Raw history rows for the client-side history build (T-145):
+		 * Raw history rows for the client-side history build:
 		 * under ZK `anamnesis` is an opaque envelope — the client
 		 * decrypts and derives `factContent` itself. Same authz and
 		 * null-when-not-owned contract as `history`.
@@ -274,7 +275,7 @@ export class Consultations extends Context.Service<
 			excludeId?: number,
 		) => Effect.Effect<PatientHistoryRows | null, Forbidden>;
 		/**
-		 * Patient-portal reads (T-141): the saved records (`anamnesis`
+		 * Patient-portal reads: the saved records (`anamnesis`
 		 * present) of `patientId` the bound principal may see through an
 		 * *active* `patient_access` link — resolved via the
 		 * patient-access plugin's `PortalAccess` port, re-checked per
@@ -324,16 +325,16 @@ export const ConsultationsLive = Layer.effect(
 			Effect.gen(function* () {
 				const owner = yield* patientQueries["patients.ownerOf"]({ id: patientId });
 				if (owner === null) return yield* Effect.fail(new Forbidden({ path }));
-				// Tenant-owned patients are governed by membership (P-053):
+				// Tenant-owned patients are governed by membership:
 				// any member of the patient's tenant may link it; the
 				// ownerId check applies to personal patients only.
 				if (owner.tenantId !== null) {
-					if (!(yield* tenantRowVisible(owner.tenantId))) {
+					if (!(yield* tenantIdAccessible(owner.tenantId))) {
 						return yield* Effect.fail(new Forbidden({ path }));
 					}
 					return;
 				}
-				// T-182: the personal-patient fence is the `owner` relation
+				// the personal-patient fence is the `owner` relation
 				// tuple — the same check Patients' row authz runs.
 				if (permissions === null) {
 					return yield* Effect.fail(new Forbidden({ path: `rbac.patient.${patientId}.owner` }));
@@ -363,7 +364,7 @@ export const ConsultationsLive = Layer.effect(
 			});
 		yield* events.subscribeAfterCommit(ConsultationAudioUpdated, (event) =>
 			// After-commit handlers must not inherit the publisher's
-			// ambient tenant — re-bind from the event payload (P-053 D).
+			// ambient tenant — re-bind from the event payload (D).
 			// null/absent = personal scope, same as old events.
 			runAsTenantId(
 				event.tenantId ?? null,
@@ -385,15 +386,15 @@ export const ConsultationsLive = Layer.effect(
 				botId?: string;
 			}) {
 				yield* requirePrincipalUser(fields.userId, "consultation.create");
-				// No separate create check: the retired permix `create:
-				// true` rule only asserted a bound principal, which
-				// requirePrincipalUser already guarantees.
+				// No separate create check: the create gate only asserts a
+				// bound principal, which requirePrincipalUser already
+				// guarantees.
 				if (fields.patientId !== undefined) {
 					yield* requireOwnedPatient(fields.patientId, "consultation.create");
 				}
 				const tenant = yield* Tenant;
 				const tenantId = tenantScopeId(tenant);
-				// T-145: bot/live creates carry an empty transcript ("" stays
+				// bot/live creates carry an empty transcript ("" stays
 				// legal) — a populated transcript under ZK must be an envelope.
 				yield* requireCipheredWhenZk(db, tenantId, [fields.transcript], "consultation.create");
 				yield* Effect.annotateCurrentSpan({ userId: fields.userId, source: fields.source });
@@ -401,7 +402,7 @@ export const ConsultationsLive = Layer.effect(
 					userId: fields.userId,
 					source: fields.source,
 				});
-				// P-101 owner tuple: subject = fields.userId (already pinned
+				// owner tuple: subject = fields.userId (already pinned
 				// to principal.userId); grantedBy = the acting principal
 				// (actorId when a delegate signs in on the doctor's behalf).
 				const principal = yield* Principal;
@@ -471,13 +472,13 @@ export const ConsultationsLive = Layer.effect(
 				input: SaveConsultationInput,
 			) {
 				yield* requirePrincipalUser(userId, "consultation.create");
-				// Same as create: requirePrincipalUser covers the retired
-				// permix `create: true` rule.
+				// Same as create: requirePrincipalUser covers the create
+				// gate's bound-principal assertion.
 				if (input.patientId !== undefined) {
 					yield* requireOwnedPatient(input.patientId, "patient.read");
 				}
 				const tenant = yield* Tenant;
-				// T-145: under ZK, transcript + anamnesis must already be
+				// under ZK, transcript + anamnesis must already be
 				// envelopes; outside ZK neither may be.
 				yield* requireCipheredWhenZk(
 					db,
@@ -499,9 +500,9 @@ export const ConsultationsLive = Layer.effect(
 							: (principal.actorId ?? principal.userId),
 					),
 				);
-				// T-138 interim integrity: server-side content hash as
+				// interim integrity: server-side content hash as
 				// version 1 — for ZK writes the client supplied the signed
-				// hash of the plaintext document (T-145), which persists on
+				// hash of the plaintext document, which persists on
 				// the same columns. A failed/absent integrity plugin never
 				// blocks the save.
 				const recorded = yield* recordVersion({
@@ -578,7 +579,7 @@ export const ConsultationsLive = Layer.effect(
 						tenantId,
 					}),
 				]);
-				// T-037: covers the /platform/ops audio-job retry, which
+				// covers the /platform/jobs audio-job retry, which
 				// re-enqueues then lands here.
 				yield* audit({
 					action: "consultations.audio.requeue",
@@ -636,7 +637,7 @@ export const ConsultationsLive = Layer.effect(
 							tenantId,
 						}),
 					]);
-					// T-037: admin-created consultation — ids/source only,
+					// admin-created consultation — ids/source only,
 					// never the transcript (PHI stays out of the audit log).
 					yield* audit({
 						action: "consultations.create",
@@ -710,7 +711,7 @@ export const ConsultationsLive = Layer.effect(
 				// Missing row → the UPDATE below is a no-op; nothing to authorize.
 				if (owner !== null) {
 					yield* authorizeConsultationRow(platformAdmin, permissions, owner, "consultation.update");
-					// T-145: the ROW's tenant governs the cipher rule — the
+					// the ROW's tenant governs the cipher rule — the
 					// ambient scope may be personal while the row is
 					// tenant-owned.
 					yield* requireCipheredWhenZk(
@@ -773,6 +774,7 @@ export const ConsultationsLive = Layer.effect(
 						detail: { engine: input.engine, patientId: input.patientId ?? null },
 					});
 				}
+				return applied;
 			}),
 			adminBackfillVersions: Effect.fn("Consultations.adminBackfillVersions")(function* () {
 				yield* platformAdmin.requireAdmin();
@@ -853,14 +855,17 @@ export const ConsultationsLive = Layer.effect(
 				const scope = yield* consultationScope(userId);
 				yield* Effect.annotateCurrentSpan({ consultationId: id, userId });
 				yield* Effect.logInfo("consultation consent recorded", { consultationId: id, userId });
-				yield* Effect.promise(() => recordConsent(db, id, scope));
-				// ids only — the consent timestamp itself is metadata.
-				yield* audit({
-					action: "consultations.consent.record",
-					targetType: "consultation",
-					targetId: id,
-					tenantId: owner?.tenantId ?? null,
-				});
+				const applied = yield* Effect.promise(() => recordConsent(db, id, scope));
+				if (applied) {
+					// ids only — the consent timestamp itself is metadata.
+					yield* audit({
+						action: "consultations.consent.record",
+						targetType: "consultation",
+						targetId: id,
+						tenantId: owner?.tenantId ?? null,
+					});
+				}
+				return applied;
 			}),
 			reviewTranscript: Effect.fn("Consultations.reviewTranscript")(function* (
 				id: number,
@@ -1011,7 +1016,13 @@ export const ConsultationsLive = Layer.effect(
 					userId,
 					consultationId: input.consultationId,
 				});
-				yield* Effect.promise(() => attachAudioRecord(db, input.consultationId, input));
+				const applied = yield* Effect.promise(() =>
+					attachAudioRecord(db, input.consultationId, input),
+				);
+				// A missing/out-of-scope row is a no-op — report it as such
+				// instead of emitting events and audit for a write that
+				// never landed.
+				if (!applied) return false;
 				yield* events.dispatch([
 					ConsultationAudioUpdated.make({
 						consultationId: input.consultationId,
@@ -1031,6 +1042,7 @@ export const ConsultationsLive = Layer.effect(
 					tenantId: owner?.tenantId ?? null,
 					detail: { contentType: input.contentType ?? null, size: input.size ?? null },
 				});
+				return true;
 			}),
 			updateAudioStatus: Effect.fn("Consultations.updateAudioStatus")(function* (
 				userId: string,
@@ -1043,7 +1055,12 @@ export const ConsultationsLive = Layer.effect(
 					yield* authorizeConsultationRow(platformAdmin, permissions, owner, "consultation.update");
 				}
 				yield* Effect.annotateCurrentSpan({ userId, consultationId, audioStatus: status });
-				yield* Effect.promise(() => markAudioRouteStatus(db, consultationId, status));
+				const applied = yield* Effect.promise(() =>
+					markAudioRouteStatus(db, consultationId, status),
+				);
+				// Same no-op honesty as attachAudio — no event/audit for a
+				// row that does not exist.
+				if (!applied) return false;
 				yield* events.dispatch([
 					ConsultationAudioUpdated.make({
 						consultationId,
@@ -1059,6 +1076,7 @@ export const ConsultationsLive = Layer.effect(
 					tenantId: owner?.tenantId ?? null,
 					detail: { status },
 				});
+				return true;
 			}),
 			history: Effect.fn("Consultations.history")(function* (
 				patientId: number,
@@ -1066,7 +1084,7 @@ export const ConsultationsLive = Layer.effect(
 				excludeId?: number,
 			) {
 				yield* requirePrincipalUser(userId, "consultation.read");
-				// T-182: the patient fence is the owner tuple — same check
+				// the patient fence is the owner tuple — same check
 				// requireOwnedPatient runs, reported as null per the
 				// history contract.
 				if (!(yield* canReadPatientHistory(patientId))) return null;

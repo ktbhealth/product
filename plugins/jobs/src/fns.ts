@@ -4,14 +4,18 @@ import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 
 import { AUDIO_TRANSCRIPTION_JOB_KIND, Consultations } from "@ktb/consultations";
-import { forbiddenTo, getServerRuntime, sessionHandler } from "@ktb/server-fns";
+import { forbiddenTo, getServerRuntime, sessionHandler } from "@physal/framework/server-fns";
 
 import { isAudioRetryable } from "./jobs.ts";
 
-// Ops console server function (T-035): retry a failed/stored audio
+// The generic test-enqueue fn moved to @physal/framework/jobs on the
+// v0.2.0 swap — re-exported so existing "./fns.ts" importers keep working.
+export { enqueueJobFn } from "@physal/framework/jobs";
+
+// Ops console server function: retry a failed/stored audio
 // transcription job. Mirrors the upload route's enqueue path — the
 // service re-checks the PlatformAdmin gate, the queue message carries
-// the row's tenant_id (P-053 phase D), and the "queued" marker is only
+// the row's tenant_id, and the "queued" marker is only
 // written after the queue accepts the message.
 
 const RetryInput = Schema.Struct({ consultationId: Schema.Number });
@@ -48,9 +52,9 @@ export const retryAudioJobFn = createServerFn({ method: "POST" })
 				return { ok: false, reason: "unavailable" };
 			}
 			try {
-				// Same enqueue path as the upload route (PL-007 jobs port) —
+				// Same enqueue path as the upload route (jobs port) —
 				// tenantId comes from the row (authoritative), userId falls
-				// back to "" for the nullable legacy column (the consumer
+				// back to "" for the nullable userId column (the consumer
 				// skips the owner check when the row's userId is null anyway).
 				await jobs.enqueue(
 					AUDIO_TRANSCRIPTION_JOB_KIND,

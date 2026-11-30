@@ -1,14 +1,15 @@
 import { describe, expect, it } from "vitest";
 
-import { Db, makeDb, type DbClient } from "@ktb/db";
-import { makeTestD1 } from "@ktb/db-testing";
+import { Db, type DbClient } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
+import { makeTestD1 } from "@ktb/app-db/testing";
 
-import { consultations, doctors, patients, user as userTable } from "@ktb/db/schema";
-import { Forbidden, Principal } from "@ktb/authz";
+import { consultations, doctors, patients, user as userTable } from "@ktb/app-db/schema";
+import { Forbidden, Principal } from "@physal/framework/authz";
 import { EvalArtifacts, EvalRunner } from "@ktb/eval-consultation";
 import { evalInstance, evalInstanceItem } from "@ktb/eval-persona";
-import { Jobs, type JobsEnqueuer } from "@ktb/jobs-port";
-import { Permissions } from "@ktb/rbac";
+import { Jobs, type JobsEnqueuer } from "@physal/framework/jobs-port";
+import { Permissions } from "@physal/framework/rbac";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as ManagedRuntime from "effect/ManagedRuntime";
@@ -69,7 +70,7 @@ const make = (
 		runner?: "none" | Parameters<typeof runnerLayer>[0];
 		/** Absent = no EvalArtifacts bound; value = driver returning it. */
 		artifacts?: Uint8Array | null | "fail";
-		/** Absent = no Jobs bound; value = enqueuer stub (WS-E). */
+		/** Absent = no Jobs bound; value = enqueuer stub. */
 		jobs?: JobsEnqueuer;
 	} = {},
 ) => {
@@ -396,7 +397,7 @@ describe("EvalValidator", () => {
 		await rt.dispose();
 	});
 
-	it("WS-F: reject deletes the item's consultations row; an ok sample writes pipeline outputs back", async () => {
+	it("reject deletes the item's consultations row; an ok sample writes pipeline outputs back", async () => {
 		const { rt, run, db } = make();
 		const { instanceId, itemIds } = await seedCohort(db, { count: 2 });
 		for (const [i, id] of itemIds.entries()) {
@@ -704,10 +705,9 @@ describe("EvalValidator", () => {
 		await failing.rt.dispose();
 	});
 
-	it("a null persona cards as null and an unreviewed cohort stays queued", async () => {
-		// Default runner IS bound — but nothing is approved, so the
-		// runnable pick is empty and the runner block is skipped: the
-		// run row keeps status "queued" with total 0.
+	it("a null persona cards as null; startRun with nothing runnable is rejected", async () => {
+		// Nothing approved → the runnable pick is empty: startRun must
+		// refuse instead of leaving a queued 0/0 zombie row behind.
 		const { rt, run, db } = make();
 		const { instanceId } = await seedCohort(db, {
 			count: 1,
@@ -715,13 +715,23 @@ describe("EvalValidator", () => {
 		});
 		const cards = await run(Effect.flatMap(EvalValidator, (v) => v.listItems(instanceId)));
 		expect(cards[0]?.persona).toBeNull();
-		const { runId } = await run(Effect.flatMap(EvalValidator, (v) => v.startRun({ instanceId })));
-		const [runRow] = await db.select().from(evalRun);
-		expect(runRow?.status).toBe("queued");
-		expect(runRow?.total).toBe(0);
-		const progress = await run(Effect.flatMap(EvalValidator, (v) => v.progress(runId)));
-		expect(progress?.status).toBe("queued");
-		expect(progress?.total).toBe(0);
+		await expect(
+			run(Effect.flatMap(EvalValidator, (v) => v.startRun({ instanceId }))),
+		).rejects.toMatchObject({ _tag: "Forbidden" });
+		expect(await db.select().from(evalRun)).toHaveLength(0);
+		await rt.dispose();
+	});
+
+	it("startRun rejects an itemIds subset that filters to zero runnable", async () => {
+		const { rt, run, db } = make();
+		const { instanceId, itemIds } = await seedCohort(db, {
+			count: 1,
+			items: [{ state: "under_review" }],
+		});
+		await expect(
+			run(Effect.flatMap(EvalValidator, (v) => v.startRun({ instanceId, itemIds: [itemIds[0]!] }))),
+		).rejects.toMatchObject({ _tag: "Forbidden" });
+		expect(await db.select().from(evalRun)).toHaveLength(0);
 		await rt.dispose();
 	});
 
@@ -893,7 +903,7 @@ describe("EvalValidator — run CRUD + patient context", () => {
 	});
 });
 
-describe("EvalValidator — WS-E jobs dispatch", () => {
+describe("EvalValidator — jobs dispatch", () => {
 	const stubJobs = (sent: { kind: string; payload: unknown }[], fail?: Error): JobsEnqueuer => ({
 		enqueue: async (kind, payload) => {
 			if (fail !== undefined) throw fail;

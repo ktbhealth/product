@@ -16,16 +16,16 @@ import {
 	type AnamnesisSectionKey,
 } from "@ktb/anamnesis";
 
-import { sliceMessages } from "@ktb/i18n";
-import type { PageI18nSlice } from "@ktb/kernel";
-import { viewsMessages } from "@ktb/views";
-import { LocalDateTime } from "@ktb/views/views";
-import { SearchInput, TablePage, type Column } from "@ktb/views/table";
+import { sliceMessages } from "@physal/framework/i18n";
+import type { PageI18nSlice } from "@physal/framework/kernel";
+import { viewsMessages } from "@physal/framework/views";
+import { LocalDateTime } from "@physal/framework/views/views";
+import { SearchInput, TablePage, type Column } from "@physal/framework/views/table";
 
-import { Avatar, AvatarFallback } from "@ktbhealth/ui/components/avatar";
-import { Badge } from "@ktbhealth/ui/components/badge";
-import { buttonVariants } from "@ktbhealth/ui/components/button";
-import { Card, CardContent } from "@ktbhealth/ui/components/card";
+import { Avatar, AvatarFallback } from "@physal/framework/ui/components/avatar";
+import { Badge } from "@physal/framework/ui/components/badge";
+import { buttonVariants } from "@physal/framework/ui/components/button";
+import { Card, CardContent } from "@physal/framework/ui/components/card";
 import {
 	Empty,
 	EmptyContent,
@@ -33,16 +33,20 @@ import {
 	EmptyHeader,
 	EmptyMedia,
 	EmptyTitle,
-} from "@ktbhealth/ui/components/empty";
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "@ktbhealth/ui/components/hover-card";
+} from "@physal/framework/ui/components/empty";
+import {
+	HoverCard,
+	HoverCardContent,
+	HoverCardTrigger,
+} from "@physal/framework/ui/components/hover-card";
 import {
 	Select,
 	SelectContent,
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
-} from "@ktbhealth/ui/components/select";
-import { Tabs, TabsList, TabsTrigger } from "@ktbhealth/ui/components/tabs";
+} from "@physal/framework/ui/components/select";
+import { Tabs, TabsList, TabsTrigger } from "@physal/framework/ui/components/tabs";
 
 import { BADGE_TONES } from "./-ui.ts";
 import { consultationMessages, sourceLabel, I18N_NAMESPACE } from "../i18n.ts";
@@ -110,7 +114,7 @@ export interface ConsultationListItem {
 	patientName: string | null;
 	chiefComplaint: string | null;
 	hasAnamnesis: boolean;
-	/** Raw stored `anamnesis` column (T-145): plaintext JSON for non-ZK
+	/** Raw stored `anamnesis` column: plaintext JSON for non-ZK
 	 * rows, a `v1.` envelope under ZK — decrypted client-side. */
 	anamnesis?: string | null;
 	/** Review stamps (PL-022) — absent on rows from older callers. */
@@ -154,13 +158,13 @@ export function ConsultationsPage({
 	zk,
 }: {
 	consultations: ConsultationListItem[];
-	/** DB catalog slice for this route's namespaces (PL-008). */
+	/** DB catalog slice for this route's namespaces. */
 	i18n?: PageI18nSlice;
 	/** Active UI locale, injected by the host (route loader / panel ctx). */
 	locale?: string;
-	/** Portal instance base path — internal links stay under it (P-081). */
+	/** Portal instance base path — internal links stay under it. */
 	portalBase?: string;
-	/** ZK context (T-145): present only on ZK tenants — rows arrive as
+	/** ZK context: present only on ZK tenants — rows arrive as
 	 * `v1.` envelopes and are decrypted in the browser; rows without a
 	 * grant render a locked row. */
 	zk?: ConsultationZk;
@@ -186,7 +190,7 @@ export function ConsultationsPage({
 	// next data refresh, not mid-render.
 	const [now] = useState(() => Date.now());
 
-	// Client-side decrypt under ZK (T-145): rows without a grant stay
+	// Client-side decrypt under ZK: rows without a grant stay
 	// ciphered and render a locked row; decrypted rows get their
 	// chiefComplaint re-derived here because the server could not parse
 	// the envelope to compute it.
@@ -271,7 +275,7 @@ export function ConsultationsPage({
 			header: t.list.colPatient,
 			render: (c) => {
 				if (isCipheredConsultation(c)) {
-					// Locked row (T-145): no DEK grant for this device — the
+					// Locked row: no DEK grant for this device — the
 					// envelope stays opaque and the row is not navigable.
 					return (
 						<span className="flex items-center gap-3 text-muted-foreground">
@@ -573,7 +577,7 @@ export function ConsultationsPage({
 										{t.list.open}
 									</Link>
 									{/* Server-side PDF reads plaintext columns — impossible
-									 * under ZK; T-146 adds the client-side renderer. */}
+									 * under ZK; adds the client-side renderer. */}
 									{c.hasAnamnesis && !zk ? (
 										<a
 											href={`/api/consultations/${c.id}/pdf`}

@@ -18,7 +18,7 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import type * as Scope from "effect/Scope";
 
-import { PortError, type RunRecord, type TaskEnvelope } from "@ktb/eval-core";
+import { PortError, type RunRecord, type TaskEnvelope } from "@physal/framework/eval-core";
 import {
 	CORRECTOR_INSTRUCTIONS,
 	fnvHex,

@@ -3,8 +3,8 @@ import * as Layer from "effect/Layer";
 import { describe, expect, it } from "vitest";
 
 import { ptBR } from "./locales/pt-BR.ts";
-import type { EditOp } from "@ktb/eval-core";
-import { makePipelineRegistry, PipelineRunError } from "@ktb/pipeline";
+import type { EditOp } from "@physal/framework/eval-core";
+import { makePipelineRegistry, PipelineRunError } from "@physal/framework/pipeline";
 import {
 	processSample,
 	EVAL_RUN_PIPELINE_ID,
@@ -177,7 +177,7 @@ describe("cleanupTranscript", () => {
 	it("delegates through the LlmPort and applies the edit list", async () => {
 		const c = await run(cleanupTranscript({ taskId: "t", raw: "raw" }));
 		expect(c.corrected.startsWith("R")).toBe(true);
-		// T-135: the corrector prompt identity is stamped at the source
+		// the corrector prompt identity is stamped at the source
 		// so every caller (processSample, EvalRunner) inherits it.
 		expect(c.record.prompt).toEqual(CLEANUP_PROMPT);
 	});
@@ -740,7 +740,7 @@ describe("processSample", () => {
 		expect(dumped).not.toContain("123.456.789-00");
 	});
 
-	it("real_anonymized: scrubs ASR text before cleanup and judge state (H1)", async () => {
+	it("real_anonymized: scrubs ASR text before cleanup and judge state", async () => {
 		const phiAsr = {
 			text: "paciente cpf 123.456.789-00 nega febre",
 			language: "pt",
@@ -861,8 +861,8 @@ describe("processSample", () => {
 		// The declared origin says "synthetic" but the blob's STORED
 		// provenance says real_anonymized — the effective origin is
 		// untrusted, so the script gate AND the ASR-text scrub must
-		// both fire (previously only the audio egress guard saw the
-		// stored channel and real PHI flowed to LlmPort/judge/persist).
+		// both fire — the stored channel is authoritative over the
+		// declared origin.
 		const phiAsr = {
 			text: "paciente cpf 123.456.789-00 nega febre",
 			language: "pt",
@@ -994,7 +994,7 @@ describe("processSample", () => {
 		expect(String((err as PortError).message)).toContain("ASR output");
 	});
 
-	it("egress-capable ASR refuses real_anonymized before transcribing (M2)", async () => {
+	it("egress-capable ASR refuses real_anonymized before transcribing", async () => {
 		let called = 0;
 		const cloudAsr = Layer.succeed(
 			AsrPort,
@@ -1071,7 +1071,7 @@ describe("processSample", () => {
 	});
 });
 
-describe("prompt identities (T-135)", () => {
+describe("prompt identities", () => {
 	it("declares stable name/version/fnv1a-hash bindings per LLM stage", () => {
 		for (const p of [CLEANUP_PROMPT, JUDGE_PROMPT]) {
 			expect(p.name).toMatch(/^eval\.consultation\//);
@@ -1180,7 +1180,7 @@ describe("failure modes", () => {
 
 	it("recordsOut keeps the LLM records when edit application fails", async () => {
 		// correct() succeeds (record produced) but the edit list is
-		// corrupt — the corrupt-list retry (T-207) fires a second
+		// corrupt — the corrupt-list retry fires a second
 		// correct() call, so the sample fails mid-cleanup yet the ASR
 		// record and BOTH corrector attempts are already collected.
 		const badLlm = Layer.succeed(
@@ -1247,7 +1247,7 @@ describe("toSampleResult / saveResult / recordAll", () => {
 	});
 });
 
-describe("sampleForPersistence (H2)", () => {
+describe("sampleForPersistence", () => {
 	it("returns the synthetic sample unchanged", async () => {
 		const r = await run(processSample({ sample, entities }));
 		expect(sampleForPersistence(sample, r)).toBe(sample);
@@ -1409,7 +1409,7 @@ describe("run-stage selection", () => {
 	});
 });
 
-describe("priorAsrText (P-077 cross-suite inputs)", () => {
+describe("priorAsrText (cross-suite inputs)", () => {
 	const PRIOR = "textoasr anterior do paciente";
 
 	it("runStageSelection allows a transcribe-less selection when required", () => {
@@ -1555,7 +1555,7 @@ describe("priorAsrText (P-077 cross-suite inputs)", () => {
 	});
 });
 
-describe("domainParams (P-079)", () => {
+describe("domainParams", () => {
 	it("entityCategories restricts the scored gold entities", async () => {
 		const r = await run(
 			processSample({ sample, entities, domainParams: { entityCategories: ["medication"] } }),
@@ -1581,7 +1581,7 @@ describe("domainParams (P-079)", () => {
 		expect(String((err as PortError).message)).toContain("entityCategories");
 	});
 
-	it("cleanupTimestamps sends the corrector [m:ss] segments (T-207)", async () => {
+	it("cleanupTimestamps sends the corrector [m:ss] segments", async () => {
 		// The stub corrector edits env.input[0] — "[" under timestamps
 		// mode vs "o" flat. "[" never anchors onto the plain transcript,
 		// so the run's corrected text stays the raw ASR text — proof the
@@ -1615,7 +1615,7 @@ describe("domainParams (P-079)", () => {
 	});
 });
 
-describe("evalRunPack (@ktb/pipeline adapter)", () => {
+describe("evalRunPack (@physal/pipeline adapter)", () => {
 	it("mirrors the stage selection into the def and keeps every impl", () => {
 		const pack = evalRunPack(["cleanup", "judge"]);
 		expect(pack.def.id).toBe(EVAL_RUN_PIPELINE_ID);
@@ -1645,7 +1645,7 @@ describe("evalRunPack (@ktb/pipeline adapter)", () => {
 	});
 
 	it("never mutates StageContext.input — stage writes land on input.run", async () => {
-		// The @ktb/pipeline contract: `input` is the pipeline input,
+		// The @physal/pipeline contract: `input` is the pipeline input,
 		// never mutated. The pack honors it literally by handing the
 		// registry an envelope `{ run: StageRun }` — the mutable working
 		// state is a named payload the stages share, not the input

@@ -1,4 +1,4 @@
-import { LocalDateTime } from "@ktb/views/views";
+import { LocalDateTime } from "@physal/framework/views/views";
 
 import type { AgendaMessages } from "../i18n.ts";
 import type { AgendaListItem } from "./AgendaPage.tsx";
@@ -87,7 +87,7 @@ export function visibleHours(items: readonly AgendaListItem[]): { from: number; 
 const blockTone = (status: string) => STATUS_TONES[status] ?? STATUS_TONES.completed;
 
 /**
- * Week time grid (T-259): day columns × 30-minute rows. Appointments
+ * Week time grid: day columns × 30-minute rows. Appointments
  * are positioned blocks (click → details); every empty slot is a
  * button that opens "new appointment" at that time. Today's column
  * carries a now-line.
@@ -247,7 +247,7 @@ export const monthGridDays = (month: Date) => {
 };
 
 /**
- * Month grid (T-259): 6 weeks × 7 days, each cell listing its first
+ * Month grid: 6 weeks × 7 days, each cell listing its first
  * appointments ("+N more" past three). Clicking a day hands it back so
  * the page can open that week.
  */

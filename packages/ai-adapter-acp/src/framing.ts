@@ -4,9 +4,9 @@
  * line of JSON; `Content-Length:`-framed messages (LSP-style) are
  * also accepted since some agents pick that framing over stdio.
  *
- * Extracted from @ktb/ai-adapter-node's stdio-rpc (F3b) so the
- * spawned-agent transport AND the ai-bridge CLI speak identical wire
- * framing. Pure byte machinery — no platform APIs, workerd-safe.
+ * Shared so the spawned-agent transport AND the ai-bridge CLI speak
+ * identical wire framing. Pure byte machinery — no platform APIs,
+ * workerd-safe.
  *
  * `Content-Length` counts BYTES, so the extractor works on raw bytes:
  * decoding before framing would mis-slice multibyte payloads. Feed

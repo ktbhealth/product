@@ -1,14 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import * as Effect from "effect/Effect";
-import * as Option from "effect/Option";
 import { Schema } from "effect";
 import { and, eq, inArray, isNotNull, like, or } from "drizzle-orm";
 
-import { Db } from "@ktb/db";
-import { consultations, patientAccess, patients, portalKeys } from "@ktb/db/schema";
-import { Email } from "@ktb/email";
-import { inviteAcceptPath } from "@ktb/invites";
+import { Db } from "@physal/framework/db";
+import { consultations, patientAccess, patients, portalKeys } from "@ktb/app-db/schema";
+import { sendInviteEmail } from "@physal/framework/invites";
 import {
 	forbiddenTo,
 	getDoctorAccess,
@@ -18,8 +16,8 @@ import {
 	optionalDoctorHandler,
 	run,
 	runAs,
-} from "@ktb/server-fns";
-import { tenantZkOrClosed } from "@ktb/vault";
+} from "@physal/framework/server-fns";
+import { tenantZkOrClosed } from "@physal/framework/vault";
 
 import { patientAccessMessages } from "./i18n.ts";
 import { PatientLinks, type PatientInviteErrorCode, type PatientLink } from "./index.ts";
@@ -89,8 +87,9 @@ export type InvitePatientResult =
 	| {
 			readonly ok: true;
 			readonly link: Pick<PatientLink, "id" | "email" | "status">;
-			/** Whether the access email actually went out — false when this
-			 * deployment sends no email or the delivery failed. */
+			/** Whether the access email was accepted for delivery — false
+			 * when this deployment sends no email or the outbox write
+			 * failed. Delivery itself is async (@physal/outbox). */
 			readonly emailed: boolean;
 	  }
 	| { readonly ok: false; readonly error: PatientInviteErrorCode | "failed" };
@@ -99,35 +98,26 @@ export type InvitePatientResult =
  * Tell the invitee by email, in the acting user's current locale.
  * Someone with no account yet gets a single-use accept link that
  * creates it; an existing account is pointed at the portal sign-in.
- * Best effort: the grant already exists, so a deployment without email
- * or a failed delivery never fails the invite — it only reports `false`.
+ * Delivery goes through the shared invites-kit sender (@physal/invites
+ * `sendInviteEmail`): queued on the outbox when bound, inline
+ * otherwise — best effort, the grant already exists, so a deployment
+ * without email or a failed delivery never fails the invite, it only
+ * reports `false`.
  */
-const notifyInvitee = async (
+const notifyInvitee = (
 	to: string,
 	doctorName: string,
 	patientName: string | null,
 ): Promise<boolean> => {
-	const { getRequestUrl } = await import("@tanstack/react-start/server");
 	const copy = patientAccessMessages(getLocale()).inviteEmail;
-	const sender = await run(
-		Effect.map(Effect.serviceOption(Email), (email) => Option.getOrNull(email)),
-	);
-	if (!sender) return false;
-	const acceptPath = await run(
-		inviteAcceptPath({ email: to, kind: "patient", inviterName: doctorName }),
-	);
-	const url = new URL(acceptPath ?? "/login/patient", getRequestUrl()).toString();
-	try {
-		await sender.send({
-			to,
-			subject: copy.subject(doctorName),
-			text: copy.body(doctorName, patientName, url, acceptPath !== null),
-		});
-		return true;
-	} catch (error) {
-		console.error("patient invite email failed", error);
-		return false;
-	}
+	return sendInviteEmail({
+		to,
+		kind: "patient",
+		inviterName: doctorName,
+		subject: copy.subject(doctorName),
+		body: (url, accept) => copy.body(doctorName, patientName, url, accept),
+		errorLabel: "patient invite email failed",
+	});
 };
 
 /** Invite an email to a patient record of the acting doctor. */
@@ -148,7 +138,7 @@ export const invitePatientFn = createServerFn({ method: "POST" })
 								.from(patients)
 								.where(eq(patients.id, data.patientId)),
 						);
-						// T-149: under ZK the stored name is ciphertext the server
+						// under ZK the stored name is ciphertext the server
 						// cannot read — the invite email must be metadata-only (no
 						// patient name). The gate fails closed: an unresolvable
 						// tenant gets the generic copy rather than a leak.
@@ -213,7 +203,7 @@ export const revokePatientLinkFn = createServerFn({ method: "POST" })
 	.handler(({ data: id }) => changeLink("revoke", id));
 
 /** A registered portal device of a user holding an active link — the
- * recipient a clinic device wraps record DEKs to (T-148). */
+ * recipient a clinic device wraps record DEKs to. */
 export interface PortalReader {
 	readonly readerId: string;
 	readonly wrapPublicKey: string;
@@ -221,7 +211,7 @@ export interface PortalReader {
 
 /**
  * Everything an approved clinic device needs to extend portal access
- * to one of the acting doctor's patients (T-148): the registered
+ * to one of the acting doctor's patients: the registered
  * device pubkeys of users holding an *active* link (`portal_keys` —
  * users publish them on portal login) and the patient's ciphered
  * consultations — the entities whose DEKs get wrapped to those

@@ -3,9 +3,10 @@ import { eq } from "drizzle-orm";
 
 import {
 	installServerFnRuntime,
+	multipartRequest,
 	reactStartServerMock,
 	serverFnRequestHeaders,
-} from "@ktb/server-fns/testing";
+} from "@physal/framework/server-fns/testing";
 
 const flags = { noBucket: false, noQueue: false };
 const ai = vi.hoisted(() => ({
@@ -18,12 +19,17 @@ import * as Layer from "effect/Layer";
 import * as ManagedRuntime from "effect/ManagedRuntime";
 
 import { makeEventBus } from "@effect-server-utils/cqrs";
-import { Auth } from "@ktb/auth";
-import { Db, makeDb } from "@ktb/db";
-import { makeTestD1 } from "@ktb/db-testing";
+import { Auth } from "@physal/framework/auth";
+import { Db } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
+import { makeTestD1 } from "@ktb/app-db/testing";
 
-import { buildPermissions, Permissions } from "@ktb/rbac";
-import { makePlatformAdminGate, parsePlatformAdminEmails, PlatformAdmin } from "@ktb/platform";
+import { buildPermissions, Permissions } from "@physal/framework/rbac";
+import {
+	makePlatformAdminGate,
+	parsePlatformAdminEmails,
+	PlatformAdmin,
+} from "@physal/framework/platform";
 import {
 	PatientsCommandsLive,
 	PatientsLive,
@@ -32,7 +38,7 @@ import {
 } from "@ktb/patients";
 import { validatePatient } from "@ktb/patients/record";
 
-import { consultations as consultationsTable } from "@ktb/db/schema";
+import { consultations as consultationsTable } from "@ktb/app-db/schema";
 import { ConsultationsLive, createConsultation } from "./index.ts";
 import { whisperInputs } from "./audio-consumer.ts";
 import { Route as AudioRoute } from "./api-routes/consultations.$id.audio.ts";
@@ -44,7 +50,7 @@ const handlersOf = (r: unknown) =>
 	(r as { options: { server: { handlers: Record<string, (a: never) => Promise<Response>> } } })
 		.options.server.handlers;
 
-// In-plugin harness (P-033) — same shape as api-routes.test.ts: stub Auth
+// In-plugin harness — same shape as api-routes.test.ts: stub Auth
 // port (cookie → session) over an in-memory D1 + the real
 // PatientsLive/ConsultationsLive. The edge suites additionally toggle the
 // host-published capabilities (audio bucket/queue/AI) through getters on
@@ -189,13 +195,15 @@ afterEach(() => {
 
 // ---------- /api/transcribe edge cases ----------
 
-const transcribePost = () => {
-	const form = new FormData();
-	form.set("audio", new File([new Uint8Array([1, 2, 3])], "rec.webm", { type: "audio/webm" }));
-	return handlersOf(TranscribeRoute).POST!({
-		request: new Request("http://x/api/transcribe", { method: "POST", body: form }),
+const transcribePost = async () =>
+	handlersOf(TranscribeRoute).POST!({
+		request: await multipartRequest(
+			"http://x/api/transcribe",
+			{},
+			new File([new Uint8Array([1, 2, 3])], "rec.webm", { type: "audio/webm" }),
+			"audio",
+		),
 	} as never);
-};
 
 describe("/api/transcribe edge cases", () => {
 	it("answers 503 when Workers AI is not bound", async () => {

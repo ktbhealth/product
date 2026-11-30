@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import * as Effect from "effect/Effect";
 
-import { Forbidden } from "@ktb/authz";
+import { Forbidden } from "@physal/framework/authz";
 
 const mocks = vi.hoisted(() => ({
 	ensureDoctorUser: vi.fn<() => Promise<{ id: string }>>(async () => ({ id: "u1" })),
@@ -27,8 +27,8 @@ vi.mock("@tanstack/react-start", () => ({
 		return api;
 	},
 }));
-vi.mock("@ktb/server-fns", async (importOriginal) => {
-	const actual = await importOriginal<typeof import("@ktb/server-fns")>();
+vi.mock("@physal/framework/server-fns", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@physal/framework/server-fns")>();
 	return {
 		...actual,
 		ensureDoctorUser: mocks.ensureDoctorUser,
@@ -39,9 +39,13 @@ vi.mock("@ktb/server-fns", async (importOriginal) => {
 });
 
 import { AppointmentConflict, Appointments } from "./service.ts";
+import { CalendarIntegrationError, CalendarIntegrations } from "./calendar.ts";
 import {
+	calendarConnectionFn,
 	createAppointmentFn,
+	importGoogleCalendarFn,
 	listAppointmentsFn,
+	resolveCalendarImportItemFn,
 	setAppointmentStatusFn,
 	startAppointmentFn,
 	updateAppointmentFn,
@@ -53,6 +57,20 @@ const runEffects = (impl: Partial<Appointments["Service"]>) => {
 		Effect.runPromise(
 			(effect as Effect.Effect<unknown>).pipe(
 				Effect.provideService(Appointments, Appointments.of(impl as Appointments["Service"])),
+			),
+		),
+	);
+};
+
+/** `runAs` executes the effect against a stub CalendarIntegrations service. */
+const runCalendarEffects = (impl: Partial<CalendarIntegrations["Service"]>) => {
+	mocks.runAs.mockImplementation(async (_user, effect) =>
+		Effect.runPromise(
+			(effect as Effect.Effect<unknown>).pipe(
+				Effect.provideService(
+					CalendarIntegrations,
+					CalendarIntegrations.of(impl as CalendarIntegrations["Service"]),
+				),
 			),
 		),
 	);
@@ -107,6 +125,31 @@ describe("createAppointmentFn", () => {
 			createAppointmentFn({ data: { startsAt: "not-a-date", patientId: "x" } }),
 		).rejects.toThrow(/./);
 		await expect(createAppointmentFn({ data: { patientId: 1 } })).rejects.toThrow(/./);
+	});
+
+	it("rejects out-of-bounds durationMin and oversized notes", async () => {
+		runEffects({ create: () => Effect.succeed(row as never) });
+		for (const durationMin of [0, -30, 1.5, 1441, 1e9]) {
+			await expect(
+				createAppointmentFn({ data: { patientId: 1, startsAt: new Date(0), durationMin } }),
+			).rejects.toThrow(/./);
+		}
+		await expect(
+			createAppointmentFn({
+				data: { patientId: 1, startsAt: new Date(0), note: "x".repeat(2001) },
+			}),
+		).rejects.toThrow(/./);
+		// Boundary values still decode and reach the service.
+		expect(
+			await createAppointmentFn({
+				data: {
+					patientId: 1,
+					startsAt: new Date(0),
+					durationMin: 1440,
+					note: "x".repeat(2000),
+				},
+			}),
+		).toEqual({ ok: true, appointment: row });
 	});
 
 	it("passes non-object wire values through the normalizer untouched", async () => {
@@ -233,5 +276,150 @@ describe("listAppointmentsFn", () => {
 		});
 		await expect(listAppointmentsFn({ data: { from: "nope" } })).rejects.toThrow(/./);
 		await expect(listAppointmentsFn({ data: null })).rejects.toThrow(/./);
+	});
+});
+
+describe("calendar import fns", () => {
+	const card = {
+		id: 1,
+		provider: "google",
+		calendarId: "primary",
+		status: "active",
+		lastSyncAt: null,
+	};
+
+	it("returns only connection metadata for the acting doctor", async () => {
+		let seen: unknown;
+		runCalendarEffects({
+			connection: (owner: string, provider: string, calendarId?: string) => {
+				seen = [owner, provider, calendarId];
+				return Effect.succeed(card);
+			},
+		});
+		expect(await calendarConnectionFn()).toEqual({ ok: true, connection: card });
+		expect(seen).toEqual(["u1", "google", "primary"]);
+	});
+
+	it("passes the filter AST through to the domain and returns the import result", async () => {
+		let seen: unknown;
+		const result = { imported: 1, existing: 2, skipped: 3, review: [], conflicts: [] };
+		runCalendarEffects({
+			importEvents: (_owner: string, input: unknown) => {
+				seen = input;
+				return Effect.succeed(result);
+			},
+		});
+		const filter = {
+			op: "and" as const,
+			args: [
+				{ op: "gt" as const, field: "endsAt", value: "2030-01-01T00:00:00.000Z" },
+				{ op: "contains" as const, field: "text", value: "consulta" },
+			],
+		};
+		expect(await importGoogleCalendarFn({ data: { filter } })).toEqual({ ok: true, result });
+		expect((seen as { filter: unknown }).filter).toEqual(filter);
+	});
+
+	it("omits the filter key entirely when none is sent — the domain default applies", async () => {
+		let seen: unknown;
+		const result = { imported: 0, existing: 0, skipped: 0, review: [], conflicts: [] };
+		runCalendarEffects({
+			importEvents: (_owner: string, input: unknown) => {
+				seen = input;
+				return Effect.succeed(result);
+			},
+		});
+		expect(await importGoogleCalendarFn({ data: {} })).toEqual({ ok: true, result });
+		expect("filter" in (seen as object)).toBe(false);
+	});
+
+	it("treats a missing payload as the empty filter input", async () => {
+		let seen: unknown;
+		const result = { imported: 0, existing: 0, skipped: 0, review: [], conflicts: [] };
+		runCalendarEffects({
+			importEvents: (_owner: string, input: unknown) => {
+				seen = input;
+				return Effect.succeed(result);
+			},
+		});
+		expect(await importGoogleCalendarFn()).toEqual({ ok: true, result });
+		expect("filter" in (seen as object)).toBe(false);
+	});
+
+	it("rejects a malformed filter at the wire boundary", async () => {
+		mocks.runAs.mockClear();
+		await expect(
+			importGoogleCalendarFn({ data: { filter: { op: "xor", args: [] } } }),
+		).rejects.toThrow();
+		expect(mocks.runAs).not.toHaveBeenCalled();
+	});
+
+	it("maps a missing connection to the reconnect reason", async () => {
+		runCalendarEffects({
+			importEvents: () => Effect.fail(new CalendarIntegrationError({ reason: "not-connected" })),
+		});
+		expect(await importGoogleCalendarFn({ data: {} })).toEqual({
+			ok: false,
+			reason: "not-connected",
+		});
+	});
+
+	it("maps provider and availability failures to stable reasons", async () => {
+		runCalendarEffects({
+			importEvents: () => Effect.fail(new CalendarIntegrationError({ reason: "provider-error" })),
+		});
+		expect(await importGoogleCalendarFn({ data: {} })).toEqual({
+			ok: false,
+			reason: "provider-error",
+		});
+		runCalendarEffects({
+			importEvents: () =>
+				Effect.fail(new CalendarIntegrationError({ reason: "invalid-credentials" })),
+		});
+		expect(await importGoogleCalendarFn({ data: {} })).toEqual({
+			ok: false,
+			reason: "unavailable",
+		});
+	});
+
+	it("normalizes and forwards a review-item resolution", async () => {
+		let seen: unknown;
+		runCalendarEffects({
+			resolveImportItem: (_owner: string, input: unknown) => {
+				seen = input;
+				return Effect.succeed({ status: "created" as const });
+			},
+		});
+		expect(
+			await resolveCalendarImportItemFn({
+				data: {
+					externalEventId: "evt-1",
+					startsAt: "2030-01-01T10:00:00Z",
+					endsAt: 1893455400000,
+					patientId: 1,
+				},
+			}),
+		).toEqual({ ok: true, result: { status: "created" } });
+		expect((seen as { startsAt: Date }).startsAt).toBeInstanceOf(Date);
+		expect((seen as { endsAt: Date }).endsAt).toBeInstanceOf(Date);
+	});
+
+	it("collapses resolution failures and rejects malformed input", async () => {
+		runCalendarEffects({
+			resolveImportItem: () =>
+				Effect.fail(new CalendarIntegrationError({ reason: "not-connected" })),
+		});
+		expect(
+			await resolveCalendarImportItemFn({
+				data: {
+					externalEventId: "evt-1",
+					startsAt: new Date(0),
+					endsAt: new Date(60_000),
+					patientId: 1,
+				},
+			}),
+		).toEqual({ ok: false });
+		await expect(resolveCalendarImportItemFn({ data: "junk" })).rejects.toThrow(/./);
+		await expect(resolveCalendarImportItemFn()).rejects.toThrow(/./);
 	});
 });

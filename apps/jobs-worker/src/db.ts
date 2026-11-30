@@ -1,14 +1,15 @@
 import { dirname, isAbsolute, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { makeDb, type DbClient } from "@ktb/db";
-import { makeSqliteDatabase, sqliteFilename } from "@ktb/db-sqlite";
+import { type DbClient } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
+import { makeSqliteDatabase, sqliteFilename } from "@physal/framework/db-sqlite";
 
 /**
  * job_runs projection store for the Redis jobs worker. Defaults to the
  * SAME SQLite file dev:node uses for the app database
  * (apps/web/data/app.db) so runs consumed off the Redis transport show
- * up in the /platform/queue console alongside the in-app queues.
+ * up in the /platform/jobs console alongside the in-app queues.
  *
  * Env:
  *   DATABASE_URL — same convention as dev:node (`sqlite:`/`file:` URLs,
@@ -19,7 +20,7 @@ import { makeSqliteDatabase, sqliteFilename } from "@ktb/db-sqlite";
  *   JOBS_DB=off  — disable the projection entirely (transport-side
  *     status only, the pre-projection behavior).
  */
-const MIGRATIONS_DIR = fileURLToPath(new URL("../../../packages/db/drizzle", import.meta.url));
+const MIGRATIONS_DIR = fileURLToPath(new URL("../../../packages/app-db/drizzle", import.meta.url));
 const DEFAULT_DB_PATH = fileURLToPath(new URL("../../../apps/web/data/app.db", import.meta.url));
 // dev:node runs `bun --cwd apps/web dev:node`, so its relative
 // DATABASE_URL paths resolve against apps/web. The worker is launched

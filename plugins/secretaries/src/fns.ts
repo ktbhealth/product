@@ -4,8 +4,8 @@ import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import { Schema } from "effect";
 
-import { Email } from "@ktb/email";
-import { inviteAcceptPath } from "@ktb/invites";
+import { Email } from "@physal/framework/email";
+import { sendInviteEmail } from "@physal/framework/invites";
 import {
 	forbiddenTo,
 	getDoctorContext,
@@ -14,7 +14,7 @@ import {
 	optionalSessionHandler,
 	run,
 	runAs,
-} from "@ktb/server-fns";
+} from "@physal/framework/server-fns";
 
 import { secretaryMessages } from "./i18n.ts";
 import { Secretaries, type InviteErrorCode } from "./index.ts";
@@ -22,7 +22,7 @@ import type { DoctorAccess } from "./schema.ts";
 
 // Secretaries plugin server functions: the route modules under
 // src/routes/** are owned by this package and reach the app runtime
-// through @ktb/server-fns — no host imports. Every call runs as the
+// through @physal/server-fns — no host imports. Every call runs as the
 // *session* user: a doctor manages their own secretaries, never the
 // ones of a doctor they are acting for.
 
@@ -83,29 +83,20 @@ export type InviteSecretaryResult =
  * Tell the invitee by email, in the inviting doctor's current locale.
  * Someone with no account yet gets a single-use accept link that
  * creates it; an existing account is pointed at the staff sign-in.
- * Best effort: the delegation already exists, so a deployment without
- * email or a failed delivery never fails the invite.
+ * Delivery goes through the shared invites-kit sender (@physal/invites
+ * `sendInviteEmail`): queued on the outbox when bound, inline
+ * otherwise — best effort, the delegation already exists.
  */
-const notifyInvitee = async (to: string, doctorName: string): Promise<void> => {
-	const { getRequestUrl } = await import("@tanstack/react-start/server");
+const notifyInvitee = (to: string, doctorName: string): Promise<boolean> => {
 	const copy = secretaryMessages(getLocale()).inviteEmail;
-	const sender = await run(
-		Effect.map(Effect.serviceOption(Email), (email) => Option.getOrNull(email)),
-	);
-	if (!sender) return;
-	const acceptPath = await run(
-		inviteAcceptPath({ email: to, kind: "secretary", inviterName: doctorName }),
-	);
-	const url = new URL(acceptPath ?? "/login/secretary", getRequestUrl()).toString();
-	try {
-		await sender.send({
-			to,
-			subject: copy.subject(doctorName),
-			text: copy.body(doctorName, url, acceptPath !== null),
-		});
-	} catch (error) {
-		console.error("secretary invite email failed", error);
-	}
+	return sendInviteEmail({
+		to,
+		kind: "secretary",
+		inviterName: doctorName,
+		subject: copy.subject(doctorName),
+		body: (url, accept) => copy.body(doctorName, url, accept),
+		errorLabel: "secretary invite email failed",
+	});
 };
 
 /** Invite an email to act for the session doctor. */

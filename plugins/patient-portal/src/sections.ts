@@ -4,10 +4,10 @@ import { decodeAnamnesisOption } from "@ktb/anamnesis/schema";
 import { SECTION_LABELS, type Anamnesis, type AnamnesisSectionKey } from "@ktb/anamnesis/types";
 
 /**
- * Anamnesis → portal section helpers (T-148): extracted from ./index.ts
- * so the browser-side decrypt path can derive the same section list the
- * server builds for plaintext rows — the module stays client-safe
- * (anamnesis types only, no server imports).
+ * Anamnesis → portal section helpers — the browser-side decrypt path
+ * derives the same section list the server builds for plaintext rows;
+ * the module stays client-safe (anamnesis types only, no server
+ * imports).
  */
 
 /** One section of the record the doctor saved. Drafting metadata —

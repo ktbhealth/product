@@ -1,5 +1,5 @@
 /**
- * calibrate — judge-vs-gold agreement over persisted results (P-076).
+ * calibrate — judge-vs-gold agreement over persisted results.
  *
  *   eval calibrate <suite> [--workdir d] [--run-id id]
  *
@@ -33,7 +33,7 @@ import {
 	type CalibrationKindStat,
 	type CalibrationReport,
 	type ConfSegment,
-} from "@ktb/eval-core";
+} from "@physal/framework/eval-core";
 import {
 	bucketByConfidence,
 	checkEntities,

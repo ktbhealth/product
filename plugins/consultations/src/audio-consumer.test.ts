@@ -1,21 +1,29 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
-import { EventBus, type EventBusShape } from "@effect-server-utils/cqrs";
+import { EventBus, makeEventBus, type EventBusShape } from "@effect-server-utils/cqrs";
 
 import * as Effect from "effect/Effect";
 import * as ManagedRuntime from "effect/ManagedRuntime";
 
-import { makeEventBus } from "@effect-server-utils/cqrs";
-import { makeDb, Db, type DbClient } from "@ktb/db";
-import { makeTestD1 } from "@ktb/db-testing";
+import { Db, type DbClient } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
+import { makeTestD1 } from "@ktb/app-db/testing";
 
-import { consultations, jobRuns } from "@ktb/db/schema";
-import { jobHandlers, registerJobHandler } from "@ktb/jobs-port";
-import { resetServerRuntime, setServerRuntime, type ServerRuntime } from "@ktb/server-fns";
-import type { AudioJobMessage } from "@ktb/server-fns";
+import { consultations, jobRuns } from "@ktb/app-db/schema";
+import { makeJobHandlerRegistry } from "@physal/framework/jobs-port";
+import {
+	resetServerRuntime,
+	setServerRuntime,
+	type ServerRuntime,
+} from "@physal/framework/server-fns";
+import type { AudioJobMessage } from "@physal/framework/server-fns";
 
 import { ConsultationAudioUpdated } from "./api.ts";
-import { AUDIO_TRANSCRIPTION_JOB_KIND, attachAudioRecord } from "./audio-jobs.ts";
+import {
+	AUDIO_TRANSCRIPTION_JOB_KIND,
+	attachAudioRecord,
+	markAudioRouteStatus,
+} from "./audio-jobs.ts";
 import {
 	assignSpeakers,
 	bytesToBase64,
@@ -84,7 +92,7 @@ const job = (consultationId: number, over: Partial<AudioJobMessage> = {}): Audio
 const row = async (db: DbClient, id: number) =>
 	(await db.select().from(consultations).where(eq(consultations.id, id)))[0];
 
-/** Canonical PL-007 wire envelope around an audio payload. */
+/** Canonical wire envelope around an audio payload. */
 const envelope = (j: AudioJobMessage, id = "env-1"): unknown => ({
 	id,
 	kind: AUDIO_TRANSCRIPTION_JOB_KIND,
@@ -433,7 +441,7 @@ describe("processAudioJob", () => {
 		expect(segs[0]!.speaker).toBeUndefined();
 	});
 
-	it("refuses to send zero-knowledge audio to Whisper (T-147)", async () => {
+	it("refuses to send zero-knowledge audio to Whisper", async () => {
 		let aiCalled = false;
 		const { db, deps } = makeDeps({
 			ai: {
@@ -461,6 +469,31 @@ describe("processAudioJob", () => {
 		await processAudioJob(job(id), deps); // redelivery
 		const r = await row(db, id);
 		expect(r?.serverTranscript).toBe("transcrição servidor");
+	});
+
+	it("skips a delivery the machine won't let begin (no begin edge)", async () => {
+		const { db, deps } = makeDeps();
+		// A `zk` row has no `begin` edge — ciphertext is client-encrypted
+		// and never enters the server pipeline. The delivery must no-op
+		// instead of writing an illegal transition or sending ciphertext
+		// to the provider.
+		const id = (await createConsultation(db, { userId: "u1", source: "browser" }))!;
+		await attachAudioRecord(db, id, { audioKey: "audio/u1/1/a.webm", size: 3 });
+		await markAudioRouteStatus(db, id, "zk");
+		let aiCalled = false;
+		await processAudioJob(job(id), {
+			...deps,
+			ai: {
+				run: async () => {
+					aiCalled = true;
+					return { text: "x" };
+				},
+			},
+		});
+		const r = await row(db, id);
+		expect(r?.audioStatus).toBe("zk");
+		expect(r?.serverTranscript).toBeNull();
+		expect(aiCalled).toBe(false);
 	});
 
 	it("marks failed when the audio object is missing", async () => {
@@ -516,6 +549,16 @@ describe("processAudioJob", () => {
 		const r2 = await row(db, id2);
 		expect(r2?.audioStatus).toBe("failed");
 		expect(r2?.audioError).toContain("ai down");
+	});
+
+	it("admits tenant-member uploads on tenant-owned rows — userId is attribution, not a grant", async () => {
+		const { db, deps } = makeDeps();
+		// Row created by u1 under tenant 7; member u2 uploaded the audio,
+		// so job.userId legitimately differs from row.userId.
+		const id = (await createConsultation(db, { userId: "u1", source: "browser" }, 7))!;
+		await attachAudioRecord(db, id, { audioKey: "audio/u1/1/a.webm", size: 3 });
+		await processAudioJob(job(id, { userId: "u2", tenantId: 7 }), deps);
+		expect((await row(db, id))?.audioStatus).toBe("done");
 	});
 
 	it("publishes live audio updates for the jobs feed", async () => {
@@ -702,7 +745,7 @@ describe("processAudioJob", () => {
 	});
 });
 
-describe("transcription audit trail (P-080)", () => {
+describe("transcription audit trail", () => {
 	type AuditEntry = Parameters<NonNullable<AudioJobDeps["recordAudit"]>>[0];
 
 	it("records a completed event on success", async () => {
@@ -847,7 +890,7 @@ describe("normalizeAudioJobBody", () => {
 });
 
 describe("handleAudioQueueBatch", () => {
-	// The consumer's `run` goes through the @ktb/server-fns runtime
+	// The consumer's `run` goes through the @physal/server-fns runtime
 	// registry: a minimal fake executes effects directly (Db is not
 	// needed — deps carry it; EventBus-dependent side effects degrade
 	// to the same caught failures as a missing bus).
@@ -932,24 +975,21 @@ describe("handleAudioQueueBatch", () => {
 	it("dispatches registered kinds through the shared registry", async () => {
 		const { db, deps } = makeDeps();
 		const seen: unknown[] = [];
-		registerJobHandler("test.ping", {
+		const registry = makeJobHandlerRegistry();
+		registry.register("test.ping", {
 			handle: async (payload) => {
 				seen.push(payload);
 			},
 		});
-		try {
-			const log: string[] = [];
-			await handleAudioQueueBatch(
-				[msg({ id: "ping-1", kind: "test.ping", payload: { hi: 1 } }, log)],
-				deps,
-				jobHandlers,
-			);
-			expect(log).toEqual(["ack"]);
-			expect(seen).toEqual([{ hi: 1 }]);
-			expect((await jobRun(db, "ping-1"))?.status).toBe("done");
-		} finally {
-			delete jobHandlers["test.ping"];
-		}
+		const log: string[] = [];
+		await handleAudioQueueBatch(
+			[msg({ id: "ping-1", kind: "test.ping", payload: { hi: 1 } }, log)],
+			deps,
+			registry.handlers(),
+		);
+		expect(log).toEqual(["ack"]);
+		expect(seen).toEqual([{ hi: 1 }]);
+		expect((await jobRun(db, "ping-1"))?.status).toBe("done");
 	});
 
 	it("retries when processing throws unexpectedly", async () => {

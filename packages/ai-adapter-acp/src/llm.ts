@@ -1,5 +1,5 @@
 /**
- * llm.ts — LlmPort over an ACP session (T-104).
+ * llm.ts — LlmPort over an ACP session.
  *
  * The adapter serializes `TaskEnvelope`s to the frozen wire format and
  * validates every response against the envelope's DECLARED
@@ -17,9 +17,9 @@
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
-import type { Driver } from "@ktb/driver-framework";
+import type { Driver } from "@physal/framework/driver-framework";
 
-import { PortError, type RunRecord, type TaskEnvelope } from "@ktb/eval-core";
+import { PortError, type RunRecord, type TaskEnvelope } from "@physal/framework/eval-core";
 import {
 	decodeTaskResult,
 	encodeTask,
@@ -43,7 +43,7 @@ export interface AcpLlmOptions {
 	 * agents, so default `true`. Set `false` for an in-process
 	 * transport. The pipeline only sends scrubbed text regardless. */
 	readonly egress?: boolean;
-	/** Engine-version signal recorded on every RunRecord (P-076) —
+	/** Engine-version signal recorded on every RunRecord —
 	 * the composition root passes an opaque endpoint hash (e.g.
 	 * fnvHex(EVAL_ACP_URL)) since the transport hides the endpoint. */
 	readonly engineVersion?: string;
@@ -112,7 +112,7 @@ const call = (
 };
 
 /**
- * Driver providing `LlmPort` for the eval validator (P-081): eligible
+ * Driver providing `LlmPort` for the eval validator: eligible
  * only when the workspace env wires an ACP endpoint —
  * `EVAL_ACP_URL`. Absent → no LlmPort bound → generation falls back
  * to the deterministic template renderer.

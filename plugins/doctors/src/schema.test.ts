@@ -1,8 +1,8 @@
 import { getTableConfig } from "drizzle-orm/sqlite-core/utils";
 import { describe, expect, it } from "vitest";
 
-import { makeDb } from "@ktb/db";
-import { makeTestD1 } from "@ktb/db-testing";
+import { makeDb } from "@ktb/app-db/db";
+import { makeTestD1 } from "@ktb/app-db/testing";
 
 import { eq } from "drizzle-orm";
 

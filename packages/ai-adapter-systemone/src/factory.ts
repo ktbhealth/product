@@ -19,9 +19,9 @@
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
-import type { Driver } from "@ktb/driver-framework";
+import type { Driver } from "@physal/framework/driver-framework";
 
-import { DecisionsPort, PortError } from "@ktb/eval-core";
+import { DecisionsPort, PortError } from "@physal/framework/eval-core";
 import {
 	DecisionsFactory,
 	type LlmEndpointDescriptor,

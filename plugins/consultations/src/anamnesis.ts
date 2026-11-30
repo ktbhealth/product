@@ -1,15 +1,15 @@
 import { and, asc, count, desc, eq, isNotNull, isNull, ne, type SQL } from "drizzle-orm";
 
-import type { DbClient } from "@ktb/db";
-import { consultations, patients } from "@ktb/db/schema";
+import type { DbClient } from "@physal/framework/db";
+import { consultations, patients } from "@ktb/app-db/schema";
 import type { PatientHistory, PriorVisit } from "@ktb/anamnesis";
 import { factContent } from "@ktb/anamnesis";
 import { decodeAnamnesisOption } from "@ktb/anamnesis/schema";
-import type { IntegrityVerification } from "@ktb/integrity";
+import type { IntegrityVerification } from "@physal/framework/integrity";
 
 import { parseStored, serializeAnamnesis, type AttachAnamnesisInput } from "./shared.ts";
 
-/** `record_versions.entity_type` for the anamnesis document (PL-007 F1). */
+/** `record_versions.entity_type` for the anamnesis document. */
 export const ANAMNESIS_ENTITY_TYPE = "consultation.anamnesis";
 
 /**
@@ -91,7 +91,7 @@ export async function anamnesisIntegrityHead(db: DbClient, id: number) {
 	return rows[0] ?? null;
 }
 
-/** Domain verifyIntegrity report (T-139): the generic chain walk plus
+/** Domain verifyIntegrity report: the generic chain walk plus
  * the consultation row's materialized head pointer (`storedVersion`). */
 export interface ConsultationIntegrityReport extends IntegrityVerification {
 	/** `consultations.anamnesis_version` — must equal the chain head's
@@ -100,7 +100,7 @@ export interface ConsultationIntegrityReport extends IntegrityVerification {
 	readonly storedVersion: number | null;
 }
 
-/** Rows awaiting the v1 materialization (T-138 backfill): anamnesis
+/** Rows awaiting the v1 materialization (backfill): anamnesis
  * written before integrity columns existed. */
 export async function unversionedAnamnesisRows(db: DbClient, limit: number) {
 	return db
@@ -134,7 +134,7 @@ export const BACKFILL_BATCH = 200;
 export const HISTORY_LIMIT = 3;
 
 /**
- * Raw history rows for the client-side history build (T-145): under ZK
+ * Raw history rows for the client-side history build: under ZK
  * the `anamnesis` column is an opaque envelope, so `factContent`
  * derivation must happen in the browser after decrypting. The server
  * only ever returns the stored column — plaintext JSON for non-ZK

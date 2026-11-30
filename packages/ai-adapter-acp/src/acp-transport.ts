@@ -1,6 +1,6 @@
 /**
  * acp-transport.ts — minimal JSON-RPC transport for the ACP adapter
- * (T-104). POSTs the encoded `AcpRequest` to a base URL and hands the
+ *. POSTs the encoded `AcpRequest` to a base URL and hands the
  * decoded body back for `decodeTaskResult` validation. Lives in the
  * adapter package so apps AND app-host drivers can wire it — apps are
  * composition roots, not libraries.

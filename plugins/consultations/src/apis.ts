@@ -1,7 +1,7 @@
 import type { ConsultationDetailApi, NewConsultationApi } from "./views/index.ts";
 import { invitePatientFn, patientLinksFn, portalReadersFn } from "@ktb/patient-access/fns";
 import { createPatientFn, listPatientsFn } from "@ktb/patients/fns";
-import { vaultDekEnvelopesFn, vaultDevicesFn, vaultGrantAccessFn } from "@ktb/vault/fns";
+import { vaultZkApi } from "@physal/framework/vault/zk";
 import type { ConsultationZkApi } from "./zk.ts";
 import {
 	approveAnamnesisFn,
@@ -83,21 +83,16 @@ export const newConsultationApi: NewConsultationApi = {
 		const res = await invitePatientFn({ data: { ...input.data, relation: "self" } });
 		return res.ok ? { ok: true as const, emailed: res.emailed } : res;
 	},
-	// T-148: save wraps the record DEK to the patient's portal devices.
+	// save wraps the record DEK to the patient's portal devices.
 	portalReaders: (input: { data: number }) => portalReadersFn(input),
 };
 
 /**
- * ZK surface for the doctor views (T-145): device listing, own DEK
- * envelopes and grant writes — all bound-tenant scoped inside the
- * vault fns. Identical shape to `patientsZkApi`; only ever receives
- * pubkeys/`w1.` envelopes.
+ * ZK surface for the doctor views — the shared `vaultZkApi` binding:
+ * device listing, own DEK envelopes and grant writes, all bound-tenant
+ * scoped inside the vault fns.
  */
-export const consultationsZkApi: ConsultationZkApi = {
-	devices: () => vaultDevicesFn(),
-	dekEnvelopes: (input) => vaultDekEnvelopesFn({ data: input }),
-	grant: async (input) => vaultGrantAccessFn({ data: input }),
-};
+export const consultationsZkApi: ConsultationZkApi = vaultZkApi;
 
 /** Loader data for /consultations/new — the patient picker list. */
 export const newConsultationLoader = () => listPatientsFn();

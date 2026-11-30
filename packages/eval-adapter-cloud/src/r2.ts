@@ -1,5 +1,5 @@
 /**
- * r2.ts — DatasetStorePort over an R2-style object store (M4).
+ * r2.ts — DatasetStorePort over an R2-style object store.
  *
  * Layout: samples/{id}.json, blobs/{uri}, results/{runId}/{sampleId}.json.
  * The bucket is a narrow injected interface (R2Bucket-compatible:
@@ -27,7 +27,7 @@ import {
 	EvalStorePort,
 	Experiment,
 	PortError,
-} from "@ktb/eval-core";
+} from "@physal/framework/eval-core";
 import { DatasetStorePort, Sample, SampleResult } from "@ktb/eval-consultation";
 
 /** Minimal R2 surface — structurally compatible with R2Bucket. */
@@ -241,7 +241,7 @@ export const makeR2Store = (bucket: BucketLike): Layer.Layer<DatasetStorePort> =
 	);
 
 /** EvalStorePort over the same bucket — the framework-level
- * artifact collections (P-076):
+ * artifact collections:
  *
  *   experiments/<id>.json
  *   datasets/<id>/<version>.json      (registry — contentHash-pinned)

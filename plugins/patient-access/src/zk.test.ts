@@ -1,15 +1,17 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { exportDek } from "@ktb/crypto/aead";
-import { makeKeyring, memoryStore } from "@ktb/crypto/keyring";
+import { exportDek } from "@physal/framework/crypto/aead";
+import { makeKeyring, memoryStore } from "@physal/framework/crypto/keyring";
 
 const mocks = vi.hoisted(() => ({
 	portalReadersFn: vi.fn(),
+	vaultDevicesFn: vi.fn(),
 	vaultDekEnvelopesFn: vi.fn(),
 	vaultGrantAccessFn: vi.fn(),
 }));
 vi.mock("./fns.ts", () => ({ portalReadersFn: mocks.portalReadersFn }));
-vi.mock("@ktb/vault/fns", () => ({
+vi.mock("@physal/framework/vault/fns", () => ({
+	vaultDevicesFn: mocks.vaultDevicesFn,
 	vaultDekEnvelopesFn: mocks.vaultDekEnvelopesFn,
 	vaultGrantAccessFn: mocks.vaultGrantAccessFn,
 }));

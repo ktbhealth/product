@@ -1,18 +1,19 @@
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 
-import { CommandBus, QueryBus } from "@effect-server-utils/cqrs";
-import { Auth } from "@ktb/auth";
-import { Principal } from "@ktb/authz";
-import { makeTestD1 } from "@ktb/db-testing";
-import { Jobs } from "@ktb/jobs-port";
-import { OrchestratorRegistry } from "@ktb/orchestrator";
-import { PluginStates } from "@ktb/platform/plugin-states";
-import { PlatformAdmin } from "@ktb/platform";
-import { pluginDuration, pluginInvocations, tagged } from "@ktb/observability";
+import { Command, CommandBus, Query, QueryBus } from "@effect-server-utils/cqrs";
+import { Auth } from "@physal/framework/auth";
+import { Principal } from "@physal/framework/authz";
+import { makeTestD1 } from "@ktb/app-db/testing";
+import { outbox } from "@ktb/app-db/schema";
+import { Jobs } from "@physal/framework/jobs-port";
+import { OrchestratorRegistry } from "@physal/framework/orchestrator";
+import { PluginStates } from "@physal/framework/platform/plugin-states";
+import { PlatformAdmin } from "@physal/framework/platform";
+import { pluginDuration, pluginInvocations, tagged } from "@physal/framework/observability";
 import {
 	NotificationsMarkAllRead,
 	NotificationsUnreadCount,
-} from "../../../plugins/notifications/src/api.ts";
+} from "@physal/framework/notifications";
 import * as Effect from "effect/Effect";
 import * as Metric from "effect/Metric";
 
@@ -23,6 +24,7 @@ import {
 	defaultPasswordResetEmail,
 	defaultVerificationEmail,
 	isProductionBuild,
+	manifestCqrsGroups,
 	plugins,
 } from "./index.ts";
 
@@ -50,14 +52,13 @@ describe("createApp", () => {
 		expect(plugins.length).toBeGreaterThan(0);
 	});
 
-	it("discovers eval capability packs with their generic contributions (P-070)", () => {
-		// Eval capability packs joined the registry when the negative
-		// globs were removed: they carry eval.* entries on the
-		// `contributions` channel — data the host never collects
-		// (consumers opt in per kind), so discovery stays side-effect
-		// free for them. Domain packs are NOT plugins (P-075):
-		// eval.consult dissolved into evals/consultation and no longer
-		// appears here.
+	it("discovers eval capability packs with their generic contributions", () => {
+		// Eval capability packs join the registry carrying eval.*
+		// entries on the `contributions` channel — data the host never
+		// collects (consumers opt in per kind), so discovery stays
+		// side-effect free for them. Domain packs are NOT plugins:
+		// eval.consult lives in evals/consultation and does not appear
+		// here.
 		const byId = new Map(plugins.map((p) => [p.id, p]));
 		for (const id of ["llm.eval", "storage.dataset", "transcription.asr", "transcription.tts"]) {
 			expect(byId.has(id), id).toBe(true);
@@ -75,6 +76,20 @@ describe("createApp", () => {
 			expect(p?.pages).toBeUndefined();
 			expect(p?.landing).toBeUndefined();
 		}
+	});
+
+	it("manifestCqrsGroups tags groups with the declaring package and rejects unstamped manifests", () => {
+		const query = Query.group(Query.make("test.query"));
+		const command = Command.group(Command.make("test.command"));
+		const stamped = manifestCqrsGroups([
+			{ id: "a.one", pkg: "pkg-a", cqrs: { queries: [query], commands: [command] } },
+			{ id: "b.two", pkg: "pkg-b" },
+		]);
+		expect(stamped.queries).toEqual([{ pkg: "pkg-a", group: query }]);
+		expect(stamped.commands).toEqual([{ pkg: "pkg-a", group: command }]);
+		expect(() => manifestCqrsGroups([{ id: "c.three", cqrs: { queries: [query] } }])).toThrow(
+			'plugin "c.three" declares cqrs groups without a package stamp',
+		);
 	});
 
 	it("run executes system-path effects without a principal", async () => {
@@ -202,7 +217,7 @@ describe("createApp", () => {
 						)
 						.run();
 					// Resolution reads relation_tuples (the only grant
-					// store since T-183): the grant tuple (role subject,
+					// store since): the grant tuple (role subject,
 					// wildcard object) and the membership tuple (role
 					// object, 'member' relation) are all that is needed —
 					// the roles row above is metadata only.
@@ -268,9 +283,18 @@ describe("createApp", () => {
 			expect(() => assertCaptchaConfigured({}, true)).toThrow(/captcha not configured/);
 		});
 
-		it("allows production with Turnstile or the dev stub", () => {
+		it("allows production with Turnstile configured", () => {
 			expect(() => assertCaptchaConfigured({ TURNSTILE_SECRET_KEY: "k" }, true)).not.toThrow();
-			expect(() => assertCaptchaConfigured({ CAPTCHA_STUB: "1" }, true)).not.toThrow();
+		});
+
+		it("rejects production when the dev stub flag leaks in", () => {
+			expect(() => assertCaptchaConfigured({ CAPTCHA_STUB: "1" }, true)).toThrow(
+				/captcha stub bound for production/,
+			);
+			// Even alongside Turnstile: the stub driver wins driver ordering.
+			expect(() =>
+				assertCaptchaConfigured({ CAPTCHA_STUB: "1", TURNSTILE_SECRET_KEY: "k" }, true),
+			).toThrow(/captcha stub bound for production/);
 		});
 
 		it("allows dev/test without any captcha env", () => {
@@ -440,7 +464,7 @@ describe("createApp", () => {
 		});
 	});
 
-	describe("plugin enabled gate (P-058)", () => {
+	describe("plugin enabled gate", () => {
 		const user = { id: "u1", email: "u1@x.com" };
 		const unread = () =>
 			app.runAs(
@@ -686,7 +710,7 @@ describe("verification email", () => {
 		await expect(verify(app)).resolves.toBeUndefined();
 	});
 
-	it("sends through the provider binding with the configured sender", async () => {
+	it("queues the rendered message on the outbox instead of sending inline", async () => {
 		const send = vi.fn<(builder: unknown) => Promise<unknown>>(async () => ({}));
 		const withEmail = createApp({
 			...base,
@@ -697,8 +721,13 @@ describe("verification email", () => {
 		try {
 			expect(withEmail.auth.options.emailVerification.sendOnSignUp).toBe(true);
 			await verify(withEmail, "Ana");
-			expect(send).toHaveBeenCalledWith({
-				from: "noreply@ktb.test",
+			// Delivery is the drainer's job — the provider binding is not
+			// touched from the sign-up path.
+			expect(send).not.toHaveBeenCalled();
+			const rows = await withEmail.db.select().from(outbox);
+			expect(rows).toHaveLength(1);
+			expect(rows[0]).toMatchObject({ kind: "email", status: "pending" });
+			expect(JSON.parse(rows[0]!.payload)).toEqual({
 				to: "a@ktb.test",
 				...defaultVerificationEmail({ name: "Ana", url }),
 			});
@@ -707,35 +736,44 @@ describe("verification email", () => {
 		}
 	});
 
-	it("uses the app-supplied copy and survives a failed delivery", async () => {
-		const failure = new Error("sender not verified");
+	it("uses the app-supplied copy and survives a composer failure", async () => {
+		const failure = new Error("catalog exploded");
 		const errors = vi.spyOn(console, "error").mockImplementation(() => {});
 		const withEmail = createApp(
 			{
 				...base,
 				DB: makeTestD1(),
-				EMAIL: { send: async () => Promise.reject(failure) },
+				EMAIL: { send: async () => Promise.reject(new Error("unused")) },
 				EMAIL_FROM: "noreply@ktb.test",
 			},
-			{ verificationEmail: ({ url: link }) => ({ subject: "Confirme", text: link }) },
+			{
+				verificationEmail: () => {
+					throw failure;
+				},
+			},
 		);
 		try {
 			await expect(verify(withEmail)).resolves.toBeUndefined();
-			expect(errors).toHaveBeenCalledWith(
-				"verification email failed",
-				expect.objectContaining({ name: "EmailSendError", cause: failure }),
-			);
+			expect(errors).toHaveBeenCalledWith("verification email failed", failure);
 		} finally {
 			await withEmail.runtime.dispose();
 		}
 	});
 
-	it("logs instead of sending under EMAIL_STUB", async () => {
+	it("queues the email under EMAIL_STUB for the drainer to deliver", async () => {
 		const info = vi.spyOn(console, "info").mockImplementation(() => {});
 		const stubbed = createApp({ ...base, DB: makeTestD1(), EMAIL_STUB: "1" });
 		try {
 			await verify(stubbed);
-			expect(info).toHaveBeenCalledWith(expect.stringContaining("[email-stub] to=a@ktb.test"));
+			// The stub sender only runs at drain time — the sign-up path
+			// itself just leaves a pending outbox row.
+			const rows = await stubbed.db.select().from(outbox);
+			expect(rows).toHaveLength(1);
+			expect(JSON.parse(rows[0]!.payload)).toMatchObject({
+				to: "a@ktb.test",
+				subject: expect.stringContaining("Confirm your email"),
+			});
+			expect(info).not.toHaveBeenCalledWith(expect.stringContaining("[email-stub] to=a@ktb.test"));
 		} finally {
 			await stubbed.runtime.dispose();
 		}
@@ -767,7 +805,7 @@ describe("password reset email", () => {
 		expect(request(app)).toBeUndefined();
 	});
 
-	it("sends through the provider binding with the configured sender", async () => {
+	it("queues the rendered message on the outbox instead of sending inline", async () => {
 		const send = vi.fn<(builder: unknown) => Promise<unknown>>(async () => ({}));
 		const withEmail = createApp({
 			...base,
@@ -778,8 +816,11 @@ describe("password reset email", () => {
 		try {
 			expect(withEmail.auth.options.emailAndPassword?.sendResetPassword).toBeDefined();
 			await request(withEmail, "Ana");
-			expect(send).toHaveBeenCalledWith({
-				from: "noreply@ktb.test",
+			expect(send).not.toHaveBeenCalled();
+			const rows = await withEmail.db.select().from(outbox);
+			expect(rows).toHaveLength(1);
+			expect(rows[0]).toMatchObject({ kind: "email", status: "pending" });
+			expect(JSON.parse(rows[0]!.payload)).toEqual({
 				to: "a@ktb.test",
 				...defaultPasswordResetEmail({ name: "Ana", url }),
 			});
@@ -788,24 +829,25 @@ describe("password reset email", () => {
 		}
 	});
 
-	it("uses the app-supplied copy and survives a failed delivery", async () => {
-		const failure = new Error("sender not verified");
+	it("uses the app-supplied copy and survives a composer failure", async () => {
+		const failure = new Error("catalog exploded");
 		const errors = vi.spyOn(console, "error").mockImplementation(() => {});
 		const withEmail = createApp(
 			{
 				...base,
 				DB: makeTestD1(),
-				EMAIL: { send: async () => Promise.reject(failure) },
+				EMAIL: { send: async () => Promise.reject(new Error("unused")) },
 				EMAIL_FROM: "noreply@ktb.test",
 			},
-			{ passwordResetEmail: ({ url: link }) => ({ subject: "Redefina", text: link }) },
+			{
+				passwordResetEmail: () => {
+					throw failure;
+				},
+			},
 		);
 		try {
 			await expect(request(withEmail)).resolves.toBeUndefined();
-			expect(errors).toHaveBeenCalledWith(
-				"password reset email failed",
-				expect.objectContaining({ name: "EmailSendError", cause: failure }),
-			);
+			expect(errors).toHaveBeenCalledWith("password reset email failed", failure);
 		} finally {
 			await withEmail.runtime.dispose();
 		}

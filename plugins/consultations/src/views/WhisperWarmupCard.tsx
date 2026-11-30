@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { AudioLinesIcon, CheckIcon, CircleAlertIcon, XIcon } from "lucide-react";
 
-import { sliceMessages } from "@ktb/i18n";
-import type { PageI18nSlice } from "@ktb/kernel";
+import { sliceMessages } from "@physal/framework/i18n";
+import type { PageI18nSlice } from "@physal/framework/kernel";
 import type { TranscriptionBackend, TranscriptionEngineMessage } from "@ktb/transcription";
 
-import { Button } from "@ktbhealth/ui/components/button";
-import { Card, CardContent } from "@ktbhealth/ui/components/card";
-import { Spinner } from "@ktbhealth/ui/components/spinner";
+import { Button } from "@physal/framework/ui/components/button";
+import { Card, CardContent } from "@physal/framework/ui/components/card";
+import { Spinner } from "@physal/framework/ui/components/spinner";
 
 import { consultationMessages, I18N_NAMESPACE } from "../i18n.ts";
 
@@ -53,7 +53,7 @@ export function WhisperWarmupCard({
 	/** `transcriptionDriverId` from ../backend.ts — the card only makes
 	 * sense when the resolved engine actually downloads a model. */
 	driverId: string | null;
-	/** DB catalog slice for this route's namespaces (PL-008). */
+	/** DB catalog slice for this route's namespaces. */
 	i18n?: PageI18nSlice;
 	/** Active UI locale, injected by the host. */
 	locale?: string;

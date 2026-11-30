@@ -1,30 +1,30 @@
 import * as React from "react";
 import { ListTodoIcon } from "lucide-react";
 
-import { sliceMessages } from "@ktb/i18n";
-import type { PageI18nSlice } from "@ktb/kernel";
+import { sliceMessages } from "@physal/framework/i18n";
+import type { PageI18nSlice } from "@physal/framework/kernel";
 
-import { Button } from "@ktbhealth/ui/components/button";
+import { Button } from "@physal/framework/ui/components/button";
 import {
 	JobBatchProgress,
 	JobEmptyState,
 	JobQueue,
 	JobStatusTabs,
 	type JobStatusFilter,
-} from "@ktbhealth/ui/components/job-status";
+} from "@physal/framework/ui/components/job-status";
 import {
 	Popover,
 	PopoverContent,
 	PopoverHeader,
 	PopoverTitle,
 	PopoverTrigger,
-} from "@ktbhealth/ui/components/popover";
+} from "@physal/framework/ui/components/popover";
 import {
 	Tooltip,
 	TooltipContent,
 	TooltipProvider,
 	TooltipTrigger,
-} from "@ktbhealth/ui/components/tooltip";
+} from "@physal/framework/ui/components/tooltip";
 
 import { jobFromAudioRow, type AudioJobRow } from "../jobs.ts";
 import { jobMessages, I18N_NAMESPACE } from "../i18n.ts";

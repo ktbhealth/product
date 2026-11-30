@@ -16,7 +16,7 @@ vi.mock("../zk.ts", async (importOriginal) => ({
 const streamMocks = vi.hoisted(() => ({
 	decryptBlob: vi.fn(async () => new Uint8Array([7, 8, 9])),
 }));
-vi.mock("@ktb/crypto/stream", () => streamMocks);
+vi.mock("@physal/framework/crypto/stream", () => streamMocks);
 
 const routerMocks = vi.hoisted(() => ({ navigate: vi.fn(), invalidate: vi.fn() }));
 vi.mock("@tanstack/react-router", async () => {
@@ -147,7 +147,7 @@ describe("ConsultationDetailPage", () => {
 		expect(screen.getByText("olá doutor")).toBeTruthy();
 	});
 
-	it("renders the locked export control on ZK records (T-146)", async () => {
+	it("renders the locked export control on ZK records", async () => {
 		// Plaintext test row passes the ZK decrypt path straight through
 		// (no envelopes → no keyring calls); the export affordance is a
 		// gated disabled control, not a hidden link.
@@ -246,7 +246,7 @@ describe("ConsultationDetailPage", () => {
 		expect(screen.getByText("Complaint: Febre")).toBeTruthy();
 	});
 
-	describe("ZK decryption (T-145)", () => {
+	describe("ZK decryption", () => {
 		const zk = { keyring: { tag: "k" }, api: { tag: "a" } } as never;
 
 		it("renders the locked state when the consultation has no grant", async () => {
@@ -774,7 +774,7 @@ describe("ConsultationDetailPage", () => {
 	});
 });
 
-describe("ZK audio playback (T-147)", () => {
+describe("ZK audio playback", () => {
 	const zk = { keyring: { tag: "k" }, api: { tag: "a" } } as never;
 	const origCreate = URL.createObjectURL;
 	const origRevoke = URL.revokeObjectURL;

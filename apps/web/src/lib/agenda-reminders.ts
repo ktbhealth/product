@@ -1,10 +1,10 @@
 import * as Effect from "effect/Effect";
 
 import { Appointments } from "@ktb/agenda";
-import { run } from "@ktb/server-fns";
+import { run } from "@physal/framework/server-fns";
 
 /**
- * Agenda reminder sweep (P-008): the worker's `scheduled` handler
+ * Agenda reminder sweep: the worker's `scheduled` handler
  * (src/server.ts) runs this on the five-minute cron — every pending
  * appointment entering its lead window gets claimed
  * (`reminderSentAt`) and an `appointment.reminderDue` domain event is

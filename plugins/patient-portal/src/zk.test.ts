@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
 import type { Anamnesis, AnamnesisSection } from "@ktb/anamnesis/types";
-import { encrypt } from "@ktb/crypto/aead";
-import { makeKeyring, memoryStore } from "@ktb/crypto/keyring";
+import { encrypt } from "@physal/framework/crypto/aead";
+import { makeKeyring, memoryStore } from "@physal/framework/crypto/keyring";
 
 const mocks = vi.hoisted(() => ({
 	portalDekEnvelopesFn: vi.fn(),

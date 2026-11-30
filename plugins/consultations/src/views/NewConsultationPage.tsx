@@ -10,16 +10,16 @@ import {
 	SparklesIcon,
 } from "lucide-react";
 
-import { sliceMessages } from "@ktb/i18n";
-import type { PageI18nSlice } from "@ktb/kernel";
+import { sliceMessages } from "@physal/framework/i18n";
+import type { PageI18nSlice } from "@physal/framework/kernel";
 
-import { Dialog } from "@ktbhealth/ui/components/app-dialog";
-import { Toast, type ToastData } from "@ktbhealth/ui/components/app-toast";
-import { Alert } from "@ktbhealth/ui/components/alert";
-import { Badge } from "@ktbhealth/ui/components/badge";
-import { Button, buttonVariants } from "@ktbhealth/ui/components/button";
-import { Card, CardContent, CardHeader } from "@ktbhealth/ui/components/card";
-import { Checkbox } from "@ktbhealth/ui/components/checkbox";
+import { Dialog } from "@physal/framework/ui/components/app-dialog";
+import { Toast, type ToastData } from "@physal/framework/ui/components/app-toast";
+import { Alert } from "@physal/framework/ui/components/alert";
+import { Badge } from "@physal/framework/ui/components/badge";
+import { Button, buttonVariants } from "@physal/framework/ui/components/button";
+import { Card, CardContent, CardHeader } from "@physal/framework/ui/components/card";
+import { Checkbox } from "@physal/framework/ui/components/checkbox";
 import {
 	Empty,
 	EmptyContent,
@@ -27,16 +27,16 @@ import {
 	EmptyHeader,
 	EmptyMedia,
 	EmptyTitle,
-} from "@ktbhealth/ui/components/empty";
-import { Field, FieldError, FieldLabel } from "@ktbhealth/ui/components/field";
-import { Input } from "@ktbhealth/ui/components/input";
-import { Avatar, AvatarFallback } from "@ktbhealth/ui/components/avatar";
+} from "@physal/framework/ui/components/empty";
+import { Field, FieldError, FieldLabel } from "@physal/framework/ui/components/field";
+import { Input } from "@physal/framework/ui/components/input";
+import { Avatar, AvatarFallback } from "@physal/framework/ui/components/avatar";
 import {
 	Dialog as PickerDialog,
 	DialogContent as PickerDialogContent,
 	DialogHeader as PickerDialogHeader,
 	DialogTitle as PickerDialogTitle,
-} from "@ktbhealth/ui/components/dialog";
+} from "@physal/framework/ui/components/dialog";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -45,9 +45,9 @@ import {
 	DropdownMenuLabel,
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
-} from "@ktbhealth/ui/components/dropdown-menu";
-import { Label } from "@ktbhealth/ui/components/label";
-import { PageContainer } from "@ktbhealth/ui/components/page-container";
+} from "@physal/framework/ui/components/dropdown-menu";
+import { Label } from "@physal/framework/ui/components/label";
+import { PageContainer } from "@physal/framework/ui/components/page-container";
 import {
 	Sheet,
 	SheetContent,
@@ -55,23 +55,23 @@ import {
 	SheetFooter,
 	SheetHeader,
 	SheetTitle,
-} from "@ktbhealth/ui/components/sheet";
-import { PageHeader } from "@ktbhealth/ui/components/page-header";
-import { ScrollArea } from "@ktbhealth/ui/components/scroll-area";
+} from "@physal/framework/ui/components/sheet";
+import { PageHeader } from "@physal/framework/ui/components/page-header";
+import { ScrollArea } from "@physal/framework/ui/components/scroll-area";
 import {
 	Select,
 	SelectContent,
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
-} from "@ktbhealth/ui/components/select";
-import { Spinner } from "@ktbhealth/ui/components/spinner";
-import { Tabs, TabsList, TabsTrigger } from "@ktbhealth/ui/components/tabs";
-import { Textarea } from "@ktbhealth/ui/components/textarea";
+} from "@physal/framework/ui/components/select";
+import { Spinner } from "@physal/framework/ui/components/spinner";
+import { Tabs, TabsList, TabsTrigger } from "@physal/framework/ui/components/tabs";
+import { Textarea } from "@physal/framework/ui/components/textarea";
 import { anamnesisToText } from "@ktb/anamnesis";
 import type { Anamnesis, AnamnesisSectionKey } from "@ktb/anamnesis";
 import { SAMPLE_TRANSCRIPT } from "@ktb/anamnesis";
-import { encryptToBlob } from "@ktb/crypto/stream";
+import { encryptToBlob } from "@physal/framework/crypto/stream";
 import { birthDateFromAge, errorMessage, type PatientErrors } from "@ktb/patients/record";
 import {
 	type AccessChoice,

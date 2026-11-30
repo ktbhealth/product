@@ -2,9 +2,10 @@ import * as Effect from "effect/Effect";
 import * as Schedule from "effect/Schedule";
 import { describe, expect, it } from "vitest";
 
-import { DecisionsPort, PortError, type EvalQuestion } from "@ktb/eval-core";
+import { DecisionsPort, PortError, type EvalQuestion } from "@physal/framework/eval-core";
 
-import { isLoopbackUrl, makeSystemOneDecisions } from "./systemone.ts";
+import { makeSystemOneDecisions } from "./systemone.ts";
+import { isLoopbackUrl } from "./systemone-wire.ts";
 
 const questions: EvalQuestion[] = [
 	{ id: "q1", kind: "noul", text: "present?" },

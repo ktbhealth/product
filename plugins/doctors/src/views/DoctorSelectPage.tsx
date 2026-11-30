@@ -1,17 +1,17 @@
 import { useState } from "react";
 
-import { sliceMessages } from "@ktb/i18n";
-import type { PageI18nSlice } from "@ktb/kernel";
-import { Alert, AlertDescription } from "@ktbhealth/ui/components/alert";
-import { Badge } from "@ktbhealth/ui/components/badge";
-import { Button } from "@ktbhealth/ui/components/button";
+import { sliceMessages } from "@physal/framework/i18n";
+import type { PageI18nSlice } from "@physal/framework/kernel";
+import { Alert, AlertDescription } from "@physal/framework/ui/components/alert";
+import { Badge } from "@physal/framework/ui/components/badge";
+import { Button } from "@physal/framework/ui/components/button";
 import {
 	Card,
 	CardContent,
 	CardDescription,
 	CardHeader,
 	CardTitle,
-} from "@ktbhealth/ui/components/card";
+} from "@physal/framework/ui/components/card";
 
 import { doctorMessages, I18N_NAMESPACE } from "../i18n.ts";
 
@@ -41,7 +41,7 @@ export function DoctorSelectPage({
 	activeDoctorId: number | null;
 	/** Active UI locale, injected by the host. */
 	locale: string;
-	/** DB catalog slice for this route's namespaces (PL-008). */
+	/** DB catalog slice for this route's namespaces. */
 	i18n?: PageI18nSlice;
 	api: DoctorSelectApi;
 	/** Called once a profile is in effect — the host leaves the chooser

@@ -60,10 +60,10 @@ acting doctor profile — superadmin does not impersonate.
 
 ### Email in dev
 
-Outbound email is a driver behind the `@ktb/email` port (see
+Outbound email is a driver behind the `@physal/framework/email` port (see
 `@ktb/app-host` registration order): `EMAIL_STUB=1` logs messages
 (default dev), Cloudflare `send_email` binding in prod, and
-`@ktb/email-smtp` when `SMTP_URL` + `EMAIL_FROM` are set — works in both
+`@physal/framework/email-smtp` when `SMTP_URL` + `EMAIL_FROM` are set — works in both
 `bun run dev` (workerd `cloudflare:sockets`) and `dev:node`. To capture
 real messages locally, start the Mailpit service in the root
 `compose.yaml` and point the app at it:
@@ -81,7 +81,7 @@ clashing with other local mail catchers. If those are taken too, set
 
 ## Jobs in dev
 
-Two transports behind the `@ktb/jobs-port` contract (enqueue port +
+Two transports behind the `@physal/framework/jobs-port` contract (enqueue port +
 kind-dispatched consumer + `job_runs` projection):
 
 - **Production** — Cloudflare Queue bindings (`AUDIO_QUEUE`,
@@ -90,14 +90,17 @@ kind-dispatched consumer + `job_runs` projection):
   `bun apps/jobs-worker/src/main.ts` (or `REDIS_URL=… bun run worker`
   from `apps/jobs-worker`) to consume `ktb:jobs`. Producers enqueue via
   `makeJobs({ send: transport.send, db })` where `transport` is
-  `@ktb/jobs-transport-redis`. `dev:node` keeps its SQLite queue for
+  `@physal/framework/jobs-transport-redis`. `dev:node` keeps its SQLite queue for
   the audio/theme bindings; the Redis path is for new job kinds
   (eval runner first). `orchestrator.step` is registered here too
   (apps/jobs-worker/src/orchestration.ts) so durable orchestration
-  runs locally — builtin kinds + `orchestration_defs` rows only (the
-  worker composes no plugins, and ambientContext carries just the
-  OrchestratorRegistry, so pack kinds and the `ai` kind's ports
-  degrade honestly; see that module's doc).
+  runs locally — builtin kinds + the explicit `orchestrations` pack
+  list in packs.ts + `orchestration_defs` rows. The worker composes
+  no plugin manifests, but ambientContext carries the ./ambient.ts
+  service slice (Db, Llm/Decisions factories, PlatformLlm/
+  PlatformDecisions, EnvCorrector, optional LlmPort) so pack kinds
+  resolve their ports; job kinds like `eval.run` still stay
+  unregistered. See that module's doc.
 
 ## Conventions
 
@@ -128,26 +131,37 @@ kind-dispatched consumer + `job_runs` projection):
   adapters, drivers, env composition (db, authz, tenant, bot, captcha)
   that plugins consume but that never join the registry. Rule of thumb:
   needs registry contributions or plugin-graph deps → `plugins/`;
-  reusable infra → `packages/`. A package may get a thin `plugins/`
-  wrapper when it needs registry contributions (see `packages/rbac` vs
-  `plugins/rbac`). `packages/platform` (`@ktb/platform`) is host
-  infrastructure (admin gate, console shell, plugin_state) that lives
-  below the plugin system but still contributes registry entries —
-  `@ktb/app-host` registers its `plugins` manifests explicitly next to
-  the `plugins/*` filesystem glob (T-088).
+  reusable infra → `packages/`. Generic platform code (kernel, db
+  ports, auth, i18n, rbac, tenant, the registry plugins themselves)
+  lives UPSTREAM in `@physal/framework` (git dep `github:9aia/physal`,
+  see `physal.config.ts`) — never re-vendor it here. `@physal/framework/platform`
+  is host infrastructure (admin gate, console shell, plugin_state)
+  that lives below the plugin system but still contributes registry
+  entries — `@ktb/app-host` registers its `plugins` manifests explicitly
+  next to the `plugins/*` filesystem glob (T-088), with the migrated
+  physal plugin modules composed in via
+  `packages/app-host/src/physal-plugins.ts` (T-005). `@ktb/app-host`
+  (`packages/app-host`) is the SANCTIONED composition root —
+  `buildApp`/`createApp`/`defaultDrivers` are the seam where plugin
+  manifests get registered, so it MAY import `plugins/*` packages;
+  every other package in `packages/` must not import `plugins/`.
 - Apps are composition roots: `apps/web/src/lib/` holds only
   app-bound wiring (i18n, server fns, runtime registration, deploy
-  adapters). Generic logic belongs in packages — currently
-  `chrome`/`pages`/`plugin-state` collection is being extracted to
-  `@ktb/app-host/client` (T-086).
+  adapters). Generic logic belongs in packages — `chrome`/`pages`/
+  `plugin-state` collection and the generic page dispatchers live in
+  `@ktb/app-host/client` (`createAppDispatch`); the app's
+  `app-dispatch.tsx` / `platform-dispatch.tsx` / `portal-dispatch.tsx`
+  are thin bindings over them.
 - Positioning: documentation-only — the physician decides, KTB
   records. No diagnosis/treatment/recommendation copy (T-021).
 - Server fns validate wire input with effect/Schema — tolerate
   null/undefined/string coercions (see `normalizePatientId` in
-  `apps/web/src/lib/fns.ts`).
-- Generated files are never hand-edited: Paraglide output
-  (`src/paraglide/`), `routeTree.gen.ts`, drizzle migrations are
-  regenerated by the toolchain (`vp build`/`check`, `db:generate`).
+  `plugins/consultations/src/fns.ts`).
+- Generated files are never hand-edited: i18n output
+  (`tools/i18n/{manifest,types,baseline}.gen.ts`),
+  `routeTree.gen.ts`, `schema.gen.ts`, plugin `route-types.d.ts`,
+  `cipher-specs.gen.ts`, drizzle migrations are regenerated by the
+  toolchain (`vp build`/`check`, `gen:*`, `db:generate`).
 - Tests: the repo-wide vitest coverage gate is 100% — partial/package
   runs fail on unrelated files. Scope runs per package
   (`cd <pkg> && bunx vitest run`) and don't chase the global threshold.

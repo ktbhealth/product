@@ -1,34 +1,34 @@
 import { Option } from "effect";
 
-import { decryptText } from "@ktb/crypto/aead";
-import { decryptRow, encryptRow } from "@ktb/crypto/cipher";
-import { contentHash } from "@ktb/crypto/digest";
-import type { KeyringService } from "@ktb/crypto/keyring";
+import { decryptText } from "@physal/framework/crypto/aead";
+import { decryptRow } from "@physal/framework/crypto/cipher";
+import { contentHash } from "@physal/framework/crypto/digest";
+import type { KeyringService } from "@physal/framework/crypto/keyring";
+import { isEnvelope, makeEntityZk } from "@physal/framework/crypto/zk";
+import type { GrantInput } from "@physal/framework/crypto/zk";
 import type { Anamnesis, AnamnesisExtractor } from "@ktb/anamnesis";
 import { HeuristicExtractor } from "@ktb/anamnesis";
 import { decodeAnamnesisOption } from "@ktb/anamnesis/schema";
-import {
-	isEnvelope,
-	type DekEnvelopesApi,
-	type GrantInput,
-	type PatientZkApi,
-	PATIENT_ENTITY_TYPE,
-} from "@ktb/patients/zk";
+import { type DekEnvelopesApi, type PatientZkApi, PATIENT_ENTITY_TYPE } from "@ktb/patients/zk";
 
 import { consultationCipher } from "./cipher.ts";
 
 /**
- * Client-side consultation cipher orchestration (PL-007 F3, T-145):
+ * Client-side consultation cipher orchestration:
  * under a ZK tenant the clinical columns are AES-256-GCM envelopes
  * keyed by a per-consultation DEK that `entity_deks` holds wrapped to
  * each authorized device pubkey — same construction as the patients
- * plugin (T-144). The server stores and validates shape only; all
+ * plugin. The server stores and validates shape only; all
  * wrapping, encryption, decryption and version signing happen in the
  * browser.
  *
- * The ZK api surface is deliberately identical to `PatientZkApi` —
+ * The shared machinery lives in `@physal/crypto/zk` (`makeEntityZk`). The
+ * ZK api surface is deliberately identical to `PatientZkApi` —
  * `entityType` travels on every call — so both plugins wire the same
- * vault server fns.
+ * vault server fns. `decryptConsultations` stays entity-specific: it
+ * additionally unwraps the joined `patientName` envelopes under the
+ * PATIENT entity DEK — a second entity type the single-entity kit
+ * intentionally does not absorb.
  */
 export const CONSULTATION_ENTITY_TYPE = consultationCipher.entity;
 
@@ -42,7 +42,7 @@ export type ConsultationZkApi = PatientZkApi;
 export interface ConsultationZk {
 	readonly keyring: KeyringService;
 	readonly api: ConsultationZkApi;
-	/** Clinic-configured BYOK extractor (T-146) — absent when the device
+	/** Clinic-configured BYOK extractor — absent when the device
 	 * holds no provider key; the seam then stays on the heuristic. */
 	readonly extractor?: AnamnesisExtractor;
 }
@@ -82,6 +82,18 @@ const specKeys = (row: Record<string, unknown>): Record<string, unknown> => {
 	}
 	return out;
 };
+
+/**
+ * The client-writable ciphered columns: `transcript` and the serialized
+ * anamnesis on save/attach. The other spec fields (`review`,
+ * `serverTranscript`, `correctedTranscript`) are server-written and
+ * never client-encrypted.
+ */
+const consultationZk = makeEntityZk({
+	entityType: CONSULTATION_ENTITY_TYPE,
+	cipher: consultationCipher,
+	fields: ["transcript", "anamnesis"],
+});
 
 /**
  * Decrypt every ciphered row: one batched envelope lookup for the
@@ -151,7 +163,11 @@ export async function decryptConsultations<R extends { readonly id: number }>(
 					const dek = await keyring.unwrapKey(envelope);
 					next = {
 						...next,
-						...(await decryptRow(consultationCipher, dek, specKeys(next))),
+						...(await decryptRow(
+							consultationCipher,
+							dek,
+							specKeys(next as unknown as Record<string, unknown>),
+						)),
 					};
 				} catch {
 					// Undecryptable row stays ciphered → locked rendering.
@@ -206,7 +222,7 @@ export async function encryptConsultationDraft(
 	dek: CryptoKey,
 	draft: { readonly transcript: string; readonly anamnesis: Anamnesis },
 ): Promise<{ readonly transcript: string; readonly anamnesis: string }> {
-	const encrypted = await encryptRow(consultationCipher, dek, {
+	const encrypted = await consultationZk.encryptFields(dek, {
 		transcript: draft.transcript,
 		anamnesis: draft.anamnesis,
 	});
@@ -219,53 +235,30 @@ export async function encryptConsultationDraft(
 /** Encrypt only the anamnesis column — the attach/update path, which
  * never rewrites the stored transcript. */
 export async function encryptAnamnesis(dek: CryptoKey, anamnesis: Anamnesis): Promise<string> {
-	return (await encryptRow(consultationCipher, dek, { anamnesis })).anamnesis as string;
+	return (await consultationZk.encryptFields(dek, { anamnesis })).anamnesis as string;
 }
 
 /**
  * Fresh per-consultation DEK plus the grant list to persist: wrapped
  * to every APPROVED clinic device (the creating device's own envelope
  * comes from `mintDek`, the rest from `wrapKeyFor`) — same topology
- * as newPatientDek (T-144).
+ * as newPatientDek.
  */
-export async function newConsultationDek(
+export const newConsultationDek = (
 	keyring: KeyringService,
 	api: ConsultationZkApi,
-): Promise<{ readonly dek: CryptoKey; readonly grants: GrantInput[] }> {
-	const { wrapPublicKey } = await keyring.deviceKeys();
-	const devices = await api.devices();
-	const approved = devices.filter((d) => d.status === "approved");
-	const readers = new Set<string>([wrapPublicKey, ...approved.map((d) => d.wrapPublicKey)]);
-	const { dek, envelope } = await keyring.mintDek(wrapPublicKey);
-	const grants: GrantInput[] = [];
-	for (const pubkey of readers) {
-		grants.push({
-			readerKind: "device",
-			readerPubkey: pubkey,
-			wrappedDek: pubkey === wrapPublicKey ? envelope : await keyring.wrapKeyFor(dek, pubkey),
-		});
-	}
-	return { dek, grants };
-}
+): Promise<{ readonly dek: CryptoKey; readonly grants: GrantInput[] }> =>
+	consultationZk.newDek(keyring, api);
 
 /** The caller's DEK for an existing consultation — null when not a reader. */
-export async function consultationDek(
+export const consultationDek = (
 	keyring: KeyringService,
 	api: ConsultationZkApi,
 	consultationId: number,
-): Promise<CryptoKey | null> {
-	const { wrapPublicKey } = await keyring.deviceKeys();
-	const envelopes = await api.dekEnvelopes({
-		entityType: CONSULTATION_ENTITY_TYPE,
-		entityIds: [consultationId],
-		wrapPublicKey,
-	});
-	const envelope = envelopes[String(consultationId)];
-	return envelope === undefined ? null : keyring.unwrapKey(envelope);
-}
+): Promise<CryptoKey | null> => consultationZk.dekFor(keyring, api, consultationId);
 
 /**
- * Client-signed version entry (T-145): the canonical-JSON content hash
+ * Client-signed version entry: the canonical-JSON content hash
  * of the anamnesis document plus this device's ECDSA signature — what
  * `record_versions.content_hash`/`signature` persist for ZK tenants.
  */
@@ -278,7 +271,7 @@ export async function signAnamnesis(
 }
 
 /**
- * Client-side extraction for ZK tenants (T-145/T-146): the transcript
+ * Client-side extraction for ZK tenants: the transcript
  * never leaves the device as plaintext for KTB — when the clinic
  * configured BYOK, `extractor` posts it to the clinic's own provider
  * directly; the deterministic heuristic is the zero-config fallback.

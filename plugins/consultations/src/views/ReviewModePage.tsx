@@ -14,14 +14,14 @@ import type { Locale as CalendarLocale } from "react-day-picker";
 import { enUS, es, ptBR } from "react-day-picker/locale";
 
 import type { Anamnesis, AnamnesisSectionKey } from "@ktb/anamnesis";
-import { sliceMessages } from "@ktb/i18n";
-import type { PageI18nSlice } from "@ktb/kernel";
-import { LocalDateTime } from "@ktb/views/views";
+import { sliceMessages } from "@physal/framework/i18n";
+import type { PageI18nSlice } from "@physal/framework/kernel";
+import { LocalDateTime } from "@physal/framework/views/views";
 
-import { Badge } from "@ktbhealth/ui/components/badge";
-import { Button } from "@ktbhealth/ui/components/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@ktbhealth/ui/components/card";
-import { Calendar } from "@ktbhealth/ui/components/calendar";
+import { Badge } from "@physal/framework/ui/components/badge";
+import { Button } from "@physal/framework/ui/components/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@physal/framework/ui/components/card";
+import { Calendar } from "@physal/framework/ui/components/calendar";
 import {
 	Empty,
 	EmptyContent,
@@ -29,11 +29,11 @@ import {
 	EmptyHeader,
 	EmptyMedia,
 	EmptyTitle,
-} from "@ktbhealth/ui/components/empty";
-import { PageContainer } from "@ktbhealth/ui/components/page-container";
-import { PageHeader } from "@ktbhealth/ui/components/page-header";
-import { Popover, PopoverContent, PopoverTrigger } from "@ktbhealth/ui/components/popover";
-import { ScrollArea } from "@ktbhealth/ui/components/scroll-area";
+} from "@physal/framework/ui/components/empty";
+import { PageContainer } from "@physal/framework/ui/components/page-container";
+import { PageHeader } from "@physal/framework/ui/components/page-header";
+import { Popover, PopoverContent, PopoverTrigger } from "@physal/framework/ui/components/popover";
+import { ScrollArea } from "@physal/framework/ui/components/scroll-area";
 import {
 	AnamnesisSection,
 	HomologationBar,

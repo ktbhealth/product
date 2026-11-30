@@ -8,16 +8,16 @@
  */
 import type { ReactNode } from "react";
 
-import { Avatar, AvatarFallback } from "@ktbhealth/ui/components/avatar";
-import { Badge } from "@ktbhealth/ui/components/badge";
-import { Bubble, BubbleContent } from "@ktbhealth/ui/components/bubble";
-import { Button } from "@ktbhealth/ui/components/button";
+import { Avatar, AvatarFallback } from "@physal/framework/ui/components/avatar";
+import { Badge } from "@physal/framework/ui/components/badge";
+import { Bubble, BubbleContent } from "@physal/framework/ui/components/bubble";
+import { Button } from "@physal/framework/ui/components/button";
 import {
 	Message,
 	MessageAvatar,
 	MessageContent,
 	MessageHeader,
-} from "@ktbhealth/ui/components/message";
+} from "@physal/framework/ui/components/message";
 import { LockIcon, SquareIcon } from "lucide-react";
 
 import { speakerNumber, speakerTone } from "./-ui.ts";

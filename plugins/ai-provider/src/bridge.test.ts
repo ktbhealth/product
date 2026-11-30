@@ -4,10 +4,15 @@ import * as Layer from "effect/Layer";
 import * as ManagedRuntime from "effect/ManagedRuntime";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { Db, makeDb } from "@ktb/db";
-import { makeTestD1 } from "@ktb/db-testing";
+import { Db } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
+import { makeTestD1 } from "@ktb/app-db/testing";
 
-import { resetServerRuntime, setServerRuntime, type ServerRuntime } from "@ktb/server-fns";
+import {
+	resetServerRuntime,
+	setServerRuntime,
+	type ServerRuntime,
+} from "@physal/framework/server-fns";
 
 import { mintBridgeToken, sha256Hex } from "./bridge-token.ts";
 import { handleBridgeUpgrade } from "./bridge.ts";

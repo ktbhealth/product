@@ -1,23 +1,23 @@
 #!/usr/bin/env bun
 /**
  * i18n:import-baseline — imports code-side catalogs into the DB as
- * `global`/`published` rows (PL-008 Phase 1). Idempotent: existing rows
+ * `global`/`published` rows. Idempotent: existing rows
  * are never overwritten (the DB is canonical; panel edits win).
  *
- * Sources: apps/web/messages/*.json → namespace `app` (baseline source), plus every
- * migrated plugin catalog — a plugin opts in by exporting
- * `I18N_NAMESPACE` + `i18nMessagesFor(locale)` from src/i18n.ts
- * (PL-008 Phase 4). String leaves import verbatim; paramMessage
- * function leaves import their i18nTemplate (kind "text"); plain
- * function messages are still skipped with a warning — they migrate
- * to MF1 templates per-key.
+ * Sources: the GENERATED baseline dataset `I18N_BASELINE` from
+ * packages/i18n-catalog/src/baseline.gen.ts (regenerate with
+ * `bun run gen:i18n-manifest` after catalog changes) — it already
+ * carries apps/web/messages/*.json under the `app` namespace plus
+ * every plugin catalog leaf: string values verbatim, paramMessage
+ * leaves as their i18nTemplate with kind "text". Plain function
+ * messages never reach the baseline (the generator skips them).
  *
  * Usage:
  *   bun run i18n:import-baseline [--db <sqlite path>]
  *   bun run i18n:import-baseline --sql <output.sql>
  *
  * Default DB: $DATABASE_URL or apps/web/data/app.db — the same file
- * `dev:node` uses. Migrations are applied first via @ktb/db-sqlite.
+ * `dev:node` uses. Migrations are applied first via @physal/db-sqlite.
  *
  * --sql mode (production re-import runbook): emits an idempotent
  * .sql file instead of touching a local database — every statement is
@@ -32,18 +32,20 @@
  * catalog on their next stamp TTL — run it AFTER `bun run db:migrate`
  * (or the equivalent remote migration) has created the i18n tables.
  */
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 
-import { makeDb } from "@ktb/db";
-import { makeSqliteDatabase } from "@ktb/db-sqlite";
+import { makeDb } from "@physal/framework/db";
+import { makeSqliteDatabase } from "@physal/framework/db-sqlite";
 
-import { prepareBaselineEntries, syncBaseline } from "../plugins/i18n/src/baseline.ts";
-import { i18nLocales } from "../plugins/i18n/src/schema.ts";
-import { flattenCatalog } from "../packages/i18n/src/catalog.ts";
-import { LOCALE_META } from "../packages/i18n/src/locales.ts";
-import { isParametrizedMessage, PSEUDO_LOCALE } from "../packages/i18n/src/message.ts";
+import { I18N_BASELINE as PHYSAL_I18N_BASELINE } from "@physal/framework/i18n/baseline.gen";
+import { LOCALE_META, PSEUDO_LOCALE } from "@physal/framework/i18n";
+import { prepareBaselineEntries, syncBaseline } from "@physal/framework/i18n-plugin";
+import { i18nLocales } from "@physal/framework/i18n-plugin/schema";
+
+import { I18N_BASELINE } from "../packages/i18n-catalog/src/baseline.gen.ts";
+import { I18N_MANIFEST } from "../packages/i18n-catalog/src/manifest.gen.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 
@@ -55,66 +57,41 @@ const dbPath =
 		? process.argv[argDb + 1]
 		: (process.env.DATABASE_URL ?? join(root, "apps/web/data/app.db"));
 
-const messagesDir = join(root, "apps/web/messages");
-const migrationsDir = join(root, "packages/db/drizzle");
+const migrationsDir = join(root, "packages/app-db/drizzle");
 
-const entries = [];
-for (const file of readdirSync(messagesDir).filter((f) => f.endsWith(".json"))) {
-	const locale = file.slice(0, -".json".length);
-	const catalog = JSON.parse(readFileSync(join(messagesDir, file), "utf8"));
-	for (const [key, value] of Object.entries(catalog)) {
-		entries.push({ namespace: "app", key, locale, value });
-	}
-}
-
-// Migrated plugin catalogs (Phase 4): src/i18n.ts must export
-// I18N_NAMESPACE + i18nMessagesFor(locale) → flat string record.
-const pluginsDir = join(root, "plugins");
-const pluginWarnings = [];
-for (const dir of readdirSync(pluginsDir).sort()) {
-	const file = join(pluginsDir, dir, "src/i18n.ts");
-	if (!existsSync(file)) continue;
-	const mod = await import(pathToFileURL(file).href);
-	if (typeof mod.I18N_NAMESPACE !== "string" || typeof mod.i18nMessagesFor !== "function") {
-		continue;
-	}
-	// qps is a pseudo-locale — catalogs render it from the default
-	// locale at slice time, so plugins don't need qps entries.
-	for (const locale of Object.keys(LOCALE_META).filter((l) => l !== PSEUDO_LOCALE)) {
-		const catalog = mod.i18nMessagesFor(locale);
-		// Catalogs are nested message objects — flatten to dot paths
-		// (`sections.identification`) so every string leaf imports; the
-		// same flattening sliceMessages applies at read time.
-		for (const { path: key, value } of flattenCatalog(catalog)) {
-			if (typeof value === "string") {
-				entries.push({ namespace: mod.I18N_NAMESPACE, key, locale, value });
-				continue;
-			}
-			if (isParametrizedMessage(value)) {
-				// paramMessage leaves are MF1 templates at heart — the
-				// template is the DB-editable baseline value.
-				entries.push({
-					namespace: mod.I18N_NAMESPACE,
-					key,
-					locale,
-					kind: "text",
-					value: value.i18nTemplate,
-				});
-				continue;
-			}
-			pluginWarnings.push(`${mod.I18N_NAMESPACE}.${key} [${locale}]: non-string value skipped`);
-		}
-	}
-}
+// The generated baseline IS the import set — gen-i18n-manifest owns the
+// catalog walk (app messages + plugin i18n.ts flattening, paramMessage
+// → kind "text" template rows), so this tool cannot drift from it.
+//
+// @physal/framework ships its own baked baseline (physal plugin
+// catalogs + the app messages as of the pinned tag). Product rows go
+// first so fresh product catalogs win the INSERT OR IGNORE dedupe;
+// physal rows fill only namespaces the product generator does not
+// cover — product-owned namespaces (incl. "app") stay authoritative
+// and stale physal copies can't resurrect removed keys.
+const productNamespaces = new Set(I18N_BASELINE.map((row) => row.namespace));
+const entries = [
+	...I18N_BASELINE.map((row) => ({
+		namespace: row.namespace,
+		key: row.key,
+		locale: row.locale,
+		...(row.kind === "text" ? { kind: "text" } : {}),
+		value: row.value,
+	})),
+	...PHYSAL_I18N_BASELINE.filter((row) => !productNamespaces.has(row.namespace)).map((row) => ({
+		namespace: row.namespace,
+		key: row.key,
+		locale: row.locale,
+		...(row.kind === "text" ? { kind: "text" } : {}),
+		value: row.value,
+	})),
+];
 
 const reportProblems = (result) => {
 	for (const bad of result.invalid) {
 		console.warn(
 			`  invalid ${bad.entry.namespace}.${bad.entry.key} [${bad.entry.locale}]: ${bad.error}`,
 		);
-	}
-	for (const warn of pluginWarnings) {
-		console.warn(`  skipped ${warn}`);
 	}
 	if (result.invalid.length > 0) process.exitCode = 1;
 };
@@ -127,7 +104,7 @@ if (sqlPath !== null) {
 	const lit = (v) => `'${String(v).replaceAll("'", "''")}'`;
 	const stmts = [];
 
-	// Locales — runtime data; new locales need no rebuild (P-083).
+	// Locales — runtime data; new locales need no rebuild.
 	// enabled = code !== 'qps', same rule as the runtime seed/import.
 	const localeRows = Object.entries(LOCALE_META).map(
 		([code, meta]) =>
@@ -194,9 +171,9 @@ if (sqlPath !== null) {
 	const sqlDb = makeSqliteDatabase({ filename: resolve(dbPath), migrate: migrationsDir });
 	const db = makeDb(sqlDb);
 
-	const result = await syncBaseline(db, entries);
+	const result = await syncBaseline(db, entries, I18N_MANIFEST);
 
-	// Locale rows — runtime data; new locales need no rebuild (P-083).
+	// Locale rows — runtime data; new locales need no rebuild.
 	for (const [code, meta] of Object.entries(LOCALE_META)) {
 		await db
 			.insert(i18nLocales)

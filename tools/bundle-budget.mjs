@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 /**
  * bundle:budget — guard the Cloudflare Worker bundle against the
- * platform size limit (T-063). Runs in the bundle-budget CI job after
+ * platform size limit. Runs in the bundle-budget CI job after
  * `vp build` has produced apps/web/dist/server (the deployable worker
  * output consumed by Alchemy with `bundle: false`, see
  * apps/web/alchemy.run.ts → infra/cloudflare cloudflareWorker).
@@ -19,7 +19,7 @@
  * Budget: 48 MiB uncompressed — ~25% headroom under the 64 MiB limit,
  * leaving room for dependency growth while still failing loudly well
  * before a deploy would be rejected. Gzip size is still reported for
- * reference (it tracks what the old compressed limit used to gate).
+ * reference.
  *
  * Always:
  *   - appends a markdown report to $GITHUB_STEP_SUMMARY (falls back to
@@ -38,9 +38,10 @@
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 
-const ROOT = new URL("..", import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const WORKER_DIR = join(ROOT, "apps", "web", "dist", "server");
 const OUT_DIR = join(ROOT, "bundle-size");
 

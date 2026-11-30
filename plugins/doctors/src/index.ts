@@ -6,13 +6,22 @@ import { eq } from "drizzle-orm";
 
 import { ArrowLeftRightIcon } from "lucide-react";
 
-import { DoctorDelegations, DoctorProfiles, type DoctorProfile } from "@ktb/server-fns";
-import { Forbidden, Principal } from "@ktb/authz";
-import { Db, type DbClient } from "@ktb/db";
-import { user } from "@ktb/db/schema";
-import { definePlugin, type ChromeContribution, type Page, type Plugin } from "@ktb/kernel";
-import { routeContribution } from "@ktb/platform/routes";
-import { portalShellPlugin } from "@ktb/portal";
+import {
+	DoctorDelegations,
+	DoctorProfiles,
+	type DoctorProfile,
+} from "@physal/framework/server-fns";
+import { Forbidden, Principal } from "@physal/framework/authz";
+import { Db, type DbClient } from "@physal/framework/db";
+import { user } from "@ktb/app-db/schema";
+import {
+	definePlugin,
+	type ChromeContribution,
+	type Page,
+	type Plugin,
+} from "@physal/framework/kernel";
+import { routeContribution } from "@physal/framework/platform/routes";
+import { portalShellPlugin } from "@physal/framework/portal";
 import { physical } from "@tanstack/virtual-file-routes";
 
 import { doctors, type Doctor } from "./schema.ts";
@@ -146,7 +155,7 @@ export const doctorsRoutesPlugin = definePlugin({
 	id: "doctors.routes",
 	meta: { keywords: ["doctors", "routes"] },
 	routes: [physical("/doctors", "../../../../plugins/doctors/src/routes")],
-	// Route-registry def (PL-011) for the file-route subtree above —
+	// Route-registry def for the file-route subtree above —
 	// the portal chooser pages self-register from their descriptors.
 	contributions: [routeContribution("doctors.select", { path: "/doctors/select" })],
 });
@@ -181,7 +190,7 @@ const selectDoctorLoader = (_path: string) =>
 		};
 	});
 
-// Portal page (P-081): the chooser itself lives inside each clinical
+// Portal page: the chooser itself lives inside each clinical
 // portal — the app route /doctors/select stays for the sign-in flow.
 export const doctorsPagesPlugin = definePlugin({
 	id: "doctors.pages",
@@ -213,10 +222,17 @@ const switchDoctorChrome = (portal: (typeof CLINICAL_PORTALS)[number]): ChromeCo
 	},
 });
 
-// Chrome contribution (P-060): the sidebar entries point at the
+// Chrome contribution: the sidebar entries point at the
 // in-portal chooser above. The dep edge orders them after the portal
 // shell anchor.
 export const doctorsChromePlugin = definePlugin({
+	i18nKeys: {
+		labels: {
+			"/portal/doctor/switch-doctor": "nav_switch_doctor",
+			"/portal/secretary/switch-doctor": "nav_switch_doctor",
+		},
+		groups: { Account: "panel_group_account" },
+	},
 	id: "doctors.chrome",
 	meta: { keywords: ["doctors", "ui", "doctor"] },
 	requiredDeps: [portalShellPlugin.id],
@@ -235,7 +251,7 @@ export const plugins: readonly Plugin[] = [
 
 // Compile-time dep registry: ids declared here are referenceable in
 // requiredDeps/optionalDeps of any plugin that imports this module.
-declare module "@ktb/kernel" {
+declare module "@physal/framework/kernel" {
 	interface PluginRegistry {
 		"doctors.tables": true;
 		"doctors.services": true;
@@ -245,9 +261,9 @@ declare module "@ktb/kernel" {
 	}
 }
 
-// Route-registry key (PL-011): the path literal must match the
+// Route-registry key: the path literal must match the
 // `routeContribution` meta above — `Routes.route()` types params off it.
-declare module "@ktb/platform/routes" {
+declare module "@physal/framework/platform/routes" {
 	interface RouteRegistry {
 		"doctors.select": "/doctors/select";
 	}

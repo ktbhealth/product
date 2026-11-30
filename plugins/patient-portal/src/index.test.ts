@@ -4,19 +4,23 @@ import * as Layer from "effect/Layer";
 import * as ManagedRuntime from "effect/ManagedRuntime";
 
 import type { Anamnesis, AnamnesisSection } from "@ktb/anamnesis/types";
-import { Audit, type AuditEntryInput } from "@ktb/audit";
+import { Audit, type AuditEntryInput } from "@physal/framework/audit";
+
+import { PatientAudit } from "./patient-audit.ts";
 import { Consultations } from "@ktb/consultations";
 import { Doctors } from "@ktb/doctors";
 import { Patients } from "@ktb/patients";
 import { PortalAccess } from "@ktb/patient-access";
-import { Forbidden, Principal } from "@ktb/authz";
-import { Db, makeDb } from "@ktb/db";
-import { makeTestD1 } from "@ktb/db-testing";
+import { Forbidden, Principal } from "@physal/framework/authz";
+import { Db } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
+import { makeTestD1 } from "@ktb/app-db/testing";
 
 import {
 	parseAnamnesis,
 	PatientPortal,
 	PatientPortalLive,
+	PatientPortalServicesLive,
 	patientPortalChromePlugin,
 	patientPortalInstancePlugin,
 	patientPortalPagesPlugin,
@@ -27,11 +31,11 @@ import {
 } from "./index.ts";
 
 // The page loaders resolve the request's patient context through
-// @ktb/server-fns; outside a request there is none, so the mock is the
+// @physal/server-fns; outside a request there is none, so the mock is the
 // only way to drive the activity loader's open-record branches.
 const mocks = vi.hoisted(() => ({ patientContext: vi.fn() }));
-vi.mock("@ktb/server-fns", async (importOriginal) => {
-	const actual = await importOriginal<typeof import("@ktb/server-fns")>();
+vi.mock("@physal/framework/server-fns", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@physal/framework/server-fns")>();
 	return { ...actual, getPatientContext: mocks.patientContext, ...actual.serverFnHandlerMocks() };
 });
 
@@ -57,7 +61,7 @@ const anamnesis = (overrides: Partial<Anamnesis> = {}): Anamnesis => ({
 
 const json = (a: Anamnesis) => JSON.stringify(a);
 
-/** Structural twin of `@ktb/server-fns`'s PatientProfile — the package is
+/** Structural twin of `@physal/server-fns`'s PatientProfile — the package is
  * not a declared dep of this plugin, and the stub only needs the shape. */
 type Link = { patientId: number; name: string; relation: "self" | "guardian" };
 
@@ -475,7 +479,7 @@ describe("patient-portal plugins", () => {
 			patientPortalRoutesPlugin,
 		]);
 		expect(patientPortalServicesPlugin.id).toBe("patient-portal.services");
-		expect(patientPortalServicesPlugin.services).toBe(PatientPortalLive);
+		expect(patientPortalServicesPlugin.services).toBe(PatientPortalServicesLive);
 		expect(patientPortalServicesPlugin.requiredDeps).toEqual([
 			"patient-access.services",
 			"consultations.services",
@@ -552,13 +556,9 @@ describe("patient-portal activity loader", () => {
 	const auditStub = (
 		patientList: (options: { patientId: number; limit?: number; offset?: number }) => unknown,
 	) =>
-		Layer.succeed(Audit, {
-			record: () => Effect.void,
-			adminList: () => Effect.die("unused"),
-			adminVerify: () => Effect.die("unused"),
-			activityAccess: () => Effect.succeed(false),
-			activityList: () => Effect.die("unused"),
+		Layer.succeed(PatientAudit, {
 			patientList,
+			patientFacets: () => Effect.die("unused"),
 		} as never);
 
 	it("fails closed to an empty page without an open record", async () => {

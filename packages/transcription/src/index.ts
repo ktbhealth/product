@@ -46,7 +46,7 @@ export const FALLBACK_MIN_CHARS_PER_VOICED_SEC = 2.5;
 /** Ignore stats from sessions shorter than this — too little signal. */
 export const FALLBACK_MIN_VOICED_SEC = 6;
 
-/** Heuristic for ADR-0002: client compute first, server only on fallback. */
+/** Heuristic for client compute first, server only on fallback. */
 export function needsServerFallback(stats: SessionStats): boolean {
 	return (
 		stats.voicedSec >= FALLBACK_MIN_VOICED_SEC &&
@@ -92,7 +92,7 @@ export interface TranscriptionBackend {
 // ---------- client-side backend registry ----------
 
 /**
- * Client-side counterpart of a `@ktb/driver-framework` `Driver`: a
+ * Client-side counterpart of a `@physal/driver-framework` `Driver`: a
  * candidate transcription backend. Registration order is the
  * deterministic tie-break — {@link resolveTranscriptionBackend} picks
  * the first `supported()` candidate, mirroring `resolveDriver` on the
@@ -119,7 +119,7 @@ export interface ResolvedTranscriptionBackend {
  * callers pick their own last-resort backend.
  *
  * This is currently the ONLY client-side selectable port — the server
- * registry (@ktb/driver-framework) is Layer-shaped and cannot run in the
+ * registry (@physal/driver-framework) is Layer-shaped and cannot run in the
  * browser bundle, so each client-selectable port keeps its own tiny
  * first-supported-wins resolver. Do NOT extract a shared
  * `@ktb/client-drivers` package for this one consumer; if a second

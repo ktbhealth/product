@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { reactStartMock } from "@ktb/server-fns/testing";
+import { reactStartMock } from "@physal/framework/server-fns/testing";
 
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -20,8 +20,8 @@ const mocks = vi.hoisted(() => ({
 // Same fake as fns-zk.test.ts: handlers run as plain async fns and the
 // validator is applied to the incoming `data`.
 vi.mock("@tanstack/react-start", () => reactStartMock());
-vi.mock("@ktb/server-fns", async (importOriginal) => {
-	const actual = await importOriginal<typeof import("@ktb/server-fns")>();
+vi.mock("@physal/framework/server-fns", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@physal/framework/server-fns")>();
 	return {
 		...actual,
 		ensureDoctorUser: vi.fn(async () => ({ id: "u1" })),
@@ -39,7 +39,7 @@ vi.mock("@ktb/server-fns", async (importOriginal) => {
 });
 
 import { Consultations } from "./index.ts";
-import { Forbidden } from "@ktb/authz";
+import { Forbidden } from "@physal/framework/authz";
 import {
 	approveAnamnesisFn,
 	editAnamnesisFn,
@@ -75,7 +75,7 @@ beforeEach(() => {
 	vi.clearAllMocks();
 	mocks.reviewTranscript.mockReturnValue(Effect.succeed(undefined));
 	mocks.approveAnamnesis.mockReturnValue(Effect.succeed(undefined));
-	mocks.attachAnamnesis.mockReturnValue(Effect.succeed(undefined));
+	mocks.attachAnamnesis.mockReturnValue(Effect.succeed(true));
 	mocks.deferConsultation.mockReturnValue(Effect.succeed(undefined));
 	mocks.nextPendingReview.mockReturnValue(Effect.succeed(44));
 	mocks.countPendingReview.mockReturnValue(Effect.succeed(3));

@@ -1,9 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 
-import { Email } from "@ktb/email";
-import { Notifications, rowToConsole } from "@ktb/notifications";
+import { Email } from "@physal/framework/email";
 import { run, runAs, serverPlugins } from "#/lib/platform.ts";
-import { Db, type DbClient } from "@ktb/db";
+import { Db, type DbClient } from "@physal/framework/db";
 import {
 	GLOBAL_SCOPE,
 	PSEUDO_LOCALE,
@@ -11,18 +10,20 @@ import {
 	portalScope,
 	resolveRequestLocales,
 	tenantScope,
-} from "@ktb/i18n";
-import { catalogSlice, DEFAULT_LOCALE, listEnabledLocales, stableSlice } from "@ktb/i18n-plugin";
+} from "@physal/framework/i18n";
+import {
+	catalogSlice,
+	DEFAULT_LOCALE,
+	listEnabledLocales,
+	stableSlice,
+} from "@physal/framework/i18n-plugin";
 import { currentLocale } from "./locale-context.ts";
 import { localeFromSearch } from "./i18n.ts";
 import {
 	appPages,
 	portalPages,
-	collectPortals,
-	defaultPageContext,
 	enabledIdSet,
 	enabledPlugins,
-	findPage,
 	findPortalInstance,
 	namespacesForPath,
 	portalInstanceIdForPath,
@@ -30,22 +31,23 @@ import {
 	type PageShell,
 	type PluginStatesResult,
 } from "#/lib/registry.ts";
-import { PortalAudience } from "@ktb/portal";
+import { PortalAudience } from "@physal/framework/portal";
 import {
 	TENANT_ROLE_RANK,
 	Tenant,
 	TenantResolver,
 	tenantSelectorFromHeaders,
 	tenantScopeId,
-} from "@ktb/tenant";
-import { PlatformAdmin } from "@ktb/platform";
+} from "@physal/framework/tenant";
+import { PlatformAdmin } from "@physal/framework/platform";
+import { optionalSessionHandler } from "@physal/framework/server-fns";
+import type { Page, PanelPage } from "@physal/framework/kernel";
 import {
-	doctorHandler,
-	forbiddenTo,
-	optionalDoctorHandler,
-	optionalSessionHandler,
-} from "@ktb/server-fns";
-import type { MiddlewareContext, Page, PanelPage } from "@ktb/kernel";
+	collectServerPages,
+	dispatchPage,
+	type PageDataResult,
+	type PageDispatchDeps,
+} from "@ktb/app-host/server";
 import { cachedEnabledIds } from "./enabled-ids.ts";
 import { runPageMiddleware } from "./middleware.ts";
 import { Schema } from "effect";
@@ -88,7 +90,7 @@ export const emailEnabledFn = createServerFn({ method: "GET" }).handler(() =>
 );
 
 /**
- * Enabled plugin ids for chrome/landing/panel filtering (P-058). No row
+ * Enabled plugin ids for chrome/landing/panel filtering. No row
  * in `plugin_state` means enabled, so the set covers every discovered
  * plugin minus the disabled ones. Unauthenticated — chrome renders for
  * anonymous visitors too. The id universe comes from the service's
@@ -104,13 +106,13 @@ export const pluginStatesFn = createServerFn({ method: "GET" }).handler(
 );
 
 /**
- * Route-scoped i18n payload (PL-008 Phase 2): which namespaces the
+ * Route-scoped i18n payload: which namespaces the
  * pathname needs (derived from the server registry — page winner +
  * visible chrome, same rules as the dispatcher) plus the resolved
  * catalog slice for the request's locale chain. Loader data carries
  * this to the client; `t()` there is a pure lookup — no second
  * roundtrip. The scope chain resolves portal instance → tenant →
- * global from the request path + tenant headers (PL-008 Phase 6).
+ * global from the request path + tenant headers.
  */
 export interface I18nRouteResult {
 	readonly locale: string;
@@ -191,7 +193,7 @@ export const i18nRouteFn = createServerFn({ method: "GET" })
 				const enabledLocales = yield* Effect.promise(() => cachedListEnabledLocales(database));
 				const portalId = portalInstanceIdForPath(pathname);
 				const instanceId = portalId === "platform" ? undefined : portalId;
-				// Portal scope + pinned locale (PL-008 Phase 6): /portal/<id>
+				// Portal scope + pinned locale: /portal/<id>
 				// paths resolve portal-scoped copy, and an instance that
 				// declares `locale` overrides the visitor's cookie locale.
 				// "/platform" is the console shell, not a portal instance.
@@ -209,7 +211,7 @@ export const i18nRouteFn = createServerFn({ method: "GET" })
 					(search === undefined ? undefined : localeFromSearch(search)) ??
 					currentLocale();
 				const locales = resolveRequestLocales(requested, enabledLocales, DEFAULT_LOCALE);
-				// Tenant scope binding (PL-008 Phase 6): same selector +
+				// Tenant scope binding: same selector +
 				// resolver pipeline runAs uses — tenant headers + session
 				// account → TenantResolver → scope chain. Anonymous/
 				// selector-less requests stay global; portal paths add the
@@ -254,7 +256,7 @@ export const i18nRouteFn = createServerFn({ method: "GET" })
 					catalog: stableSlice(catalog),
 				};
 			}).pipe(
-				// Failure isolation (H3): this fn feeds the root loader on
+				// Failure isolation: this fn feeds the root loader on
 				// every route — degrade to the empty base-locale slice on
 				// ANY failure (failures AND defects) instead of 500ing.
 				Effect.catchCause((cause) =>
@@ -291,158 +293,47 @@ export const platformAdminFn = createServerFn({ method: "GET" }).handler(
 
 /**
  * Result of the page data server fns (`portalPageDataFn`,
- * `appPageDataFn`): a discriminated union so the route loader can tell
- * "page denied/missing" apart from a loader that legitimately returned
- * `null`/`undefined` data. Server-fn errors do not round-trip as
- * router `notFound()`, so denial is data, not a throw — the route maps
- * `notfound` to `throw notFound()`.
+ * `appPageDataFn`) — the wire contract lives in @ktb/app-host
+ * (`PageDataResult`); re-exported for existing importers.
  */
-export type PageDataResult =
-	| { readonly status: "ok"; readonly data: any }
-	| { readonly status: "notfound" }
-	| { readonly status: "redirect"; readonly to: string };
+export type { PageDataResult };
 
-/** Server-registry page lookup, built lazily on first dispatch — kept
- * out of module scope so the client bundle never evaluates it (the
- * `serverPlugins` import is handler-only, like `run`/`runAs`). Merges
- * `panel.pages` AND `pages` contributions (P-059); first in topo order
- * wins, matching the client registry. */
+/** Server-registry page lookup for `consoleDeniedFn` guard checks —
+ * the dispatch itself lives in @ktb/app-host/server (`dispatchPage`);
+ * this memo feeds only the sidebar's denied-path scan. */
 let serverPages: ReadonlyMap<string, Page | PanelPage> | undefined;
 
 const serverPageMap = (): ReadonlyMap<string, Page | PanelPage> => {
-	serverPages ??= (() => {
-		const map = new Map<string, Page | PanelPage>();
-		for (const p of serverPlugins) {
-			for (const page of [...(p.panel?.pages ?? []), ...(p.pages ?? [])]) {
-				if (!map.has(page.path)) map.set(page.path, page);
-			}
-		}
-		return map;
-	})();
+	serverPages ??= collectServerPages(serverPlugins);
 	return serverPages;
 };
 
-/** Server-registry portal instances (P-081), built lazily like
- * `serverPageMap` — the audience gate resolves each path's instance
- * descriptor (its `audience` rule) from the server registry. */
-let serverPortals: ReturnType<typeof collectPortals> | undefined;
-
-const serverPortalEntries = () => {
-	serverPortals ??= collectPortals(serverPlugins);
-	return serverPortals;
+/** App-bound dispatch deps: the discovered server registry, the
+ * client-registry page maps, the runtime runners and the middleware
+ * pipeline (lib/middleware.ts binds @ktb/app-host/server's generic
+ * runner to this app's stages/env). */
+const pageDispatchDeps: PageDispatchDeps = {
+	plugins: serverPlugins,
+	appPages,
+	portalPages,
+	run,
+	runAs,
+	runMiddleware: runPageMiddleware,
 };
 
-/** The registry entry for the portal instance `path` belongs to, or
- * undefined for app paths / unregistered instances. */
-const portalEntryForPath = (path: string) =>
-	serverPortalEntries().find((e) => e.instance.id === portalInstanceIdForPath(path));
-
 /**
- * Shared page dispatch (P-050/P-059/P-081): resolves the descriptor
- * registered for `path` in the given shell's client registry and runs
- * its Effect handlers. Portal pages require a session AND membership
- * in the path's portal instance audience (anonymous → notfound);
- * app pages may be public — effects then run without a bound Principal
- * (`run` instead of `runAs`), so loaders that need a user must guard
- * themselves. The enabled-state gate applies to both shells at PACKAGE
- * granularity (same contract as the CQRS gate — `plugins/<pkg>` is one
- * deployable unit): a fully disabled package's pages 404 exactly like
- * unregistered paths. Page `guard` runs before `loader`; `false` or a
- * failure hides the page. Pages without a loader get
- * `{ status: "ok", data: null }`. `search` is the request's parsed
- * URL search params — forwarded to `loader` as its optional second
- * argument (app pages use it for schema-driven param cleaning);
- * portal dispatch passes none.
+ * Shared page dispatch — the generic pipeline
+ * lives in @ktb/app-host/server; this binds it to the app registries
+ * and runtime. See `dispatchPage` there for the full contract.
  */
-const pageData = async (
+const pageData = (
 	path: string,
 	shell: PageShell,
 	search?: Record<string, unknown>,
-): Promise<PageDataResult> => {
-	// findPage resolves exact paths first, then the longest matching
-	// "/*" wildcard subtree — DB-backed pages (pages plugin)
-	// register one wildcard descriptor that serves every path its
-	// guard/loader resolves.
-	const entry = findPage(shell === "portal" ? portalPages : appPages, path);
-	if (entry === undefined) return { status: "notfound" };
-	// Entries injected by tests may predate the `context` field — derive
-	// it from the path the same way collectPages does.
-	const context = entry.context ?? defaultPageContext(path);
-	if (context !== shell) return { status: "notfound" };
-	// Request-middleware pipeline (PL-015/P-110): the former inline
-	// gates — principal/session resolution, plugin enablement, portal
-	// audience — now run as ordered stages (lib/middleware-stages.ts)
-	// plus any plugin-contributed `middleware` stages, linear with
-	// early return. Portal instances may declare `subject: "doctor"`
-	// (P-081): the principal stage then resolves the doctor-acting
-	// user — `Principal.userId` is the acting doctor's id and
-	// `actorId` the signed-in account, exactly like the plugins' own
-	// server fns; no doctor profile to act as → deny → notfound, same
-	// as anonymous. `deny` maps to notfound; `redirect` short-circuits
-	// with a navigation target the route dispatchers turn into a
-	// router redirect.
-	const portalEntry = shell === "portal" ? portalEntryForPath(path) : undefined;
-	const middlewareCtx: MiddlewareContext = {
-		path,
-		context: shell,
-		routeKey: entry.page.path,
-		...(search === undefined ? {} : { search }),
-		owner: {
-			pluginId: entry.pluginId,
-			...(entry.pkg === undefined ? {} : { pkg: entry.pkg }),
-		},
-		subject:
-			shell === "portal" && portalEntry?.instance.subject === "doctor" ? "doctor" : "session",
-		plugins: serverPlugins,
-		...(portalEntry === undefined ? {} : { portalInstance: portalEntry.instance }),
-		state: {},
-	};
-	const verdict = await runPageMiddleware(middlewareCtx);
-	if (verdict.type === "deny") return { status: "notfound" };
-	if (verdict.type === "redirect") return { status: "redirect", to: verdict.to };
-	// The principal stage stored the resolved user (null on public app
-	// pages) — guard/loader run under the same run/runAs split the
-	// stages used.
-	const user = middlewareCtx.state.user;
-	const runEffect = <A, E>(effect: Effect.Effect<A, E, unknown>): Promise<A> =>
-		user === null || user === undefined
-			? run(effect)
-			: runAs(
-					user as { readonly id: string; readonly email?: string; readonly actorId?: string },
-					effect,
-				);
-	// Page descriptors are split across the two registries: the client
-	// manifest carries id/path/component, while `guard`/`loader` stay
-	// server-side on the @ktb/app-host plugin objects and never reach
-	// the browser bundle. A descriptor's own handlers win when present —
-	// tests inject full pages directly.
-	// Look the server descriptor up by the ENTRY's registered path, not
-	// the request path: wildcard descriptors ("/*") would otherwise
-	// claim every unmatched request and their guard/loader would run
-	// for pages they don't own.
-	const serverPage = serverPageMap().get(entry.page.path);
-	const page = entry.page;
-	const guard = page.guard ?? serverPage?.guard;
-	// Widened view of the loader union: `Page.loader` takes an optional
-	// search record, `PanelPage.loader` declares path only — both are
-	// invoked with `(path, search)`; single-param loaders ignore the
-	// extra argument at runtime.
-	const loader:
-		| ((path: string, search?: Record<string, unknown>) => Effect.Effect<unknown, unknown, unknown>)
-		| undefined = page.loader ?? serverPage?.loader;
-	// Page-level guard (feature flags / entitlements) runs before the
-	// loader; `false` — or a failure — hides the page exactly like an
-	// unknown path.
-	if (guard !== undefined) {
-		const allowed = await runEffect(guard(path)).catch(() => false);
-		if (!allowed) return { status: "notfound" };
-	}
-	if (loader === undefined) return { status: "ok", data: null };
-	return { status: "ok", data: await runEffect(loader(path, search)) };
-};
+): Promise<PageDataResult> => dispatchPage({ path, shell, search }, pageDispatchDeps);
 
 /**
- * Loader data for /platform console pages (P-050): `panel.pages`
+ * Loader data for /platform console pages: `panel.pages`
  * descriptors plus console-context `pages` entries. Anonymous callers,
  * unknown paths and `guard` denials all collapse to
  * `{ status: "notfound" }` — the route dispatcher turns that into a 404.
@@ -456,7 +347,7 @@ export const portalPageDataFn = createServerFn({ method: "GET" })
 	.validator((input: unknown) => Schema.decodeUnknownSync(Schema.String)(input))
 	// Loader results are plugin-defined `unknown` at the kernel
 	// boundary; the wire type is whatever each page's loader returns
-	// (serializable rows — same shape the retired per-page fns sent).
+	// (serializable rows).
 	.handler(async ({ data: path }): Promise<PageDataResult> => pageData(path, "portal"));
 
 /**
@@ -483,7 +374,7 @@ export const boundTenantFn = createServerFn({ method: "GET" }).handler(
 );
 
 /**
- * Audience rule ids the session user satisfies (P-081) — feeds the
+ * Audience rule ids the session user satisfies — feeds the
  * portal shells' instance switcher and any chrome that varies by
  * audience. Anonymous callers get an empty list. Sorted for stable
  * wire output.
@@ -536,7 +427,7 @@ export const consoleDeniedFn = createServerFn({ method: "GET" }).handler(
 );
 
 /**
- * Loader data for app-shell pages contributed via `pages` (P-059):
+ * Loader data for app-shell pages contributed via `pages`:
  * same dispatch as `portalPageDataFn` but session-optional — public
  * pages run their Effects without a bound Principal. The input is
  * either the bare path string (legacy callers) or
@@ -569,77 +460,12 @@ export const appPageDataFn = createServerFn({ method: "GET" })
 		return pageData(path, "app", search);
 	});
 
-// ---------- plugin manager (P-058) ----------
+// ---------- plugin manager ----------
 // Plugin-state server functions are owned by the manager plugin — its
-// /platform/plugins page imports them from @ktb/manager/fns directly.
+// /platform/plugins page imports them from @physal/manager/fns directly.
 // `pluginStatesFn` above stays host-side: the root loader needs it even
 // when the manager plugin itself is disabled.
-
-// ---------- notifications ----------
-
-/**
- * The session user's recent console notifications, mapped to the
- * serializable ConsoleNotification shape — seeds NotificationsDataContext
- * on /platform before the SSE feed takes over. Only called when the
- * notifications.services plugin is registered (the service tag is absent
- * otherwise).
- */
-export const listMyNotificationsFn = createServerFn({ method: "GET" }).handler(
-	optionalDoctorHandler(
-		() => [],
-		async ({ user, run }) =>
-			run(
-				Effect.gen(function* () {
-					const notifications = yield* Notifications;
-					const rows = yield* notifications.list(user.id, 50);
-					return rows.map(rowToConsole);
-				}),
-			),
-	),
-);
-
-/** Exact unread count for the /platform dashboard card — the list fn
- * above is capped at 50 rows, so it can't be derived client-side. */
-export const countMyUnreadNotificationsFn = createServerFn({ method: "GET" }).handler(
-	optionalDoctorHandler(
-		() => 0,
-		async ({ user, run }) =>
-			run(
-				Effect.gen(function* () {
-					const notifications = yield* Notifications;
-					return yield* notifications.unreadCount(user.id);
-				}),
-			),
-	),
-);
-
-const decodeNotificationIds = Schema.decodeUnknownSync(Schema.Array(Schema.Number));
-
-/** Mark specific notifications read — ids are the numeric row ids
- * behind ConsoleNotification.id. Missing/foreign ids are ignored by
- * the service's user-scoped UPDATE. */
-export const markMyNotificationsReadFn = createServerFn({ method: "POST" })
-	.validator((input: unknown) => decodeNotificationIds(input))
-	.handler(
-		doctorHandler(async ({ data: ids, user, run }) =>
-			run(
-				Effect.gen(function* () {
-					const notifications = yield* Notifications;
-					return yield* notifications
-						.markRead(user.id, ids)
-						.pipe(Effect.as(true), forbiddenTo(false));
-				}),
-			),
-		),
-	);
-
-export const markAllMyNotificationsReadFn = createServerFn({ method: "POST" }).handler(
-	doctorHandler(async ({ user, run }) =>
-		run(
-			Effect.gen(function* () {
-				const notifications = yield* Notifications;
-				return yield* notifications.markAllRead(user.id).pipe(Effect.as(true), forbiddenTo(false));
-			}),
-		),
-	),
-);
+//
+// Console-notification fns live in the notifications plugin
+// (@physal/framework/notifications/fns) — the /platform shell imports them from
+// there like every other plugin surface.

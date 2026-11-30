@@ -1,6 +1,6 @@
 import { HeartPulseIcon, HouseIcon } from "lucide-react";
 
-import { definePlugin, type Plugin } from "@ktb/kernel";
+import { definePlugin, type Plugin } from "@physal/framework/kernel";
 
 import { PatientPortalActivityPage } from "./views/PatientPortalActivityPage.tsx";
 import { PatientPortalConsultationPage } from "./views/PatientPortalConsultationPage.tsx";

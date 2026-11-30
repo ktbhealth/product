@@ -4,7 +4,9 @@
 	"type": "module",
 	"exports": {
 		".": "./src/index.ts",
-		"./client": "./src/client.ts"
+		"./client": "./src/client.ts",
+		"./llm-config": "./src/llm-config.ts",
+		"./server": "./src/server.ts"
 	},
 	"scripts": {
 		"mutate": "stryker run"
@@ -15,46 +17,18 @@
 		"@ktb/ai-adapter-systemone": "workspace:*",
 		"@ktb/anamnesis": "workspace:*",
 		"@ktb/anamnesis-llm": "workspace:*",
-		"@ktb/api": "workspace:*",
-		"@ktb/auth": "workspace:*",
-		"@ktb/auth-better": "workspace:*",
-		"@ktb/authz": "workspace:*",
+		"@ktb/app-db": "workspace:*",
 		"@ktb/bot": "workspace:*",
 		"@ktb/bot-recall": "workspace:*",
-		"@ktb/captcha": "workspace:*",
-		"@ktb/captcha-stub": "workspace:*",
-		"@ktb/captcha-turnstile": "workspace:*",
-		"@ktb/crypto": "workspace:*",
-		"@ktb/crypto-stub": "workspace:*",
-		"@ktb/db": "workspace:*",
-		"@ktb/document-store": "workspace:*",
-		"@ktb/driver-framework": "workspace:*",
-		"@ktb/email": "workspace:*",
-		"@ktb/email-cloudflare": "workspace:*",
-		"@ktb/email-smtp": "workspace:*",
-		"@ktb/email-stub": "workspace:*",
 		"@ktb/eval-adapter-local": "workspace:*",
 		"@ktb/eval-consultation": "workspace:*",
-		"@ktb/flows": "workspace:*",
-		"@ktb/jobs-port": "workspace:*",
-		"@ktb/kernel": "workspace:*",
-		"@ktb/observability": "workspace:*",
-		"@ktb/observability-otlp": "workspace:*",
-		"@ktb/orchestrator": "workspace:*",
-		"@ktb/pipeline": "workspace:*",
-		"@ktb/platform": "workspace:*",
-		"@ktb/plugin-pipeline": "workspace:*",
 		"@ktb/plugin-pipeline-transcript": "workspace:*",
-		"@ktb/rbac": "workspace:*",
-		"@ktb/tenant": "workspace:*",
-		"@ktb/triggers": "workspace:*",
-		"@ktb/vault-keyring": "workspace:*",
-		"@ktb/views": "workspace:*",
-		"@ktb/wizards": "workspace:*",
-		"effect": "4.1.2"
+		"@tanstack/react-router": "1.170.46",
+		"effect": "4.1.2",
+		"react": "^19.2.0"
 	},
 	"devDependencies": {
 		"@cloudflare/workers-types": "^4.20251014.0",
-		"@ktb/db-testing": "workspace:*"
+		"@types/react": "^19.2.0"
 	}
 }

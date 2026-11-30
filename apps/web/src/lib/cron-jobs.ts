@@ -18,13 +18,24 @@ export interface AppCronJob {
 export const APP_CRON_JOBS: readonly AppCronJob[] = [
 	{
 		id: "scheduler-heartbeat",
-		// Runtime scheduler (P-094): every-minute heartbeat that claims
+		// Runtime scheduler: every-minute heartbeat that claims
 		// due `scheduled_jobs` rows and dispatches them through the jobs
 		// backbone. This is the ONLY trigger dynamic schedules need —
 		// cron_expr/run_at live in the DB, editable at runtime.
 		schedules: ["* * * * *"],
 		description:
 			"Claim due scheduled_jobs rows (lease-conditional) and dispatch each through the jobs queue.",
+	},
+	{
+		id: "outbox-drain",
+		// Same every-minute expression as scheduler-heartbeat — the
+		// registry dispatches every job bound to a fired expression, so
+		// no extra cron trigger is provisioned. Claims due `outbox`
+		// rows (lease-conditional) and delivers them through the
+		// registered kind deliverers with retry/backoff.
+		schedules: ["* * * * *"],
+		description:
+			"Claim due outbox rows and deliver them through registered kind deliverers (email) with retry and backoff.",
 	},
 	{
 		id: "agenda-reminders",

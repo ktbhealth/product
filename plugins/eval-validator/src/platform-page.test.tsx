@@ -20,7 +20,7 @@ vi.mock("@tanstack/react-router", async () => {
 	};
 });
 
-import type { PanelPageContext } from "@ktb/kernel";
+import type { PanelPageContext } from "@physal/framework/kernel";
 
 import { EvalValidatorPage } from "./platform-page.tsx";
 

@@ -1,4 +1,4 @@
-import { clientStub, type Plugin } from "@ktb/kernel";
+import { clientStub, type Plugin } from "@physal/framework/kernel";
 
 /**
  * Client-safe mirror of ./index.ts — discovered by the browser bundle

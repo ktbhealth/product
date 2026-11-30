@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 
-import type { PageContext } from "@ktb/kernel";
+import type { PageContext } from "@physal/framework/kernel";
 import { consultationDetailApi } from "@ktb/consultations/apis";
 import { ReviewModePage } from "@ktb/consultations/views";
 

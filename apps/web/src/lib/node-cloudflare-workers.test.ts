@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { observabilityEnvKeys } from "@ktb/observability";
+import { observabilityEnvKeys } from "@physal/framework/observability";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { STUB_TRANSCRIPT } from "./ai.ts";
@@ -42,8 +42,8 @@ const loadEnv = async () => {
 
 afterEach(() => {
 	vi.unstubAllEnvs();
-	vi.doUnmock("@ktb/pubsub-transport-redis");
-	vi.doUnmock("@ktb/jobs-transport-redis");
+	vi.doUnmock("@physal/framework/pubsub-transport-redis");
+	vi.doUnmock("@physal/framework/jobs-transport-redis");
 	for (const key of ENV_KEYS) {
 		if (saved[key] === undefined) delete process.env[key];
 		else process.env[key] = saved[key];
@@ -90,6 +90,42 @@ describe("node-cloudflare-workers env", () => {
 		const env = await loadEnv();
 		expect(typeof env.REDIS_JOBS_QUEUE?.stats).toBe("function");
 		await expect(env.REDIS_JOBS_QUEUE.stats()).resolves.toBeNull();
+		// close() on a failed connect resolves undefined — the lazy
+		// transport never materialized, so there is nothing to release.
+		await expect(env.REDIS_JOBS_QUEUE.close()).resolves.toBeUndefined();
+	});
+
+	it("REDIS_JOBS_QUEUE forwards send/receive/close to the lazy transport", async () => {
+		process.env.DATABASE_URL = ":memory:";
+		process.env.KTB_DEV_QUEUE_DB = ":memory:";
+		delete process.env.JOBS_QUEUE;
+		const calls: string[] = [];
+		vi.doMock("@physal/framework/jobs-transport-redis", () => ({
+			DEFAULT_QUEUE: "ktb:jobs",
+			createRedisJobsTransport: async () => ({
+				name: "ktb:jobs",
+				send: async (body: unknown) => {
+					calls.push(`send:${JSON.stringify(body)}`);
+				},
+				receive: async (count?: number) => {
+					calls.push(`receive:${count}`);
+					return [];
+				},
+				stats: async () => null,
+				close: async () => {
+					calls.push("close");
+				},
+			}),
+		}));
+
+		const env = await loadEnv();
+		// The QueueTransport name is read at module init off JOBS_QUEUE
+		// (unset here) falling back to the adapter default.
+		expect(env.REDIS_JOBS_QUEUE.name).toBe("ktb:jobs");
+		await env.REDIS_JOBS_QUEUE.send({ job: 1 });
+		await env.REDIS_JOBS_QUEUE.receive(2);
+		await env.REDIS_JOBS_QUEUE.close();
+		expect(calls).toEqual(['send:{"job":1}', "receive:2", "close"]);
 	});
 
 	it("exposes the REDIS_PUBSUB stand-in with lazy connect semantics", async () => {
@@ -146,7 +182,7 @@ describe("node-cloudflare-workers env", () => {
 	it("forwards every observability env key into the worker env", async () => {
 		// telemetryConfigFromEnv reads these off the worker binding env —
 		// a key missing from ENV_KEYS is silently ignored under dev:node.
-		// observabilityEnvKeys("KTB_") is the canonical list (@ktb/observability).
+		// observabilityEnvKeys("KTB_") is the canonical list (@physal/observability).
 		vi.stubEnv("DATABASE_URL", ":memory:");
 		vi.stubEnv("KTB_DEV_QUEUE_DB", ":memory:");
 		for (const key of observabilityEnvKeys("KTB_")) {
@@ -243,7 +279,7 @@ describe("node-cloudflare-workers env", () => {
 		expect(typeof env.THEME_ASSETS_QUEUE.send).toBe("function");
 
 		// Theme objects land under the theme dir; the audio bucket stays
-		// untouched (separate store per PL-006 phase 4).
+		// untouched (separate store).
 		await env.THEME_ASSETS_BUCKET.put("theme-assets/1/x.png", new Uint8Array([7]));
 		expect((await env.THEME_ASSETS_BUCKET.get("theme-assets/1/x.png")).size).toBe(1);
 		expect(await env.AUDIO_BUCKET.get("theme-assets/1/x.png")).toBeNull();
@@ -287,7 +323,8 @@ describe("node-cloudflare-workers env", () => {
 		process.env.REDIS_URL = "redis://10.0.0.9:6380";
 		process.env.JOBS_QUEUE = "ktb:test-jobs";
 		let captured: { url?: string; queue?: string } | undefined;
-		vi.doMock("@ktb/jobs-transport-redis", () => ({
+		vi.doMock("@physal/framework/jobs-transport-redis", () => ({
+			DEFAULT_QUEUE: "ktb:jobs",
 			createRedisJobsTransport: async (opts: { url?: string; queue?: string }) => {
 				captured = opts;
 				return { stats: async () => ({ pending: 1 }) };
@@ -305,7 +342,8 @@ describe("node-cloudflare-workers env", () => {
 		delete process.env.REDIS_URL;
 		delete process.env.JOBS_QUEUE;
 		let captured: { url?: string; queue?: string } | undefined;
-		vi.doMock("@ktb/jobs-transport-redis", () => ({
+		vi.doMock("@physal/framework/jobs-transport-redis", () => ({
+			DEFAULT_QUEUE: "ktb:jobs",
 			createRedisJobsTransport: async (opts: { url?: string; queue?: string }) => {
 				captured = opts;
 				return { stats: async () => null };
@@ -325,7 +363,7 @@ describe("node-cloudflare-workers env", () => {
 		const subscribed: string[] = [];
 		const unsubscribed: string[] = [];
 		let captured: { url?: string } | undefined;
-		vi.doMock("@ktb/pubsub-transport-redis", () => ({
+		vi.doMock("@physal/framework/pubsub-transport-redis", () => ({
 			createRedisPubSubTransport: async (opts: { url?: string }) => {
 				captured = opts;
 				return {
@@ -364,7 +402,7 @@ describe("node-cloudflare-workers env", () => {
 	it("REDIS_PUBSUB.subscribe degrades to a no-op when the transport cannot subscribe", async () => {
 		process.env.DATABASE_URL = ":memory:";
 		process.env.KTB_DEV_QUEUE_DB = ":memory:";
-		vi.doMock("@ktb/pubsub-transport-redis", () => ({
+		vi.doMock("@physal/framework/pubsub-transport-redis", () => ({
 			createRedisPubSubTransport: async () => ({
 				publish: async () => {},
 				// No subscribe capability — the binding hands back an

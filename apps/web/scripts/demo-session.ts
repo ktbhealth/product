@@ -14,8 +14,9 @@ import { join } from "node:path";
 
 import { getPlatformProxy } from "wrangler";
 
-import { makeAuth } from "@ktb/auth-better";
-import { makeDb } from "@ktb/db";
+import { makeAuth } from "@physal/framework/auth-better";
+
+import { makeDb } from "@ktb/app-db/db";
 
 const EMAIL = process.env.SEED_EMAIL ?? "user@ktb.test";
 const PASSWORD = process.env.SEED_PASSWORD ?? "dev-password-123";

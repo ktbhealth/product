@@ -1,17 +1,17 @@
 import { createElement } from "react";
 import { getRouteApi, Link } from "@tanstack/react-router";
-import { buttonVariants } from "@ktbhealth/ui/components/button";
+import { buttonVariants } from "@physal/framework/ui/components/button";
 import { plugins } from "#/plugins.ts";
 import { enabledIdSet, enabledPlugins } from "#/lib/registry.ts";
 
 const rootApi = getRouteApi("__root__");
 
-// Landing dispatch (was routes/index.tsx): a plugin may own the whole
+// Landing dispatch: a plugin may own the whole
 // landing page (`landing.page`); the first ENABLED contribution in
-// topo order wins (P-058). The audience plugin (P-056) owns it — the
+// topo order wins. The audience plugin owns it — the
 // fallback only renders if no landing plugin is registered.
 function MissingLanding() {
-	// Brand comes from the resolved theme (PL-006 phase 7) — the
+	// Brand comes from the resolved theme — the
 	// built-in KTB default keeps `appName` populated with zero rows.
 	const { theme } = rootApi.useLoaderData();
 	return (
@@ -32,7 +32,7 @@ export function Landing() {
 		(p) => p.landing !== undefined,
 	)?.landing?.page;
 	// `locale`/`i18n` are injected by the host — plugins cannot import
-	// the host's i18n runtime (see LandingPageProps in @ktb/kernel).
+	// the host's i18n runtime (see LandingPageProps in @physal/kernel).
 	return Page === undefined ? (
 		<MissingLanding />
 	) : (

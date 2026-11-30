@@ -1,17 +1,21 @@
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 
-import { middlewareContinue, middlewareDeny, packageLive, type MiddlewareStage } from "@ktb/kernel";
-import { PortalAudience } from "@ktb/portal";
-import { portalAdmits } from "@ktb/portal/rules";
-import { PluginStates } from "@ktb/platform/plugin-states";
+import {
+	middlewareContinue,
+	middlewareDeny,
+	packageLive,
+	type MiddlewareStage,
+} from "@physal/framework/kernel";
+import { PortalAudience } from "@physal/framework/portal";
+import { portalAdmits } from "@physal/framework/portal/rules";
+import { PluginStates } from "@physal/framework/platform/plugin-states";
 
 import { getDoctorUser, getSessionUser } from "./auth.ts";
 
 /**
- * Built-in request-middleware stages (PL-015 / P-110): the page-dispatch
- * gates that used to be inline checks in `pageData` (fns.ts), now
- * expressed as ordered pipeline stages. They are HOST stages — session
+ * Built-in request-middleware stages: the page-dispatch
+ * gates, expressed as ordered pipeline stages. They are HOST stages — session
  * resolution is a composition-root concern plugin contributions cannot
  * reach — so they arrive via `AppOptions.middleware`, not the plugin
  * registry. The same list is handed to createApp for the

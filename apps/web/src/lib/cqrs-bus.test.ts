@@ -5,7 +5,7 @@ import { PatientOwnerOf, PatientsCommands } from "@ktb/patients/api";
 import { run } from "#/lib/platform.ts";
 
 /**
- * App-wide bus smoke test (P-049): proves the composition root enumerated
+ * App-wide bus smoke test: proves the composition root enumerated
  * plugin api groups, built dispatch tables, and serves QueryBus/CommandBus
  * with every tag routable. Dynamic dispatch is the fallback path — typed
  * `dispatcher(Group)` remains preferred for static deps.

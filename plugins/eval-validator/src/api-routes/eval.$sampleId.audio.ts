@@ -1,12 +1,12 @@
 import { Effect } from "effect";
 
-import { createPluginApiRoute, getSessionUser, runAs } from "@ktb/server-fns";
+import { createPluginApiRoute, getSessionUser, runAs } from "@physal/framework/server-fns";
 
 import { EvalValidator } from "../index.ts";
 
 /**
  * GET /api/eval/:sampleId/audio — stream the synthesized WAV for a
- * finished eval run sample (P-081, T-133). Gated by the same
+ * finished eval run sample. Gated by the same
  * eval.validator grant as every validator surface — the service
  * re-checks; bytes come through the EvalArtifacts driver (local
  * workdir in dev), so a run without bound artifacts 404s.

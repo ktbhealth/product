@@ -3,12 +3,12 @@ import * as Layer from "effect/Layer";
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import type { Driver } from "@ktb/driver-framework";
+import type { Driver } from "@physal/framework/driver-framework";
 import { EvalArtifacts } from "@ktb/eval-consultation";
-import { PortError } from "@ktb/eval-core";
+import { PortError } from "@physal/framework/eval-core";
 
 /**
- * Driver providing `EvalArtifacts` (P-081, T-133): serves run audio
+ * Driver providing `EvalArtifacts`: serves run audio
  * for the in-app validator. Reads `file://` URIs under
  * `EVAL_RUNNER_DIR` only — any URI escaping the artifact root is
  * refused (path traversal guard: realpath must stay inside).

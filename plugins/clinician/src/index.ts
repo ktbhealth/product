@@ -7,19 +7,26 @@ import {
 } from "lucide-react";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
+import type { ComponentType } from "react";
 import { Query } from "@effect-server-utils/cqrs";
 
-import { Audit, auditServicesPlugin, type AuditListResult } from "@ktb/audit";
-import { AuditActivityPage } from "@ktb/audit/activity-page";
-import { Principal } from "@ktb/authz";
+import { Audit, auditServicesPlugin, type AuditListResult } from "@physal/framework/audit";
+import { AuditActivityPage } from "@physal/framework/audit/activity-page";
+import { Principal } from "@physal/framework/authz";
+import type { PageI18nSlice } from "@physal/framework/kernel";
 import { Consultations } from "@ktb/consultations";
 import { consultationsServicesPlugin } from "@ktb/consultations";
 import { ReviewQueueBadge } from "@ktb/consultations/review-queue-badge";
-import { definePlugin, type ChromeContribution, type Page, type Plugin } from "@ktb/kernel";
+import {
+	definePlugin,
+	type ChromeContribution,
+	type Page,
+	type Plugin,
+} from "@physal/framework/kernel";
 import { Patients } from "@ktb/patients";
 import { PatientRecordConsultationsQueries } from "@ktb/patients/api";
 import { patientsServicesPlugin } from "@ktb/patients";
-import { portalShellPlugin } from "@ktb/portal";
+import { portalShellPlugin } from "@physal/framework/portal";
 
 import {
 	ClinicianConsultationRecordPage,
@@ -31,7 +38,7 @@ import {
 } from "./views/index.ts";
 
 /**
- * The clinical portals this plugin ships (P-081): the same workspace —
+ * The clinical portals this plugin ships: the same workspace —
  * home, patients, consultations — mounted once per role. `/portal/doctor`
  * admits own-profile doctors, `/portal/secretary` delegated secretaries;
  * both run page loaders under the doctor-resolved acting user
@@ -124,7 +131,7 @@ const patientRecordLoader = (prefix: string) => (path: string) =>
 	);
 
 /** An agenda "start consult" shell still waiting for its first save
- * (T-257): live, agenda-sourced, no anamnesis yet. `<id>/record` opens
+ * live, agenda-sourced, no anamnesis yet. `<id>/record` opens
  * the recording flow on it; anything else falls back to the detail. */
 const isResumableShell = (c: {
 	readonly status: string;
@@ -288,9 +295,8 @@ const clinicalPages = (instance: ClinicalInstanceId): Page[] => {
 			guard: reviewGuard(`${base}/review`),
 			loader: reviewLoader(`${base}/review`),
 		},
-		// Staff activity feed (P-085): mounted once per clinical
-		// instance so each portal owns its copy — moved here from the
-		// audit plugin. The guard asks the Audit service whether the
+		// Staff activity feed: mounted once per clinical
+		// instance so each portal owns its copy. The guard asks the Audit service whether the
 		// bound principal has a visible actor scope (always true for a
 		// signed-in user — self is always visible); the loader
 		// degrades a denial to an empty page, same contract as the
@@ -424,6 +430,15 @@ export const clinicianPagesPlugin = definePlugin({
 });
 
 export const clinicianChromePlugin = definePlugin({
+	i18nKeys: {
+		labels: {
+			"/portal/doctor/activity": "panel_nav_activity",
+			"/portal/secretary/activity": "panel_nav_activity",
+			"/portal/doctor/review": "nav_review",
+			"/portal/secretary/review": "nav_review",
+		},
+		groups: { Governance: "panel_group_governance" },
+	},
 	id: "clinician.chrome",
 	meta: { keywords: ["clinician", "ui", "doctor"] },
 	requiredDeps: [clinicianPortalPlugin.id],
@@ -440,10 +455,20 @@ export const plugins: readonly Plugin[] = [
 
 // Compile-time dep registry: ids declared here are referenceable in
 // requiredDeps/optionalDeps of any plugin that imports this module.
-declare module "@ktb/kernel" {
+declare module "@physal/framework/kernel" {
 	interface PluginRegistry {
 		"clinician.portal": true;
 		"clinician.pages": true;
 		"clinician.chrome": true;
+	}
+
+	// PL-023 F2: sidebar badge slot — rendered by the app-bound portal
+	// shell variant (apps/web/src/lib/portal-shell.tsx); the framework
+	// PanelSidebarItem has no badge field.
+	interface PanelSidebarItem {
+		readonly badge?: ComponentType<{
+			readonly locale?: string;
+			readonly i18n?: PageI18nSlice;
+		}>;
 	}
 }

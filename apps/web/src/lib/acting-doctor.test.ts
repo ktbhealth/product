@@ -4,12 +4,12 @@ import {
 	reactStartMock,
 	reactStartServerMock,
 	serverFnRequestHeaders,
-} from "@ktb/server-fns/testing";
+} from "@physal/framework/server-fns/testing";
 
 vi.mock("@tanstack/react-start/server", () => reactStartServerMock());
 vi.mock("@tanstack/react-start", () => reactStartMock());
 
-import { doctorAccess, doctors, patients, user } from "@ktb/db/schema";
+import { doctorAccess, doctors, patients, user } from "@ktb/app-db/schema";
 import { eq } from "drizzle-orm";
 
 import { createPatientFn, listPatientsFn } from "@ktb/patients/fns";

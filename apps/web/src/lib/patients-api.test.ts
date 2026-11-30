@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { reactStartMock, reactStartServerMock } from "@ktb/server-fns/testing";
+import { reactStartMock, reactStartServerMock } from "@physal/framework/server-fns/testing";
 
 vi.mock("cloudflare:workers", () => ({
 	env: {
@@ -13,8 +13,8 @@ vi.mock("cloudflare:workers", () => ({
 vi.mock("@tanstack/react-start/server", () => reactStartServerMock());
 vi.mock("@tanstack/react-start", () => reactStartMock());
 
-// platform.ts publishes the server runtime (@ktb/server-fns) that the
-// patients plugin's fns reach through the registry (P-033).
+// platform.ts publishes the server runtime (@physal/server-fns) that the
+// patients plugin's fns reach through the registry.
 import "./platform.ts";
 import { editPatientApi, newPatientApi, patientDeleteApi } from "@ktb/patients/apis";
 

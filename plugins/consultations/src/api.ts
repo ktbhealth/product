@@ -1,6 +1,8 @@
 import * as Schema from "effect/Schema";
 import { Event, Query } from "@effect-server-utils/cqrs";
-import { Forbidden } from "@ktb/authz";
+import { Forbidden } from "@physal/framework/authz";
+
+import { AUDIO_RETRY_SOURCES } from "./audio-status.ts";
 
 /** `Forbidden` is a `Data.TaggedError`, not a `Schema` — declare a schema
  * view of it so query failures stay typed end to end. */
@@ -75,18 +77,22 @@ export interface AudioJobRow {
 /**
  * `audioStatus` values that represent a queued transcription job — the
  * /platform jobs-feed vocabulary (stored → queued → processing → done |
- * failed). "none" (no recording) and "zk" (client-encrypted, T-147) are
+ * failed). "none" (no recording) and "zk" (client-encrypted) are
  * deliberately absent: neither is a server job.
  */
 export const AUDIO_JOB_STATUSES = ["stored", "queued", "processing", "done", "failed"] as const;
 export type AudioJobStatus = (typeof AUDIO_JOB_STATUSES)[number];
 
 /**
- * Audio statuses an admin retry may re-queue (T-035): "failed" is the
+ * Audio statuses an admin retry may re-queue: "failed" is the
  * terminal pipeline state and "stored" means the upload landed but the
  * enqueue failed. "queued"/"processing" may have a live delivery in
  * flight — re-enqueueing them risks duplicate transcription — and
  * "done" is terminal-success. A job stuck in "queued" with no pending
  * message has no staleness signal to detect it; recovery stays manual.
+ *
+ * Derived from `consultationAudioMachine` (audio-status.ts) — the
+ * `retry → queued` sources — so the set cannot drift from the
+ * declared lifecycle.
  */
-export const AUDIO_RETRY_STATUSES = ["stored", "failed"] as const;
+export const AUDIO_RETRY_STATUSES: readonly string[] = AUDIO_RETRY_SOURCES;

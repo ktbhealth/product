@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { getJobRun, listJobRuns, type JobEnvelope } from "@ktb/jobs-port";
+import { getJobRun, listJobRuns, type JobEnvelope } from "@physal/framework/jobs-port";
 
-// platform.ts publishes the generic jobs enqueuer (PL-007) on the server
+// platform.ts publishes the generic jobs enqueuer on the server
 // runtime when AUDIO_QUEUE is bound — same recompose pattern as
 // platform-ops-probes.test.ts.
 
@@ -11,7 +11,7 @@ const compose = async (configure: (env: Record<string, unknown>) => void) => {
 	const { env } = await import("#/test/cloudflare-workers.ts");
 	configure(env as Record<string, unknown>);
 	const platform = await import("./platform.ts");
-	const { getServerRuntime } = await import("@ktb/server-fns");
+	const { getServerRuntime } = await import("@physal/framework/server-fns");
 	return { runtime: getServerRuntime(), platform };
 };
 
@@ -64,7 +64,7 @@ describe("platform jobs enqueuer", () => {
 	});
 });
 
-describe("platform theme-jobs enqueuer (PL-006 phase 4)", () => {
+describe("platform theme-jobs enqueuer", () => {
 	it(
 		"enqueues theme envelopes through the dedicated queue binding",
 		{ timeout: 30_000 },
@@ -101,7 +101,7 @@ describe("platform theme-jobs enqueuer (PL-006 phase 4)", () => {
 	});
 });
 
-describe("platform queue registry (/platform/queue)", () => {
+describe("platform queue registry (/platform/jobs)", () => {
 	it("lists bound queues with honest depth per transport", { timeout: 30_000 }, async () => {
 		const { runtime } = await compose((env) => {
 			env.AUDIO_QUEUE = {

@@ -3,13 +3,18 @@ import { createServerFn } from "@tanstack/react-start";
 import * as Effect from "effect/Effect";
 import { Schema } from "effect";
 
-import { getDoctorContext, getLocale, sessionHandler, setDoctorSelection } from "@ktb/server-fns";
+import {
+	getDoctorContext,
+	getLocale,
+	sessionHandler,
+	setDoctorSelection,
+} from "@physal/framework/server-fns";
 
 import { Doctors } from "./index.ts";
 
 // Doctors plugin server functions: the route modules under src/routes/**
 // are owned by this package and reach the app runtime through
-// @ktb/server-fns — no host imports.
+// @physal/server-fns — no host imports.
 
 const decodeNumber = Schema.decodeUnknownSync(Schema.Number);
 

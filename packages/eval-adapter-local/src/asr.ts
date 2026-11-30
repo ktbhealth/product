@@ -1,6 +1,6 @@
 /**
  * asr.ts — local AsrPort backed by the faster-whisper HTTP service
- * (T-101).
+ *.
  *
  * The Python service (`scripts/asr-server.py`) keeps the model warm —
  * this adapter is a thin, resilient HTTP client: POST the audio path,
@@ -20,7 +20,8 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Schedule from "effect/Schedule";
 
-import { PortError } from "@ktb/eval-core";
+import { isLoopbackUrl } from "@ktb/ai-adapter-systemone";
+import { PortError } from "@physal/framework/eval-core";
 import { AsrPort, AsrResult } from "@ktb/eval-consultation";
 
 export interface LocalAsrOptions {
@@ -43,21 +44,11 @@ export interface LocalAsrOptions {
 
 /** Loopback-ish baseUrls — the whisper service reads server-local
  * paths, so anything reachable at these addresses is inside the
- * perimeter. Exported for the sibling HTTP adapters (eval.ts). */
-export const isLoopbackUrl = (baseUrl: string): boolean => {
-	// A bare path is a local socket/file endpoint.
-	if (baseUrl.startsWith("/")) return true;
-	// Extract the host — scheme optional, port/path excluded — so
-	// "localhost.evil.com" is NOT mistaken for loopback.
-	const host = /^(?:[a-z][a-z0-9+.-]*:\/\/)?(\[[^\]]*\]|[^/:?#]+)/i.exec(baseUrl)?.[1] ?? "";
-	return (
-		host === "localhost" ||
-		// Strict IPv4 loopback — "127.evil.com" must not pass.
-		/^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(host) ||
-		host === "0.0.0.0" ||
-		host === "[::1]"
-	);
-};
+ * perimeter. Canonical home is `@ktb/ai-adapter-systemone`'s
+ * systemone-wire module (shared with the System One + sibling HTTP
+ * adapters); re-exported here so existing `asr.ts`/`eval.ts`
+ * imports keep working. */
+export { isLoopbackUrl };
 
 const decodeResult = Schema.decodeUnknownSync(AsrResult);
 

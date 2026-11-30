@@ -1,23 +1,23 @@
 import { useState } from "react";
 import { useRouter } from "@tanstack/react-router";
 
-import { Button } from "@ktbhealth/ui/components/button";
+import { Button } from "@physal/framework/ui/components/button";
 import {
 	Dialog,
 	DialogContent,
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
-} from "@ktbhealth/ui/components/dialog";
-import { Field, FieldLabel } from "@ktbhealth/ui/components/field";
+} from "@physal/framework/ui/components/dialog";
+import { Field, FieldLabel } from "@physal/framework/ui/components/field";
 import {
 	Select,
 	SelectContent,
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
-} from "@ktbhealth/ui/components/select";
-import { Textarea } from "@ktbhealth/ui/components/textarea";
+} from "@physal/framework/ui/components/select";
+import { Textarea } from "@physal/framework/ui/components/textarea";
 
 import { adminCreateConsultationFn } from "../fns.ts";
 import type { ConsultationMessages } from "../i18n.ts";

@@ -1,9 +1,9 @@
 import * as Context from "effect/Context";
 import * as Layer from "effect/Layer";
-import type { Driver } from "@ktb/driver-framework";
+import type { Driver } from "@physal/framework/driver-framework";
 
 /**
- * BotProvider port — server-side meeting-bot source (ADR-0001).
+ * BotProvider port — server-side meeting-bot source.
  *
  * A bot joins the teleconsult, and per-participant audio channels
  * give speaker labels for free — diarization solved by the call

@@ -1,10 +1,10 @@
-import { definePlugin, type Plugin } from "@ktb/kernel";
-import { EvalPort, type Contribution } from "@ktb/eval-core";
+import { definePlugin, type Plugin } from "@physal/framework/kernel";
+import { EvalPort, type Contribution } from "@physal/framework/eval-core";
 import { LlmPort } from "@ktb/eval-consultation/ports";
 
 /**
- * llm.eval — generative + decision capability plugin (P-074 phase 3,
- * P-070).
+ * llm.eval — generative + decision capability plugin (phase 3,
+ *).
  *
  * DATA-ONLY registrar, same contract as transcription.tts: declares
  * the eval-core contributions (on the manifest's `contributions`
@@ -107,7 +107,7 @@ export const plugins: readonly Plugin[] = [llmEvalPlugin];
 
 // Compile-time dep registry: ids declared here are referenceable in
 // requiredDeps/optionalDeps of any plugin that imports this module.
-declare module "@ktb/kernel" {
+declare module "@physal/framework/kernel" {
 	interface PluginRegistry {
 		"llm.eval": true;
 	}

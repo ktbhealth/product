@@ -5,7 +5,7 @@ import type { Anamnesis } from "@ktb/anamnesis";
 import { createPatient } from "@ktb/patients";
 import { validatePatient } from "@ktb/patients/record";
 import { attachAudioRecord, createConsultation } from "@ktb/consultations";
-import { consultations } from "@ktb/db/schema";
+import { consultations } from "@ktb/app-db/schema";
 import { audioBucketStore } from "#/test/cloudflare-workers.ts";
 
 const correct = vi.hoisted(() => vi.fn());
@@ -194,7 +194,7 @@ describe("anamnesis regeneration after transcript cleanup", () => {
 			.update(consultations)
 			.set({ anamnesis: JSON.stringify(SEED_ANAMNESIS) })
 			.where(eq(consultations.id, id));
-		const { deleteRelationTuples } = await import("@ktb/rbac");
+		const { deleteRelationTuples } = await import("@physal/framework/rbac");
 		await deleteRelationTuples(db, {
 			objectType: "consultation",
 			objectId: String(id),

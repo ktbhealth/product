@@ -20,15 +20,19 @@ import { and, eq } from "drizzle-orm";
 import { getPlatformProxy } from "wrangler";
 
 import { HeuristicExtractor } from "@ktb/anamnesis";
-import { makeAuth } from "@ktb/auth-better";
-import { makeDb, type DbClient } from "@ktb/db";
-import { consultations, patientAccess, patients, roles, user } from "@ktb/db/schema";
+import { makeAuth } from "@physal/framework/auth-better";
+import { type DbClient } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
+import { consultations, patientAccess, patients, roles, user } from "@ktb/app-db/schema";
 import { doctors } from "@ktb/doctors/schema";
-import { writeRelationTuple } from "@ktb/rbac";
+import { writeRelationTuple } from "@physal/framework/rbac";
 import { doctorAccess } from "@ktb/secretaries/schema";
 import { PTBR_CONSULTATIONS } from "@ktb/eval-consultation/ptbr";
 
-const PASSWORD = process.env.SEED_PASSWORD ?? "dev-password-123";
+const PASSWORD = process.env.SEED_PASSWORD;
+if (PASSWORD === undefined || PASSWORD === "") {
+	throw new Error("SEED_PASSWORD is required for the remote demo seed");
+}
 const USERS = [
 	{ email: "admin@ktb.test", name: "Admin" },
 	{ email: "user@ktb.test", name: "User" },
@@ -290,7 +294,7 @@ try {
 			.insert(roles)
 			.values({
 				name: "eval-validator",
-				description: "Reviews persona cohorts and runs evals (P-081)",
+				description: "Reviews persona cohorts and runs evals",
 				meta: null,
 				createdAt: new Date(),
 				updatedAt: new Date(),
@@ -319,7 +323,7 @@ try {
 	});
 	console.log("[seed] validator@ktb.test has the eval-validator role");
 
-	console.log(`[seed] password for all: ${PASSWORD}`);
+	console.log("[seed] password configured from SEED_PASSWORD (value redacted)");
 } finally {
 	await proxy.dispose();
 	rmSync(tmp, { recursive: true, force: true });

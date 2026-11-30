@@ -6,21 +6,20 @@ import {
 	type AudioJobDeps,
 	type QueueMessageLike,
 } from "@ktb/consultations/audio-consumer";
-import { Db } from "@ktb/db";
-import { jobHandlers } from "@ktb/jobs-port";
-import { Effect } from "effect";
+import { Db } from "@physal/framework/db";
+import * as Effect from "effect/Effect";
 
-import { correctTranscript, run, runAs } from "#/lib/platform.ts";
+import { correctTranscript, jobHandlerRegistry, run, runAs } from "#/lib/platform.ts";
 
 export type { AudioJobDeps, QueueMessageLike } from "@ktb/consultations/audio-consumer";
 
 /**
- * App-bound wiring for the transcription queue consumer (T-137): the
+ * App-bound wiring for the transcription queue consumer: the
  * pipeline itself lives in `@ktb/consultations/audio-consumer` — this
  * module only resolves the host deps (runtime registry bindings via
  * `defaultAudioJobDeps`, the app-host-composed LLM cleanup) and merges
- * the shared `jobHandlers` registry (@ktb/jobs-port) for non-audio
- * kinds on the same transport.
+ * the composition-built job-handler registry (lib/platform.ts) for
+ * non-audio kinds on the same transport.
  */
 export async function handleAudioQueueBatch(
 	messages: readonly QueueMessageLike[],
@@ -28,7 +27,11 @@ export async function handleAudioQueueBatch(
 ): Promise<void> {
 	const resolved =
 		deps ?? (await defaultAudioJobDeps((input) => correctTranscript(input).catch(() => null)));
-	await consumeAudioQueueBatch(messages, { ...resolved, regenerateAnamnesis }, jobHandlers);
+	await consumeAudioQueueBatch(
+		messages,
+		{ ...resolved, regenerateAnamnesis },
+		jobHandlerRegistry.handlers(),
+	);
 }
 
 /**

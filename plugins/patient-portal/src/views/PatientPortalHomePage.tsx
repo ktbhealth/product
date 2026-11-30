@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "@tanstack/react-router";
 
-import { makeKeyring } from "@ktb/crypto/keyring";
-import type { PageContext } from "@ktb/kernel";
+import { makeKeyring } from "@physal/framework/crypto/keyring";
+import type { PageContext } from "@physal/framework/kernel";
 
-import { sliceMessages } from "@ktb/i18n";
+import { sliceMessages } from "@physal/framework/i18n";
 
 import type { PortalConsultationSummary } from "../index.ts";
 import { selectPatientFn } from "../fns.ts";
@@ -28,7 +28,7 @@ import {
  * state, or "missing" when the request lost its session between the
  * audience gate and the loader (a revoked link collapses to an empty
  * portal, never an error). Consultation rows keep their raw `anamnesis`
- * column so the client-side ZK pass can derive the complaint (T-148). */
+ * column so the client-side ZK pass can derive the complaint. */
 export type PatientPortalHomeData =
 	| { readonly view: "missing" }
 	| {
@@ -48,14 +48,13 @@ const api: PortalApi = {
  * and the host-injected locale onto the read-only PortalPage, wiring
  * the profile switcher to the selection server fn. ZK rows arrive as
  * envelopes — the device keyring unwraps what this device was granted
- * and anything still ciphered renders the locked label, exactly like
- * the retired /portal route did. */
+ * and anything still ciphered renders the locked label. */
 export function PatientPortalHomePage({ data, ctx }: { data: unknown; ctx: PageContext }) {
 	const router = useRouter();
 	const home = data as PatientPortalHomeData | null;
 	const ready = home?.view === "home" ? home : null;
 	const t = sliceMessages(ctx.i18n, I18N_NAMESPACE, portalMessages(ctx.locale));
-	// T-148: the portal device keyring lives in this browser — one
+	// the portal device keyring lives in this browser — one
 	// keyring for registration and every decrypt below.
 	const keyring = useMemo(() => makeKeyring(), []);
 	const profiles = ready?.profiles;

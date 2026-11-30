@@ -15,13 +15,13 @@ export default Alchemy.Stack(
 	Effect.gen(function* () {
 		const { db } = yield* deploySqlDatabase({
 			name: "db",
-			migrationsDir: "../../packages/db/alchemy-migrations",
+			migrationsDir: "../../packages/app-db/alchemy-migrations",
 		});
 
-		// Consultation audio storage (P-015) + async transcription queue
-		// (P-016). Private bucket — reads only through authenticated
+		// Consultation audio storage + async transcription queue
+		//. Private bucket — reads only through authenticated
 		// worker routes; the queue's consumer is this same worker script.
-		// PL-007 F4/T-150: abort multipart uploads stranded for over a
+		// abort multipart uploads stranded for over a
 		// week — incomplete uploads bill storage and would hold the
 		// bucket non-empty on destroy. Object locks stay unconfigured on
 		// purpose: any lock would also block the purge path that runs on
@@ -38,25 +38,25 @@ export default Alchemy.Stack(
 		});
 		const transcriptionQueue = yield* Cloudflare.Queues.Queue("transcription");
 
-		// ACP bridge (F3b): the durable object holding each ai_endpoint's
+		// ACP bridge: the durable object holding each ai_endpoint's
 		// outbound agent socket (idFromName(endpointId)). The class is
 		// exported as `AcpBridge` from the worker entry (src/server.ts).
 		const acpBridge = Cloudflare.DurableObject("AcpBridge");
 
-		// Scheduler DO (P-094): alarm-precision backstop for one-off
+		// Scheduler DO: alarm-precision backstop for one-off
 		// scheduled_jobs run_at times. Exported as `SchedulerDo` from the
 		// worker entry (src/server.ts); the * * * * * heartbeat remains
 		// the sweep of record — this only tightens one-off timing.
 		const schedulerDo = Cloudflare.DurableObject("SchedulerDo");
 
-		// Theme brand assets + font files (P-082/PL-006 phase 4): private
+		// Theme brand assets + font files: private
 		// bucket served only through the worker's /api/theme/assets route;
 		// dedicated queue (decided over sharing ktb-transcription) so image
 		// derivatives and font downloads never contend with audio jobs.
 		const themeAssetsBucket = yield* Cloudflare.R2.Bucket("theme-assets");
-		// Media library (P-111): dedicated bucket for site images —
+		// Media library: dedicated bucket for site images —
 		// served only through the worker's /api/images/:id route, never
-		// a public bucket URL. Derivatives (thumb/avif) are phase 2.
+		// a public bucket URL. Derivatives (thumb/avif) are generated asynchronously.
 		const imagesBucket = yield* Cloudflare.R2.Bucket("images");
 		// Logical id must differ from the "theme-assets" R2 bucket above —
 		// alchemy logical ids are unique per stack regardless of type.
@@ -72,7 +72,7 @@ export default Alchemy.Stack(
 			: undefined;
 
 		// Prod defaults to the self-hosted LGTM collector behind the CF
-		// tunnel (P-066/P-067, infra/lgtm → ktb-otel.luisfuturist.com); an
+		// tunnel (infra/lgtm → ktb-otel.luisfuturist.com); an
 		// explicit OTEL_EXPORTER_OTLP_ENDPOINT always wins so local or
 		// staging collectors can be targeted without code changes.
 		// `Stage` is the alchemy-provided service — ALCHEMY_STAGE is NOT
@@ -117,6 +117,16 @@ export default Alchemy.Stack(
 				...(process.env.TURNSTILE_SECRET_KEY
 					? { TURNSTILE_SECRET_KEY: Redacted.make(process.env.TURNSTILE_SECRET_KEY) }
 					: {}),
+				// Google Calendar import OAuth (T-272) — client secret is
+				// redacted; id/redirect-uri are non-secret client config.
+				...(process.env.GOOGLE_CLIENT_SECRET
+					? { GOOGLE_CLIENT_SECRET: Redacted.make(process.env.GOOGLE_CLIENT_SECRET) }
+					: {}),
+				...Object.fromEntries(
+					["GOOGLE_CLIENT_ID", "GOOGLE_OAUTH_REDIRECT_URI"]
+						.filter((k) => process.env[k])
+						.map((k) => [k, process.env[k] as string]),
+				),
 				// LLM provider config — bound as worker vars/secrets so
 				// createApp's env mapping reaches them in production.
 				...Object.fromEntries(
@@ -133,7 +143,7 @@ export default Alchemy.Stack(
 						.filter((k) => process.env[k])
 						.map((k) => [k, Redacted.make(process.env[k] as string)]),
 				),
-				// /platform console admin allowlist (P-026) — plain config,
+				// /platform console admin allowlist — plain config,
 				// not a secret, but bound the same way for parity.
 				...(process.env.PLATFORM_ADMIN_EMAILS
 					? { PLATFORM_ADMIN_EMAILS: process.env.PLATFORM_ADMIN_EMAILS }
@@ -150,7 +160,7 @@ export default Alchemy.Stack(
 				...(process.env.AUDIO_TRANSCRIBE_MODEL
 					? { AUDIO_TRANSCRIBE_MODEL: process.env.AUDIO_TRANSCRIBE_MODEL }
 					: {}),
-				// Observability (T-099): OTLP collector config — endpoint and
+				// Observability: OTLP collector config — endpoint and
 				// service name are plain config; headers + scrape token are
 				// secrets. Unset everywhere → console/Prometheus fallback.
 				...(otelEndpoint ? { OTEL_EXPORTER_OTLP_ENDPOINT: otelEndpoint } : {}),

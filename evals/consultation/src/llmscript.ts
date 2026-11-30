@@ -13,7 +13,7 @@
  * validation — the pipeline never stalls on a missing driver.
  */
 
-import type { PromptRef } from "@ktb/eval-core";
+import type { PromptRef } from "@physal/framework/eval-core";
 
 import { fnvHex } from "./generate.ts";
 import type { Persona } from "./schema.ts";
@@ -126,7 +126,7 @@ export const parseScriptTurns = (text: string): ScriptTurn[] | null => {
 export const turnsToScript = (turns: readonly ScriptTurn[]): string =>
 	turns.map((t) => t.text).join("\n");
 
-// ---------- prompt identity (T-135) ----------
+// ---------- prompt identity ----------
 
 /** Declared name/version of the script-generation prompt — the
  * pack's own registry coordinates. The platform `ai_prompt` table is

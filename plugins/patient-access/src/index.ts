@@ -5,16 +5,21 @@ import * as Layer from "effect/Layer";
 import { and, asc, eq, ne, or } from "drizzle-orm";
 import { physical } from "@tanstack/virtual-file-routes";
 
-import { PatientAuditAccess } from "@ktb/audit";
-import { PatientProfiles, type PatientProfile } from "@ktb/server-fns";
-import { Forbidden, Principal } from "@ktb/authz";
-import { Db, type DbClient } from "@ktb/db";
-import { patients, user } from "@ktb/db/schema";
-import { invitesServicesPlugin } from "@ktb/invites";
+import { PatientProfiles, type PatientProfile } from "@physal/framework/server-fns";
+import { Forbidden, Principal } from "@physal/framework/authz";
+import { Db, type DbClient } from "@physal/framework/db";
+import { patients, user } from "@ktb/app-db/schema";
+import {
+	EMAIL_SHAPE,
+	inviteAccessTarget,
+	invitesServicesPlugin,
+	normalizeEmail,
+	verifiedAccountEmail,
+} from "@physal/framework/invites";
 import { patientsServicesPlugin } from "@ktb/patients";
-import { vaultServicesPlugin } from "@ktb/vault";
-import { definePlugin, type Plugin } from "@ktb/kernel";
-import { routeContribution } from "@ktb/platform/routes";
+import { vaultServicesPlugin } from "@physal/framework/vault";
+import { definePlugin, type Plugin } from "@physal/framework/kernel";
+import { routeContribution } from "@physal/framework/platform/routes";
 
 import { PatientAccessPortalPage } from "./views/PatientAccessPortalPage.tsx";
 
@@ -32,10 +37,9 @@ export type {
 	PatientAccessStatus,
 } from "./schema.ts";
 
-/** Emails are matched case-insensitively: stored and compared lowercased. */
-export const normalizeEmail = (email: string): string => email.trim().toLowerCase();
-
-const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Canonical home is the invites kit — re-exported so existing imports
+// (tests) keep working.
+export { normalizeEmail } from "@physal/framework/invites";
 
 /**
  * Every patient record `userId` may open in the portal: the ones they
@@ -76,17 +80,12 @@ const accountOf = async (db: DbClient, userId: string) => {
  * claimed.
  */
 export async function claimPatientInvites(db: DbClient, userId: string): Promise<number> {
-	const account = await accountOf(db, userId);
-	if (!account?.emailVerified) return 0;
+	const email = await verifiedAccountEmail(db, userId);
+	if (email === null) return 0;
 	const invites = await db
 		.select()
 		.from(patientAccess)
-		.where(
-			and(
-				eq(patientAccess.email, normalizeEmail(account.email)),
-				eq(patientAccess.status, "invited"),
-			),
-		);
+		.where(and(eq(patientAccess.email, email), eq(patientAccess.status, "invited")));
 	for (const invite of invites) {
 		const [existing] = await db
 			.select({ id: patientAccess.id })
@@ -230,16 +229,12 @@ export async function invitePatientAccess(
 		readonly grantedBy: string;
 	},
 ): Promise<PatientAccess> {
-	const [account] = await db
-		.select({ id: user.id, emailVerified: user.emailVerified })
-		.from(user)
-		.where(eq(user.email, input.email));
-	const userId = account?.emailVerified ? account.id : null;
+	const target = await inviteAccessTarget(db, input.email);
 	const link = {
-		userId,
+		userId: target.userId,
 		email: input.email,
 		relation: input.relation,
-		status: userId === null ? "invited" : "active",
+		status: target.status,
 		source: "invite",
 		grantedBy: input.grantedBy,
 	};
@@ -249,9 +244,9 @@ export async function invitePatientAccess(
 		.where(
 			and(
 				eq(patientAccess.patientId, input.patientId),
-				userId === null
+				target.userId === null
 					? eq(patientAccess.email, input.email)
-					: or(eq(patientAccess.userId, userId), eq(patientAccess.email, input.email)),
+					: or(eq(patientAccess.userId, target.userId), eq(patientAccess.email, input.email)),
 			),
 		);
 	const [row] =
@@ -445,7 +440,24 @@ export const patientAccessTablesPlugin = definePlugin({
 });
 
 /**
- * `PatientAuditAccess` implementation (P-086): the patient portal's
+ * OPTIONAL patient-side authorization for the patient portal's audit
+ * feed — consumer-defined like `Permissions`: this plugin provides
+ * the live layer, and implementations read the bound `Principal`
+ * themselves per call (the service is request-scoped). Absent ⇒ the
+ * patient feed fails closed. (Physal's audit package dropped the
+ * patient-facing surface — `Audit.patientList`/`patientFacets` and
+ * this port — so the contract lives here, product-side.)
+ */
+export class PatientAuditAccess extends Context.Service<
+	PatientAuditAccess,
+	{
+		/** Whether the bound principal may view `patientId`'s audit feed. */
+		readonly canView: (patientId: number) => Effect.Effect<boolean>;
+	}
+>()("@ktb/patient-access/PatientAuditAccess") {}
+
+/**
+ * `PatientAuditAccess` implementation: the patient portal's
  * audit feed asks this port whether the bound principal holds an
  * *active* `patient_access` link to the record — the same grant that
  * opens the portal itself, so the log never widens what the portal
@@ -505,7 +517,7 @@ export const patientAccessRoutesPlugin = definePlugin({
 	id: "patient-access.routes",
 	meta: { keywords: ["patient-access", "routes", "patient"] },
 	routes: [physical("/patient-access", "../../../../plugins/patient-access/src/routes")],
-	// Route-registry def (PL-011) for the file-route subtree above —
+	// Route-registry def for the file-route subtree above —
 	// the per-patient access page self-registers under :patientId.
 	contributions: [
 		routeContribution("patient-access.detail", {
@@ -569,8 +581,8 @@ const accessLoader = (prefix: string) => (path: string) =>
 	});
 
 /** Portal pages under /portal/<doctor|secretary>/patient-access/<id> —
- * the access surface moved off its physical route into the portal
- * shell; the old route redirects here. */
+ * the access surface lives inside the portal shell; the
+ * /patient-access/$patientId route redirects here. */
 export const patientAccessPagesPlugin = definePlugin({
 	id: "patient-access.pages",
 	meta: { keywords: ["patient-access", "ui", "patient"] },
@@ -598,7 +610,7 @@ export const plugins: readonly Plugin[] = [
 
 // Compile-time dep registry: ids declared here are referenceable in
 // requiredDeps/optionalDeps of any plugin that imports this module.
-declare module "@ktb/kernel" {
+declare module "@physal/framework/kernel" {
 	interface PluginRegistry {
 		"patient-access.tables": true;
 		"patient-access.services": true;
@@ -607,9 +619,9 @@ declare module "@ktb/kernel" {
 	}
 }
 
-// Route-registry key (PL-011): the path literal must match the
+// Route-registry key: the path literal must match the
 // `routeContribution` meta above — `Routes.route()` types params off it.
-declare module "@ktb/platform/routes" {
+declare module "@physal/framework/platform/routes" {
 	interface RouteRegistry {
 		"patient-access.detail": "/patient-access/:patientId";
 	}

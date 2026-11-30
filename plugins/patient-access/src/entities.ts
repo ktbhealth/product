@@ -1,5 +1,5 @@
 /**
- * `entity_deks` namespace discriminators (PL-007 F3, T-136): the
+ * `entity_deks` namespace discriminators: the
  * entity_type string is ZK key material — the DEK wrapped for a record
  * is stored under it, so two plugins naming the same record differently
  * silently breaks grants.

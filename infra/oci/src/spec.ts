@@ -10,7 +10,7 @@ import type { HostSpec } from "@ktb/infra-ports";
 
 export const DEFAULT_SHAPE = "VM.Standard.A1.Flex";
 
-/** Oracle Always-Free eligible shapes (per P-068 / infra/lgtm README). */
+/** Oracle Always-Free eligible shapes (per / infra/lgtm README). */
 export const FREE_TIER_SHAPES = ["VM.Standard.A1.Flex", "VM.Standard.E2.1.Micro"] as const;
 
 const FREE_TIER_SHAPE_SET: ReadonlySet<string> = new Set(FREE_TIER_SHAPES);
@@ -65,6 +65,11 @@ export function specToDeploySpec(spec: HostSpec): DeploySpec {
 		if (shape === "VM.Standard.A1.Flex") {
 			const ocpus = spec.ocpus ?? 1;
 			const memory = spec.memoryInGbs ?? 6;
+			invariant(Number.isFinite(ocpus) && ocpus > 0, "A1.Flex ocpus must be a positive number");
+			invariant(
+				Number.isFinite(memory) && memory > 0,
+				"A1.Flex memoryInGbs must be a positive number",
+			);
 			invariant(ocpus <= A1_MAX_OCPUS, `A1.Flex allows at most ${A1_MAX_OCPUS} OCPUs`);
 			invariant(memory <= A1_MAX_MEMORY_GBS, `A1.Flex allows at most ${A1_MAX_MEMORY_GBS} GB`);
 		}

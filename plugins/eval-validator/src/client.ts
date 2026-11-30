@@ -1,6 +1,6 @@
 import { ClipboardCheckIcon } from "lucide-react";
 
-import { definePlugin, type Plugin } from "@ktb/kernel";
+import { definePlugin, type Plugin } from "@physal/framework/kernel";
 
 import { EvalValidatorPage } from "./platform-page.tsx";
 
@@ -16,6 +16,9 @@ import { EvalValidatorPage } from "./platform-page.tsx";
  * apps/web/src/plugins.test.ts.
  */
 export const evalValidatorChromePlugin = definePlugin({
+	i18nKeys: {
+		groups: { Evaluation: "panel_group_evaluation" },
+	},
 	id: "eval.validator.chrome",
 	meta: { keywords: ["eval", "validator", "ui"] },
 	requiredDeps: ["platform.panel"],

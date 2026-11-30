@@ -2,7 +2,7 @@ import { getEventListeners } from "node:events";
 
 import { describe, expect, it, vi } from "vitest";
 
-import type { JobMessageLike } from "@ktb/jobs-port";
+import type { JobMessageLike } from "@physal/framework/jobs-port";
 
 import { runJobWorker, type JobWorkerTransport } from "./worker.ts";
 

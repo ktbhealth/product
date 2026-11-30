@@ -7,13 +7,13 @@
  *
  * Pure module (no React): also used by record.ts for labels and errors.
  */
-import { paramMessage } from "@ktb/i18n";
+import { paramMessage } from "@physal/framework/i18n";
 import type { Gender, Language, MaritalStatus, RaceColor } from "./record.ts";
 
 /** Locales with a catalog; the host asserts it covers every app locale. */
 export const PATIENT_LOCALES = ["en", "pt-BR", "es"] as const;
 
-/** DB namespace this catalog imports into (PL-008 Phase 4). */
+/** DB namespace this catalog imports into. */
 export const I18N_NAMESPACE = "patients";
 
 /** Locale→messages accessor the baseline importer discovers. */
@@ -180,7 +180,7 @@ export interface PatientMessages {
 		readonly cancel: string;
 		readonly saveChanges: string;
 	};
-	/** Zero-knowledge (T-144): locked/decrypt states for ciphered rows. */
+	/** Zero-knowledge: locked/decrypt states for ciphered rows. */
 	readonly zk: {
 		readonly lockedRecord: string;
 		readonly lockedHint: string;

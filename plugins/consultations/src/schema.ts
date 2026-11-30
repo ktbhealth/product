@@ -1,21 +1,21 @@
-import { index, integer, sqliteTable, text } from "@ktb/db/table";
+import { index, integer, sqliteTable, text } from "@physal/framework/db/table";
 
-import { groups } from "@ktb/groups/schema";
+import { groups } from "@physal/framework/groups/schema";
 import { patients } from "@ktb/patients/schema";
 
-// `tenantId` (P-053): NULL = personal row scoped by `userId`; a
+// `tenantId`: NULL = personal row scoped by `userId`; a
 // `groups.id` = tenant-owned row readable/operable by that tenant's
 // members. `userId` stays the creator/owner attribution either way.
 // Same `sqliteTable` (not `tenantTable`) rationale as the patients
 // table — see @ktb/patients/schema. SET NULL keeps the record if the
 // clinic group is deleted. The column is declared inline
-// (`integer("tenant_id")`, same shape as `@ktb/tenant`'s
-// `tenantIdColumn`) because @ktb/tenant depends on @ktb/db — importing
+// (`integer("tenant_id")`, same shape as `@physal/tenant`'s
+// `tenantIdColumn`) because @physal/tenant depends on @physal/db — importing
 // it here would create a workspace cycle.
 //
-// Plugin-owned table definition (P-061): aggregated into the drizzle
-// schema by the generated packages/db/src/schema.gen.ts — consumers
-// keep importing it from `@ktb/db/schema` (or
+// Plugin-owned table definition: aggregated into the drizzle
+// schema by the generated packages/app-db/src/schema.gen.ts — consumers
+// keep importing it from `@ktb/app-db/schema` (or
 // `@ktb/consultations/schema`).
 export const consultations = sqliteTable(
 	"consultations",
@@ -28,7 +28,7 @@ export const consultations = sqliteTable(
 		transcript: text().notNull(),
 		/** Serialized Anamnesis (structured, reviewed/editable). */
 		anamnesis: text(),
-		/** Retained legacy column: second-opinion review was removed. */
+		/** Retained column: holds second-opinion review data on old rows. */
 		review: text(),
 		/** Which AnamnesisExtractor produced the draft. */
 		engine: text(),
@@ -40,7 +40,7 @@ export const consultations = sqliteTable(
 		botId: text("bot_id"),
 		/** When the doctor declared patient consent (LGPD trail). */
 		consentAt: integer("consent_at", { mode: "timestamp" }),
-		/** R2 object key for the stored session audio (P-015). */
+		/** R2 object key for the stored session audio. */
 		audioKey: text("audio_key"),
 		/**
 		 * Audio pipeline state: none | stored | queued | processing | done | failed.
@@ -86,7 +86,7 @@ export const consultations = sqliteTable(
 		 */
 		transcriptReviewedEdits: integer("transcript_reviewed_edits"),
 		/**
-		 * Integrity columns (PL-007 F1, T-138): `anamnesisHash` is the
+		 * Integrity columns: `anamnesisHash` is the
 		 * SHA-256 content hash of the canonical anamnesis document and
 		 * `anamnesisVersion` the matching `record_versions` row — NULL on
 		 * rows that predate versioning (the backfill materializes them as
@@ -98,7 +98,7 @@ export const consultations = sqliteTable(
 		anamnesisVersion: integer("anamnesis_version"),
 		blobHash: text("blob_hash"),
 		/**
-		 * Synthetic flag (P-098 WS-F): eval-generated consultations
+		 * Synthetic flag: eval-generated consultations
 		 * (`eval_instance_item` corpus rows) exercise the REAL
 		 * transcription/anamnesis pipeline, so they persist as ordinary
 		 * consultations marked synthetic — same contract as

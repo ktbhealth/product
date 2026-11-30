@@ -16,44 +16,48 @@ import {
 	XIcon,
 } from "lucide-react";
 
-import { sliceMessages } from "@ktb/i18n";
-import type { PageContext, PageI18nSlice } from "@ktb/kernel";
+import { sliceMessages } from "@physal/framework/i18n";
+import type { PageContext, PageI18nSlice } from "@physal/framework/kernel";
 import { isEnvelope } from "@ktb/patients/zk";
-import { LocalDateTime } from "@ktb/views/views";
+import { LocalDateTime } from "@physal/framework/views/views";
 
-import { Badge } from "@ktbhealth/ui/components/badge";
-import { Button } from "@ktbhealth/ui/components/button";
+import { Badge } from "@physal/framework/ui/components/badge";
+import { Button } from "@physal/framework/ui/components/button";
 import {
 	Dialog,
 	DialogContent,
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
-} from "@ktbhealth/ui/components/dialog";
+} from "@physal/framework/ui/components/dialog";
 import {
 	Empty,
 	EmptyDescription,
 	EmptyHeader,
 	EmptyMedia,
 	EmptyTitle,
-} from "@ktbhealth/ui/components/empty";
-import { Field, FieldLabel } from "@ktbhealth/ui/components/field";
-import { Input } from "@ktbhealth/ui/components/input";
-import { PageHeader } from "@ktbhealth/ui/components/page-header";
+} from "@physal/framework/ui/components/empty";
+import { Field, FieldLabel } from "@physal/framework/ui/components/field";
+import { Input } from "@physal/framework/ui/components/input";
+import { PageHeader } from "@physal/framework/ui/components/page-header";
 import {
 	Select,
 	SelectContent,
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
-} from "@ktbhealth/ui/components/select";
-import { Textarea } from "@ktbhealth/ui/components/textarea";
+} from "@physal/framework/ui/components/select";
+import { Textarea } from "@physal/framework/ui/components/textarea";
 
 import { agendaMessages, I18N_NAMESPACE, type AgendaMessages } from "../i18n.ts";
 import type { AppointmentStatus } from "../schema.ts";
 import { agendaApi } from "../apis.ts";
 import { AGENDA_WINDOW } from "../window.ts";
 import { MonthGrid, monthGridDays, WeekGrid } from "./-calendar.tsx";
+import type { FilterExpr } from "@physal/framework/filters";
+
+import { CalendarImportDialog } from "./CalendarImportDialog.tsx";
+import { CalendarReviewDialog, type CalendarReviewItem } from "./CalendarReviewDialog.tsx";
 import {
 	addDays,
 	addMonths,
@@ -98,14 +102,29 @@ export interface AppointmentDraft {
 	readonly note?: string | null;
 }
 
-/** Write result — `reason: "conflict"` marks a double-booking (P-119-A). */
+/** Write result — `reason: "conflict"` marks a double-booking. */
 export interface AppointmentWriteResult {
 	readonly ok: boolean;
 	readonly reason?: "conflict";
 }
 
+interface CalendarConnectionState {
+	readonly provider: string;
+	readonly calendarId: string;
+	readonly status: string;
+	readonly lastSyncAt: Date | string | null;
+}
+
+interface CalendarImportOutcome {
+	readonly imported: number;
+	readonly existing: number;
+	readonly skipped: number;
+	readonly review: readonly CalendarReviewItem[];
+	readonly conflicts: readonly unknown[];
+}
+
 /** The view-facing write surface — bound to the plugin's server fns
- * (./apis.ts) in the mounted page, a stub in tests. `list` (T-259)
+ * (./apis.ts) in the mounted page, a stub in tests. `list`
  * fetches calendar ranges outside the loader window; without it the
  * view shows what the loader brought. */
 export interface AgendaApi {
@@ -123,6 +142,28 @@ export interface AgendaApi {
 		to: Date,
 	) => Promise<
 		{ readonly ok: true; readonly appointments: readonly AgendaListItem[] } | { readonly ok: false }
+	>;
+	readonly calendarConnection?: () => Promise<
+		| { readonly ok: true; readonly connection: CalendarConnectionState | null }
+		| { readonly ok: false }
+	>;
+	readonly importGoogleCalendar?: (input: {
+		readonly filter?: FilterExpr;
+	}) => Promise<
+		| { readonly ok: true; readonly result: CalendarImportOutcome }
+		| { readonly ok: false; readonly reason?: "not-connected" | "unavailable" | "provider-error" }
+	>;
+	readonly resolveCalendarImportItem?: (input: {
+		readonly externalEventId: string;
+		readonly startsAt: Date;
+		readonly endsAt: Date;
+		readonly patientId: number;
+	}) => Promise<
+		| {
+				readonly ok: true;
+				readonly result: { readonly status: "created" | "existing" | "conflict" };
+		  }
+		| { readonly ok: false }
 	>;
 }
 
@@ -143,7 +184,7 @@ const insideLoaderWindow = (from: Date, to: Date, now: number) =>
 	to.getTime() <= now + AGENDA_WINDOW.aheadDays * 86_400_000;
 
 /**
- * Doctor agenda (P-008, calendar views T-259): a List | Week | Month
+ * Doctor agenda (calendar views): a List | Week | Month
  * switch over one anchor date. List groups a clinic week by day; Week is
  * a time grid (click an empty slot to book it); Month is a day grid
  * (click a day to open its week). Ranges outside the loader window are
@@ -186,6 +227,86 @@ export function AgendaPage({
 	const [fetched, setFetched] = useState<Readonly<Record<string, readonly AgendaListItem[]>>>({});
 	const [reload, setReload] = useState(0);
 	const [now] = useState(() => Date.now());
+	const [calendarConnected, setCalendarConnected] = useState<boolean | null>(null);
+	const [calendarBusy, setCalendarBusy] = useState(false);
+	const [reviewItems, setReviewItems] = useState<readonly CalendarReviewItem[]>([]);
+	const [importDialogOpen, setImportDialogOpen] = useState(false);
+	const [calendarMessage, setCalendarMessage] = useState<string | null>(null);
+
+	useEffect(() => {
+		if (api.calendarConnection === undefined) return;
+		void api
+			.calendarConnection()
+			.catch(() => ({ ok: false }) as const)
+			.then((res) => setCalendarConnected(res.ok && res.connection !== null));
+	}, [api]);
+
+	// OAuth callbacks return here through a full navigation carrying a
+	// one-shot `calendarImport` outcome. Surface it, then strip the query
+	// so a refresh does not repeat stale feedback.
+	useEffect(() => {
+		const params = new URLSearchParams(window.location.search);
+		const outcome = params.get("calendarImport");
+		if (outcome === null) return;
+		// eslint-disable-next-line react-hooks/set-state-in-effect -- the browser query string is the external system here
+		setCalendarMessage(
+			outcome === "connected"
+				? t.calendar.connected
+				: outcome === "calendar-unavailable"
+					? t.calendar.unavailable
+					: t.calendar.failed,
+		);
+		params.delete("calendarImport");
+		const query = params.toString();
+		window.history.replaceState(
+			null,
+			"",
+			`${window.location.pathname}${query === "" ? "" : `?${query}`}${window.location.hash}`,
+		);
+	}, [t]);
+
+	const importGoogleCalendar = () => {
+		if (calendarConnected !== true) {
+			window.location.assign("/api/calendar/google/connect");
+			return;
+		}
+		if (api.importGoogleCalendar === undefined || calendarBusy) return;
+		setImportDialogOpen(true);
+	};
+
+	const runImport = async (filter: FilterExpr) => {
+		/* v8 ignore next -- the dialog only opens when the fn exists and its busy prop blocks resubmits, so this guard is unreachable */
+		if (api.importGoogleCalendar === undefined || calendarBusy) return;
+		setCalendarBusy(true);
+		setCalendarMessage(null);
+		try {
+			const res = await api.importGoogleCalendar({ filter });
+			if (!res.ok) {
+				if (res.reason === "not-connected") {
+					setCalendarConnected(false);
+					window.location.assign("/api/calendar/google/connect");
+					return;
+				}
+				setCalendarMessage(t.calendar.failed);
+				return;
+			}
+			setImportDialogOpen(false);
+			setCalendarMessage(
+				t.calendar.result(
+					res.result.imported,
+					res.result.existing,
+					res.result.review.length,
+					res.result.conflicts.length,
+				),
+			);
+			if (res.result.review.length > 0) setReviewItems(res.result.review);
+			refresh();
+		} catch {
+			setCalendarMessage(t.calendar.failed);
+		} finally {
+			setCalendarBusy(false);
+		}
+	};
 
 	const days = useMemo(() => visibleDays(view, anchor), [view, anchor]);
 	const [rangeFrom, rangeTo] = useMemo(
@@ -278,9 +399,26 @@ export function AgendaPage({
 				icon={<CalendarClockIcon />}
 				title={t.title}
 				actions={
-					<Button size="sm" onClick={() => setCreatingAt(new Date())}>
-						<PlusIcon /> {t.newAppointment}
-					</Button>
+					<span className="flex items-center gap-2">
+						{api.calendarConnection !== undefined ? (
+							<Button
+								variant="outline"
+								size="sm"
+								disabled={calendarBusy || calendarConnected === null}
+								onClick={importGoogleCalendar}
+							>
+								<CalendarDaysIcon />
+								{calendarBusy
+									? t.calendar.importing
+									: calendarConnected === true
+										? t.calendar.importGoogle
+										: t.calendar.connectGoogle}
+							</Button>
+						) : null}
+						<Button size="sm" onClick={() => setCreatingAt(new Date())}>
+							<PlusIcon /> {t.newAppointment}
+						</Button>
+					</span>
 				}
 			/>
 			<div className="mt-4 flex flex-wrap items-center justify-between gap-3">
@@ -353,6 +491,9 @@ export function AgendaPage({
 				</div>
 			</div>
 			{failed ? <p className="mt-3 text-sm text-destructive">{t.form.required}</p> : null}
+			{calendarMessage ? (
+				<p className="mt-3 text-sm text-muted-foreground">{calendarMessage}</p>
+			) : null}
 			<div className="mt-6">
 				{view === "week" ? (
 					<WeekGrid
@@ -468,6 +609,36 @@ export function AgendaPage({
 					onClose={() => setEditing(null)}
 				/>
 			) : null}
+			<CalendarImportDialog
+				open={importDialogOpen}
+				busy={calendarBusy}
+				t={t}
+				onImport={(filter) => void runImport(filter)}
+				onClose={() => setImportDialogOpen(false)}
+			/>
+			<CalendarReviewDialog
+				items={reviewItems}
+				patients={patients}
+				t={t}
+				resolve={async (item, patientId) => {
+					if (api.resolveCalendarImportItem === undefined) return { ok: false };
+					const res = await api.resolveCalendarImportItem({
+						externalEventId: item.externalEventId,
+						startsAt: asDate(item.startsAt),
+						endsAt: asDate(item.endsAt),
+						patientId,
+					});
+					if (!res.ok) return { ok: false };
+					return { ok: true, status: res.result.status };
+				}}
+				onDone={(externalEventId, scheduled) => {
+					setReviewItems((current) =>
+						current.filter((entry) => entry.externalEventId !== externalEventId),
+					);
+					if (scheduled) refresh();
+				}}
+				onClose={() => setReviewItems([])}
+			/>
 		</div>
 	);
 }
@@ -759,7 +930,7 @@ export function AgendaPortalPage({ data, ctx }: { data: unknown; ctx: PageContex
 			onChanged={() => void router.invalidate()}
 			onStarted={(consultationId) =>
 				// `/record` opens the recording flow on the fresh shell; once
-				// saved the same URL falls back to the detail view (T-257).
+				// saved the same URL falls back to the detail view.
 				void router.navigate({ to: `${portalBase}/consultations/${consultationId}/record` })
 			}
 		/>

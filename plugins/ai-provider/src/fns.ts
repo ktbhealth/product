@@ -8,7 +8,7 @@ import {
 	getServerRuntime,
 	runAs,
 	sessionHandler,
-} from "@ktb/server-fns";
+} from "@physal/framework/server-fns";
 import type { LlmEndpointPreset } from "@ktb/eval-consultation";
 
 import {

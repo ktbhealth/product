@@ -26,7 +26,12 @@
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
-import { anchorEdits, PortError, type RunRecord, type TaskEnvelope } from "@ktb/eval-core";
+import {
+	anchorEdits,
+	PortError,
+	type RunRecord,
+	type TaskEnvelope,
+} from "@physal/framework/eval-core";
 import { CORRECTOR_INSTRUCTIONS, fnvHex, LlmPort, outputValidators } from "@ktb/eval-consultation";
 import type { EditList } from "@ktb/eval-consultation";
 

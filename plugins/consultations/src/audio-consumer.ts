@@ -2,9 +2,9 @@ import { Schema } from "effect";
 import * as Effect from "effect/Effect";
 
 import { EventBus } from "@effect-server-utils/cqrs";
-import { audit } from "@ktb/audit";
-import { Db } from "@ktb/db";
-import type { DbClient } from "@ktb/db";
+import { audit } from "@physal/framework/audit";
+import { Db } from "@physal/framework/db";
+import type { DbClient } from "@physal/framework/db";
 import {
 	decodeJobEnvelope,
 	makeJobConsumer,
@@ -12,11 +12,11 @@ import {
 	type JobMessageLike,
 	type JobRegistration,
 	type NormalizedJob,
-} from "@ktb/jobs-port";
-import { getServerRuntime, peekServerRuntime, run } from "@ktb/server-fns";
-import type { AudioJobMessage } from "@ktb/server-fns";
-import { runAsTenantId } from "@ktb/tenant";
-import { tenantIsZk } from "@ktb/vault";
+} from "@physal/framework/jobs-port";
+import { getServerRuntime, peekServerRuntime, run } from "@physal/framework/server-fns";
+import type { AudioJobMessage } from "@physal/framework/server-fns";
+import { runAsTenantId } from "@physal/framework/tenant";
+import { tenantIsZk } from "@physal/framework/vault";
 
 import { ConsultationAudioUpdated } from "./api.ts";
 import { extractTranscriptSegments, type TranscriptSegment } from "./segments.ts";
@@ -31,7 +31,7 @@ import {
 } from "./audio-jobs.ts";
 
 /**
- * Async transcription pipeline (P-016/P-017): queue consumer that runs
+ * Async transcription pipeline: queue consumer that runs
  * Workers AI whisper-large-v3-turbo on the R2-stored recording, then an
  * LLM cleanup pass producing correctedTranscript alongside the original.
  *
@@ -39,9 +39,9 @@ import {
  * produced by the authenticated upload route and re-validated against
  * the D1 row (owner match) before any work happens.
  *
- * Platform bindings arrive through the @ktb/server-fns runtime
+ * Platform bindings arrive through the @physal/server-fns runtime
  * registry (host-resolved, incl. dev stand-ins) — this module never
- * reads env or cloudflare:* modules itself (P-033).
+ * reads env or cloudflare:* modules itself.
  */
 
 /**
@@ -57,7 +57,7 @@ const AudioJobMessageSchema = Schema.Struct({
 	audioKey: Schema.String,
 	userId: Schema.String,
 	// Optional + nullable: pre-tenancy messages carry no tenant_id and
-	// decode as personal scope (P-053 phase D backward compat).
+	// decode as personal scope (phase D backward compat).
 	tenantId: Schema.optionalKey(Schema.NullOr(Schema.Number)),
 });
 
@@ -122,7 +122,7 @@ export interface AudioJobDeps {
 	 * this runner takes the diarize call. Absent = `ai`. */
 	readonly diarizationAi?: AudioTranscriber;
 	/**
-	 * LLM cleanup pass (P-017). Receives the transcript text plus the
+	 * LLM cleanup pass. Receives the transcript text plus the
 	 * provider's timed segments when available — the
 	 * consultation-transcript pipeline's asr-gate stage needs them to
 	 * score ASR error ranges; `segments` is absent (never fabricated)
@@ -156,7 +156,7 @@ export interface AudioJobDeps {
 		 * `consultation.audioUpdated` event and the rebound tenant scope. */
 		readonly tenantId: number | null;
 	}) => Promise<void>;
-	/** Audit-trail hook (P-080): records transcription terminal events.
+	/** Audit-trail hook: records transcription terminal events.
 	 * Optional — tests may omit it; a missing/rejected write never
 	 * fails the job (same contract as publishAudioUpdate). */
 	readonly recordAudit?: (entry: {
@@ -398,7 +398,7 @@ const fail = async (
  */
 export async function processAudioJob(job: AudioJobMessage, deps: AudioJobDeps): Promise<void> {
 	const row: AudioJobRecord | null = await audioJobRecord(deps.db, job.consultationId);
-	// Tenant scope for this job (P-053 phase D): the row's tenant_id is
+	// Tenant scope for this job: the row's tenant_id is
 	// authoritative; the payload's tenantId is only a hint for the
 	// missing-row path. Missing/absent → null = personal scope.
 	const tenantId = row === null ? (job.tenantId ?? null) : row.tenantId;
@@ -407,7 +407,7 @@ export async function processAudioJob(job: AudioJobMessage, deps: AudioJobDeps):
 		return;
 	}
 	if (row.audioStatus === "done") return; // idempotent skip
-	// T-147 fail-closed: a ZK tenant's audio is client-encrypted before
+	// fail-closed: a ZK tenant's audio is client-encrypted before
 	// upload, so a Whisper job should never exist for it. If one slips
 	// through anyway, refuse before the ciphertext reaches the provider
 	// and record the violation on the row.
@@ -426,8 +426,12 @@ export async function processAudioJob(job: AudioJobMessage, deps: AudioJobDeps):
 		return;
 	}
 	// The payload is untrusted queue data: the D1 row is the source of
-	// truth for ownership and linkage.
-	if (row.userId !== null && job.userId !== row.userId) {
+	// truth for ownership and linkage. The owner-match check only applies
+	// to personal rows — on tenant-owned rows `user_id` is creator
+	// attribution, not an access grant: any tenant member may upload
+	// audio (authorizeConsultationRow admits them), so the uploader's
+	// id legitimately differs from the row owner's.
+	if (tenantId === null && row.userId !== null && job.userId !== row.userId) {
 		await fail(deps, job.consultationId, "audio job owner mismatch", tenantId);
 		return;
 	}
@@ -436,7 +440,12 @@ export async function processAudioJob(job: AudioJobMessage, deps: AudioJobDeps):
 		return;
 	}
 
-	await beginAudioJob(deps.db, job.consultationId);
+	// The begin claim is machine-guarded: `false` means the row sits in
+	// a state no job lineage may begin (done raced in, or a bogus job
+	// for a `none`/`zk` row) — same idempotent-skip contract as the
+	// `done` early-return above; transcribing anyway would produce a
+	// transcript `complete` is forbidden to persist.
+	if (!(await beginAudioJob(deps.db, job.consultationId))) return;
 	await notify(deps, job.consultationId, "processing", null, tenantId);
 	const object = await deps.bucket.get(audioKey);
 	if (object === null) {
@@ -489,7 +498,7 @@ export async function processAudioJob(job: AudioJobMessage, deps: AudioJobDeps):
 	// read them back; ZK rows skip persistence inside completeAudioJob.
 	await completeAudioJob(deps.db, job.consultationId, transcript, segments);
 	await notify(deps, job.consultationId, "done", null, tenantId);
-	// P-080: transcription itself is complete — audit before the
+	// transcription itself is complete — audit before the
 	// best-effort cleanup block below. `segments` records how many
 	// timed segments the provider returned (0 = text-only response).
 	await recordAudit(
@@ -501,7 +510,7 @@ export async function processAudioJob(job: AudioJobMessage, deps: AudioJobDeps):
 		{ segments: segments?.length ?? 0 },
 	);
 
-	// P-017: LLM cleanup chained in the same job. Failure leaves
+	// LLM cleanup chained in the same job. Failure leaves
 	// correctedTranscript null; audioStatus stays "done".
 	try {
 		const corrected = await deps.correctTranscript({
@@ -539,7 +548,7 @@ export type QueueMessageLike = JobMessageLike;
 /**
  * Default live fan-out: dispatch `ConsultationAudioUpdated` through the
  * app runtime, rebinding the tenant scope from the job's tenant_id
- * (P-053 phase D) so subscribers see the same fence a request would.
+ * so subscribers see the same fence a request would.
  * `run` binds no Principal; EventBus.dispatch needs none (subscribers
  * re-check authz on their own read paths).
  */
@@ -570,7 +579,7 @@ const defaultPublishAudioUpdate = (update: {
 		),
 	);
 
-/** Default audit hook (P-080): same system-path wrapper as the publish
+/** Default audit hook: same system-path wrapper as the publish
  * default — tenant scope rebound; audit() itself is a no-op when the
  * audit plugin is absent. */
 const defaultRecordAudit = (entry: {
@@ -610,7 +619,7 @@ const withSideEffectDefaults = (deps: AudioJobDeps): AudioJobDeps => {
 };
 
 /**
- * Kind → payload registration for `transcription.audio` (PL-007): the
+ * Kind → payload registration for `transcription.audio`: the
  * payload keeps the legacy AudioJobMessage shape; tenant scope for the
  * run comes from the normalized envelope (which folds in the payload's
  * tenantId for pre-envelope messages).
@@ -626,7 +635,7 @@ const audioJobRegistration = (deps: AudioJobDeps): JobRegistration => {
 			const tenantId = envelope.tenantId ?? null;
 			return run(
 				// System path — `run` binds no Principal; the tenant scope is
-				// rebound explicitly from the job's tenant_id (P-053 phase D)
+				// rebound explicitly from the job's tenant_id
 				// so subscribers see the same fence a request would.
 				runAsTenantId(
 					tenantId,
@@ -643,7 +652,7 @@ const audioJobRegistration = (deps: AudioJobDeps): JobRegistration => {
 
 /**
  * Wire normalizer for the shared jobs queue: canonical envelopes decode
- * via @ktb/jobs-port; pre-PL-007 bodies were bare AudioJobMessage
+ * via @physal/jobs-port; pre-envelope bodies were bare AudioJobMessage
  * payloads and map onto `transcription.audio`. Anything else is poison.
  */
 export const normalizeAudioJobBody = (body: unknown): NormalizedJob | null => {
@@ -666,7 +675,7 @@ export const normalizeAudioJobBody = (body: unknown): NormalizedJob | null => {
 
 /**
  * Production deps for the consumer: bindings resolved through the
- * @ktb/server-fns runtime registry (R2 bucket, Workers AI, model id)
+ * @physal/server-fns runtime registry (R2 bucket, Workers AI, model id)
  * plus the Db service inside the app runtime. `correctTranscript` is
  * the app-host-composed LLM cleanup — the composition root hands it
  * in because it is bound to deploy env, not a registry capability.
@@ -675,7 +684,13 @@ export const normalizeAudioJobBody = (body: unknown): NormalizedJob | null => {
 export const defaultAudioJobDeps = async (
 	correctTranscript: AudioJobDeps["correctTranscript"],
 ): Promise<AudioJobDeps> => {
-	const runtime = getServerRuntime();
+	// P-118: the composition root (apps/web platform.ts) extends the
+	// framework ServerRuntime with the diarization capability — cast to
+	// the KTB-extended shape here.
+	const runtime = getServerRuntime() as ReturnType<typeof getServerRuntime> & {
+		readonly audioDiarization?: boolean;
+		readonly audioDiarizationAi?: unknown;
+	};
 	const db = await run(
 		Effect.gen(function* () {
 			return yield* Db;
@@ -696,11 +711,12 @@ export const defaultAudioJobDeps = async (
 
 /**
  * Queue batch handler for the shared jobs transport — invoked from the
- * worker's `queue` export (server.ts dispatches non-theme batches
- * here) and from the dev:node local queue. `transcription.audio` is
+ * worker's `queue` export (server.ts partitions batches by envelope
+ * kind: theme.* kinds go to the theme consumer, everything else here)
+ * and from the dev:node local queue. `transcription.audio` is
  * served by this module's registration; `handlers` carries the
  * composition root's kind → handler registry for every other kind
- * (PL-007). Malformed messages are acked (poison), valid jobs that
+ *. Malformed messages are acked (poison), valid jobs that
  * throw unexpectedly are retried by the queue, and every delivery
  * updates the `job_runs` projection when a DbClient is bound.
  */

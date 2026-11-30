@@ -14,16 +14,17 @@ import {
 	getSessionUser,
 	optionalDoctorHandler,
 	purgeAudio,
+	runAs,
 	sessionHandler,
-} from "@ktb/server-fns";
+} from "@physal/framework/server-fns";
 import { AnamnesisEngine } from "@ktb/anamnesis/services";
 import { AnamnesisSchema } from "@ktb/anamnesis/schema";
 import type { PatientContext, PatientHistory } from "@ktb/anamnesis";
 import { demographicContext } from "@ktb/patients/record";
 import { Patients } from "@ktb/patients";
-import { Vault, tenantIsZk } from "@ktb/vault";
-import { Db } from "@ktb/db";
-import { Tenant, tenantScopeId } from "@ktb/tenant";
+import { Vault, tenantIsZk } from "@physal/framework/vault";
+import { Db } from "@physal/framework/db";
+import { Tenant, tenantScopeId } from "@physal/framework/tenant";
 
 import { Consultations, deleteConsultationRow } from "./index.ts";
 import { consultationCipher } from "./cipher.ts";
@@ -32,7 +33,7 @@ import type { AdminConsultationRow } from "./queries.ts";
 
 // Consultations plugin server functions: the route modules under
 // src/routes/** are owned by this package and reach the app runtime
-// through @ktb/server-fns — no host imports. Services enforce
+// through @physal/server-fns — no host imports. Services enforce
 // authorization and fail `Forbidden`; handlers translate denial into the
 // same "not visible" response as a missing entity (null / { ok: false })
 // via Effect.catchTag — other errors still propagate.
@@ -41,7 +42,7 @@ import type { AdminConsultationRow } from "./queries.ts";
 
 const decodeNumber = Schema.decodeUnknownSync(Schema.Number);
 
-// T-145 ZK wire: under a ZK tenant `anamnesis` arrives as an opaque
+// ZK wire: under a ZK tenant `anamnesis` arrives as an opaque
 // `v1.` envelope (a plain string — the server never parses it) and the
 // write carries `ciphered: true` plus the wrapped-DEK grants the
 // browser computed and the client-signed version entry. Envelope shape
@@ -51,7 +52,7 @@ const decodeNumber = Schema.decodeUnknownSync(Schema.Number);
 const AnamnesisPayload = Schema.Union([AnamnesisSchema, Schema.String]);
 
 /** Wrapped-DEK grant the browser computed for a clinic device — the
- * create/attach fns persist it via `vault.grantAccess` (T-145). */
+ * create/attach fns persist it via `vault.grantAccess`. */
 const GrantInput = Schema.Struct({
 	readerKind: Schema.Literals(["device", "patient"]),
 	readerPubkey: Schema.NonEmptyString,
@@ -80,8 +81,8 @@ const AttachInput = Schema.Struct({
 	consultationId: Schema.Number,
 	anamnesis: AnamnesisPayload,
 	engine: Schema.String,
-	// Absent keeps the stored transcript; present replaces it (T-257 —
-	// agenda-created shells receive the browser transcript on save).
+	// Absent keeps the stored transcript; present replaces it
+	// (agenda-created shells receive the browser transcript on save).
 	transcript: Schema.optionalKey(Schema.String),
 	// Tri-state patientId: absent keeps the link, null clears it, a
 	// number re-links (ownership is enforced in the service).
@@ -97,7 +98,7 @@ const AttachInput = Schema.Struct({
 const ENVELOPE = /^v1\./;
 
 /**
- * Wire-level shape gate for `ciphered` payloads (T-145): every populated
+ * Wire-level shape gate for `ciphered` payloads: every populated
  * clinical field must be a `v1.` envelope and the client-signed version
  * must be present — a plaintext value would persist readable clinical
  * content into a ZK tenant, so the write fails closed (returns null /
@@ -199,9 +200,9 @@ export const extractAnamnesisFn = createServerFn({ method: "POST" })
 		doctorHandler(async ({ data, user, run }) => {
 			return run(
 				Effect.gen(function* () {
-					// T-145: a ZK tenant's transcript is client-side content —
+					// a ZK tenant's transcript is client-side content —
 					// the server-side engine (a provider call) must never see
-					// it. ZK clients extract in the browser (T-146 wires the
+					// it. ZK clients extract in the browser (wires the
 					// BYOK port; until then the local heuristic runs there).
 					const db = yield* Db;
 					const tenant = yield* Tenant;
@@ -252,7 +253,7 @@ export const patientHistoryFn = createServerFn({ method: "GET" })
 	);
 
 /**
- * Raw history rows for the client-side history build (T-145): the same
+ * Raw history rows for the client-side history build: the same
  * rows `patientHistoryFn` summarizes, but with the stored `anamnesis`
  * column untouched — plaintext JSON for non-ZK tenants, `v1.`
  * envelopes under ZK. The client decrypts/parses and derives
@@ -281,7 +282,7 @@ export const saveConsultationFn = createServerFn({ method: "POST" })
 	.handler(
 		doctorHandler(async ({ data: { ciphered, grants, version, ...rest }, user, run }) => {
 			if (!cipheredPayloadOk({ ciphered, ...rest, grants, version })) return null;
-			// T-145: a ciphered row without its wrapped DEKs is unreadable
+			// a ciphered row without its wrapped DEKs is unreadable
 			// forever — the create must carry at least one grant (same rule
 			// as createPatientFn).
 			if (ciphered === true && (grants === undefined || grants.length === 0)) return null;
@@ -302,6 +303,9 @@ export const saveConsultationFn = createServerFn({ method: "POST" })
 										tenantId,
 										entityType: consultationCipher.entity,
 										entityId: saved.id,
+										// Creation path: establishes the record's
+										// initial grant set (authoritative).
+										bootstrap: true,
 										grants,
 									})
 									.pipe(
@@ -368,7 +372,7 @@ export const getLiveConsultationFn = createServerFn({ method: "GET" })
 	);
 
 /**
- * Re-verify the anamnesis integrity chain (T-139): same read authz as
+ * Re-verify the anamnesis integrity chain: same read authz as
  * `getConsultationFn` — non-owners and missing rows get null.
  */
 export const verifyConsultationIntegrityFn = createServerFn({ method: "GET" })
@@ -420,9 +424,12 @@ export const attachAnamnesisFn = createServerFn({ method: "POST" })
 									: false;
 							if (!granted) return { ok: false };
 						}
+						// The service reports whether the UPDATE applied —
+						// a missing/out-of-scope row answers { ok: false },
+						// never a silent success.
 						const ok = yield* consultations
 							.attachAnamnesis(user.id, { ...rest, version })
-							.pipe(Effect.as(true), forbiddenTo(false));
+							.pipe(forbiddenTo(false));
 						return { ok };
 					}),
 				);
@@ -534,9 +541,8 @@ export const recordConsentFn = createServerFn({ method: "POST" })
 				return run(
 					Effect.gen(function* () {
 						const consultations = yield* Consultations;
-						const ok = yield* consultations
-							.recordConsent(id, user.id)
-							.pipe(Effect.as(true), forbiddenTo(false));
+						// Same applied-reporting contract as attachAnamnesisFn.
+						const ok = yield* consultations.recordConsent(id, user.id).pipe(forbiddenTo(false));
 						return { ok };
 					}),
 				);
@@ -546,12 +552,12 @@ export const recordConsentFn = createServerFn({ method: "POST" })
 
 // ---------- review state (PL-022) ----------
 
-/** Stamp "transcript confirmed" — `null`/`{ ok: false }` on denial. */
+/** Stamp "transcript confirmed" — `{ ok: false }` on denial/missing session. */
 export const reviewTranscriptFn = createServerFn({ method: "POST" })
 	.validator((id: number) => decodeNumber(id))
 	.handler(
 		optionalDoctorHandler(
-			() => ({ ok: false }),
+			({ data: id }) => ({ ok: false }),
 			async ({ data: id, user, run }) => {
 				return run(
 					Effect.gen(function* () {
@@ -597,7 +603,7 @@ export const editAnamnesisFn = createServerFn({ method: "POST" })
 						const consultations = yield* Consultations;
 						const ok = yield* consultations
 							.attachAnamnesis(user.id, { ...rest, engine: "manual-edit", version })
-							.pipe(Effect.as(true), forbiddenTo(false));
+							.pipe(forbiddenTo(false));
 						return { ok };
 					}),
 				);
@@ -605,12 +611,12 @@ export const editAnamnesisFn = createServerFn({ method: "POST" })
 		),
 	);
 
-/** Stamp "anamnesis approved" bound to the current version — `null`/`{ ok: false }` on denial. */
+/** Stamp "anamnesis approved" bound to the current version — `{ ok: false }` on denial. */
 export const approveAnamnesisFn = createServerFn({ method: "POST" })
 	.validator((id: number) => decodeNumber(id))
 	.handler(
 		optionalDoctorHandler(
-			() => ({ ok: false }),
+			({ data: id }) => ({ ok: false }),
 			async ({ data: id, user, run }) => {
 				return run(
 					Effect.gen(function* () {
@@ -668,7 +674,7 @@ export const deferConsultationFn = createServerFn({ method: "POST" })
 	.validator((input: unknown) => decodeDeferInput(input))
 	.handler(
 		optionalDoctorHandler(
-			() => ({ ok: false }),
+			({ data }) => ({ ok: false }),
 			async ({ data, user, run }) => {
 				return run(
 					Effect.gen(function* () {
@@ -706,7 +712,7 @@ export const nextPendingReviewFn = createServerFn({ method: "POST" })
 	.validator((id: number) => decodeNumber(id))
 	.handler(
 		optionalDoctorHandler(
-			() => ({ id: null }),
+			({ data: id }) => ({ id: null }),
 			async ({ data: id, user, run }) => {
 				return run(
 					Effect.gen(function* () {

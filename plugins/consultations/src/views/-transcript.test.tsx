@@ -13,7 +13,7 @@ import {
 	type SegmentEditing,
 } from "./-transcript.tsx";
 import { consultationDek } from "../zk.ts";
-import { decryptBlob } from "@ktb/crypto/stream";
+import { decryptBlob } from "@physal/framework/crypto/stream";
 import type { ConsultationZk } from "../zk.ts";
 import type { TranscriptSegment } from "../segments.ts";
 
@@ -22,8 +22,8 @@ vi.mock("../zk.ts", async (importOriginal) => ({
 	consultationDek: vi.fn(),
 }));
 
-vi.mock("@ktb/crypto/stream", async (importOriginal) => ({
-	...(await importOriginal<typeof import("@ktb/crypto/stream")>()),
+vi.mock("@physal/framework/crypto/stream", async (importOriginal) => ({
+	...(await importOriginal<typeof import("@physal/framework/crypto/stream")>()),
 	decryptBlob: vi.fn(async () => new Uint8Array([1, 2, 3])),
 }));
 

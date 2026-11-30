@@ -1,5 +1,5 @@
 /**
- * llm.ts — LlmPort + EvalPort over the Workers AI REST API (M4).
+ * llm.ts — LlmPort + EvalPort over the Workers AI REST API.
  *
  * Same transport as asr.ts — POST
  * {endpoint}/client/v4/accounts/{accountId}/ai/run/{model} — but with a
@@ -54,7 +54,7 @@ import {
 	type EvalQuestion,
 	type RunRecord,
 	type TaskEnvelope,
-} from "@ktb/eval-core";
+} from "@physal/framework/eval-core";
 import { LlmPort, fnvHex } from "@ktb/eval-consultation";
 
 const failLlm = (message: string) => new PortError({ port: "llm", message });

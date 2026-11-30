@@ -23,7 +23,9 @@ const boundTenantFn = vi.fn(
 );
 const signOut = vi.fn(async () => {});
 
-vi.mock("@ktb/auth-better/client", () => ({ authClient: { signOut: () => signOut() } }));
+vi.mock("@physal/framework/auth-better/client", () => ({
+	authClient: { signOut: () => signOut() },
+}));
 
 vi.mock("#/lib/fns.ts", () => ({
 	getSessionUserFn: () => getSessionUserFn(),
@@ -41,7 +43,7 @@ vi.mock("#/lib/fns.ts", () => ({
 	i18nRouteFn: vi.fn(async () => undefined),
 }));
 // Theme resolution is a server fn — stub it so the loader stays pure.
-vi.mock("@ktb/theme/fns", () => ({
+vi.mock("@physal/framework/theme/fns", () => ({
 	themeScopeFn: vi.fn(async () => null),
 }));
 // The sidebar review-badge feed is a server fn — stub it like theme.
@@ -54,7 +56,7 @@ vi.mock("#/lib/registry.ts", async (importOriginal) => {
 	return {
 		...actual,
 		// A locale-pinned instance no real plugin declares — appended so
-		// the pinned-locale chrome branch (PL-008) is reachable in tests.
+		// the pinned-locale chrome branch is reachable in tests.
 		portalInstances: [
 			...actual.portalInstances,
 			{
@@ -116,10 +118,10 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
 });
 
 import { portalBeforeLoad, portalLoader, PortalInstanceShell } from "./portal-dispatch.tsx";
-import { KTB_DEFAULT_THEME } from "@ktb/theme/default-theme";
+import { KTB_DEFAULT_THEME } from "@physal/framework/theme/default-theme";
 import { portalPages } from "#/lib/registry.ts";
 import { plugins } from "#/plugins.ts";
-import type { PanelPage } from "@ktb/kernel";
+import type { PanelPage } from "@physal/framework/kernel";
 
 const ALL_ENABLED = { enabled: plugins.map((p) => p.id) };
 
@@ -222,7 +224,7 @@ describe("portalLoader", () => {
 	it("404s when the page's or the instance's package is fully disabled", async () => {
 		const unregister = registerPage();
 		try {
-			// Package granularity (P-058): the gate is live while ANY
+			// Package granularity: the gate is live while ANY
 			// member id of `plugins/<pkg>` is enabled — disabling every
 			// clinician member kills both the page gate and the portal
 			// instance gate.

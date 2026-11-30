@@ -1,8 +1,8 @@
 import * as Effect from "effect/Effect";
 
-import type { EvalAnswer, EvalQuestion, RunRecord } from "@ktb/eval-core";
+import type { EvalAnswer, EvalQuestion, RunRecord } from "@physal/framework/eval-core";
 
-import { EvalPort, type PortError } from "@ktb/eval-core";
+import { EvalPort, type PortError } from "@physal/framework/eval-core";
 
 /**
  * ASR error-range detection — decides WHICH chunks of a transcript a

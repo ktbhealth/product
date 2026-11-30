@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ChromeContribution, Plugin } from "@ktb/kernel";
+import type { ChromeContribution, Plugin } from "@physal/framework/kernel";
 
 import { loginTileTargets, visibleLoginTiles } from "./login-tiles.ts";
 

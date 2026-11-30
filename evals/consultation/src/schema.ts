@@ -1,8 +1,8 @@
 import { Schema } from "effect";
 
-import { ConfSegment, EditList } from "@ktb/eval-core";
+import { ConfSegment, EditList } from "@physal/framework/eval-core";
 
-// Generic contracts moved to @ktb/eval-core (P-074) — re-exported here
+// Generic contracts live in @physal/eval-core — re-exported here
 // so `@ktb/eval-consultation` and `@ktb/eval-consultation/schema` keep their
 // public surface. ConfSegment/EditList are also value-imported above
 // for the domain structs below.
@@ -14,14 +14,14 @@ export {
 	EvalAnswer,
 	EvalQuestion,
 	RunRecord,
-} from "@ktb/eval-core";
+} from "@physal/framework/eval-core";
 
 /**
  * Eval-dataset schema — the manifest row every pipeline stage hangs
  * off, plus the typed verdicts the eval port returns.
  *
  * Hybrid-ready: the same row serves synthetic samples (origin
- * "synthetic", gold stamped by the generator) and phase-2 real
+ * "synthetic", gold stamped by the generator) and real
  * anonymized consults (origin "real_anonymized", gold validated by a
  * physician). No provider names live here — engines/models arrive as
  * opaque strings from adapters.
@@ -104,9 +104,9 @@ export const AudioRef = Schema.Struct({
 });
 export type AudioRef = typeof AudioRef.Type;
 
-/** Phase-2 gate: real consults cannot enter the dataset without these.
- * String fields are NonEmptyString — an empty provenance value is not
- * provenance (L14). */
+/** Provenance gate: real consults cannot enter the dataset without
+ * these. String fields are NonEmptyString — an empty provenance value
+ * is not provenance. */
 export const Provenance = Schema.Struct({
 	sourcePartner: Schema.optionalKey(Schema.NonEmptyString),
 	anonymizationMethod: Schema.optionalKey(Schema.NonEmptyString),
@@ -127,7 +127,7 @@ export const Gold = Schema.Struct({
 	/** "generator" for synthetic; "physician:<id>" for real samples. */
 	validatedBy: Schema.String,
 	validatedAt: Schema.optionalKey(Schema.Number),
-	/** Physician/generator-annotated entities — persisted so phase-2
+	/** Physician/generator-annotated entities — persisted so
 	 * annotation is part of the manifest, not a call-site argument. */
 	entities: Schema.optionalKey(Schema.Array(GoldEntity)),
 });
@@ -138,8 +138,7 @@ export type Gold = typeof Gold.Type;
  * Per-stage artifacts and run bookkeeping are NOT stored here:
  * `SampleResult` already persists asrText/correctedText/edits/
  * metrics per run, and batch status lives on `BatchOutcome`, not the
- * manifest (the old `stages`/`status`/`error` fields were write-only
- * and removed). */
+ * manifest. */
 export const Sample = Schema.Struct({
 	id: Schema.String,
 	datasetVersion: Schema.String,
@@ -147,7 +146,7 @@ export const Sample = Schema.Struct({
 	script: Schema.String,
 	scriptHash: Schema.String,
 	persona: Persona,
-	/** Dialogue turns when the script is multi-speaker — kept for
+	/** Dialogue turns when the script is multi-speaker — consumed by
 	 * audit/diarization eval; `script` remains the plain gold text. */
 	turns: Schema.optionalKey(
 		Schema.Array(

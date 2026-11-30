@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { env } from "cloudflare:workers";
 
-import { reactStartServerMock } from "@ktb/server-fns/testing";
+import { reactStartServerMock } from "@physal/framework/server-fns/testing";
 
 vi.mock("@tanstack/react-start/server", () => reactStartServerMock());
 
@@ -10,10 +10,11 @@ vi.mock("@tanstack/react-start/server", () => reactStartServerMock());
 // captcha driver is selected once, at layer build time.
 env.CAPTCHA_STUB = "1";
 
-// The route module lives in plugins/auth (P-062); importing platform.ts
+// The route module lives in plugins/auth; importing platform.ts
 // composes the app runtime (authHandler capability + Captcha layer) the
-// route reaches through @ktb/server-fns.
-const { Route } = await import("@ktb/auth-plugin/api-route");
+// route reaches through @physal/server-fns.
+const { Route } =
+	await import("../../../../../node_modules/@physal/framework/packages/auth-plugin/src/api-routes/auth.$.ts");
 await import("#/lib/platform.ts");
 
 const handlersOf = (r: unknown) =>

@@ -1,5 +1,5 @@
 /**
- * adapters.ts — capability id + adapter key → Effect Layer (P-074
+ * adapters.ts — capability id + adapter key → Effect Layer (
  * phase 4).
  *
  * The composition root's job: turn a resolved `adapters` map
@@ -23,7 +23,7 @@ import * as path from "node:path";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
-import { EvalPort, PortError, type RunRecord } from "@ktb/eval-core";
+import { EvalPort, PortError, type RunRecord } from "@physal/framework/eval-core";
 import {
 	AsrPort,
 	type CleanupGate,
@@ -271,7 +271,7 @@ const llmLayer = (ctx: WireContext, key: string) => {
 			return makeAcpLlm({
 				transport: makeHttpAcpTransport(acpUrl, ctx.fetchImpl ?? fetch),
 				// Endpoint hash as the engine-version signal — the ACP
-				// service exposes no version endpoint (P-076).
+				// service exposes no version endpoint.
 				engineVersion: fnvHex(acpUrl),
 			});
 		}

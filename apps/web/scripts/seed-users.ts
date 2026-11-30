@@ -25,16 +25,17 @@ import { getPlatformProxy } from "wrangler";
 
 import { and, eq } from "drizzle-orm";
 
-import { makeDb, type DbClient } from "@ktb/db";
-import { makeSqliteDatabase } from "@ktb/db-sqlite";
-import { consultations, patientAccess, patients, user } from "@ktb/db/schema";
+import { type DbClient } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
+import { makeSqliteDatabase } from "@physal/framework/db-sqlite";
+import { consultations, patientAccess, patients, user } from "@ktb/app-db/schema";
 import { HeuristicExtractor } from "@ktb/anamnesis";
 import { PTBR_CONSULTATIONS } from "@ktb/eval-consultation/ptbr";
-import { makeAuth } from "@ktb/auth-better";
+import { makeAuth } from "@physal/framework/auth-better";
 import { ensureDoctorProfile } from "@ktb/doctors";
-import { assignSubject, createRole, setRolePermission } from "@ktb/rbac-plugin";
-import { roles } from "@ktb/rbac-plugin/schema";
-import { writeRelationTuple } from "@ktb/rbac";
+import { assignSubject, createRole, setRolePermission } from "@physal/framework/rbac-plugin";
+import { roles } from "@physal/framework/rbac-plugin/schema";
+import { writeRelationTuple } from "@physal/framework/rbac";
 import { inviteSecretary } from "@ktb/secretaries";
 import type { PatientAccessRelation } from "@ktb/patient-access/schema";
 
@@ -67,7 +68,7 @@ const ensurePatient = async (
 			.returning({ id: patients.id });
 		id = row!.id;
 	}
-	// T-182: record authz reads the `owner` relation tuple, not
+	// record authz reads the `owner` relation tuple, not
 	// patients.owner_id — upsert it for seeded rows too (rows created
 	// before the tuple write shipped have none).
 	await writeRelationTuple(db, {
@@ -106,7 +107,7 @@ const grantPatientAccess = (
 const useSqlite = process.env.SEED_SQLITE === "1" || process.argv.includes("--sqlite");
 const MIGRATIONS_DIR = resolve(
 	dirname(fileURLToPath(import.meta.url)),
-	"../../../packages/db/drizzle",
+	"../../../packages/app-db/drizzle",
 );
 
 let db: DbClient;
@@ -188,8 +189,8 @@ try {
 		grantedBy: doctorId,
 	});
 
-	// T-092: one demo-ready consultation for the judge walkthrough —
-	// authored pt-BR synthetic dialogue lifted verbatim from the T-042
+	// one demo-ready consultation for the judge walkthrough —
+	// authored pt-BR synthetic dialogue lifted verbatim from the
 	// eval cohort (@ktb/eval-consultation/ptbr), never generated prose.
 	// The anamnesis comes from the app's own deterministic fallback
 	// extractor so the stored shape matches a real save, and the row
@@ -238,7 +239,7 @@ try {
 		console.log(`[seed] demo consultation #${existingConsult.id} already exists — skipped`);
 	}
 
-	// Eval validator (P-081): the validator login is a regular user
+	// Eval validator: the validator login is a regular user
 	// carrying the eval-validator role → the eval.validator grant. No
 	// bypass — the same RBAC path the admin UI uses.
 	const [existingRole] = await db
@@ -249,7 +250,7 @@ try {
 		existingRole?.id ??
 		(await createRole(db, {
 			name: "eval-validator",
-			description: "Reviews persona cohorts and runs evals (P-081)",
+			description: "Reviews persona cohorts and runs evals",
 		}))!.id;
 	// The login router sends 0-profile accounts to the patient portal —
 	// the validator needs a doctor profile to reach the console.

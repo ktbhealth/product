@@ -1,7 +1,7 @@
-import { AuditPage } from "@ktb/audit/views/audit-page";
-import type { AuditListResult } from "@ktb/audit";
-import { sliceMessages } from "@ktb/i18n";
-import type { PageI18nSlice } from "@ktb/kernel";
+import { AuditPage } from "@physal/framework/audit/views/audit-page";
+import type { AuditListResult } from "@physal/framework/audit";
+import { sliceMessages } from "@physal/framework/i18n";
+import type { PageI18nSlice } from "@physal/framework/kernel";
 
 import { portalMessages, I18N_NAMESPACE } from "../i18n.ts";
 import { patientActivityFacetsFn, patientActivityQueryFn } from "../fns.ts";
@@ -9,7 +9,7 @@ import { patientActivityFacetsFn, patientActivityQueryFn } from "../fns.ts";
 const EMPTY: AuditListResult = { entries: [], total: 0, limit: 100, offset: 0 };
 
 /**
- * `/portal/activity` view (P-086): the patient-facing access log —
+ * `/portal/activity` view: the patient-facing access log —
  * audit entries scoped to the signed-in person's own record, across
  * every clinic that keeps it. Reuses the staff feed's `AuditPage`
  * table with the portal's own title; `data` is the loader's

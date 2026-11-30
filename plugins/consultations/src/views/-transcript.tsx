@@ -8,8 +8,8 @@ import {
 	type RefObject,
 } from "react";
 
-import { sliceMessages } from "@ktb/i18n";
-import type { PageI18nSlice } from "@ktb/kernel";
+import { sliceMessages } from "@physal/framework/i18n";
+import type { PageI18nSlice } from "@physal/framework/kernel";
 import { FastForwardIcon, PencilIcon } from "lucide-react";
 
 import { sentenceDiff, type SentencePair } from "@ktb/transcript-diff";
@@ -26,10 +26,10 @@ import {
 	AudioPlayerTimeDisplay,
 	AudioPlayerTimeRange,
 	AudioPlayerVolumeRange,
-} from "@ktbhealth/ui/components/ai-elements/audio-player";
-import { Badge } from "@ktbhealth/ui/components/badge";
-import { Button } from "@ktbhealth/ui/components/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@ktbhealth/ui/components/tabs";
+} from "@physal/framework/ui/components/ai-elements/audio-player";
+import { Badge } from "@physal/framework/ui/components/badge";
+import { Button } from "@physal/framework/ui/components/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@physal/framework/ui/components/tabs";
 import {
 	TranscriptPlayerBar,
 	type ReviewAudioHandlers,
@@ -37,7 +37,7 @@ import {
 	type ReviewAudioState,
 } from "@ktbhealth/ui/components/transcript-review";
 
-import { decryptBlob } from "@ktb/crypto/stream";
+import { decryptBlob } from "@physal/framework/crypto/stream";
 
 import { BADGE_TONES, speakerNumber, speakerTone } from "./-ui.ts";
 import { SpeakerChatRow } from "./-chat.tsx";
@@ -149,7 +149,7 @@ function Transcript({
 	);
 }
 
-// ---------- audio pipeline (P-015..P-018) ----------
+// ---------- audio pipeline ----------
 
 /** Subset of the consultation detail the transcript panel needs. */
 export interface AudioPipelineInfo {
@@ -224,7 +224,7 @@ export function useConsultationAudio<T extends AudioPipelineInfo>(
 	return state !== null && state.id === consultationId ? state.data : null;
 }
 
-// ---------- original vs corrected transcript view (P-018) ----------
+// ---------- original vs corrected transcript view ----------
 
 export interface TranscriptView {
 	text: string;
@@ -943,7 +943,7 @@ export function AudioTranscriptPanel({
 	segmentEditing,
 }: {
 	consultationId: number | null;
-	/** DB catalog slice for this route's namespaces (PL-008). */
+	/** DB catalog slice for this route's namespaces. */
 	i18n?: PageI18nSlice;
 	/** Active UI locale — resolves the panel's copy and source captions. */
 	locale?: string;

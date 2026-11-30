@@ -1,8 +1,11 @@
 import * as Effect from "effect/Effect";
 
-import type { DbClient } from "@ktb/db";
-import type { JobRegistration, JobsEnqueuer } from "@ktb/jobs-port";
-import { registerJobHandler } from "@ktb/jobs-port";
+import type { DbClient } from "@physal/framework/db";
+import type {
+	JobHandlerRegistry,
+	JobRegistration,
+	JobsEnqueuer,
+} from "@physal/framework/jobs-port";
 import {
 	ORCHESTRATOR_STEP_KIND,
 	OrchestratorRegistry,
@@ -12,11 +15,11 @@ import {
 	orchestratorStepRegistration,
 	type OrchestrationRunnerService,
 	type RunOptions,
-} from "@ktb/orchestrator";
+} from "@physal/framework/orchestrator";
 
 /**
  * orchestration.ts — app-bound wiring for the durable orchestration
- * runner (@ktb/orchestrator phase 2). Mirrors audio-jobs.ts: the
+ * runner (@physal/orchestrator). Mirrors audio-jobs.ts: the
  * runner itself is plain values, so this module only resolves the
  * host deps — the app runtime (for the OrchestratorRegistry service
  * and the ambient context kinds probe), the DbClient, and the jobs
@@ -27,8 +30,10 @@ import {
  * runtime's service context IS the ambient context durable steps
  * need. `Effect.context` captures every bound service
  * (OrchestratorRegistry for `subworkflow`, EnvCorrector /
- * PlatformLlm / PlatformDecisions / LlmPort & friends for the `ai`
- * kind and the transcript pack's stages) — exactly what an
+ * PlatformLlm / PlatformDecisions / LlmPort / DecisionsPort / AsrPort
+ * & friends for the `ai` kind — contributed by @ktb/orchestrator-ai
+ * via ai.provider.services' pack — and the transcript pack's stages)
+ * — exactly what an
  * in-memory `registry.run` inside `run()` would see, which is the
  * contract `ambientContext` documents. Capturing under `run` (never
  * `runAs`) keeps Principal/Tenant request scope out of durable steps:
@@ -69,13 +74,13 @@ export interface OrchestrationHost {
 		opts?: RunOptions,
 		tenantId?: number | null,
 	) => Promise<string>;
-	/** Register `orchestrator.step` in the shared `jobHandlers`
-	 * registry. The registration defers runner construction to first
-	 * delivery (queue batches can arrive before any admin fn calls
-	 * `startRun`), validates `{runId}` synchronously through the
-	 * package's exported decoder, and stays `idempotent` so
-	 * ack-loss redeliveries of a completed step don't re-run it. */
-	readonly registerStepHandler: () => void;
+	/** Register `orchestrator.step` in the app's composition-built
+	 * job-handler registry. The registration defers runner construction
+	 * to first delivery (queue batches can arrive before any admin fn
+	 * calls `startRun`), validates `{runId}` synchronously through the
+	 * package's exported decoder, and stays `idempotent` so ack-loss
+	 * redeliveries of a completed step don't re-run it. */
+	readonly registerStepHandler: (registry: JobHandlerRegistry) => void;
 }
 
 export const makeOrchestrationHost = (deps: OrchestrationHostDeps): OrchestrationHost => {
@@ -123,8 +128,8 @@ export const makeOrchestrationHost = (deps: OrchestrationHostDeps): Orchestratio
 		runner,
 		startRun: (defId, input, opts, tenantId) =>
 			runner().then((r) => Effect.runPromise(r.start(defId, input, opts, tenantId))),
-		registerStepHandler: () => {
-			registerJobHandler(ORCHESTRATOR_STEP_KIND, {
+		registerStepHandler: (registry) => {
+			registry.register(ORCHESTRATOR_STEP_KIND, {
 				decodePayload: decodeOrchestrationStepPayload,
 				handle: async (payload, envelope) => {
 					const registration = await stepRegistration();

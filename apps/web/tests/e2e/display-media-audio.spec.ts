@@ -1,4 +1,4 @@
-// Spike T-012: validates that getDisplayMedia can capture tab AUDIO
+// Spike validates that getDisplayMedia can capture tab AUDIO
 // (the mechanism needed to transcribe WhatsApp Web calls).
 //
 // Strategy: launch Chromium with flags that auto-select the target tab in

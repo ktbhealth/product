@@ -3,19 +3,19 @@ import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
-import { collectApiExposures } from "@ktb/api";
+import { collectApiExposures } from "@physal/framework/api";
 import {
 	collectDocumentCollections,
 	DocumentStore,
 	type DocumentStoreShape,
-} from "@ktb/document-store";
-import { collectViewDefinitions } from "@ktb/views";
+} from "@physal/framework/document-store";
+import { collectViewDefinitions } from "@physal/framework/views";
 import {
 	collectWizardDefinitions,
 	WizardHooks,
 	WizardHooksLive,
 	type WizardRunHandle,
-} from "@ktb/wizards";
+} from "@physal/framework/wizards";
 
 import {
 	INTAKE_COLLECTION,

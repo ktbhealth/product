@@ -1,8 +1,8 @@
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 
-import { OrchestratorRegistry } from "@ktb/orchestrator";
-import { PipelineRegistry } from "@ktb/pipeline";
+import { OrchestratorRegistry } from "@physal/framework/orchestrator";
+import { PipelineRegistry } from "@physal/framework/pipeline";
 import {
 	EnvCorrector,
 	ENV_CORRECTOR_KEY,
@@ -12,11 +12,11 @@ import { transcriptOrchestrationConfig } from "@ktb/plugin-pipeline-transcript/o
 
 /**
  * transcript-cleanup.ts — the `consultation-transcript` run both
- * registries can serve, extracted from `createApp`'s `correctTranscript`
- * so the orchestrator-first/pipeline-fallback probe order is unit
- * testable without composing a whole app.
+ * registries can serve, factored out of `createApp`'s
+ * `correctTranscript` so the orchestrator-first/pipeline-fallback
+ * probe order is unit testable without composing a whole app.
  *
- * CUTOVER ORDER (P-120): `OrchestratorRegistry` wins when it is bound
+ * CUTOVER ORDER: `OrchestratorRegistry` wins when it is bound
  * AND knows `consultation-transcript` (the pipeline.transcript
  * manifest contributes the OrchestrationDef twin via `orchestrations`,
  * collected by `orchestratorRegistryLive` in the core layer). The env
@@ -72,8 +72,7 @@ const cleanupOutcome = (state: Readonly<Record<string, unknown>>): CorrectedTran
 	) {
 		return null;
 	}
-	// Same contract as the legacy paths: trimmed text, and an
-	// empty correction is no correction.
+	// Contract: trimmed text, and an empty correction is no correction.
 	const corrected = cleanup.corrected.trim();
 	return corrected === "" ? null : { corrected, engine: `pipeline:${cleanup.engine}` };
 };

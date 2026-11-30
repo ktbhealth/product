@@ -2,49 +2,60 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@tanstack/react-router", () => ({
-	useRouter: () => ({ invalidate: async () => {} }),
+import type { PanelPageContext } from "@physal/framework/kernel";
+
+import { JobsPlatformPage } from "./platform-page.tsx";
+
+vi.mock("./views/JobsConsolePage.tsx", () => ({
+	JobsConsolePage: (props: Record<string, unknown>) => (
+		<div data-testid="jobs-console">{JSON.stringify(props)}</div>
+	),
 }));
-vi.mock("./fns.ts", () => ({
-	retryAudioJobFn: async () => ({ ok: true }),
-}));
 
-import type { PanelPageContext } from "@ktb/kernel";
+const ctx = (locale = "en") =>
+	({ plugins: [], locale, i18n: undefined }) as unknown as PanelPageContext;
 
-import { OpsPlatformPage } from "./platform-page.tsx";
-
-const ctx: PanelPageContext = { plugins: [], locale: "en" };
+const viewProps = () =>
+	JSON.parse(screen.getByTestId("jobs-console").textContent ?? "{}") as Record<string, unknown>;
 
 afterEach(cleanup);
 
-describe("OpsPlatformPage", () => {
-	it("renders unavailable sections when the loader data is missing", () => {
-		render(<OpsPlatformPage data={undefined} ctx={ctx} />);
-		expect(screen.getByText("Ops")).toBeTruthy();
-		expect(screen.getAllByText("Signal unavailable")).toHaveLength(3);
-	});
-
-	it("narrows loader data into the ops view", () => {
+describe("JobsPlatformPage", () => {
+	it("narrows loader data into view props", () => {
 		render(
-			<OpsPlatformPage
+			<JobsPlatformPage
 				data={{
-					jobs: [
-						{
-							id: 9,
-							audioStatus: "failed",
-							audioError: "boom",
-							createdAt: "2025-01-01T00:00:00.000Z",
-							patientName: "Ana",
-						},
-					],
+					queues: [{ id: "jobs", name: "ktb:jobs" }],
+					runs: [{ id: "run-1", kind: "jobs.ping" }],
+					kinds: ["jobs.ping"],
+					jobs: [{ id: 9, audioStatus: "failed" }],
 					queue: { pending: 1, processing: 0, done: 2, failed: 0 },
 					storage: { objects: 3, bytes: 99, truncated: false },
 				}}
-				ctx={ctx}
+				ctx={ctx("pt-BR")}
 			/>,
 		);
-		expect(screen.getByText("#9")).toBeTruthy();
-		expect(screen.getByText("Ana")).toBeTruthy();
-		expect(screen.getByText("3 objects")).toBeTruthy();
+		expect(viewProps()).toMatchObject({
+			queues: [{ id: "jobs", name: "ktb:jobs" }],
+			runs: [{ id: "run-1", kind: "jobs.ping" }],
+			kinds: ["jobs.ping"],
+			jobs: [{ id: 9, audioStatus: "failed" }],
+			queue: { pending: 1, processing: 0, done: 2, failed: 0 },
+			storage: { objects: 3, bytes: 99, truncated: false },
+			locale: "pt-BR",
+		});
+	});
+
+	it("degrades missing loader data to null props", () => {
+		render(<JobsPlatformPage data={undefined} ctx={ctx()} />);
+		expect(viewProps()).toMatchObject({
+			queues: null,
+			runs: null,
+			kinds: null,
+			jobs: null,
+			queue: null,
+			storage: null,
+			locale: "en",
+		});
 	});
 });

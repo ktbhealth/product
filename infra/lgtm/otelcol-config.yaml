@@ -3,7 +3,7 @@
 # This file REPLACES the image's bundled default when mounted at
 # /otel-lgtm/otelcol-config.yaml — it is a superset of the upstream
 # docker/otelcol-config.yaml (v0.40.0) plus:
-#   * `tail_sampling` processor on the traces pipeline (T-107): keep all
+#   * `tail_sampling` processor on the traces pipeline: keep all
 #     errors, keep slow traces (>2s), probabilistic fallback for the rest.
 #   * `memory_limiter` processor FIRST in every pipeline: backpressure
 #     before the collector OOMs the shared container (compose limit 4 GiB;
@@ -53,7 +53,7 @@ processors:
     limit_mib: 2560
     spike_limit_mib: 512
   batch:
-  # T-107 tail sampling — evaluated per trace after decision_wait so all
+  # tail_sampling — evaluated per trace after decision_wait so all
   # spans of a trace are seen before the keep/drop decision. Policies are
   # OR'd: first match wins.
   tail_sampling:

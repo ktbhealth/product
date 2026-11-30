@@ -5,7 +5,7 @@
 	"tsx": true,
 	"tailwind": {
 		"config": "",
-		"css": "@ktbhealth/ui/styles/globals.css",
+		"css": "@physal/framework/ui/styles/globals.css",
 		"baseColor": "neutral",
 		"cssVariables": true
 	},
@@ -14,8 +14,8 @@
 		"components": "@/components",
 		"hooks": "@/hooks",
 		"lib": "@/lib",
-		"utils": "@ktbhealth/ui/lib/utils",
-		"ui": "@ktbhealth/ui/components"
+		"utils": "@physal/framework/ui/lib/utils",
+		"ui": "@physal/framework/ui/components"
 	},
 	"registries": {
 		"@ai-elements": "https://ai-sdk.dev/elements/api/registry/{name}.json"

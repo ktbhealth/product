@@ -6,8 +6,13 @@ import {
 	UsersIcon,
 } from "lucide-react";
 
-import { AuditActivityPage } from "@ktb/audit/activity-page";
-import { definePlugin, type ChromeContribution, type Page, type Plugin } from "@ktb/kernel";
+import { AuditActivityPage } from "@physal/framework/audit/activity-page";
+import {
+	definePlugin,
+	type ChromeContribution,
+	type Page,
+	type Plugin,
+} from "@physal/framework/kernel";
 
 import { ReviewQueueBadge } from "./review-queue-badge.tsx";
 
@@ -176,6 +181,13 @@ export const clinicianPagesPlugin = definePlugin({
 });
 
 export const clinicianChromePlugin = definePlugin({
+	i18nKeys: {
+		labels: {
+			"/portal/doctor/activity": "panel_nav_activity",
+			"/portal/secretary/activity": "panel_nav_activity",
+		},
+		groups: { Governance: "panel_group_governance" },
+	},
 	id: "clinician.chrome",
 	meta: { keywords: ["clinician", "ui", "doctor"] },
 	requiredDeps: ["clinician.portal"],

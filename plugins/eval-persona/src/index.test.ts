@@ -1,18 +1,19 @@
 import { describe, expect, it } from "vitest";
 
 import { AiEndpoints, AiEndpointsLive, type EndpointInput } from "@ktb/ai-provider";
-import { Forbidden, Principal } from "@ktb/authz";
-import { Db, makeDb } from "@ktb/db";
-import { makeTestD1 } from "@ktb/db-testing";
+import { Forbidden, Principal } from "@physal/framework/authz";
+import { Db } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
+import { makeTestD1 } from "@ktb/app-db/testing";
 
-import { consultations, doctors, patients, user as userTable } from "@ktb/db/schema";
+import { consultations, doctors, patients, user as userTable } from "@ktb/app-db/schema";
 import {
 	LlmFactory,
 	LlmPort,
 	type LlmEndpointDescriptor,
 	type LlmEndpointPreset,
 } from "@ktb/eval-consultation";
-import { Permissions } from "@ktb/rbac";
+import { Permissions } from "@physal/framework/rbac";
 import { eq } from "drizzle-orm";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -307,7 +308,7 @@ describe("EvalInstances", () => {
 		expect(docs.every((doc) => doc.synthetic)).toBe(true);
 		const users = await db.select().from(userTable);
 		expect(users.every((u) => u.email.endsWith("@eval.ktb"))).toBe(true);
-		// WS-F: each item also persists a REAL consultations row —
+		// each item also persists a REAL consultations row —
 		// synthetic=1, source=eval, evalItemId provenance, gold script
 		// as the transcript the run pipeline writes back onto.
 		const consults = await db.select().from(consultations);
@@ -934,6 +935,7 @@ describe("EvalInstances — edge inputs", () => {
 		await run(
 			Effect.forEach(
 				[
+					{ ...persona, ageBand: "child" },
 					{ ...persona, ageBand: "teen" },
 					{ ...persona, ageBand: "adult" },
 				],
@@ -942,7 +944,7 @@ describe("EvalInstances — edge inputs", () => {
 			),
 		);
 		const { id } = await run(
-			Effect.flatMap(EvalInstances, (s) => s.create({ name: "bands", mode: "random", count: 2 })),
+			Effect.flatMap(EvalInstances, (s) => s.create({ name: "bands", mode: "random", count: 3 })),
 		);
 		await run(Effect.flatMap(EvalInstances, (s) => s.start(id)));
 		for (let i = 0; i < 50; i++) {
@@ -953,7 +955,7 @@ describe("EvalInstances — edge inputs", () => {
 		const pats = await db.select().from(patients);
 		const byDate = (a: string | null, b: string | null) => String(a).localeCompare(String(b));
 		expect(pats.map((p) => p.birthDate).sort(byDate)).toEqual(
-			[`${year - 15}-01-01`, `${year - 35}-01-01`].sort(byDate),
+			[`${year - 9}-01-01`, `${year - 15}-01-01`, `${year - 35}-01-01`].sort(byDate),
 		);
 		await rt.dispose();
 	});

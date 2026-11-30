@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 /**
  * ktb jobs worker — local-dev consumer for the Redis jobs transport
- * (P-098 B2). Production queue consumption stays in the Cloudflare
+ *. Production queue consumption stays in the Cloudflare
  * Worker (apps/web queue consumer); this process exists so `bun run
  * dev` + `docker compose up -d` gives a real enqueue→consume loop
  * across processes.
@@ -19,8 +19,8 @@
  *     orchestration_* tables in the same db).
  */
 
-import { jobHandlers, makeJobs } from "@ktb/jobs-port";
-import { createRedisJobsTransport } from "@ktb/jobs-transport-redis";
+import { makeJobHandlerRegistry, makeJobs } from "@physal/framework/jobs-port";
+import { DEFAULT_QUEUE, createRedisJobsTransport } from "@physal/framework/jobs-transport-redis";
 
 import { batchSizeFromEnv } from "./env.ts";
 import { openWorkerDb } from "./db.ts";
@@ -28,7 +28,13 @@ import { registerWorkerHandlers } from "./handlers.ts";
 import { makeOrchestrationWorker } from "./orchestration.ts";
 import { runJobWorker } from "./worker.ts";
 
-registerWorkerHandlers();
+// Composition-built kind → handler registry: builtin kinds plus the
+// orchestrator.step registration (which itself loads plugin
+// orchestrations packs and builds the ambient port context — see
+// orchestration.ts/packs.ts/ambient.ts). Plugin-owned job kinds
+// (eval.run, …) stay unregistered and degrade to "unknown job kind".
+const jobHandlerRegistry = makeJobHandlerRegistry();
+registerWorkerHandlers(jobHandlerRegistry);
 
 const transport = await createRedisJobsTransport({
 	url: process.env.REDIS_URL ?? "redis://127.0.0.1:6379",
@@ -39,10 +45,10 @@ const db = openWorkerDb();
 if (db !== undefined) {
 	// orchestrator.step re-enqueues itself through the same transport;
 	// makeJobs also writes the job_runs projection rows the /platform
-	// queue console reads. See orchestration.ts for the dev-mode gaps
-	// (no plugin packs, registry-only ambientContext).
+	// queue console reads. See orchestration.ts/packs.ts/ambient.ts
+	// for the dev-mode boundaries (explicit pack list, ambient slice).
 	const jobs = makeJobs({ send: (envelope) => transport.send(envelope), db });
-	makeOrchestrationWorker({ db, jobs }).registerStepHandler();
+	makeOrchestrationWorker({ db, jobs }).registerStepHandler(jobHandlerRegistry);
 	console.log("jobs worker: orchestrator.step registered");
 } else {
 	console.log(
@@ -55,7 +61,7 @@ for (const sig of ["SIGINT", "SIGTERM"] as const) {
 	process.on(sig, () => ac.abort());
 }
 
-console.log("jobs worker: consuming", process.env.JOBS_QUEUE ?? "ktb:jobs");
+console.log("jobs worker: consuming", process.env.JOBS_QUEUE ?? DEFAULT_QUEUE);
 // Recover envelopes orphaned on the pending list by a previous
 // crash/kill — BLMOVE parks popped entries there until ack, so a dead
 // worker's in-flight jobs would otherwise never redeliver.
@@ -72,7 +78,7 @@ try {
 try {
 	await runJobWorker({
 		transport,
-		handlers: jobHandlers,
+		handlers: jobHandlerRegistry.handlers(),
 		db,
 		batchSize: batchSizeFromEnv(process.env.JOBS_BATCH),
 		signal: ac.signal,

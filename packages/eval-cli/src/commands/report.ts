@@ -10,7 +10,7 @@
  * (renderRunMarkdown — the port contract) plus a one-line cohort
  * summary.
  *
- * --compare (P-076) switches to experiment mode: the flag repeats —
+ * --compare switches to experiment mode: the flag repeats —
  * exactly two experiment ids are required — and the output is the
  * eval-core experiment diff (identity fields + summary metrics +
  * per-gate verdicts) as markdown. The <suite> argument still
@@ -23,7 +23,11 @@ import * as Effect from "effect/Effect";
 import { Console, Option } from "effect";
 import { Argument, Command, Flag } from "effect/cli";
 
-import { diffExperiments, EvalStorePort, renderExperimentCompareMarkdown } from "@ktb/eval-core";
+import {
+	diffExperiments,
+	EvalStorePort,
+	renderExperimentCompareMarkdown,
+} from "@physal/framework/eval-core";
 import { DatasetStorePort, ReportPort } from "@ktb/eval-consultation";
 
 import { storeReportLayers } from "../adapters.ts";
@@ -119,14 +123,24 @@ export const makeReportCommand = (ctx: CmdContext) =>
 					}).pipe(Effect.provide(report)),
 				);
 
+				// Mean over results that actually ran a corrected stage —
+				// a result without correctedMetrics (transcribe-only
+				// selection, failed cleanup) is not a perfect score and
+				// must not be zero-filled into the denominator.
+				const corrected = forRun.filter(
+					(r): r is typeof r & { correctedMetrics: NonNullable<typeof r.correctedMetrics> } =>
+						r.correctedMetrics !== undefined,
+				);
 				const meanWer =
-					forRun.length === 0
+					corrected.length === 0
 						? null
-						: forRun.reduce((acc, r) => acc + (r.correctedMetrics?.wer ?? 0), 0) / forRun.length;
+						: corrected.reduce((acc, r) => acc + r.correctedMetrics.wer, 0) / corrected.length;
 				yield* Console.log(markdown);
 				yield* Console.log(
 					`run ${runId}: ${forRun.length} result(s)` +
-						(meanWer !== null ? `, mean corrected WER ${meanWer.toFixed(3)}` : ""),
+						(meanWer !== null
+							? `, mean corrected WER ${meanWer.toFixed(3)} over ${corrected.length} corrected result(s)`
+							: ""),
 				);
 			}),
 	).pipe(

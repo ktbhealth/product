@@ -10,7 +10,6 @@
 	},
 	"dependencies": {
 		"@ktb/bot": "workspace:*",
-		"@ktb/driver-framework": "workspace:*",
 		"effect": "4.1.2"
 	}
 }

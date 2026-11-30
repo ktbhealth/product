@@ -1,13 +1,14 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { adminAudit, AuditLive } from "@ktb/audit";
-import { Db, makeDb } from "@ktb/db";
-import { makeTestD1 } from "@ktb/db-testing";
+import { adminAudit, AuditLive } from "@physal/framework/audit";
+import { Db } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
+import { makeTestD1 } from "@ktb/app-db/testing";
 
-import { patientDocuments, relationTuples, user as userTable } from "@ktb/db/schema";
+import { patientDocuments, relationTuples, user as userTable } from "@ktb/app-db/schema";
 import { and, eq } from "drizzle-orm";
-import { Forbidden, Principal } from "@ktb/authz";
-import { buildPermissions, Permissions } from "@ktb/rbac";
+import { Forbidden, Principal } from "@physal/framework/authz";
+import { buildPermissions, Permissions } from "@physal/framework/rbac";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as ManagedRuntime from "effect/ManagedRuntime";
@@ -39,8 +40,12 @@ import {
 } from "./index.ts";
 import { PatientCreated, PatientDeleted, PatientsCommands, PatientsQueries } from "./api.ts";
 import { TEXT_FIELDS, validatePatient, type PatientFields } from "./record.ts";
-import { makePlatformAdminGate, parsePlatformAdminEmails, PlatformAdmin } from "@ktb/platform";
-import { Tenant, type Tenant as TenantScope } from "@ktb/tenant";
+import {
+	makePlatformAdminGate,
+	parsePlatformAdminEmails,
+	PlatformAdmin,
+} from "@physal/framework/platform";
+import { Tenant, type Tenant as TenantScope } from "@physal/framework/tenant";
 
 /** Validated fields for a name (birth date fixed — only the name varies in these tests). */
 const fields = (name: string, extra: Record<string, string> = {}): PatientFields => {
@@ -247,7 +252,7 @@ describe("patients repo", () => {
 		expect(rows[0]?.name).toBe("Admin Bia");
 	});
 
-	describe("relation tuples (P-101)", () => {
+	describe("relation tuples", () => {
 		const ownerTuples = (patientId: number) =>
 			db
 				.select()
@@ -294,7 +299,7 @@ describe("PatientsLive", () => {
 			makeEventBus(),
 		);
 		// Provide the real audit service so adminCreate writes an
-		// admin_audit row (T-037); the "without a stored row" and tenant
+		// admin_audit row; the "without a stored row" and tenant
 		// describes below intentionally omit it.
 		const allDeps = Layer.mergeAll(deps, AuditLive.pipe(Layer.provide(deps)));
 		runtime = ManagedRuntime.make(PatientsLive.pipe(Layer.provideMerge(allDeps)));
@@ -484,7 +489,7 @@ describe("PatientsLive", () => {
 		).rejects.toMatchObject({ _tag: "Forbidden" });
 	});
 
-	it("audits owner create/update with ids only (P-080)", async () => {
+	it("audits owner create/update with ids only", async () => {
 		const created = await asUser(
 			"u1",
 			call((p) => p.create("u1", fields("Audited Pat"))),
@@ -553,7 +558,7 @@ describe("PatientsLive", () => {
 		);
 		expect(row?.ownerId).toBe("u2");
 		expect(row?.name).toBe("Admin Made");
-		// T-037: the audit row carries ids only — never patient fields.
+		// the audit row carries ids only — never patient fields.
 		const auditRows = await db.select().from(adminAudit);
 		const entry = auditRows.find(
 			(r) => r.action === "patients.create" && r.targetId === String(row!.id),
@@ -639,7 +644,7 @@ describe("PatientsLive", () => {
 			"admin@x.com",
 		);
 		expect(updated?.name).toBe("Foreign Edited");
-		// P-080: the audit row records the ROW's owner (u2), not the
+		// the audit row records the ROW's owner (u2), not the
 		// admin caller — ownerId is patient attribution, not the actor.
 		const auditRows = await db.select().from(adminAudit);
 		const updateEntry = auditRows.find(
@@ -658,7 +663,7 @@ describe("PatientsLive", () => {
 		});
 	});
 
-	it("get audits the sensitive read scoped to the row's tenant (P-086)", async () => {
+	it("get audits the sensitive read scoped to the row's tenant", async () => {
 		// Tenant-owned row (group 7) read cross-owner by a platform admin —
 		// the audit entry must carry the ROW's tenant_id, not ambient scope.
 		const tenantRow = await createPatient(db, "u2", fields("Tenant Read"), 7);
@@ -730,6 +735,35 @@ describe("plugins", () => {
 		]);
 	});
 
+	it("projects patient lifecycle events into notification drafts", () => {
+		const ingestions = patientsServicesPlugin.notificationIngestions ?? [];
+		expect(ingestions.map((i) => i.event)).toEqual([PatientCreated, PatientDeleted]);
+
+		const created = ingestions[0]!.project(
+			{ id: 5, ownerId: "u1", name: "Ana" },
+			{ zk: false, locale: "en" },
+		);
+		expect(created).toMatchObject({
+			userId: "u1",
+			kind: "patient.created",
+			title: "Patient created",
+			body: "Ana",
+		});
+		// ZK tenants drop the body — `name` is ciphertext.
+		expect(
+			ingestions[0]!.project({ id: 5, ownerId: "u1", name: "v1.abc" }, { zk: true, locale: "en" })
+				.body,
+		).toBeUndefined();
+
+		const deleted = ingestions[1]!.project({ id: 5, ownerId: "u1" }, { zk: false, locale: "en" });
+		expect(deleted).toMatchObject({
+			userId: "u1",
+			kind: "patient.deleted",
+			title: "Patient deleted",
+		});
+		expect(deleted.body).toBeUndefined();
+	});
+
 	it("keeps routes and chrome out of the tables, services and panel plugins", () => {
 		expect("routes" in patientsTablesPlugin).toBe(false);
 		expect("chrome" in patientsServicesPlugin).toBe(false);
@@ -739,7 +773,7 @@ describe("plugins", () => {
 
 	it("declares the /patients route subtree", () => {
 		expect(patientsRoutesPlugin.id).toBe("patients.routes");
-		// P-033: the subtree is a physical() mount of this package's own
+		// the subtree is a physical() mount of this package's own
 		// src/routes directory — resolved against the host routes dir.
 		expect(JSON.stringify(patientsRoutesPlugin.routes)).toContain("plugins/patients/src/routes");
 	});
@@ -748,6 +782,7 @@ describe("plugins", () => {
 		expect(plugins.map((p) => p.id)).toEqual([
 			"patients.tables",
 			"patients.services",
+			"patients.cqrs",
 			"patients.routes",
 			"patients.chrome",
 			"patients.panel",
@@ -928,7 +963,7 @@ describe("PatientsCommandsLive", () => {
 		}
 	});
 
-	it("patients.delete removes the owner's patient, emits patient.deleted and audits (P-080)", async () => {
+	it("patients.delete removes the owner's patient, emits patient.deleted and audits", async () => {
 		const db = makeDb(makeTestD1(DDL));
 		const row = (await createPatient(db, "u1", fields("To Delete")))!;
 		const infra = Layer.mergeAll(
@@ -1031,7 +1066,7 @@ describe("PatientsCommandsLive", () => {
 	});
 });
 
-describe("PatientsLive tenant scope (P-053)", () => {
+describe("PatientsLive tenant scope", () => {
 	let runtime: ManagedRuntime.ManagedRuntime<Patients, never>;
 	let busRuntime: ManagedRuntime.ManagedRuntime<EventBus, never>;
 	let db: ReturnType<typeof makeDb>;
@@ -1290,7 +1325,7 @@ describe("PatientsLive tenant scope (P-053)", () => {
 	});
 });
 
-describe("PatientsLive ZK gate (T-144)", () => {
+describe("PatientsLive ZK gate", () => {
 	let runtime: ManagedRuntime.ManagedRuntime<Patients, never>;
 	let db: ReturnType<typeof makeDb>;
 
@@ -1433,7 +1468,7 @@ describe("PatientsLive ZK gate (T-144)", () => {
 });
 
 describe("PatientsLive without the Permissions port", () => {
-	// T-182: record authz resolves owner tuples through @ktb/rbac's
+	// record authz resolves owner tuples through @physal/rbac's
 	// Permissions service — when the rbac plugin isn't composed the
 	// check must fail closed (Forbidden), never allow.
 	it("get/update/delete fail Forbidden on a personal row; create still works", async () => {

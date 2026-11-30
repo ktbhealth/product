@@ -2,14 +2,14 @@ import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import type { JsonObject } from "effect/Schema";
 
-import { type EditList, type PromptRef } from "@ktb/eval-core";
+import { type EditList, type PromptRef } from "@physal/framework/eval-core";
 import {
 	makePipelineRegistry,
 	PipelineStageError,
 	type PipelinePack,
 	type PipelineStage,
 	type StageResult,
-} from "@ktb/pipeline";
+} from "@physal/framework/pipeline";
 import {
 	CLEANUP_PROMPT,
 	charRangesFor,
@@ -55,10 +55,9 @@ import type {
 } from "./schema.ts";
 
 // The cleanup chain (cleanupTranscript[Gated], the ASR-range helpers,
-// timestamp sanitizing, withStagePrompt, CLEANUP_PROMPT) moved to
-// @ktb/transcript-cleanup so production plugins stop depending on this
-// evals/-workspace pack. Re-exported here to preserve this module's
-// (and the package's) public surface.
+// timestamp sanitizing, withStagePrompt, CLEANUP_PROMPT) lives in
+// @ktb/transcript-cleanup, shared with production plugins. Re-exported
+// here to preserve this module's (and the package's) public surface.
 export {
 	CLEANUP_PROMPT,
 	cleanupTranscript,
@@ -70,16 +69,14 @@ export {
  * Pipeline stage runners — pure port orchestration. The eval path
  * (S3 ASR → S4 cleanup → S7 judging) is composed by `processSample`,
  * which executes the manifest-selected run stages THROUGH the
- * `@ktb/pipeline` engine (`evalRunPack` + `makePipelineRegistry` —
+ * `@physal/pipeline` engine (`evalRunPack` + `makePipelineRegistry` —
  * the same registry the app runtime uses) in declared order; the
  * stage helpers it calls
  * (`transcribeSample`, `cleanupTranscript`, `entityQuestions`,
  * `cleanupQuestions`) stay exported for tests and for callers
  * running stages individually. Generation-side stages (S0 script,
- * S1+S2 TTS) live in generate.ts/scriptgen.ts — the
- * `generateScript`/`synthesizeAudio` wrappers that used to sit here
- * had no callers and were removed. Producing/consuming adapters
- * never appear here.
+ * S1+S2 TTS) live in generate.ts/scriptgen.ts.
+ * Producing/consuming adapters never appear here.
  */
 
 // ---------- S3: ASR ----------
@@ -118,8 +115,8 @@ export const transcribeSample = (
 				: yield* (yield* DatasetStorePort).getBlobMeta(sample.audio.uri);
 		// Structural PHI policy (phi.ts): guardAsrPort refuses
 		// non-verified-synthetic audio BEFORE it reaches any
-		// egress-capable adapter — enforcement no longer depends on
-		// each adapter opting in (M2). Local-only ports (egress:
+		// egress-capable adapter — enforcement does not depend on
+		// each adapter opting in. Local-only ports (egress:
 		// false) are unaffected.
 		const asr = guardAsrPort(yield* AsrPort);
 		const { asr: rawAsr, record } = yield* asr.transcribe(sample.audio, {
@@ -131,7 +128,7 @@ export const transcribeSample = (
 		// ASR text is patient speech — for untrusted origins it is
 		// PHI until scrubbed. Gate it HERE so every downstream consumer
 		// (cleanup input, judge state, metrics, SampleResult) sees only
-		// the de-identified form (H1/H2). The decision uses the EFFECTIVE
+		// the de-identified form. The decision uses the EFFECTIVE
 		// origin (declared ∪ stored blobMeta), not the declared hint
 		// alone: a sample claiming "synthetic" whose blob is recorded
 		// real_anonymized/unknown gets its ASR text scrubbed exactly
@@ -180,7 +177,7 @@ export const cleanupQuestions = (edits: EditList): EvalQuestion[] =>
 		options: ["justified_fix", "unnecessary", "harmful"],
 	}));
 
-// ---------- prompt identities (T-135) ----------
+// ---------- prompt identities ----------
 
 /** Canonical judge question set — the hash input for JUDGE_PROMPT.
  * Covers both entity stages plus one edit-classification question so
@@ -337,7 +334,7 @@ export interface SampleRun {
 	/** The script text every stage actually saw — the GATED (scrubbed)
 	 * form for real_anonymized/unknown samples, the stored script for
 	 * synthetic. Persist via `sampleForPersistence`, never the raw
-	 * ingest script (H2). */
+	 * ingest script. */
 	readonly script: string;
 	/** ASR output — always present: any runnable selection includes
 	 * "transcribe" (see runStageError). */
@@ -377,7 +374,7 @@ interface StageRun {
 	readonly tag: (r: RunRecord) => RunRecord;
 	readonly records: RunRecord[];
 	readonly provenance: { readonly blobMeta: BlobMeta | null } | undefined;
-	/** domainParams.cleanupTimestamps (T-207) — ungated cleanup sends
+	/** domainParams.cleanupTimestamps — ungated cleanup sends
 	 * the corrector `[m:ss]`-timestamped segments instead of flat
 	 * text; ops are sanitized + re-anchored onto the plain transcript. */
 	readonly cleanupTimestamps: boolean;
@@ -530,7 +527,7 @@ export const RUN_STAGE_FNS: Readonly<
 	judge: stageJudge,
 };
 
-// ---------- @ktb/pipeline adapter ----------
+// ---------- @physal/pipeline adapter ----------
 
 /** Pipeline id for the eval run. One pack is built per manifest stage
  * selection (the def's `stages` mirror the selected subset), so the
@@ -592,7 +589,7 @@ const toPipelineStage = (id: RunStage): PipelineStage => ({
 	},
 });
 
-/** The eval run expressed as a `@ktb/pipeline` pack: `stages` is the
+/** The eval run expressed as a `@physal/pipeline` pack: `stages` is the
  * manifest-validated run-stage subset (already a canonical-order
  * subsequence — see runStageError), mirrored as the def's ordered
  * entries. `onError` stays at the default "halt" — that IS today's
@@ -634,10 +631,10 @@ export const processSample = (input: {
 	/** Run-stage selection — ids from RUN_STAGES in executable order
 	 * (see runStageError). Absent = the full pipeline. A selection
 	 * WITHOUT "transcribe" is only valid when `priorAsrText` supplies
-	 * the ASR output (cross-suite composition, P-077). */
+	 * the ASR output (cross-suite composition). */
 	readonly stages?: readonly RunStage[];
 	/** Prior-run ASR text consumed IN PLACE OF the transcribe stage
-	 * (P-077 cross-suite inputs): valid only when `stages` omits
+	 * (cross-suite inputs): valid only when `stages` omits
 	 * "transcribe" — selecting both is a typed error, never a silent
 	 * pick. The text is treated exactly like fresh ASR output:
 	 * cleanup/judge/metrics consume it, and for untrusted samples it
@@ -659,19 +656,19 @@ export const processSample = (input: {
 	 * is returned as `SampleRun.records` on success — do not also
 	 * persist it twice. */
 	readonly recordsOut?: RunRecord[];
-	/** Merged domain params (P-079) — the pack reads domain-owned
+	/** Merged domain params — the pack reads domain-owned
 	 * keys here. Today: `entityCategories` (string[]) restricts the
 	 * gold entities the run scores to that category subset — a
 	 * present-but-malformed value fails the sample honestly rather
 	 * than silently scoring everything. `cleanupTimestamps` (boolean)
 	 * opts the ungated cleanup stage into `[m:ss]`-timestamped
-	 * corrector input (T-207). Absent = all entities, flat cleanup
+	 * corrector input. Absent = all entities, flat cleanup
 	 * input. */
 	readonly domainParams?: JsonObject;
 }) =>
 	Effect.gen(function* () {
 		const profile = input.profile ?? ptBR;
-		// domainParams.entityCategories (P-079): an optional category
+		// domainParams.entityCategories: an optional category
 		// subset restricting which gold entities the run scores. A
 		// present-but-malformed value is a manifest bug — fail the
 		// sample before any port call, never silently score all.
@@ -686,7 +683,7 @@ export const processSample = (input: {
 			}
 			categories = categoryParam as readonly string[];
 		}
-		// domainParams.cleanupTimestamps (T-207): opt-in `[m:ss]`
+		// domainParams.cleanupTimestamps: opt-in `[m:ss]`
 		// timestamped corrector input for the ungated cleanup path —
 		// same fail-honestly rule as entityCategories.
 		const tsParam = input.domainParams?.cleanupTimestamps;
@@ -721,7 +718,7 @@ export const processSample = (input: {
 					};
 		const effective = effectiveOrigin(input.sample.origin, provenance?.blobMeta?.origin);
 		const untrusted = untrustedOrigin(effective);
-		// PHI gate (M4 + H2): untrusted samples (real_anonymized OR
+		// PHI gate: untrusted samples (real_anonymized OR
 		// unknown provenance — declared OR stored) have their script
 		// re-scrubbed before ANY stage can egress it — judge state,
 		// cleanup input via ASR text, metrics, persistence.
@@ -746,7 +743,7 @@ export const processSample = (input: {
 		// de-identified transcript, not the raw consult.
 		const script = gated?.text ?? input.sample.script;
 
-		// Cross-suite prior ASR text (P-077 inputs): consumed in place
+		// Cross-suite prior ASR text (inputs): consumed in place
 		// of the transcribe stage. Re-gate it for untrusted samples
 		// exactly like the script — the text was already scrubbed when
 		// originally produced, so this is defense in depth, and a
@@ -796,7 +793,7 @@ export const processSample = (input: {
 			});
 		}
 
-		// Dispatch through the shared pipeline engine (@ktb/pipeline)
+		// Dispatch through the shared pipeline engine (@physal/pipeline)
 		// rather than calling RUN_STAGE_FNS directly: the validated
 		// selection becomes the def's ordered stage entries (default
 		// "halt" onError = today's fail-the-sample semantics), the
@@ -915,7 +912,7 @@ export const processSample = (input: {
 	});
 
 /**
- * The Sample row to persist after a run (H2). For untrusted origins
+ * The Sample row to persist after a run. For untrusted origins
  * the stored `script` MUST be the scrubbed text every stage saw —
  * `run.script` — never the raw ingest script; `scriptHash` is
  * recomputed so it stays consistent with the stored text. Synthetic

@@ -16,11 +16,11 @@ import {
 	purgeAudio,
 	runAs,
 	sessionHandler,
-} from "@ktb/server-fns";
+} from "@physal/framework/server-fns";
 
-import { Vault } from "@ktb/vault";
-import { Db } from "@ktb/db";
-import { Tenant, tenantScopeId } from "@ktb/tenant";
+import { Vault } from "@physal/framework/vault";
+import { Db } from "@physal/framework/db";
+import { Tenant, tenantScopeId } from "@physal/framework/tenant";
 
 import { deletePatientRow, Patients, type AdminPatientRow } from "./index.ts";
 import { patientCipher } from "./cipher.ts";
@@ -34,9 +34,9 @@ import {
 } from "./record.ts";
 import { PatientCascadeCommands, PatientRecordConsultationsQueries } from "./api.ts";
 
-// Patients plugin server functions (P-033): the route modules under
+// Patients plugin server functions: the route modules under
 // src/routes/** are owned by this package and reach the app runtime
-// through @ktb/server-fns — no host imports. Services enforce
+// through @physal/server-fns — no host imports. Services enforce
 // authorization and fail `Forbidden`; handlers translate denial into the
 // same "not visible" response as a missing entity (null / { ok: false })
 // via Effect.catchTag — other errors still propagate.
@@ -47,7 +47,7 @@ const decodeNumber = Schema.decodeUnknownSync(Schema.Number);
 
 // Patient record: every FHIR text field optional/nullable on the wire;
 // semantic validation (codes, CPF/CNS, dates) is validatePatient's job.
-// `ciphered: true` marks a ZK payload (T-144): values arrive as `v1.`
+// `ciphered: true` marks a ZK payload: values arrive as `v1.`
 // AEAD envelopes — semantic validation cannot run on ciphertext, so the
 // wire asserts envelope shape instead and the service enforces the
 // tenant's zk flag.
@@ -55,7 +55,7 @@ const draftFields = Object.fromEntries(
 	TEXT_FIELDS.map((k) => [k, Schema.optionalKey(Schema.NullishOr(Schema.String))]),
 );
 /** Wrapped-DEK grant the browser computed for a clinic device — the
- * create fn persists it atomically with the row (T-144). */
+ * create fn persists it atomically with the row. */
 const GrantInput = Schema.Struct({
 	readerKind: Schema.Literals(["device", "patient"]),
 	readerPubkey: Schema.NonEmptyString,
@@ -249,7 +249,7 @@ export const createPatientFn = createServerFn({ method: "POST" })
 		doctorHandler(async ({ data: { ciphered, grants, ...draft }, user, run }) => {
 			const result = validateDraft(ciphered, draft);
 			if (!result.ok) return { ok: false as const, errors: result.errors };
-			// T-144: a ciphered row without at least one wrapped DEK is
+			// a ciphered row without at least one wrapped DEK is
 			// unreadable forever — the create must carry its grants.
 			if (ciphered === true && (grants === undefined || grants.length === 0)) {
 				return { ok: false as const, errors: {} };
@@ -275,6 +275,9 @@ export const createPatientFn = createServerFn({ method: "POST" })
 										tenantId,
 										entityType: patientCipher.entity,
 										entityId: patient.id,
+										// Creation path: establishes the record's
+										// initial grant set (authoritative).
+										bootstrap: true,
 										grants,
 									})
 									.pipe(

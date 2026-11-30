@@ -31,13 +31,13 @@ vi.mock("../fns.ts", () => ({
 	approvePatientLinkFn: mocks.approvePatientLinkFn,
 	revokePatientLinkFn: mocks.revokePatientLinkFn,
 }));
-vi.mock("@ktb/vault/fns", () => ({ vaultStateFn: mocks.vaultStateFn }));
+vi.mock("@physal/framework/vault/fns", () => ({ vaultStateFn: mocks.vaultStateFn }));
 vi.mock("@ktb/patients/zk", () => ({
 	isCipheredPatient: (p: { name?: string } | null | undefined) =>
 		String(p?.name ?? "").startsWith("v1."),
 	decryptPatients: mocks.decryptPatients,
 }));
-vi.mock("@ktb/crypto/keyring", () => ({ makeKeyring: () => ({ device: "fake" }) }));
+vi.mock("@physal/framework/crypto/keyring", () => ({ makeKeyring: () => ({ device: "fake" }) }));
 vi.mock("../zk.ts", () => ({
 	grantPortalAccess: mocks.grantPortalAccess,
 	patientAccessZkApi: { portalReaders: mocks.portalReaders },

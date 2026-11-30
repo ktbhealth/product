@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 
 import type { Anamnesis } from "@ktb/anamnesis";
-import { makeKeyring, memoryStore } from "@ktb/crypto/keyring";
+import { makeKeyring, memoryStore } from "@physal/framework/crypto/keyring";
 import type {
 	SessionStats,
 	Transcriber,
@@ -111,7 +111,7 @@ vi.mock("../zk.ts", async (importOriginal) => {
 const streamMocks = vi.hoisted(() => ({
 	encryptToBlob: vi.fn(async () => new Uint8Array([9])),
 }));
-vi.mock("@ktb/crypto/stream", () => streamMocks);
+vi.mock("@physal/framework/crypto/stream", () => streamMocks);
 
 const draftMock = vi.hoisted(() => {
 	const state: { draft: Record<string, unknown> | null } = { draft: null };
@@ -135,7 +135,7 @@ vi.mock("../recording-draft.ts", async (importOriginal) => {
 // pointerdown hit-test thinks every click lands on the separator
 // (preventDefault + steals focus). The split behavior is the lib's
 // contract, not this page's — render children inline instead.
-vi.mock("@ktbhealth/ui/components/resizable", () => ({
+vi.mock("@physal/framework/ui/components/resizable", () => ({
 	ResizablePanelGroup: ({ children, className }: { children?: ReactNode; className?: string }) => (
 		<div data-slot="resizable-panel-group" className={className}>
 			{children}

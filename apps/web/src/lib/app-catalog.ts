@@ -1,8 +1,9 @@
-import { createCatalogT, I18N_BASE_CATALOG } from "@ktb/i18n";
-import type { PageI18nSlice } from "@ktb/kernel";
+import { createCatalogT } from "@physal/framework/i18n";
+import { I18N_BASE_CATALOG } from "@ktb/i18n-catalog/manifest";
+import type { PageI18nSlice } from "@physal/framework/kernel";
 
 /**
- * `app.*` copy catalog (PL-008 Phase 5). The DB route slice wins; the
+ * `app.*` copy catalog. The DB route slice wins; the
  * generated English baseline (`messages/en.json` → I18N_BASE_CATALOG)
  * is the last-resort layer so copy never degrades to raw keys.
  */

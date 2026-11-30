@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { sql } from "drizzle-orm";
 
-import type { DbClient } from "@ktb/db";
+import type { DbClient } from "@physal/framework/db";
 
 import { countPendingReview } from "./queries.ts";
 

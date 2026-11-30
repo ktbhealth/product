@@ -9,9 +9,7 @@
 		"mutate": "stryker run"
 	},
 	"dependencies": {
-		"@ktb/driver-framework": "workspace:*",
 		"@ktb/eval-consultation": "workspace:*",
-		"@ktb/eval-core": "workspace:*",
 		"effect": "4.1.2"
 	},
 	"devDependencies": {

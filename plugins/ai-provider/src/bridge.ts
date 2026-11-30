@@ -40,8 +40,8 @@
 import { eq } from "drizzle-orm";
 import * as Effect from "effect/Effect";
 
-import { Db } from "@ktb/db";
-import { getServerRuntime } from "@ktb/server-fns";
+import { Db } from "@physal/framework/db";
+import { getServerRuntime } from "@physal/framework/server-fns";
 
 import { sha256Hex } from "./bridge-token.ts";
 import { aiAgentLink, aiEndpoint } from "./schema.ts";

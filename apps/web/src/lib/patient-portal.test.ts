@@ -4,7 +4,7 @@ import {
 	reactStartMock,
 	reactStartServerMock,
 	serverFnRequestHeaders,
-} from "@ktb/server-fns/testing";
+} from "@physal/framework/server-fns/testing";
 
 vi.mock("@tanstack/react-start/server", () => ({
 	...reactStartServerMock(),
@@ -14,7 +14,7 @@ vi.mock("@tanstack/react-start", () => reactStartMock());
 
 import type { Anamnesis, AnamnesisSection } from "@ktb/anamnesis";
 import { newConsultationApi } from "@ktb/consultations/apis";
-import { patientAccess, user } from "@ktb/db/schema";
+import { patientAccess, user } from "@ktb/app-db/schema";
 import { doctorContextFn } from "@ktb/doctors/fns";
 import { approvePatientLinkFn, patientLinksFn, revokePatientLinkFn } from "@ktb/patient-access/fns";
 import { getConsultationFn, listConsultationsFn, saveConsultationFn } from "@ktb/consultations/fns";

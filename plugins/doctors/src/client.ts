@@ -1,6 +1,11 @@
 import { ArrowLeftRightIcon } from "lucide-react";
 
-import { definePlugin, type ChromeContribution, type Page, type Plugin } from "@ktb/kernel";
+import {
+	definePlugin,
+	type ChromeContribution,
+	type Page,
+	type Plugin,
+} from "@physal/framework/kernel";
 
 import { DoctorSelectPortalPage } from "./views/DoctorSelectPortalPage.tsx";
 
@@ -51,6 +56,13 @@ export const plugins: readonly Plugin[] = [
 	}),
 	definePlugin({
 		id: "doctors.chrome",
+		i18nKeys: {
+			labels: {
+				"/portal/doctor/switch-doctor": "nav_switch_doctor",
+				"/portal/secretary/switch-doctor": "nav_switch_doctor",
+			},
+			groups: { Account: "panel_group_account" },
+		},
 		meta: { keywords: ["doctors", "ui", "doctor"] },
 		requiredDeps: ["portal.shell"],
 		chrome: CLINICAL_PORTALS.map(switchDoctorChrome),

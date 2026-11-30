@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { Plugin } from "@ktb/kernel";
-import { PLUGIN_KEYWORD_SET } from "@ktb/platform/keywords";
+import type { Plugin } from "@physal/framework/kernel";
+import { PLUGIN_KEYWORD_SET } from "@physal/framework/platform/keywords";
 
 import { plugins as serverPlugins } from "@ktb/app-host";
 import { plugins as clientPlugins } from "./plugins.ts";
@@ -13,11 +13,11 @@ import { plugins as clientPlugins } from "./plugins.ts";
  * landing.page, panel.pages, pages id+path+component+context,
  * portals, boundaries kind+component, and elementKinds
  * kind/label/icon/renderer/editor).
- * Server-only fields (tables, services, routes, middleware, pipelines,
+ * Server-only fields (tables, services, cqrs, routes, middleware, pipelines,
  * orchestrations, page loader/guard, configSchema) are excluded — they
  * must never reach the client bundle.
  *
- * `contributions` (P-070 generic channel) is client-VISIBLE but
+ * `contributions` (generic channel) is client-VISIBLE but
  * opt-in: entries are plain JSON data any client surface may enumerate
  * via ctx.plugins, yet most mirrors deliberately omit them (no browser
  * consumer — see plugins/triggers/src/client.ts, packages/platform's
@@ -32,6 +32,9 @@ const clientView = (p: Plugin) => ({
 	system: p.system ?? null,
 	meta: p.meta ?? null,
 	priority: p.priority ?? null,
+	// Plugin-declared chrome i18n keys (E.19) — plain data the client
+	// shells merge via collectI18nKeys; must mirror across registries.
+	i18nKeys: p.i18nKeys ?? null,
 	requiredDeps: p.requiredDeps ?? [],
 	optionalDeps: p.optionalDeps ?? [],
 	chrome: p.chrome ?? [],
@@ -61,7 +64,7 @@ const clientView = (p: Plugin) => ({
 					beforeLoad: page.beforeLoad ?? null,
 					head: page.head ?? null,
 				})),
-	// Portal instances (P-081): id/basePath/label/audience/subject/locale
+	// Portal instances: id/basePath/label/audience/subject/locale
 	// are plain data the portal shells and switcher consume; `icon` is a
 	// component ref compared like chrome/page components.
 	portals:
@@ -105,6 +108,7 @@ describe("client plugin registry", () => {
 			expect(p.middleware).toBeUndefined();
 			expect(p.pipelines).toBeUndefined();
 			expect(p.orchestrations).toBeUndefined();
+			expect(p.cqrs).toBeUndefined();
 			for (const page of p.panel?.pages ?? []) {
 				expect(page.loader).toBeUndefined();
 				expect(page.guard).toBeUndefined();
@@ -152,9 +156,9 @@ describe("client plugin registry", () => {
 		}
 	});
 
-	it("declares manifest keywords on every plugin (P-082)", () => {
+	it("declares manifest keywords on every plugin", () => {
 		// meta.keywords is open strings in the kernel contract — the
-		// controlled vocabulary is product data (@ktb/platform/keywords)
+		// controlled vocabulary is product data (@physal/platform/keywords)
 		// enforced here at runtime: an unknown word fails this test.
 		// The first keyword is the plugin's domain lane in the plugins
 		// map.

@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
-import { reactStartServerMock, serverFnRequestHeaders } from "@ktb/server-fns/testing";
+import { reactStartServerMock, serverFnRequestHeaders } from "@physal/framework/server-fns/testing";
 
 vi.mock("@tanstack/react-start/server", () => reactStartServerMock());
 

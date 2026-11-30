@@ -1,6 +1,6 @@
 import { FlaskConicalIcon, Users2Icon } from "lucide-react";
 
-import { definePlugin, type Plugin } from "@ktb/kernel";
+import { definePlugin, type Plugin } from "@physal/framework/kernel";
 
 import { InstancesPanelPage, PersonasPanelPage } from "./platform-page.tsx";
 
@@ -29,6 +29,9 @@ export const plugins: readonly Plugin[] = [
 	}),
 	definePlugin({
 		id: "eval.persona.chrome",
+		i18nKeys: {
+			groups: { Evaluation: "panel_group_evaluation" },
+		},
 		meta: { keywords: ["eval", "persona", "ui"] },
 		requiredDeps: ["platform.panel"],
 		chrome: [

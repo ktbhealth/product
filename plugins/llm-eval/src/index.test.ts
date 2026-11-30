@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ContributionRegistry, EvalPort } from "@ktb/eval-core";
+import { ContributionRegistry, EvalPort } from "@physal/framework/eval-core";
 import { LlmPort } from "@ktb/eval-consultation/ports";
 
 import { llmEvalContributions, plugins } from "./index.ts";

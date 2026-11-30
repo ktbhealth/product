@@ -1,14 +1,14 @@
 import { CheckCircle2Icon, MailIcon } from "lucide-react";
 
-import { Input } from "@ktbhealth/ui/components/input";
-import { Label } from "@ktbhealth/ui/components/label";
-import { RadioGroup, RadioGroupItem } from "@ktbhealth/ui/components/radio-group";
+import { Input } from "@physal/framework/ui/components/input";
+import { Label } from "@physal/framework/ui/components/label";
+import { RadioGroup, RadioGroupItem } from "@physal/framework/ui/components/radio-group";
 
 import type { ConsultationMessages } from "../i18n.ts";
 
 type Nc = ConsultationMessages["newConsultation"];
 
-/** Where the linked patient stands on portal access (T-258). `unknown`
+/** Where the linked patient stands on portal access. `unknown`
  * means the lookup is unavailable or failed — the save dialog's
  * after-the-fact question stays the fallback then. */
 export type AccessStanding =

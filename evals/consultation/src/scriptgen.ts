@@ -1,6 +1,6 @@
 /**
  * scriptgen.ts — seed-deterministic script rendering for the synthetic
- * dataset (T-099).
+ * dataset.
  *
  * Pipeline: persona + seed → slot tables pick locale content → `.eta`
  * template lays out the consultation → gold entities are emitted by the
@@ -40,7 +40,7 @@ export interface ScriptRender {
 }
 
 /** Declared prompt-registry identity of the `.eta` script template
- * (T-135): on the deterministic generation path the template IS the
+ * on the deterministic generation path the template IS the
  * prompt — eval-cli records name+version+content hash. `version` is
  * the template-FORMAT version (bump when slot/turn semantics change);
  * content drift is caught by the hash, not the version. The platform
