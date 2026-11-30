@@ -197,8 +197,22 @@ export default defineConfig(({ command, isPreview }) => {
 					// DO). Nested "pkg > dep" specifiers: plate deps are only
 					// reachable through @physal/framework's nested node_modules under
 					// bun's isolated linker.
+					//
+					// loro-crdt/bundler + tenant/selector: same late discovery. The
+					// first is only named by the ssr envAlias below, the second
+					// only by a type import in src/lib/platform.ts; the crawler
+					// finds neither on cold start, so the optimizer picked them up
+					// after boot (loro) or after the first source edit (selector)
+					// and reloaded the program mid-request — the page 500s or hangs
+					// until a manual refresh, and again after every cache
+					// invalidation (config or lockfile change).
+					// vault/byok: reached only through the lazily-mounted
+					// consultation server fns (plugins/consultations/src/byok.ts).
 					include: [
 						"pdfkit",
+						"loro-crdt/bundler",
+						"@physal/framework/tenant/selector",
+						"@physal/framework/vault/byok",
 						"@physal/framework > platejs",
 						"@physal/framework > platejs/react",
 						"@physal/framework > @platejs/basic-nodes",
