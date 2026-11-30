@@ -2,17 +2,25 @@
 
 /* @physal/framework is a node_modules git dependency — automatic content
    detection ignores node_modules, so scan its sources explicitly. The
-   physal UI component sources live under packages/ui/react/src. */
-@source "../node_modules/@physal/framework/packages/ui/react/src";
+   physal UI component sources live under packages/ui/react/src. It is
+   declared in the root package.json only, so it resolves from the root
+   node_modules, not apps/web/node_modules. */
+@source "../../../node_modules/@physal/framework/packages/ui/react/src";
 
 /* Migrated physal plugin views also live in node_modules — their
    utility classes need scanning too (known phase-1 gap: this scans
    all physal package sources, broader than the old plugins/ glob). */
-@source "../node_modules/@physal/framework/packages";
+@source "../../../node_modules/@physal/framework/packages";
 
 /* Plugin views live outside this app's root — scan them too, or their
    utilities (spacing, grids) are silently missing from the build. */
 @source "../../../plugins";
+
+/* The consultation-flow composites (preconsultation room, live
+   consultation, transcript and anamnesis review) still come from
+   @ktbhealth/ui, declared by plugins/consultations only — scan them from
+   that plugin's node_modules. */
+@source "../../../plugins/consultations/node_modules/@ktbhealth/ui/packages/react/src";
 
 #app {
 	min-height: 100%;
