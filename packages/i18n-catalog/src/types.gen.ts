@@ -858,9 +858,14 @@ export type I18nKey =
 	| "consultations.reviewUi.confirming"
 	| "consultations.reviewUi.flaggedHint"
 	| "consultations.reviewUi.flaggedTitle"
+	| "consultations.reviewUi.listenSegment"
 	| "consultations.reviewUi.pendingTitle"
 	| "consultations.reviewUi.playback"
+	| "consultations.reviewUi.recordDescription"
+	| "consultations.reviewUi.recordTitle"
+	| "consultations.reviewUi.supportTranscript"
 	| "consultations.reviewUi.syncBadge"
+	| "consultations.reviewUi.uncertainTag"
 	| "consultations.reviewUi.volume"
 	| "consultations.sections.alergias"
 	| "consultations.sections.antecedentes"
@@ -3819,9 +3824,14 @@ export interface I18nTypedT {
 			n: unknown;
 		},
 	): Effect.Effect<string>;
+	(key: "consultations.reviewUi.listenSegment"): Effect.Effect<string>;
 	(key: "consultations.reviewUi.pendingTitle"): Effect.Effect<string>;
 	(key: "consultations.reviewUi.playback"): Effect.Effect<string>;
+	(key: "consultations.reviewUi.recordDescription"): Effect.Effect<string>;
+	(key: "consultations.reviewUi.recordTitle"): Effect.Effect<string>;
+	(key: "consultations.reviewUi.supportTranscript"): Effect.Effect<string>;
 	(key: "consultations.reviewUi.syncBadge"): Effect.Effect<string>;
+	(key: "consultations.reviewUi.uncertainTag"): Effect.Effect<string>;
 	(key: "consultations.reviewUi.volume"): Effect.Effect<string>;
 	(key: "consultations.sections.alergias"): Effect.Effect<string>;
 	(key: "consultations.sections.antecedentes"): Effect.Effect<string>;

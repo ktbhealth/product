@@ -2381,6 +2381,21 @@ export const I18N_MANIFEST = {
 		"reviewUi.approveHint": {
 			params: [],
 		},
+		"reviewUi.recordTitle": {
+			params: [],
+		},
+		"reviewUi.recordDescription": {
+			params: [],
+		},
+		"reviewUi.supportTranscript": {
+			params: [],
+		},
+		"reviewUi.uncertainTag": {
+			params: [],
+		},
+		"reviewUi.listenSegment": {
+			params: [],
+		},
 	},
 	"dev-capture-test": {
 		title: {
