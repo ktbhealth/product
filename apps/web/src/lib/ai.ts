@@ -68,7 +68,7 @@ const STUB_SEGMENT_SEC = 2;
  * does not); one sentence carries a low score so the triage has
  * something to flag.
  */
-export const STUB_SEGMENTS = STUB_SENTENCES.map((text, i) => ({
+const STUB_SEGMENTS = STUB_SENTENCES.map((text, i) => ({
 	start: i * STUB_SEGMENT_SEC,
 	end: (i + 1) * STUB_SEGMENT_SEC,
 	text,
