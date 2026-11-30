@@ -1,5 +1,5 @@
 /// <reference types="vitest/config" />
-import { realpathSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -90,6 +90,37 @@ export default defineConfig(({ command, isPreview }) => {
 		}
 	})();
 
+	// Server-fn entries of @physal/framework ("…/<pkg>/fns"). When the
+	// client optimizer pre-bundles one, the Start compiler runs over the
+	// bundled chunk and mints server-fn ids that point at it
+	// (/node_modules/.vite/deps/fns-<hash>.js). The dev server then
+	// executes that *client* chunk to answer the RPC — a private copy of
+	// the framework whose server-fns registry was never given the
+	// runtime — and every signed-in call fails with "runtime not
+	// initialized" (themeScopeFn in the portal loader: client navigation
+	// breaks, a full reload works because SSR calls the handler
+	// in-process). Left out of the optimizer they are served as source,
+	// so their ids point at the real file and the handler runs against
+	// the source instance that src/lib/platform.ts registers. Dev only —
+	// a production build has no optimizer.
+	const physalServerFnEntries = (() => {
+		try {
+			// The manifest is not in the package's own exports map, so it is
+			// read by path from the root node_modules (root-level dep).
+			const manifest = JSON.parse(
+				readFileSync(
+					new URL("../../node_modules/@physal/framework/package.json", import.meta.url),
+					"utf8",
+				),
+			) as { exports?: Record<string, unknown> };
+			return Object.keys(manifest.exports ?? {})
+				.filter((subpath) => subpath.endsWith("/fns"))
+				.map((subpath) => `@physal/framework${subpath.slice(1)}`);
+		} catch {
+			return [];
+		}
+	})();
+
 	return {
 		server: {
 			fs: {
@@ -159,7 +190,7 @@ export default defineConfig(({ command, isPreview }) => {
 			// uninitialized WASM and kills hydration. Excluding it keeps raw
 			// resolution, where the client-env alias below selects the
 			// self-initializing `browser` build.
-			exclude: ["loro-crdt"],
+			exclude: ["loro-crdt", ...physalServerFnEntries],
 		},
 		environments: {
 			ssr: {
