@@ -28,6 +28,8 @@ preview = "cuora://ktb/cf-token-dev"
 kind = "cf"
 url = "https://ktbhealth-vault-prod.ktbhealth.workers.dev"
 token_env = "CUORA_CF_TOKEN" # bearer fallback; scoped HMAC below
+# Team decryption recipients — secrets are re-sealed to these on put.
+recipients = ["age1tfrsv6q9u7l8kda63ulylkwc4wc03ykkllkdxetukh6syqwu7ajsyfz8mp"] # vini
 
 # dev/preview entries exist only so `cuora check` can probe the vault —
 # the worker scopes this token to read-only outside prod, and no env
