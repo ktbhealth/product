@@ -159,7 +159,23 @@ export default defineConfig(({ command, isPreview }) => {
 			// uninitialized WASM and kills hydration. Excluding it keeps raw
 			// resolution, where the client-env alias below selects the
 			// self-initializing `browser` build.
-			exclude: ["loro-crdt"],
+			//
+			// @physal/framework: it ships TypeScript source that declares
+			// server functions. A server fn's id is the path of the module
+			// the CLIENT imported it from, and the dev server answers the RPC
+			// by loading that same path in the SSR environment. Pre-bundled,
+			// the id points into node_modules/.vite/deps — a client chunk
+			// carrying its own copy of the framework's module state, so the
+			// handler sees an unregistered server runtime ("runtime not
+			// initialized") and the first client-side navigation that calls
+			// one (/login → /login/doctor) lands on the error page. Excluded,
+			// the framework is served as source like the workspace packages,
+			// and under `dev:node` — where SSR also runs from source — client
+			// and server agree on one module instance. workerd dev still
+			// pre-bundles the framework for SSR, and excluding it there leaks
+			// raw CJS into workerd ("exports is not defined"), so `bun run dev`
+			// keeps the mismatch: use `dev:node` to exercise the UI locally.
+			exclude: ["loro-crdt", "@physal/framework"],
 		},
 		environments: {
 			ssr: {
@@ -225,7 +241,13 @@ export default defineConfig(({ command, isPreview }) => {
 			// `browser`'s sync-XHR loader doesn't exist in workerd.
 			envAlias("client", "loro-crdt", "loro-crdt/browser"),
 			envAlias("ssr", "loro-crdt", "loro-crdt/bundler"),
-			devtools(),
+			// Console piping off: Vite+ already forwards browser console output
+			// to this terminal, and the devtools pipe sends server output back
+			// to the browser console — together every browser warning echoes
+			// between the two without end, each pass a longer line, and the
+			// dev terminal fills with megabytes of nested "[Server] … [Server]"
+			// noise that buries the real request log.
+			devtools({ consolePiping: { enabled: false } }),
 			dropSsrBrowserOnlyWasm(),
 			tailwindcss(),
 			// Custom server entry (src/server.ts) adds the Cloudflare Queue
