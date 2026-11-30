@@ -79,7 +79,7 @@ const charPattern = (ch: string): string => {
 	return cls ? `[${cls}${cls.toUpperCase()}]` : escapeRegex(ch);
 };
 
-function evidenceRegex(sentences: readonly string[] | undefined): RegExp | null {
+export function evidenceRegex(sentences: readonly string[] | undefined): RegExp | null {
 	const parts = (sentences ?? [])
 		.map((s) =>
 			s
@@ -94,7 +94,7 @@ function evidenceRegex(sentences: readonly string[] | undefined): RegExp | null 
 }
 
 /** Splits `text` on every evidence match; captures become <mark> nodes. */
-function markedText(text: string, re: RegExp): ReactNode[] {
+export function markedText(text: string, re: RegExp): ReactNode[] {
 	return text.split(re).map((part, i) =>
 		i % 2 === 1 ? (
 			// biome-ignore lint/suspicious/noArrayIndexKey: static split parts
@@ -634,7 +634,9 @@ export function useReviewAudioState(audioRef: RefObject<HTMLAudioElement | null>
 	useEffect(() => {
 		const el = audioRef.current;
 		if (!el) return;
-		const sync = () =>
+		const sync = () => {
+			// Mid-probe the playhead sits at the far end — not a real position.
+			if (el.dataset.durationProbe === "1") return;
 			setAudio({
 				playing: !el.paused,
 				positionSec: el.currentTime,
@@ -643,6 +645,27 @@ export function useReviewAudioState(audioRef: RefObject<HTMLAudioElement | null>
 				volume: el.volume,
 				muted: el.muted,
 			});
+		};
+		// Browser recordings (MediaRecorder WebM) carry no duration in
+		// their header, so the element reports Infinity: the bar reads
+		// 0:00 / 0:00 and the scrubber has nothing to seek against. Seeking
+		// far past the end makes the browser scan the file and publish the
+		// real duration; the playhead then returns to the start.
+		const probeDuration = () => {
+			if (el.duration !== Number.POSITIVE_INFINITY || el.dataset.durationProbe === "1") return;
+			el.dataset.durationProbe = "1";
+			const settle = () => {
+				if (!Number.isFinite(el.duration)) return;
+				el.removeEventListener("durationchange", settle);
+				el.currentTime = 0;
+				delete el.dataset.durationProbe;
+				sync();
+			};
+			el.addEventListener("durationchange", settle);
+			el.currentTime = Number.MAX_SAFE_INTEGER;
+		};
+		el.addEventListener("loadedmetadata", probeDuration);
+		probeDuration();
 		const events = [
 			"play",
 			"pause",
@@ -657,6 +680,7 @@ export function useReviewAudioState(audioRef: RefObject<HTMLAudioElement | null>
 		sync();
 		return () => {
 			for (const e of events) el.removeEventListener(e, sync);
+			el.removeEventListener("loadedmetadata", probeDuration);
 		};
 	}, [audioRef]);
 
@@ -776,7 +800,9 @@ export function ReviewAudioPlayer({
 
 	return (
 		<div className="space-y-2">
-			<AudioPlayer className="w-full">
+			{/* The media element only feeds the bar below — its own
+			 * container must not take a row above it. */}
+			<AudioPlayer className="hidden">
 				<AudioPlayerElement
 					src={src}
 					ref={setRefs}
@@ -784,6 +810,9 @@ export function ReviewAudioPlayer({
 					aria-label={ariaLabel}
 					onTimeUpdate={(e) => {
 						const a = e.currentTarget;
+						// Duration probe in flight (see useReviewAudioState) —
+						// the far-end playhead must not count as "heard".
+						if (a.dataset.durationProbe === "1") return;
 						if (skipSilence && !a.paused) {
 							const t = a.currentTime;
 							for (const g of gaps) {
@@ -803,7 +832,8 @@ export function ReviewAudioPlayer({
 				handlers={barHandlers}
 				audioSource={audioSource}
 				playbackLabel={playbackLabel}
-				syncLabel={syncLabel}
+				// No sync badge unless a caller asks for one.
+				syncLabel={syncLabel ?? null}
 				speedLabel={speedLabel}
 				volumeLabel={volumeLabel}
 			/>
@@ -1077,7 +1107,6 @@ export function AudioTranscriptPanel({
 					preload="none"
 					segments={segments}
 					playbackLabel={t.reviewUi.playback}
-					syncLabel={t.reviewUi.syncBadge}
 					speedLabel={t.transcriptPanel.playbackRate}
 					volumeLabel={t.reviewUi.volume}
 					skipSilenceLabel={t.transcriptPanel.skipSilence}

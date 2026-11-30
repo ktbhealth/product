@@ -166,9 +166,13 @@ describe("ReviewModePage — queue overview", () => {
 	});
 
 	it("queue rows show chief complaint, duration and the pending steps", () => {
-		renderPage({}, [item({ chiefComplaint: "dor lombar", audioKey: "k", audioDurationSec: 1452 })]);
+		renderPage(
+			{},
+			[item({ chiefComplaint: "dor lombar", audioKey: "k", audioDurationSec: 1452 })],
+			null,
+		);
 		expect(screen.getByText("dor lombar")).toBeTruthy();
-		// Duration shows on the queue row and in the patient context bar.
+		// Duration shows on the queue row.
 		expect(screen.getAllByText("24:12").length).toBeGreaterThan(0); // 1452s
 		// Pending-step chips: transcript unstamped + anamnesis unapproved.
 		expect(screen.getAllByText("Transcript").length).toBeGreaterThan(0);
@@ -176,10 +180,14 @@ describe("ReviewModePage — queue overview", () => {
 	});
 
 	it("queue rows flag audio-less and in-flight recordings", () => {
-		renderPage({}, [
-			item({ id: 10, audioKey: null }),
-			item({ id: 11, audioKey: "k", audioStatus: "processing" }),
-		]);
+		renderPage(
+			{},
+			[
+				item({ id: 10, audioKey: null }),
+				item({ id: 11, audioKey: "k", audioStatus: "processing" }),
+			],
+			null,
+		);
 		expect(screen.getByText("no audio")).toBeTruthy();
 		expect(screen.getByText("processing")).toBeTruthy();
 	});
@@ -235,7 +243,7 @@ describe("ReviewModePage — transcript step", () => {
 		expect(screen.getByText("0 of 1 checked")).toBeTruthy();
 	});
 
-	it("high-confidence transcript keeps the triage frame with the spot-check note", () => {
+	it("high-confidence transcript drops the triage strip — the banner carries the note", () => {
 		const confident = SEGMENTS.map((s) => ({ ...s, avgLogprob: -0.1 }));
 		renderPage(
 			{},
@@ -244,9 +252,7 @@ describe("ReviewModePage — transcript step", () => {
 				transcriptSegments: serializeTranscriptSegments(confident),
 			}),
 		);
-		// Same card always renders — contents swap chips for the note.
-		// The confidence banner repeats the title up top, so allow >1.
-		expect(screen.getByText("Passages to check")).toBeTruthy();
+		expect(screen.queryByText("Passages to check")).toBeNull();
 		expect(screen.getAllByText("High-confidence transcript").length).toBeGreaterThan(0);
 		expect(screen.queryByRole("button", { name: "Next uncertain" })).toBeNull();
 		expect(screen.queryByText(/of \d+ checked/)).toBeNull();
@@ -337,12 +343,72 @@ describe("ReviewModePage — anamnesis step", () => {
 		expect(document.querySelectorAll("mark").length).toBeGreaterThan(0);
 	});
 
-	it("chapter index seeks + plays the audio at the evidence anchor", () => {
+	it("selecting a section parks the playhead on its evidence without playing", () => {
+		renderPage({ c: detail({ transcriptReviewedAt: new Date(), transcriptReviewedEdits: 0 }) });
+		const audio = document.querySelector("audio")!;
+		audio.currentTime = 0;
+		fireEvent.click(screen.getByText("Chief complaint"));
+		expect(audio.currentTime).toBe(2.5);
+		expect(audio.play).not.toHaveBeenCalled();
+		// Deselecting leaves the playhead where it is.
+		audio.currentTime = 7;
+		fireEvent.click(screen.getByText("Chief complaint"));
+		expect(audio.currentTime).toBe(7);
+	});
+
+	it("support transcript names speakers, flags uncertain turns and seeks on click", () => {
+		const segs = [
+			{ start: 0, end: 2, text: "Bom dia", avgLogprob: -0.1, speaker: "Doctor" },
+			{ start: 2, end: 4, text: "Dor de garganta", avgLogprob: -0.9, speaker: "Patient" },
+			// no score and no speaker: counts as confident, generic name
+			{ start: 4, end: 6, text: "Sem etiqueta" },
+		];
+		renderPage({
+			c: detail({
+				transcriptReviewedAt: new Date(),
+				transcriptReviewedEdits: 0,
+				transcriptSegments: serializeTranscriptSegments(segs),
+			}),
+		});
+		expect(screen.getByText("Support transcript")).toBeTruthy();
+		// The flagged turn carries the localized tag.
+		expect(screen.getAllByText("low confidence").length).toBeGreaterThan(0);
+		const audio = document.querySelector("audio")!;
+		fireEvent.click(screen.getByRole("button", { name: "Patient" }));
+		expect(audio.currentTime).toBe(2);
+		expect(audio.play).toHaveBeenCalled();
+		expect(screen.getByText("Speaker")).toBeTruthy();
+	});
+
+	it("support transcript falls back to the text lines when there are no segments", () => {
+		renderPage({
+			c: detail({
+				transcriptReviewedAt: new Date(),
+				transcriptReviewedEdits: 0,
+				transcriptSegments: null,
+				audioKey: null,
+				audioStatus: "none",
+				serverTranscript: null,
+				transcript: "Doctor: Dor de garganta há três dias\n\nlinha sem locutor",
+			}),
+		});
+		// "Speaker: text" lines keep their speaker; bare lines get the
+		// generic heading. No audio → speakers are not seek buttons.
+		expect(screen.queryByRole("button", { name: "Doctor" })).toBeNull();
+		expect(screen.getByText("Doctor")).toBeTruthy();
+		expect(screen.getByText(/linha sem locutor/)).toBeTruthy();
+		// Evidence still marks in place.
+		fireEvent.click(screen.getByText("Chief complaint"));
+		expect(document.querySelector("mark")?.textContent?.toLowerCase()).toBe("dor de garganta");
+	});
+
+	it("a section's audio link seeks + plays at the evidence anchor", () => {
 		renderPage({ c: detail({ transcriptReviewedAt: new Date(), transcriptReviewedEdits: 0 }) });
 		const audio = document.querySelector("audio")!;
 		// Both evidence sentences land in the same segment (2.5s).
-		const chip = screen.getByText("Chief complaint · 0:02");
-		fireEvent.click(chip);
+		const links = screen.getAllByText(/Listen to this passage/);
+		expect(links).toHaveLength(2);
+		fireEvent.click(links[0]!);
 		expect(audio.currentTime).toBe(2.5);
 		expect(audio.play).toHaveBeenCalled();
 	});
@@ -444,10 +510,12 @@ describe("ReviewModePage — anamnesis step", () => {
 });
 
 describe("ReviewModePage — queue edge cases", () => {
-	it("item header and rail fall back to #id when patientName is null", () => {
+	it("item header and queue rows fall back to #id when patientName is null", () => {
 		renderPage({}, [item({ id: 11, patientName: null })], detail({ patientName: null }));
 		// The review chip shows the #id fallback as both name and number.
 		expect(screen.getAllByText("#10").length).toBeGreaterThan(0);
+		cleanup();
+		renderPage({}, [item({ id: 11, patientName: null })], null);
 		expect(screen.getByText("#11")).toBeTruthy();
 	});
 
@@ -495,14 +563,14 @@ describe("ReviewModePage — queue edge cases", () => {
 		expect(document.querySelector('[data-slot="popover-content"]')).toBeTruthy();
 	});
 
-	it("item view lists deferred rows dimmed in the rail", () => {
+	it("the overview lists deferred rows dimmed", () => {
 		renderPage(
 			{},
 			[
 				item({ id: 9, patientName: "Ravi", deferredUntil: new Date(Date.now() + 864e5) }),
 				item({ id: 10 }),
 			],
-			detail({}),
+			null,
 		);
 		expect(screen.getByText("deferred")).toBeTruthy();
 	});
@@ -519,10 +587,10 @@ describe("ReviewModePage — queue edge cases", () => {
 					anamnesisReviewedVersion: undefined,
 				}),
 			],
-			detail({}),
+			null,
 		);
 		// The crafted row stays pending (unapproved anamnesis) but owes
-		// neither step — no Transcript/Anamnesis chips in the rail.
+		// neither step — no Transcript/Anamnesis chips on the row.
 		expect(screen.getByText("#11")).toBeTruthy();
 	});
 
@@ -560,7 +628,7 @@ describe("ReviewModePage — transcript step extras", () => {
 		fireEvent.click(screen.getByTitle("Dor de garganta há três dias"));
 		expect(audio.currentTime).toBe(2.5);
 		// Timestamp button on the certain segment.
-		fireEvent.click(screen.getByTitle("0:05"));
+		fireEvent.click(screen.getByText("0:05"));
 		expect(audio.currentTime).toBe(5);
 	});
 
@@ -1002,18 +1070,17 @@ describe("ReviewModePage — anamnesis step extras", () => {
 		expect(screen.queryByText("Approve & next")).toBeNull();
 	});
 
-	it("chapter seek is a no-op when no audio element is mounted", () => {
+	it("sections offer no audio link when there is nothing to play", () => {
 		renderPage({}, [item({})], detail({ ...reviewed(), audioKey: null, audioStatus: "none" }));
-		const chip = screen.getByText("Chief complaint · 0:02");
 		expect(document.querySelector("audio")).toBeNull();
-		expect(() => fireEvent.click(chip)).not.toThrow();
+		expect(screen.queryByText(/Listen to this passage/)).toBeNull();
 	});
 
-	it("a rejected play() on chapter seek is swallowed", async () => {
+	it("a rejected play() on a section seek is swallowed", async () => {
 		window.HTMLMediaElement.prototype.play = vi.fn(() => Promise.reject(new Error("nope")));
 		renderPage({}, [item({})], reviewed());
 		const audio = document.querySelector("audio")!;
-		fireEvent.click(screen.getByText("Chief complaint · 0:02"));
+		fireEvent.click(screen.getAllByText(/Listen to this passage/)[0]!);
 		expect(audio.currentTime).toBe(2.5);
 		await waitFor(() => expect(audio.play).toHaveBeenCalled());
 	});
@@ -1257,13 +1324,12 @@ describe("ReviewModePage — ZK overlay without raw anamnesis", () => {
 		expect(screen.getAllByText("Doctor").length).toBeGreaterThan(0);
 		expect(screen.getByText("Speaker 2")).toBeTruthy();
 		expect(screen.getByText("Speaker")).toBeTruthy();
-		// Enter on a bubble seeks like a click; other keys are ignored.
-		const bubble = screen.getAllByRole("button").find((b) => b.textContent?.includes("Estou bem"))!;
+		// The segment text is itself a seek button.
+		const bubble = screen.getAllByRole("button").find((b) => b.textContent === "Estou bem")!;
 		const audio = document.querySelector("audio")!;
 		audio.currentTime = 0;
-		fireEvent.keyDown(bubble, { key: "Enter" });
+		fireEvent.click(bubble);
 		expect(audio.currentTime).toBe(2);
-		fireEvent.keyDown(bubble, { key: "a" });
 	});
 
 	it("context bar flags an in-flight audio pipeline", () => {

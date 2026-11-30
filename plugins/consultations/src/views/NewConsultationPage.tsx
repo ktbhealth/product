@@ -7,6 +7,7 @@ import {
 	ClipboardListIcon,
 	CopyIcon,
 	DownloadIcon,
+	PencilIcon,
 	SparklesIcon,
 } from "lucide-react";
 
@@ -48,14 +49,6 @@ import {
 } from "@physal/framework/ui/components/dropdown-menu";
 import { Label } from "@physal/framework/ui/components/label";
 import { PageContainer } from "@physal/framework/ui/components/page-container";
-import {
-	Sheet,
-	SheetContent,
-	SheetDescription,
-	SheetFooter,
-	SheetHeader,
-	SheetTitle,
-} from "@physal/framework/ui/components/sheet";
 import { PageHeader } from "@physal/framework/ui/components/page-header";
 import { ScrollArea } from "@physal/framework/ui/components/scroll-area";
 import {
@@ -89,7 +82,6 @@ import {
 
 import { BADGE_TONES, CONF_STYLE } from "./-ui.ts";
 import {
-	AnamnesisSection,
 	EncryptionPill,
 	ListeningIndicator,
 	PatientContextBar,
@@ -99,10 +91,12 @@ import {
 } from "./-chat.tsx";
 import { consultationMessages, I18N_NAMESPACE } from "../i18n.ts";
 import {
+	AnamnesisDrawer,
 	ConsultationControlBar,
 	LiveConsultationHeader,
 	LiveStatusStrip,
 	LiveTranscriptPanel,
+	type AnamnesisSectionData,
 	type LiveConsultationLabels,
 	type LiveConsultationPatient,
 } from "@ktbhealth/ui/components/live-consultation";
@@ -335,6 +329,8 @@ export function NewConsultationPage({
 	// latch that keeps the room from reappearing once a session started.
 	const [modality, setModality] = useState<PreconsultationModality>("in-person");
 	const [roomDone, setRoomDone] = useState(false);
+	/** Ended stage: the transcript swaps to an editable text area. */
+	const [editingText, setEditingText] = useState(false);
 	const [patientPickerOpen, setPatientPickerOpen] = useState(false);
 	// Room audio settings: the picked input device feeds both the audio
 	// test and the real mic capture (`null` = system default). The mic
@@ -1124,7 +1120,11 @@ export function NewConsultationPage({
 	const liveFlowEnabled = liveFlow !== false;
 	const recordSource = mode === "live" && source === "record";
 	const showRoom = liveFlowEnabled && recordSource && !live && !roomDone;
-	const liveScreen = liveFlowEnabled && recordSource && live;
+	// The live stage outlives the capture: once it stops the same screen
+	// flips to its "ended" state (catalog: live-consultation-ended).
+	// Hand corrections to the text happen in place — see `editingText`.
+	const liveScreen = liveFlowEnabled && recordSource && (live || roomDone);
+	const stageStatus = live ? "live" : "ended";
 
 	// The room stage portals to document.body: any ancestor transform or
 	// containing-block quirk would otherwise clip the fixed overlay and
@@ -1174,6 +1174,9 @@ export function NewConsultationPage({
 		listening: lf.listening,
 		pausedListening: lf.pausedListening,
 		endedListening: lf.endedListening,
+		anamnesisDrawerTitle: nc.anamnesisDrawer,
+		anamnesisPrivacy: t.transcriptPanel.encryptionNote,
+		closeDrawer: lf.pickerDone,
 		audioSourceInPerson: lf.audioSourceInPerson,
 		audioSourceTelemedicine: lf.audioSourceTelemedicine,
 		yearsOld: lf.yearsOld,
@@ -1228,6 +1231,70 @@ export function NewConsultationPage({
 	const anamnesisTopicCount = anamnesis
 		? Object.values(anamnesis).filter((s) => s?.content?.trim()).length
 		: 0;
+	// Drawer sections: the consolidated history reads as text; every
+	// other section is an editable draft with its evidence underneath.
+	const anamnesisSections: AnamnesisSectionData[] = anamnesis
+		? [
+				...(anamnesis.historico
+					? [
+							{
+								id: "historico",
+								title: t.sections.historico,
+								body: (
+									<p className="text-sm leading-relaxed whitespace-pre-wrap text-foreground">
+										{anamnesis.historico.content}
+									</p>
+								),
+							},
+						]
+					: []),
+				...(Object.keys(t.sections).filter((k) => k !== "historico") as AnamnesisSectionKey[]).map(
+					(key) => {
+						const sec = anamnesis[key];
+						return {
+							id: key,
+							title: t.sections[key],
+							status: (
+								<Badge
+									variant="secondary"
+									className={`shrink-0 text-[10px] ring-1 ${CONF_STYLE[sec.confidence]}`}
+								>
+									{t.confidence[sec.confidence]}
+								</Badge>
+							),
+							body: (
+								<>
+									<Field className="gap-1.5">
+										<FieldLabel htmlFor={`sec-${key}`} className="sr-only">
+											{t.sections[key]}
+										</FieldLabel>
+										<Textarea
+											id={`sec-${key}`}
+											value={sec.content}
+											onChange={(e) => updateSection(key, e.target.value)}
+											rows={Math.min(8, Math.max(2, Math.ceil(sec.content.length / 80)))}
+											className="field-sizing-content min-h-16 resize-y text-sm leading-relaxed text-foreground"
+										/>
+									</Field>
+									{sec.evidence.length ? (
+										<details className="mt-1.5">
+											<summary className="cursor-pointer text-[11px] text-muted-foreground hover:text-foreground">
+												{t.detail.evidence(sec.evidence.length)}
+											</summary>
+											<ul className="mt-1 list-inside list-disc text-[11px] text-muted-foreground">
+												{sec.evidence.map((ev) => (
+													<li key={ev.slice(0, 40)}>“{ev}”</li>
+												))}
+											</ul>
+										</details>
+									) : null}
+								</>
+							),
+						};
+					},
+				),
+			]
+		: [];
 	const liveFooter = (
 		<>
 			{chatRows.length === 0 && !partial ? (
@@ -1237,6 +1304,50 @@ export function NewConsultationPage({
 				<p className="text-sm text-muted-foreground italic">
 					{partialName}: {partial}…
 				</p>
+			) : null}
+			{!live ? (
+				// Ended: the next step is the anamnesis draft. Hand
+				// corrections to the raw text happen right here — the
+				// diarized turns swap for one editable text area.
+				<div className="flex flex-col gap-3 pt-2">
+					{editingText ? (
+						<Field className="gap-1.5">
+							<FieldLabel
+								htmlFor="stage-transcript"
+								className="text-xs font-semibold tracking-wide text-muted-foreground uppercase"
+							>
+								{nc.consultationText}
+							</FieldLabel>
+							<Textarea
+								id="stage-transcript"
+								value={transcript}
+								onChange={(e) => setTranscript(e.target.value)}
+								placeholder={nc.transcriptPlaceholder}
+								className="field-sizing-content min-h-40 text-sm leading-relaxed"
+							/>
+						</Field>
+					) : null}
+					<div className="flex flex-wrap items-center gap-2">
+						<Button
+							type="button"
+							size="sm"
+							onClick={generate}
+							disabled={busy || !extractText.trim()}
+						>
+							{busy ? <Spinner /> : <SparklesIcon data-icon="inline-start" />}
+							{busy ? nc.generating : nc.generate}
+						</Button>
+						<Button
+							type="button"
+							variant="ghost"
+							size="sm"
+							onClick={() => setEditingText((on) => !on)}
+						>
+							<PencilIcon data-icon="inline-start" />
+							{editingText ? lf.pickerDone : nc.consultationText}
+						</Button>
+					</div>
+				</div>
 			) : null}
 		</>
 	);
@@ -1630,7 +1741,7 @@ export function NewConsultationPage({
 				}
 			/>
 
-			{!showRoom ? (
+			{!showRoom && !liveScreen ? (
 				<PatientContextBar
 					className="shrink-0"
 					name={selectedPatient?.name ?? nc.unlinked}
@@ -1746,88 +1857,93 @@ export function NewConsultationPage({
 					)
 				) : null
 			) : liveScreen ? (
-				/* ---- live consultation screen: leaf composition of the ui
-				 * LiveConsultation blocks — header, diarized-turn transcript
-				 * (channel attribution, honest copy), status strip and the
-				 * anamnesis control bar. The legacy Sheet drawer stays the
-				 * anamnesis surface. ---- */
-				<div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-					{/* engine status + transcript utilities stay reachable
-					 * while the capture runs */}
-					<div className="flex shrink-0 flex-wrap items-center gap-2 px-1 pb-2">
-						{modelStatus ? (
-							<Badge variant="secondary" className="min-w-0 font-normal text-muted-foreground">
-								<BrainIcon className="size-3.5 shrink-0" />
-								<span className="truncate">{modelStatus}</span>
-							</Badge>
-						) : null}
-						<Button
-							type="button"
-							variant="ghost"
-							size="sm"
-							className="h-7 px-2 text-[11px]"
-							onClick={() => setTranscript(SAMPLE_TRANSCRIPT)}
-						>
-							{nc.useSample}
-						</Button>
-						<Button
-							type="button"
-							variant="ghost"
-							size="sm"
-							className="h-7 px-2 text-[11px]"
-							onClick={() => setTranscript("")}
-							disabled={!transcript}
-						>
-							{nc.clear}
-						</Button>
+				// The live stage is only ever reached through an interaction,
+				// so the document is there to portal into (the room branch
+				// above still waits for mount — it can render first).
+				createPortal(
+					/* ---- live consultation screen: leaf composition of the ui
+					 * LiveConsultation blocks — header, diarized-turn transcript
+					 * (channel attribution, honest copy), status strip and the
+					 * anamnesis control bar — on the same fullscreen stage as
+					 * the pre-consultation room, like the catalog demo. The
+					 * legacy Sheet drawer stays the anamnesis surface. ---- */
+					<div className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-background">
+						{/* the stage stays as clean as the catalog screen — only a
+						 * capture/extraction failure earns a line above the header */}
 						{error ? (
-							<Alert variant="destructive" className="px-3 py-2 text-xs">
+							<Alert variant="destructive" className="mx-4 mt-3 shrink-0 px-3 py-2 text-xs">
 								{error}
 							</Alert>
 						) : null}
-					</div>
-					{draftNotices}
-					<LiveConsultationHeader
-						patient={livePatient}
-						status="live"
-						elapsedSeconds={elapsedSec}
-						modality={modality}
-						anamnesisCount={anamnesisTopicCount}
-						anamnesisOpen={anamnesisOpen}
-						onToggleAnamnesis={() => setAnamnesisOpen((o) => !o)}
-						onEndConsultation={stopCapture}
-						labels={liveLabels}
-					/>
-					<div className="flex min-h-0 flex-1 flex-col px-4 py-3 md:px-8">
-						<div className="mx-auto flex min-h-0 w-full max-w-4xl flex-1 flex-col">
-							<LiveTranscriptPanel
-								turns={liveTurns}
-								status="live"
-								onCopyTranscript={transcript.trim() ? copyTranscript : undefined}
-								onExportTranscript={transcript.trim() ? exportTranscript : undefined}
-								footer={liveFooter}
-								labels={liveLabels}
-								className="rounded-b-none border-b-0"
-							/>
-							<LiveStatusStrip
-								status="live"
-								modality={modality}
-								audioSource={
-									modality === "telemedicine" ? lf.audioSourceTelemedicine : lf.audioSourceInPerson
-								}
-								labels={liveLabels}
-								className="rounded-b-2xl border-x border-b"
-							/>
+						{draftNotices}
+						<LiveConsultationHeader
+							patient={livePatient}
+							status={stageStatus}
+							elapsedSeconds={elapsedSec}
+							modality={modality}
+							anamnesisCount={anamnesisTopicCount}
+							anamnesisOpen={anamnesisOpen}
+							onToggleAnamnesis={() => setAnamnesisOpen((o) => !o)}
+							onEndConsultation={live ? stopCapture : undefined}
+							// Once the capture ends the stage must offer a way out —
+							// the portal chrome is hidden behind it.
+							actions={
+								live ? undefined : (
+									<>
+										{savedId !== null ? (
+											<Link
+												to={portalPath(`/consultations/${savedId}`)}
+												className={buttonVariants({ variant: "outline", size: "sm" })}
+											>
+												{nc.viewConsultation}
+											</Link>
+										) : null}
+										<Link
+											to={portalPath("/consultations")}
+											className={buttonVariants({ variant: "outline", size: "sm" })}
+										>
+											<ArrowLeftIcon />
+											{t.detail.back}
+										</Link>
+									</>
+								)
+							}
+							labels={liveLabels}
+						/>
+						<div className="flex min-h-0 flex-1 flex-col px-4 py-3 md:px-8">
+							<div className="mx-auto flex min-h-0 w-full max-w-4xl flex-1 flex-col">
+								<LiveTranscriptPanel
+									turns={!live && editingText ? [] : liveTurns}
+									status={stageStatus}
+									onCopyTranscript={transcript.trim() ? copyTranscript : undefined}
+									onExportTranscript={transcript.trim() ? exportTranscript : undefined}
+									footer={liveFooter}
+									labels={liveLabels}
+									className="rounded-b-none border-b-0"
+								/>
+								<LiveStatusStrip
+									status={stageStatus}
+									modality={modality}
+									audioSource={
+										modality === "telemedicine"
+											? lf.audioSourceTelemedicine
+											: lf.audioSourceInPerson
+									}
+									labels={liveLabels}
+									className="rounded-b-2xl border-x border-b"
+								/>
+							</div>
 						</div>
-					</div>
-					<ConsultationControlBar
-						status="live"
-						anamnesisOpen={anamnesisOpen}
-						anamnesisCount={anamnesisTopicCount}
-						onToggleAnamnesis={() => setAnamnesisOpen((o) => !o)}
-						labels={liveLabels}
-					/>
-				</div>
+						<ConsultationControlBar
+							status={stageStatus}
+							anamnesisOpen={anamnesisOpen}
+							anamnesisCount={anamnesisTopicCount}
+							onToggleAnamnesis={() => setAnamnesisOpen((o) => !o)}
+							labels={liveLabels}
+						/>
+					</div>,
+					document.body,
+				)
 			) : (
 				/* ---- Workspace: the page itself never scrolls — the capture rail
 				 * and the transcript panel carry their own scroll instead. ---- */
@@ -2238,120 +2354,64 @@ export function NewConsultationPage({
 			)}
 
 			{/* Anamnese drawer: the structured draft lives off-canvas so
-			 * the workspace stays a pure capture + transcript surface. */}
-			<Sheet open={anamnesisOpen} onOpenChange={setAnamnesisOpen}>
-				<SheetContent side="right" className="w-full gap-0 sm:max-w-xl">
-					<SheetHeader className="shrink-0 border-b border-border">
-						<SheetTitle className="flex items-center gap-2">
-							<SparklesIcon className="size-4" />
-							{nc.anamnesisDrawer}
-						</SheetTitle>
-						<SheetDescription className="flex items-center gap-2">
-							{nc.anamnesisDrawerDescription}
-							{engine ? (
-								<Badge
-									variant="secondary"
-									className="shrink-0 font-normal text-muted-foreground ring-1 ring-border"
-								>
-									{t.common.engine(engine)}
-								</Badge>
-							) : null}
-						</SheetDescription>
-					</SheetHeader>
-					{!anamnesis ? (
-						<Empty className="min-h-0 flex-1 py-14">
-							<EmptyHeader>
-								<EmptyMedia variant="icon">
-									<ClipboardListIcon />
-								</EmptyMedia>
-								<EmptyTitle>{nc.waitingTitle}</EmptyTitle>
-								<EmptyDescription className="max-w-xs">{nc.waitingDescription}</EmptyDescription>
-							</EmptyHeader>
-							<EmptyContent>
-								<Button
-									type="button"
-									size="sm"
-									onClick={generate}
-									disabled={busy || !extractText.trim()}
-								>
-									{busy ? <Spinner /> : null}
-									{busy ? nc.generating : nc.generate}
-								</Button>
-							</EmptyContent>
-						</Empty>
-					) : (
+			 * the workspace stays a pure capture + transcript surface —
+			 * the design-system drawer, driven by this page's save flow. */}
+			<AnamnesisDrawer
+				open={anamnesisOpen}
+				onOpenChange={setAnamnesisOpen}
+				sections={anamnesisSections}
+				topicCount={anamnesisTopicCount}
+				labels={liveLabels}
+				// Editable draft, not a glance panel — wider than the catalog
+				// default so each section's text reads without wrapping tight.
+				className="data-[side=right]:sm:max-w-2xl"
+				footerStatus={
+					engine ? (
+						<Badge
+							variant="secondary"
+							className="max-w-full font-normal text-muted-foreground ring-1 ring-border"
+						>
+							<span className="truncate">{t.common.engine(engine)}</span>
+						</Badge>
+					) : null
+				}
+				footerActions={
+					anamnesis ? (
 						<>
-							<ScrollArea className="min-h-0 flex-1 px-4">
-								<div className="space-y-3.5 py-4 pr-3">
-									<EncryptionPill>{t.transcriptPanel.encryptionNote}</EncryptionPill>
-									{anamnesis.historico ? (
-										<AnamnesisSection title={t.sections.historico}>
-											<p className="text-sm leading-relaxed whitespace-pre-wrap text-foreground">
-												{anamnesis.historico.content}
-											</p>
-										</AnamnesisSection>
-									) : null}
-									{(
-										Object.keys(t.sections).filter(
-											(k) => k !== "historico",
-										) as AnamnesisSectionKey[]
-									).map((key) => {
-										const sec = anamnesis[key];
-										return (
-											<AnamnesisSection
-												key={key}
-												title={t.sections[key]}
-												status={
-													<Badge
-														variant="secondary"
-														className={`text-[10px] ring-1 ${CONF_STYLE[sec.confidence]}`}
-													>
-														{t.confidence[sec.confidence]}
-													</Badge>
-												}
-											>
-												<Field className="gap-1.5">
-													<FieldLabel htmlFor={`sec-${key}`} className="sr-only">
-														{t.sections[key]}
-													</FieldLabel>
-													<Textarea
-														id={`sec-${key}`}
-														value={sec.content}
-														onChange={(e) => updateSection(key, e.target.value)}
-														rows={Math.min(5, Math.max(2, Math.ceil(sec.content.length / 70)))}
-														className="resize-y text-sm leading-relaxed"
-													/>
-												</Field>
-												{sec.evidence.length ? (
-													<details className="mt-1.5">
-														<summary className="cursor-pointer text-[11px] text-muted-foreground hover:text-foreground">
-															{t.detail.evidence(sec.evidence.length)}
-														</summary>
-														<ul className="mt-1 list-inside list-disc text-[11px] text-muted-foreground">
-															{sec.evidence.map((ev) => (
-																<li key={ev.slice(0, 40)}>“{ev}”</li>
-															))}
-														</ul>
-													</details>
-												) : null}
-											</AnamnesisSection>
-										);
-									})}
-								</div>
-							</ScrollArea>
-							<SheetFooter className="shrink-0 flex-row gap-2 border-t border-border">
-								<Button type="button" variant="outline" size="sm" onClick={copyAnamnesis}>
-									{t.common.copy}
-								</Button>
-								<Button type="button" size="sm" onClick={save} disabled={saving}>
-									{saving ? <Spinner /> : null}
-									{saving ? nc.saving : savedId ? nc.updateConsultation : nc.saveConsultation}
-								</Button>
-							</SheetFooter>
+							<Button type="button" variant="outline" size="sm" onClick={copyAnamnesis}>
+								{t.common.copy}
+							</Button>
+							<Button type="button" size="sm" onClick={save} disabled={saving}>
+								{saving ? <Spinner /> : null}
+								{saving ? nc.saving : savedId ? nc.updateConsultation : nc.saveConsultation}
+							</Button>
 						</>
-					)}
-				</SheetContent>
-			</Sheet>
+					) : null
+				}
+			>
+				{!anamnesis ? (
+					<Empty className="py-14">
+						<EmptyHeader>
+							<EmptyMedia variant="icon">
+								<ClipboardListIcon />
+							</EmptyMedia>
+							<EmptyTitle>{nc.waitingTitle}</EmptyTitle>
+							<EmptyDescription className="max-w-xs">{nc.waitingDescription}</EmptyDescription>
+						</EmptyHeader>
+						<EmptyContent>
+							<Button
+								type="button"
+								size="sm"
+								onClick={generate}
+								disabled={busy || !extractText.trim()}
+							>
+								{busy ? <Spinner /> : null}
+								{busy ? nc.generating : nc.generate}
+							</Button>
+						</EmptyContent>
+					</Empty>
+				) : null}
+			</AnamnesisDrawer>
 			<Toast toast={toast} onClose={() => setToast(null)} />
 			<Dialog
 				open={saveDialog !== null}
