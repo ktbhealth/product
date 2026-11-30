@@ -480,6 +480,11 @@ export interface ConsultationMessages {
 		readonly flaggedHint: string;
 		readonly pendingTitle: string;
 		readonly approveHint: string;
+		readonly recordTitle: string;
+		readonly recordDescription: string;
+		readonly supportTranscript: string;
+		readonly uncertainTag: string;
+		readonly listenSegment: string;
 	};
 }
 
@@ -946,6 +951,11 @@ const en: ConsultationMessages = {
 		flaggedHint: "Low-confidence passages — check each against the audio before confirming.",
 		pendingTitle: "Pending data",
 		approveHint: "Approve to stamp this anamnesis as reviewed.",
+		recordTitle: "Structured record for validation",
+		recordDescription: "Review and adjust the information before approving.",
+		supportTranscript: "Support transcript",
+		uncertainTag: "low confidence",
+		listenSegment: "Listen to this passage",
 	},
 };
 
@@ -1418,6 +1428,11 @@ const ptBR: ConsultationMessages = {
 		flaggedHint: "Trechos de baixa confiança — confira cada um no áudio antes de confirmar.",
 		pendingTitle: "Dados pendentes",
 		approveHint: "Aprove para carimbar esta anamnese como revisada.",
+		recordTitle: "Registro estruturado para validação",
+		recordDescription: "Revise e ajuste as informações antes de aprovar.",
+		supportTranscript: "Transcrição de apoio",
+		uncertainTag: "baixa confiança",
+		listenSegment: "Ouvir este trecho",
 	},
 };
 
@@ -1891,6 +1906,11 @@ const es: ConsultationMessages = {
 		flaggedHint: "Pasajes de baja confianza — verifica cada uno con el audio antes de confirmar.",
 		pendingTitle: "Datos pendientes",
 		approveHint: "Aprueba para validar esta anamnesis como revisada.",
+		recordTitle: "Registro estructurado para validación",
+		recordDescription: "Revisa y ajusta la información antes de aprobar.",
+		supportTranscript: "Transcripción de apoyo",
+		uncertainTag: "baja confianza",
+		listenSegment: "Escuchar este pasaje",
 	},
 };
 

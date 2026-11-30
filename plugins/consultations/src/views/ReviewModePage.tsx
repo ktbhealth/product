@@ -1,10 +1,10 @@
 import { Link, useNavigate, useRouter } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import {
 	ArrowLeftIcon,
-	CalendarIcon,
 	CheckIcon,
 	ClipboardCheckIcon,
+	ClockIcon,
 	PencilIcon,
 	QuoteIcon,
 	TriangleAlertIcon,
@@ -20,7 +20,13 @@ import { LocalDateTime } from "@physal/framework/views/views";
 
 import { Badge } from "@physal/framework/ui/components/badge";
 import { Button } from "@physal/framework/ui/components/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@physal/framework/ui/components/card";
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from "@physal/framework/ui/components/card";
 import { Calendar } from "@physal/framework/ui/components/calendar";
 import {
 	Empty,
@@ -35,15 +41,21 @@ import { PageHeader } from "@physal/framework/ui/components/page-header";
 import { Popover, PopoverContent, PopoverTrigger } from "@physal/framework/ui/components/popover";
 import { ScrollArea } from "@physal/framework/ui/components/scroll-area";
 import {
+	AnamnesisAudioSegment,
+	AnamnesisReview,
 	AnamnesisSection,
-	HomologationBar,
+	AnamnesisSectionBody,
 	PendingDataStrip,
+	type AnamnesisTranscriptTurn,
 } from "@ktbhealth/ui/components/anamnesis-review";
 import {
 	ConfidenceBanner,
 	ReviewFooter,
 	ReviewHeader,
 	ReviewStepTabs,
+	TranscriptFeed,
+	TranscriptSegment as ReviewSegmentCard,
+	type ReviewTurn,
 } from "@ktbhealth/ui/components/transcript-review";
 
 import {
@@ -67,9 +79,8 @@ import {
 import { consultationMessages, I18N_NAMESPACE } from "../i18n.ts";
 import { isDeferred, reviewDone, type ConsultationListItem } from "./ConsultationsPage.tsx";
 import type { ConsultationDetail, ConsultationDetailApi } from "./ConsultationDetailPage.tsx";
-import { SpeakerAvatar } from "./-chat.tsx";
-import { AudioTranscriptPanel, ReviewAudioPlayer, useZkAudioUrl } from "./-transcript.tsx";
-import { BADGE_TONES, speakerNumber, speakerTone } from "./-ui.ts";
+import { evidenceRegex, markedText, ReviewAudioPlayer, useZkAudioUrl } from "./-transcript.tsx";
+import { BADGE_TONES, speakerNumber } from "./-ui.ts";
 import { decryptConsultation, isEnvelope, parseAnamnesis, type ConsultationZk } from "../zk.ts";
 
 /** Whisper `avg_logprob` below this marks a segment as uncertain — the
@@ -240,75 +251,74 @@ export function ReviewModePage({
 
 	return (
 		<PageContainer ref={frameRef} className="max-w-none flex min-h-0 flex-col overflow-hidden">
-			<ReviewHeader
-				className="shrink-0"
-				title={t.review.title}
-				patient={{
-					name: c.patientName ?? `#${c.id}`,
-					consultationNumber: `#${c.id}`,
-					consultedAt: <LocalDateTime value={c.createdAt} />,
-					durationSec: audioDurationSec,
-				}}
-				actions={
-					<>
-						{itemDeferred ? (
-							<Badge variant="secondary" className={`text-[10px] ring-1 ${BADGE_TONES.neutral}`}>
-								{t.review.deferredTag}
-							</Badge>
-						) : null}
-						{itemStale ? (
-							<Badge variant="secondary" className={`text-[10px] ring-1 ${BADGE_TONES.blue}`}>
-								{t.list.staleBadge(c.anamnesisVersion!)}
-							</Badge>
-						) : null}
-						{c.audioKey === null ? (
-							<Badge variant="secondary" className={`text-[10px] ring-1 ${BADGE_TONES.neutral}`}>
-								{t.review.noAudioTag}
-							</Badge>
-						) : AUDIO_IN_FLIGHT.has(c.audioStatus) ? (
-							<Badge variant="secondary" className={`text-[10px] ring-1 ${BADGE_TONES.blue}`}>
-								{t.review.audioProcessingTag}
-							</Badge>
-						) : null}
-						{api?.deferConsultation ? (
-							<DeferControl
-								c={c}
-								api={api}
-								locale={locale}
-								label={t.detail.deferLabel}
-								onDone={() => void router.invalidate()}
-							/>
-						) : null}
-						<Button
-							variant="ghost"
-							size="sm"
-							nativeButton={false}
-							render={<Link to={reviewHref(null)} />}
-						>
-							<ArrowLeftIcon data-icon="inline-start" />
-							{t.review.queueLabel}
-						</Button>
-					</>
-				}
-			/>
-			<div className="flex min-h-0 flex-1 flex-col gap-6 lg:flex-row">
-				<aside className="max-h-[30vh] min-h-0 shrink-0 space-y-1 overflow-y-auto lg:max-h-none lg:w-[280px]">
-					<p className="px-2 pb-2 text-xs font-medium text-muted-foreground">
-						{t.review.queueLabel} · {t.review.pendingCount(pending.length)}
-						{doneIds.length > 0 ? ` · ${t.review.sessionDone(doneIds.length)}` : ""}
-					</p>
-					<QueueList items={pending} href={reviewHref} t={t} currentId={c.id} />
-					{deferred.length > 0 ? (
-						<QueueList items={deferred} href={reviewHref} t={t} currentId={c.id} dimmed />
-					) : null}
-				</aside>
+			{/* Review cockpit — one centered column, as in the catalog's
+			 * TranscriptReview screen. The queue lives behind the header
+			 * button; the overview route lists it. */}
+			<div className="mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col gap-6">
+				<ReviewHeader
+					className="shrink-0"
+					title={t.review.title}
+					patient={{
+						name: c.patientName ?? `#${c.id}`,
+						consultationNumber: `#${c.id}`,
+						consultedAt: <LocalDateTime value={c.createdAt} />,
+						durationSec: audioDurationSec,
+					}}
+					actions={
+						<>
+							{itemDeferred ? (
+								<Badge variant="secondary" className={`text-[10px] ring-1 ${BADGE_TONES.neutral}`}>
+									{t.review.deferredTag}
+								</Badge>
+							) : null}
+							{itemStale ? (
+								<Badge variant="secondary" className={`text-[10px] ring-1 ${BADGE_TONES.blue}`}>
+									{t.list.staleBadge(c.anamnesisVersion!)}
+								</Badge>
+							) : null}
+							{c.audioKey === null ? (
+								<Badge variant="secondary" className={`text-[10px] ring-1 ${BADGE_TONES.neutral}`}>
+									{t.review.noAudioTag}
+								</Badge>
+							) : AUDIO_IN_FLIGHT.has(c.audioStatus) ? (
+								<Badge variant="secondary" className={`text-[10px] ring-1 ${BADGE_TONES.blue}`}>
+									{t.review.audioProcessingTag}
+								</Badge>
+							) : null}
+							{api?.deferConsultation ? (
+								<DeferControl
+									c={c}
+									api={api}
+									locale={locale}
+									label={t.detail.deferLabel}
+									onDone={() => void router.invalidate()}
+								/>
+							) : null}
+							<Button
+								variant="secondary"
+								size="sm"
+								nativeButton={false}
+								title={
+									doneIds.length > 0
+										? `${t.review.pendingCount(pending.length)} · ${t.review.sessionDone(doneIds.length)}`
+										: t.review.pendingCount(pending.length)
+								}
+								render={<Link to={reviewHref(null)} />}
+							>
+								<ArrowLeftIcon data-icon="inline-start" />
+								{t.review.queueLabel}
+								<span className="ml-1 flex size-5 items-center justify-center rounded-full bg-primary/15 font-mono text-[11px] font-semibold text-primary">
+									{pending.length}
+								</span>
+							</Button>
+						</>
+					}
+				/>
 				<ReviewItem
 					key={c.id}
 					c={c}
 					api={api}
 					t={t}
-					i18n={i18n}
-					locale={locale}
 					author={author}
 					zk={zk}
 					transcriptOk={transcriptOk}
@@ -331,6 +341,22 @@ const ANAMNESIS_CONFIDENCE = { alta: "high", media: "medium", baixa: "low" } as 
 
 const AUDIO_IN_FLIGHT = new Set(["stored", "queued", "processing"]);
 
+/** Speaker display name (P-118): SPEAKER_NN → localized "Speaker N";
+ * named speakers keep their label; undiarized rows get the generic one. */
+const speakerName = (t: Slice, speaker: string | undefined): string => {
+	if (speaker === undefined) return t.transcriptPanel.speakerUnknown;
+	const n = speakerNumber(speaker);
+	return n !== null ? t.transcriptPanel.speakerN(n) : speaker;
+};
+
+/** Role of a canonical speaker name; SPEAKER_NN and unrecognized
+ * labels assert no role. */
+const speakerKind = (speaker: string | undefined): "physician" | "patient" | null => {
+	if (speaker === "Doctor" || speaker === "Médico") return "physician";
+	if (speaker === "Patient" || speaker === "Paciente") return "patient";
+	return null;
+};
+
 /** Steps still owed on a queue row — mirrors `reviewDone`: transcript
  * unstamped, and anamnesis whose approved version is missing or stale. */
 const pendingSteps = (q: ConsultationListItem, t: Slice): string[] => {
@@ -349,13 +375,11 @@ function QueueList({
 	items,
 	href,
 	t,
-	currentId,
 	dimmed,
 }: {
 	items: readonly ConsultationListItem[];
 	href: (id: number | null) => string;
 	t: Slice;
-	currentId?: number;
 	dimmed?: boolean;
 }) {
 	return (
@@ -375,15 +399,11 @@ function QueueList({
 					<li key={q.id}>
 						<Link
 							to={href(q.id)}
-							className={`flex items-start gap-2 px-3 py-2.5 text-sm transition-colors hover:bg-muted/60 ${
-								q.id === currentId ? "bg-muted" : ""
-							}`}
+							className="flex items-start gap-2 px-3 py-2.5 text-sm transition-colors hover:bg-muted/60"
 						>
 							<div className="min-w-0 flex-1 space-y-1">
 								<div className="flex items-center gap-2">
-									<span className={`truncate ${q.id === currentId ? "font-medium" : ""}`}>
-										{q.patientName ?? `#${q.id}`}
-									</span>
+									<span className="truncate">{q.patientName ?? `#${q.id}`}</span>
 									{q.audioDurationSec != null ? (
 										<span className="shrink-0 font-mono text-[10px] text-muted-foreground tabular-nums">
 											{fmtTime(q.audioDurationSec)}
@@ -423,8 +443,6 @@ function ReviewItem({
 	c,
 	api,
 	t,
-	i18n,
-	locale,
 	author,
 	zk,
 	transcriptOk,
@@ -434,8 +452,6 @@ function ReviewItem({
 	c: ConsultationDetail;
 	api?: ConsultationDetailApi;
 	t: Slice;
-	i18n?: PageI18nSlice;
-	locale: string;
 	author?: string | null;
 	zk?: ConsultationZk;
 	transcriptOk: boolean;
@@ -497,57 +513,122 @@ function ReviewItem({
 	const confirmed = stamped && unconfirmedEdits === 0;
 	const anamnesis = v.anamnesis;
 
-	return (
-		<div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4">
-			{/* Step tabs — order suggested, never gated. */}
-			<ReviewStepTabs
-				value={step}
-				onValueChange={setStep}
-				transcriptLabel={t.review.stepTranscript}
-				anamnesisLabel={t.review.stepAnamnesis}
-				completed={{ transcript: confirmed, anamnesis: localAnamnesisOk }}
-			/>
+	/** Latest per-segment replacement text from entry metadata. */
+	const segEdits = useMemo(() => {
+		const m = new Map<number, string>();
+		for (const e of entries) if (e.seg != null && e.text != null) m.set(e.seg, e.text);
+		return m;
+	}, [entries]);
 
-			{step === "transcript" ? (
-				<TranscriptStep
-					c={v}
-					api={api}
-					t={t}
-					author={author}
-					audioSrc={zk ? zkAudioUrl : undefined}
-					entries={entries}
-					base={base}
-					projected={projected}
-					segments={segments}
-					unconfirmedEdits={unconfirmedEdits}
-					onEdit={(entry) => setNewEdits((e) => [...e, entry])}
-					onConfirmed={() => {
-						setLocalTranscriptOk(true);
-						if (anamnesis !== null) {
-							setStep("anamnesis");
-						} else {
+	// One player for both steps, as in the catalog cockpit: it sits at
+	// the top of the card and the step content renders beneath it.
+	const audioRef = useRef<HTMLAudioElement>(null);
+	/** Playhead in seconds; null until the first timeupdate so nothing
+	 * counts as "heard" before playback actually starts. */
+	const [nowSec, setNowSec] = useState<number | null>(null);
+	const hasAudio = v.audioKey != null;
+	const rich = hasAudio && segments.length > 0;
+	// ZK rows play a decrypted object URL (null while locked — no
+	// fallback to the endpoint, it would stream ciphertext); the rest
+	// resolve the authenticated endpoint.
+	const playSrc = zk ? (zkAudioUrl ?? undefined) : `/api/consultations/${c.id}/audio`;
+	const seekTo = (sec: number, play = true) => {
+		const el = audioRef.current;
+		if (!el) return;
+		el.currentTime = sec;
+		if (play) void el.play().catch(() => {});
+	};
+
+	return (
+		<div className="flex min-h-0 min-w-0 flex-1 flex-col gap-6">
+			<div className="flex shrink-0 flex-wrap items-center justify-between gap-3">
+				{/* Step tabs — order suggested, never gated. */}
+				<ReviewStepTabs
+					value={step}
+					onValueChange={setStep}
+					transcriptLabel={t.review.stepTranscript}
+					anamnesisLabel={t.review.stepAnamnesis}
+					completed={{ transcript: confirmed, anamnesis: localAnamnesisOk }}
+				/>
+				<div className="flex items-center gap-2">
+					{hasAudio && !rich ? (
+						<Badge variant="secondary" className={`text-[10px] ring-1 ${BADGE_TONES.neutral}`}>
+							{t.review.legacyAudioBadge}
+						</Badge>
+					) : null}
+					{!hasAudio ? (
+						<Badge variant="secondary" className={`text-[10px] ring-1 ${BADGE_TONES.neutral}`}>
+							{t.review.noAudioBadge}
+						</Badge>
+					) : null}
+					{unconfirmedEdits > 0 ? (
+						<Badge variant="secondary" className={`text-[10px] ring-1 ${BADGE_TONES.blue}`}>
+							{t.review.pendingEdits(unconfirmedEdits)}
+						</Badge>
+					) : null}
+				</div>
+			</div>
+
+			<Card size="sm" className="flex min-h-0 flex-1 flex-col gap-0 overflow-hidden p-0">
+				{hasAudio && playSrc ? (
+					<div className="shrink-0 border-b p-4">
+						<ReviewAudioPlayer
+							src={playSrc}
+							audioRef={audioRef}
+							ariaLabel={t.transcriptPanel.audioLabel}
+							segments={segments}
+							playbackLabel={t.reviewUi.playback}
+							speedLabel={t.transcriptPanel.playbackRate}
+							volumeLabel={t.reviewUi.volume}
+							skipSilenceLabel={t.transcriptPanel.skipSilence}
+							onTimeUpdate={setNowSec}
+						/>
+					</div>
+				) : null}
+
+				{step === "transcript" ? (
+					<TranscriptStep
+						c={v}
+						api={api}
+						t={t}
+						author={author}
+						audioRef={audioRef}
+						nowSec={nowSec}
+						rich={rich}
+						entries={entries}
+						segEdits={segEdits}
+						base={base}
+						projected={projected}
+						segments={segments}
+						onSeek={seekTo}
+						onEdit={(entry) => setNewEdits((e) => [...e, entry])}
+						onConfirmed={() => {
+							setLocalTranscriptOk(true);
+							if (anamnesis !== null) {
+								setStep("anamnesis");
+							} else {
+								onFinish();
+							}
+						}}
+					/>
+				) : (
+					<AnamnesisStep
+						c={v}
+						api={api}
+						t={t}
+						editable={zk === undefined && api?.editAnamnesis !== undefined}
+						projected={projected}
+						segments={segments}
+						segEdits={segEdits}
+						hasEdits={entries.length > 0}
+						onSeek={hasAudio && playSrc ? seekTo : undefined}
+						onApproved={() => {
+							setLocalAnamnesisOk(true);
 							onFinish();
-						}
-					}}
-				/>
-			) : (
-				<AnamnesisStep
-					c={v}
-					api={api}
-					t={t}
-					i18n={i18n}
-					locale={locale}
-					audioSrc={zk ? zkAudioUrl : undefined}
-					editable={zk === undefined && api?.editAnamnesis !== undefined}
-					projected={projected}
-					segments={segments}
-					hasEdits={entries.length > 0}
-					onApproved={() => {
-						setLocalAnamnesisOk(true);
-						onFinish();
-					}}
-				/>
-			)}
+						}}
+					/>
+				)}
+			</Card>
 		</div>
 	);
 }
@@ -560,12 +641,15 @@ function TranscriptStep({
 	api,
 	t,
 	author,
-	audioSrc,
+	audioRef,
+	nowSec,
+	rich,
 	entries,
+	segEdits,
 	base,
 	projected,
 	segments,
-	unconfirmedEdits,
+	onSeek,
 	onEdit,
 	onConfirmed,
 }: {
@@ -573,47 +657,33 @@ function TranscriptStep({
 	api?: ConsultationDetailApi;
 	t: Slice;
 	author?: string | null;
-	/** `undefined` → authenticated endpoint; `null` → ZK ciphertext that
-	 * never unlocked (no fallback — same contract as AudioTranscriptPanel). */
-	audioSrc?: string | null;
+	/** The cockpit's shared <audio> element (keyboard flow). */
+	audioRef: RefObject<HTMLAudioElement | null>;
+	/** Playhead in seconds; null before playback starts. */
+	nowSec: number | null;
+	/** Audio + timestamped segments — karaoke, triage and inline edits. */
+	rich: boolean;
 	entries: readonly TranscriptEditEntry[];
+	segEdits: ReadonlyMap<number, string>;
 	base: string;
 	projected: string;
 	segments: readonly TranscriptSegment[];
-	unconfirmedEdits: number;
+	onSeek: (sec: number) => void;
 	onEdit: (entry: TranscriptEditEntry) => void;
 	onConfirmed: () => void;
 }) {
-	const audioRef = useRef<HTMLAudioElement>(null);
+	// Last segment the playhead entered — sticky across silence gaps so
+	// "next uncertain" keeps walking forward from where the doctor is.
 	const [activeIdx, setActiveIdx] = useState(-1);
-	const activeRowRef = useRef<HTMLDivElement>(null);
+	const feedRef = useRef<HTMLDivElement>(null);
 	useEffect(() => {
-		activeRowRef.current?.scrollIntoView({ block: "nearest" });
+		feedRef.current?.querySelector("[data-active]")?.scrollIntoView({ block: "nearest" });
 	}, [activeIdx]);
 	const [editing, setEditing] = useState<number | "full" | null>(null);
 	const [draft, setDraft] = useState("");
 	const [busy, setBusy] = useState(false);
 	const sessionRef = useRef<TranscriptEditSession | null>(null);
 
-	const hasAudio = c.audioKey != null;
-	const rich = hasAudio && segments.length > 0;
-	// Same src contract as AudioTranscriptPanel: undefined resolves the
-	// authenticated endpoint, null means playback is impossible (ZK).
-	const playSrc =
-		audioSrc === undefined ? `/api/consultations/${c.id}/audio` : (audioSrc ?? undefined);
-	// Speaker headers (P-118): SPEAKER_NN → localized "Speaker N"; named
-	// speakers keep their label — mirrors `AudioTranscriptPanel`.
-	const speakerLabel = (speaker: string): string => {
-		const n = speakerNumber(speaker);
-		return n !== null ? t.transcriptPanel.speakerN(n) : speaker;
-	};
-	/** Localized role chip for canonical speaker names; SPEAKER_NN and
-	 * unrecognized labels assert no role. */
-	const speakerRole = (speaker: string): string | null => {
-		if (speaker === "Doctor" || speaker === "Médico") return t.speakers.doctor;
-		if (speaker === "Patient" || speaker === "Paciente") return t.speakers.patient;
-		return null;
-	};
 	const uncertainIdxs = useMemo(
 		() =>
 			segments
@@ -647,12 +717,14 @@ function TranscriptStep({
 			return next;
 		});
 
-	/** Latest per-segment replacement text from entry metadata. */
-	const segEdits = useMemo(() => {
-		const m = new Map<number, string>();
-		for (const e of entries) if (e.seg != null && e.text != null) m.set(e.seg, e.text);
-		return m;
-	}, [entries]);
+	// A passage counts as heard once the playhead actually enters it.
+	const liveIdx =
+		nowSec === null ? -1 : segments.findIndex((s) => nowSec >= s.start && nowSec < s.end);
+	useEffect(() => {
+		if (liveIdx === -1) return;
+		setActiveIdx(liveIdx);
+		if (uncertainSet.has(liveIdx)) markChecked(liveIdx);
+	}, [liveIdx, uncertainSet]);
 
 	const baseOffsets = useMemo(() => segBaseOffsets(segments, base), [segments, base]);
 
@@ -700,12 +772,41 @@ function TranscriptStep({
 	};
 
 	const seek = (i: number) => {
-		const el = audioRef.current;
-		/* v8 ignore next -- seek is only wired to rendered segments while the player is mounted */
-		if (!el || !segments[i]) return;
-		el.currentTime = segments[i].start;
-		void el.play().catch(() => {});
+		/* v8 ignore next -- seek is only wired to rendered segments */
+		if (!segments[i]) return;
+		onSeek(segments[i].start);
 	};
+
+	// Diarized turns for the feed: consecutive same-speaker segments
+	// fold into one turn; `turnStarts` maps a turn back to its first
+	// global segment index.
+	const turns: ReviewTurn[] = [];
+	const turnStarts: number[] = [];
+	segments.forEach((s, i) => {
+		if (i === 0 || s.speaker !== segments[i - 1]?.speaker) {
+			const kind = speakerKind(s.speaker);
+			turns.push({
+				id: String(i),
+				speaker: s.speaker,
+				name: speakerName(t, s.speaker),
+				role: kind ?? "other",
+				roleLabel:
+					kind === null ? undefined : kind === "physician" ? t.speakers.doctor : t.speakers.patient,
+				time: fmtTime(s.start),
+				segments: [],
+			});
+			turnStarts.push(i);
+		}
+		const uncertain = uncertainSet.has(i);
+		turns[turns.length - 1]!.segments!.push({
+			text: segEdits.get(i) ?? s.text,
+			startSec: s.start,
+			endSec: s.end,
+			// Checked passages keep the tag but drop the warning tone.
+			flagged: uncertain && !checked.has(i),
+			label: uncertain ? t.reviewUi.uncertainTag : undefined,
+		});
+	});
 
 	const nextUncertain = () => {
 		// Unchecked first — the triage drains; wrap to any uncertain once done.
@@ -754,325 +855,210 @@ function TranscriptStep({
 		return () => window.removeEventListener("keydown", onKey);
 	});
 
-	return (
-		<div className="grid min-h-0 flex-1 gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
-			<Card className="flex min-h-0 flex-col overflow-hidden">
-				<CardHeader className="flex-row items-center justify-between gap-2 shrink-0">
-					<CardTitle className="text-base">{t.review.stepTranscript}</CardTitle>
-					<div className="flex items-center gap-2">
-						{hasAudio && !rich ? (
-							<Badge variant="secondary" className={`text-[10px] ring-1 ${BADGE_TONES.neutral}`}>
-								{t.review.legacyAudioBadge}
-							</Badge>
-						) : null}
-						{!hasAudio ? (
-							<Badge variant="secondary" className={`text-[10px] ring-1 ${BADGE_TONES.neutral}`}>
-								{t.review.noAudioBadge}
-							</Badge>
-						) : null}
-						{unconfirmedEdits > 0 ? (
-							<Badge variant="secondary" className={`text-[10px] ring-1 ${BADGE_TONES.blue}`}>
-								{t.review.pendingEdits(unconfirmedEdits)}
-							</Badge>
-						) : null}
-					</div>
-				</CardHeader>
-				<CardContent className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden">
-					{(rich || hasAudio) && playSrc ? (
-						<ReviewAudioPlayer
-							src={playSrc}
-							audioRef={audioRef}
-							ariaLabel={t.transcriptPanel.audioLabel}
-							segments={segments}
-							playbackLabel={t.reviewUi.playback}
-							syncLabel={t.reviewUi.syncBadge}
-							speedLabel={t.transcriptPanel.playbackRate}
-							volumeLabel={t.reviewUi.volume}
-							skipSilenceLabel={t.transcriptPanel.skipSilence}
-							onTimeUpdate={(now) => {
-								const idx = segments.findIndex((s) => now >= s.start && now < s.end);
-								if (idx !== -1) {
-									setActiveIdx(idx);
-									if (uncertainSet.has(idx)) markChecked(idx);
-								}
-							}}
-						/>
-					) : null}
+	const footer = api?.reviewTranscript ? (
+		<ReviewFooter
+			shortcuts={[
+				{ keys: [t.review.shortcutKeySpace], label: t.review.shortcutPlayPause },
+				{ keys: ["←"], label: t.review.shortcutSeekBack },
+				{ keys: ["→"], label: t.review.nextUncertain },
+				{ keys: ["C"], label: t.review.shortcutConfirm },
+			]}
+			confirmLabel={t.review.confirmAndContinue}
+			confirmingLabel={t.reviewUi.confirming}
+			confirming={busy}
+			onConfirm={confirm}
+		/>
+	) : (
+		<ShortcutLegend t={t} />
+	);
 
-					{rich ? (
+	const editor = (
+		<div className="space-y-2">
+			<textarea
+				className="w-full rounded-md border bg-background px-2 py-1.5 text-sm"
+				rows={2}
+				value={draft}
+				onChange={(e) => setDraft(e.target.value)}
+			/>
+			<div className="flex gap-2">
+				<Button type="button" size="sm" disabled={busy} onClick={save}>
+					{t.review.saveEdit}
+				</Button>
+				<Button type="button" variant="ghost" size="sm" onClick={() => setEditing(null)}>
+					{t.review.cancelEdit}
+				</Button>
+			</div>
+		</div>
+	);
+
+	if (!rich) {
+		// Legacy / audio-less: read the projected transcript; a whole-doc
+		// correction still lands in the same edit log.
+		return (
+			<>
+				<div className="flex min-h-0 flex-1 flex-col gap-2 p-4">
+					{editing === "full" ? (
 						<>
-							<ConfidenceBanner
-								className="shrink-0"
-								confidence={confidencePct}
-								anomalies={flaggedCount}
-								tone={flaggedCount === 0 ? "success" : "warning"}
-								title={
-									flaggedCount === 0
-										? t.review.highConfTitle
-										: t.reviewUi.flaggedTitle(flaggedCount)
-								}
-								description={flaggedCount === 0 ? t.review.highConfHint : t.reviewUi.flaggedHint}
-								meta={`${confidencePct}%`}
+							<textarea
+								className="min-h-48 w-full rounded-md border bg-background px-3 py-2 text-sm leading-relaxed"
+								value={draft}
+								onChange={(e) => setDraft(e.target.value)}
 							/>
-							{/* One stable frame across items — the box is always
-							 * here, only its contents vary: chips to drain, or
-							 * the high-confidence note. */}
-							<div className="shrink-0 space-y-2 rounded-md border p-2.5">
-								<div className="flex items-center justify-between gap-2">
-									<span className="flex items-center gap-1.5 text-[10px] font-semibold tracking-wide text-muted-foreground uppercase">
-										<TriangleAlertIcon className="size-3" />
-										{t.review.uncertainQueue}
-									</span>
-									{uncertainIdxs.length > 0 ? (
-										<span className="text-[10px] text-muted-foreground tabular-nums">
-											{t.review.uncertainProgress(checkedCount, uncertainIdxs.length)}
-										</span>
-									) : null}
-								</div>
-								{uncertainIdxs.length === 0 ? (
-									<p className="flex items-center gap-2 text-sm text-muted-foreground">
-										<CheckIcon className="size-4 shrink-0 text-success" />
-										<span>
-											<span className="font-medium text-foreground">{t.review.highConfTitle}</span>
-											{" — "}
-											{t.review.highConfHint}
-										</span>
-									</p>
-								) : (
-									<div className="flex flex-wrap items-center gap-1">
-										{uncertainIdxs.map((i) => {
-											const verified = checked.has(i);
-											return (
-												<span key={i} className="inline-flex items-center">
-													<button
-														type="button"
-														onClick={() => seek(i)}
-														title={segments[i]?.text}
-														className={`inline-flex items-center gap-1 rounded-md px-2 py-1 font-mono text-[10px] tabular-nums transition-colors ${
-															verified
-																? "bg-success/10 text-success ring-1 ring-inset ring-success/25 hover:bg-success/20"
-																: "bg-warning/15 text-warning ring-1 ring-inset ring-warning/40 hover:bg-warning/25"
-														}`}
-													>
-														{verified ? <CheckIcon className="size-2.5" /> : null}
-														{fmtTime(segments[i].start)}
-													</button>
-													{verified ? (
-														<button
-															type="button"
-															title={t.review.unverifySegment}
-															onClick={() => unverify(i)}
-															className="ml-0.5 rounded p-0.5 text-muted-foreground hover:text-foreground"
-														>
-															<XIcon className="size-3" />
-														</button>
-													) : null}
-												</span>
-											);
-										})}
-										<Button
-											type="button"
-											variant="outline"
-											size="sm"
-											className="ml-auto h-7"
-											onClick={nextUncertain}
-										>
-											{t.review.nextUncertain}
-										</Button>
-									</div>
-								)}
+							<div className="flex gap-2">
+								<Button type="button" size="sm" disabled={busy} onClick={save}>
+									{t.review.saveEdit}
+								</Button>
+								<Button type="button" variant="ghost" size="sm" onClick={() => setEditing(null)}>
+									{t.review.cancelEdit}
+								</Button>
 							</div>
-							<ScrollArea className="min-h-0 flex-1">
-								<div className="space-y-1.5 pr-4">
-									{segments.map((s, i) => {
-										const edited = segEdits.get(i);
-										const shown = edited ?? s.text;
-										const uncertain = (s.avgLogprob ?? 0) < UNCERTAIN_LOGPROB;
-										// Chat grouping: the avatar + speaker header open a
-										// run of consecutive same-speaker rows; continuations
-										// indent to the avatar column so their bubbles stay
-										// aligned under the group they belong to.
-										const newSpeaker = i === 0 || s.speaker !== segments[i - 1]?.speaker;
-										const role = s.speaker !== undefined ? speakerRole(s.speaker) : null;
-										return (
-											<div
-												key={i}
-												ref={i === activeIdx ? activeRowRef : undefined}
-												className={`group flex gap-2.5 rounded-md px-2 py-1.5 ${
-													i === activeIdx ? "bg-primary/10" : ""
-												} ${
-													uncertain
-														? checked.has(i)
-															? "ring-1 ring-inset ring-warning/20"
-															: "ring-1 ring-inset ring-warning/40"
-														: ""
-												}`}
-											>
-												{newSpeaker ? (
-													<SpeakerAvatar speaker={s.speaker} className="mt-0.5" />
-												) : (
-													<span aria-hidden="true" className="size-8 shrink-0" />
-												)}
-												<div className="min-w-0 flex-1 space-y-1">
-													<div className="flex items-center gap-2">
-														{newSpeaker ? (
-															<span className="text-xs font-semibold">
-																{s.speaker !== undefined
-																	? speakerLabel(s.speaker)
-																	: t.transcriptPanel.speakerUnknown}
-															</span>
-														) : null}
-														<button
-															type="button"
-															onClick={() => seek(i)}
-															className="shrink-0 font-mono text-[10px] text-muted-foreground tabular-nums hover:text-foreground"
-															title={fmtTime(s.start)}
-														>
-															{fmtTime(s.start)}
-														</button>
-														{newSpeaker && role !== null ? (
-															<Badge
-																variant="secondary"
-																className={`text-[9px] ring-1 ${speakerTone(s.speaker!)}`}
-															>
-																{role}
-															</Badge>
-														) : null}
-														{api?.saveTranscriptEdits && editing !== i ? (
-															<button
-																type="button"
-																className="invisible ml-auto shrink-0 text-muted-foreground group-hover:visible hover:text-foreground"
-																title={t.review.editSegment}
-																onClick={() => {
-																	setDraft(shown);
-																	setEditing(i);
-																}}
-															>
-																<PencilIcon className="size-3.5" />
-															</button>
-														) : null}
-													</div>
-													{editing === i ? (
-														<div className="space-y-2">
-															<textarea
-																className="w-full rounded-md border bg-background px-2 py-1.5 text-sm"
-																rows={2}
-																value={draft}
-																onChange={(e) => setDraft(e.target.value)}
-															/>
-															<div className="flex gap-2">
-																<Button type="button" size="sm" disabled={busy} onClick={save}>
-																	{t.review.saveEdit}
-																</Button>
-																<Button
-																	type="button"
-																	variant="ghost"
-																	size="sm"
-																	onClick={() => setEditing(null)}
-																>
-																	{t.review.cancelEdit}
-																</Button>
-															</div>
-														</div>
-													) : (
-														<div
-															className="w-fit max-w-full cursor-pointer rounded-2xl rounded-tl-none border bg-card px-3.5 py-2.5 text-sm leading-relaxed transition-colors hover:bg-muted/60"
-															onClick={() => seek(i)}
-															role="button"
-															tabIndex={0}
-															onKeyDown={(e) => (e.key === "Enter" ? seek(i) : undefined)}
-														>
-															{shown}
-															{edited != null ? (
-																<span className="ml-2 align-middle">
-																	<Badge
-																		variant="secondary"
-																		className={`text-[9px] ring-1 ${BADGE_TONES.blue}`}
-																		title={s.text}
-																	>
-																		{t.review.editedTag}
-																	</Badge>
-																</span>
-															) : null}
-														</div>
-													)}
-												</div>
-											</div>
-										);
-									})}
-								</div>
-							</ScrollArea>
 						</>
 					) : (
-						// Legacy / audio-less: read the projected transcript; a
-						// whole-doc correction still lands in the same edit log.
-						<div className="flex min-h-0 flex-1 flex-col gap-2">
-							{editing === "full" ? (
-								<>
-									<textarea
-										className="min-h-48 w-full rounded-md border bg-background px-3 py-2 text-sm leading-relaxed"
-										value={draft}
-										onChange={(e) => setDraft(e.target.value)}
-									/>
-									<div className="flex gap-2">
-										<Button type="button" size="sm" disabled={busy} onClick={save}>
-											{t.review.saveEdit}
-										</Button>
-										<Button
+						<>
+							<ScrollArea className="min-h-0 flex-1">
+								<p className="whitespace-pre-wrap pr-4 text-sm leading-relaxed">{projected}</p>
+							</ScrollArea>
+							{api?.saveTranscriptEdits ? (
+								<Button
+									type="button"
+									variant="ghost"
+									size="sm"
+									className="self-start"
+									onClick={() => {
+										setDraft(projected);
+										setEditing("full");
+									}}
+								>
+									<PencilIcon data-icon="inline-start" />
+									{t.review.editFullText}
+								</Button>
+							) : null}
+						</>
+					)}
+				</div>
+				<div className="shrink-0 border-t p-4">{footer}</div>
+			</>
+		);
+	}
+
+	return (
+		<>
+			<div className="flex shrink-0 flex-col gap-3 px-4 pt-4">
+				<ConfidenceBanner
+					confidence={confidencePct}
+					anomalies={flaggedCount}
+					tone={flaggedCount === 0 ? "success" : "warning"}
+					title={
+						flaggedCount === 0 ? t.review.highConfTitle : t.reviewUi.flaggedTitle(flaggedCount)
+					}
+					description={flaggedCount === 0 ? t.review.highConfHint : t.reviewUi.flaggedHint}
+					meta={`${confidencePct}%`}
+				/>
+				{/* Triage strip — the flagged passages to drain, one chip
+				 * each; hidden when the banner already says "all clear". */}
+				{uncertainIdxs.length > 0 ? (
+					<div className="space-y-2 rounded-xl border p-2.5">
+						<div className="flex items-center justify-between gap-2">
+							<span className="flex items-center gap-1.5 text-[10px] font-semibold tracking-wide text-muted-foreground uppercase">
+								<TriangleAlertIcon className="size-3" />
+								{t.review.uncertainQueue}
+							</span>
+							<span className="text-[10px] text-muted-foreground tabular-nums">
+								{t.review.uncertainProgress(checkedCount, uncertainIdxs.length)}
+							</span>
+						</div>
+						<div className="flex flex-wrap items-center gap-1">
+							{uncertainIdxs.map((i) => {
+								const verified = checked.has(i);
+								return (
+									<span key={i} className="inline-flex items-center">
+										<button
 											type="button"
-											variant="ghost"
-											size="sm"
-											onClick={() => setEditing(null)}
+											onClick={() => seek(i)}
+											title={segments[i]?.text}
+											className={`inline-flex items-center gap-1 rounded-md px-2 py-1 font-mono text-[10px] tabular-nums transition-colors ${
+												verified
+													? "bg-success/10 text-success ring-1 ring-inset ring-success/25 hover:bg-success/20"
+													: "bg-warning/15 text-warning ring-1 ring-inset ring-warning/40 hover:bg-warning/25"
+											}`}
 										>
-											{t.review.cancelEdit}
-										</Button>
-									</div>
-								</>
-							) : (
-								<>
-									<ScrollArea className="min-h-0 flex-1">
-										<p className="whitespace-pre-wrap pr-4 text-sm leading-relaxed">{projected}</p>
-									</ScrollArea>
-									{api?.saveTranscriptEdits ? (
-										<Button
+											{verified ? <CheckIcon className="size-2.5" /> : null}
+											{fmtTime(segments[i]!.start)}
+										</button>
+										{verified ? (
+											<button
+												type="button"
+												title={t.review.unverifySegment}
+												onClick={() => unverify(i)}
+												className="ml-0.5 rounded p-0.5 text-muted-foreground hover:text-foreground"
+											>
+												<XIcon className="size-3" />
+											</button>
+										) : null}
+									</span>
+								);
+							})}
+							<Button
+								type="button"
+								variant="outline"
+								size="sm"
+								className="ml-auto h-7"
+								onClick={nextUncertain}
+							>
+								{t.review.nextUncertain}
+							</Button>
+						</div>
+					</div>
+				) : null}
+			</div>
+
+			<div ref={feedRef} className="flex min-h-0 flex-1 flex-col">
+				<TranscriptFeed
+					turns={turns}
+					currentTimeSec={nowSec ?? undefined}
+					maxHeight="none"
+					onSeekSegment={(turnIdx, segIdx) => seek(turnStarts[turnIdx]! + segIdx)}
+					renderSegment={(turnIdx, segIdx, segmentProps) => {
+						const i = turnStarts[turnIdx]! + segIdx;
+						return (
+							<ReviewSegmentCard
+								{...segmentProps}
+								actions={
+									api?.saveTranscriptEdits && editing !== i ? (
+										<button
 											type="button"
-											variant="ghost"
-											size="sm"
-											className="self-start"
+											className="text-muted-foreground hover:text-foreground"
+											title={t.review.editSegment}
 											onClick={() => {
-												setDraft(projected);
-												setEditing("full");
+												setDraft(segmentProps.segment.text);
+												setEditing(i);
 											}}
 										>
-											<PencilIcon data-icon="inline-start" />
-											{t.review.editFullText}
-										</Button>
-									) : null}
-								</>
-							)}
-						</div>
-					)}
+											<PencilIcon className="size-3.5" />
+										</button>
+									) : undefined
+								}
+								suffix={
+									segEdits.has(i) ? (
+										<Badge
+											variant="secondary"
+											className={`ml-2 align-middle text-[9px] ring-1 ${BADGE_TONES.blue}`}
+											title={segments[i]!.text}
+										>
+											{t.review.editedTag}
+										</Badge>
+									) : undefined
+								}
+							>
+								{editing === i ? editor : undefined}
+							</ReviewSegmentCard>
+						);
+					}}
+				/>
+			</div>
 
-					{api?.reviewTranscript ? (
-						<ReviewFooter
-							className="shrink-0 border-t pt-4"
-							shortcuts={[
-								{ keys: [t.review.shortcutKeySpace], label: t.review.shortcutPlayPause },
-								{ keys: ["←"], label: t.review.shortcutSeekBack },
-								{ keys: ["→"], label: t.review.nextUncertain },
-								{ keys: ["C"], label: t.review.shortcutConfirm },
-							]}
-							confirmLabel={t.review.confirmAndContinue}
-							confirmingLabel={t.reviewUi.confirming}
-							confirming={busy}
-							onConfirm={confirm}
-						/>
-					) : (
-						<ShortcutLegend t={t} />
-					)}
-				</CardContent>
-			</Card>
-		</div>
+			<div className="shrink-0 border-t p-4">{footer}</div>
+		</>
 	);
 }
 
@@ -1114,27 +1100,26 @@ function AnamnesisStep({
 	c,
 	api,
 	t,
-	i18n,
-	locale,
-	audioSrc,
 	editable,
 	projected,
 	segments,
+	segEdits,
 	hasEdits,
+	onSeek,
 	onApproved,
 }: {
 	c: ConsultationDetail;
 	api?: ConsultationDetailApi;
 	t: Slice;
-	i18n?: PageI18nSlice;
-	locale: string;
-	/** ZK object URL or null-while-locked — same contract as TranscriptStep. */
-	audioSrc?: string | null;
 	/** Non-ZK rows only — ZK re-encryption on edit is the BYOK path. */
 	editable: boolean;
 	projected: string;
 	segments: readonly TranscriptSegment[];
+	segEdits: ReadonlyMap<number, string>;
 	hasEdits: boolean;
+	/** Seeks the cockpit player (and plays unless told not to); absent
+	 * when there is nothing to play. */
+	onSeek?: (sec: number, play?: boolean) => void;
 	onApproved: () => void;
 }) {
 	const router = useRouter();
@@ -1145,7 +1130,11 @@ function AnamnesisStep({
 	} | null>(null);
 	const [editingKey, setEditingKey] = useState<AnamnesisSectionKey | null>(null);
 	const [editDraft, setEditDraft] = useState("");
-	const audioRef = useRef<HTMLAudioElement>(null);
+	const supportRef = useRef<HTMLDivElement>(null);
+	// Bring the first marked evidence sentence into view.
+	useEffect(() => {
+		supportRef.current?.querySelector("mark")?.scrollIntoView({ block: "nearest" });
+	}, [evidence]);
 	const doc: Anamnesis | null = c.anamnesis;
 
 	const CONF_ORDER: Record<string, number> = { baixa: 0, media: 1, alta: 2 };
@@ -1168,29 +1157,22 @@ function AnamnesisStep({
 					return content.trim() === "" || content.startsWith("A preencher pelo médico");
 				});
 
-	// Chapter index — each section anchors to its first evidence
-	// sentence that resolves to a segment timestamp; chronological.
-	const chapters = useMemo(() => {
-		if (!doc) return [];
-		const list: { key: AnamnesisSectionKey; label: string; time: number }[] = [];
-		for (const key of sectionKeys) {
+	// Each section anchors to its first evidence sentence that resolves
+	// to a segment timestamp — the "listen to this passage" link.
+	const sectionTime = useMemo(() => {
+		const m = new Map<AnamnesisSectionKey, number>();
+		if (!doc) return m;
+		for (const key of Object.keys(doc) as AnamnesisSectionKey[]) {
 			for (const sentence of doc[key].evidence) {
 				const at = resolveSegmentStart(sentence, segments);
 				if (at !== undefined) {
-					list.push({ key, label: t.sections[key], time: at });
+					m.set(key, at);
 					break;
 				}
 			}
 		}
-		return list.sort((a, b) => a.time - b.time);
-	}, [doc, segments, t]);
-
-	const seekChapter = (time: number) => {
-		const el = audioRef.current;
-		if (!el) return;
-		el.currentTime = time;
-		void el.play().catch(() => {});
-	};
+		return m;
+	}, [doc, segments]);
 
 	const approve = () =>
 		void (async () => {
@@ -1248,174 +1230,202 @@ function AnamnesisStep({
 
 	if (doc === null) {
 		return (
-			<Empty className="border bg-card px-6 py-14">
-				<EmptyHeader>
-					<EmptyMedia variant="icon">
-						<QuoteIcon />
-					</EmptyMedia>
-					<EmptyTitle>{t.detail.noAnamnesisTitle}</EmptyTitle>
-					<EmptyDescription>{t.detail.noAnamnesisDescription}</EmptyDescription>
-				</EmptyHeader>
-				{api?.generateAnamnesis && projected.trim() ? (
-					<EmptyContent>
-						<Button type="button" size="sm" disabled={busy} onClick={regenerate}>
-							{t.detail.generateAnamnesis}
-						</Button>
-					</EmptyContent>
-				) : null}
-			</Empty>
+			<div className="p-4">
+				<Empty className="border bg-card px-6 py-14">
+					<EmptyHeader>
+						<EmptyMedia variant="icon">
+							<QuoteIcon />
+						</EmptyMedia>
+						<EmptyTitle>{t.detail.noAnamnesisTitle}</EmptyTitle>
+						<EmptyDescription>{t.detail.noAnamnesisDescription}</EmptyDescription>
+					</EmptyHeader>
+					{api?.generateAnamnesis && projected.trim() ? (
+						<EmptyContent>
+							<Button type="button" size="sm" disabled={busy} onClick={regenerate}>
+								{t.detail.generateAnamnesis}
+							</Button>
+						</EmptyContent>
+					) : null}
+				</Empty>
+			</div>
 		);
 	}
 
-	return (
-		<div className="grid min-h-0 flex-1 gap-4 overflow-y-auto xl:grid-cols-2">
-			<Card>
-				<CardHeader>
-					<CardTitle className="text-base">{t.review.stepTranscript}</CardTitle>
-				</CardHeader>
-				<CardContent className="space-y-3">
-					{chapters.length > 0 ? (
-						<div className="flex flex-wrap gap-1.5" aria-label={t.review.chapters}>
-							{chapters.map((ch) => (
-								<button
-									key={ch.key}
-									type="button"
-									onClick={() => seekChapter(ch.time)}
-									className="rounded-full border px-2 py-0.5 text-[11px] text-muted-foreground hover:bg-muted hover:text-foreground"
-								>
-									{ch.label} · {fmtTime(ch.time)}
-								</button>
-							))}
-						</div>
-					) : null}
-					<AudioTranscriptPanel
-						consultationId={c.id}
-						audioStatus={c.audioStatus}
-						audioSrc={audioSrc}
-						hasAudio={c.audioKey != null}
-						browserText={c.transcript}
-						serverText={c.serverTranscript}
-						correctedText={projected}
-						i18n={i18n}
-						locale={locale}
-						highlight={evidence?.sentences}
-						segments={segments}
-						audioRef={audioRef}
-					/>
-				</CardContent>
-			</Card>
+	// Support transcript (right column): one turn per timestamped
+	// segment, or per "Speaker: text" line when the row has none. The
+	// selected section's evidence sentences are marked in place.
+	const markRe = evidenceRegex(evidence?.sentences);
+	const mark = (text: string) => (markRe ? markedText(text, markRe) : text);
+	const supportRole = (speaker: string | undefined) => {
+		const kind = speakerKind(speaker);
+		return kind === null ? undefined : kind === "physician" ? "doctor" : "patient";
+	};
+	const supportTurns: AnamnesisTranscriptTurn[] =
+		segments.length > 0
+			? segments.map((s, i) => ({
+					id: i,
+					speaker: speakerName(t, s.speaker),
+					role: supportRole(s.speaker),
+					time: fmtTime(s.start),
+					text: mark(segEdits.get(i) ?? s.text),
+					uncertain: (s.avgLogprob ?? 0) < UNCERTAIN_LOGPROB,
+					onSeek: onSeek ? () => onSeek(s.start) : undefined,
+				}))
+			: projected
+					.split("\n")
+					.filter((line) => line.trim())
+					.map((line, i) => {
+						const m = line.match(/^([\p{L} ]{2,20}):\s*(.*)$/u);
+						return {
+							id: i,
+							speaker: m ? m[1]! : t.review.stepTranscript,
+							role: supportRole(m?.[1]),
+							text: mark(m ? m[2]! : line),
+						};
+					});
 
-			<Card>
-				<CardHeader className="flex-row items-center justify-between gap-2">
-					<CardTitle className="text-base">{t.review.stepAnamnesis}</CardTitle>
-					{hasEdits ? (
-						<span className="text-[11px] text-muted-foreground">{t.review.staleAnamnesis}</span>
-					) : null}
-				</CardHeader>
-				<CardContent>
-					{pendingKeys.length > 0 ? (
-						<PendingDataStrip
-							title={t.reviewUi.pendingTitle}
-							items={pendingKeys.map((k) => t.sections[k])}
-							className="mb-3"
-						/>
-					) : null}
-					<ScrollArea className="h-[58vh]">
-						<div className="divide-y divide-border pr-4">
-							{sectionKeys.map((key) => {
-								const sec = doc[key];
-								const pending = sec.content.startsWith("A preencher pelo médico");
-								const active = evidence?.section === key;
-								return (
-									<AnamnesisSection
-										key={key}
-										title={t.sections[key]}
-										confidence={ANAMNESIS_CONFIDENCE[sec.confidence]}
-										confidenceLabel={t.confidence[sec.confidence]}
-										edited={sec.edited}
-										editedLabel={t.review.editedTag}
-										editLabel={t.review.editSection}
-										onEdit={
-											editable && editingKey !== key
-												? () => {
-														setEditingKey(key);
-														setEditDraft(sec.content);
-													}
-												: undefined
+	const recordCard = (
+		<Card size="sm" className="gap-5">
+			<CardHeader className="flex-col gap-1 border-b border-border/60 pb-4">
+				<CardTitle className="text-lg">{t.reviewUi.recordTitle}</CardTitle>
+				<CardDescription>
+					{hasEdits ? t.review.staleAnamnesis : t.reviewUi.recordDescription}
+				</CardDescription>
+			</CardHeader>
+			<CardContent className="flex flex-col gap-5">
+				{sectionKeys.map((key) => {
+					const sec = doc[key];
+					const pending = sec.content.startsWith("A preencher pelo médico");
+					const active = evidence?.section === key;
+					const at = sectionTime.get(key);
+					return (
+						<AnamnesisSection
+							key={key}
+							title={t.sections[key]}
+							confidence={ANAMNESIS_CONFIDENCE[sec.confidence]}
+							confidenceLabel={t.confidence[sec.confidence]}
+							edited={sec.edited}
+							editedLabel={t.review.editedTag}
+							editLabel={t.review.editSection}
+							onEdit={
+								editable && editingKey !== key
+									? () => {
+											setEditingKey(key);
+											setEditDraft(sec.content);
 										}
-										// Whole-section click toggles the evidence highlight —
-										// interactive descendants (edit pencil, editor
-										// buttons) keep their own behavior.
-										onClick={(e) => {
-											if ((e.target as HTMLElement).closest("button, textarea, input, select, a")) {
-												return;
-											}
-											setEvidence(active ? null : { section: key, sentences: sec.evidence });
-										}}
-										className={`cursor-pointer rounded-md px-2 -mx-2 py-4 first:pt-1 last:pb-1 transition-colors ${
-											active ? "bg-info/10" : "hover:bg-muted/50"
-										}`}
-									>
-										{editingKey === key ? (
-											<div className="space-y-2">
-												<textarea
-													className="w-full rounded-md border bg-background px-2 py-1.5 text-sm leading-relaxed"
-													rows={Math.min(12, Math.max(3, editDraft.split("\n").length + 1))}
-													value={editDraft}
-													onChange={(e) => setEditDraft(e.target.value)}
-												/>
-												<div className="flex gap-2">
-													<Button type="button" size="sm" disabled={busy} onClick={saveSection}>
-														{t.review.saveEdit}
-													</Button>
-													<Button
-														type="button"
-														variant="ghost"
-														size="sm"
-														onClick={() => setEditingKey(null)}
-													>
-														{t.review.cancelEdit}
-													</Button>
-												</div>
-											</div>
-										) : (
-											<p
-												className={`text-sm leading-relaxed whitespace-pre-wrap ${
-													pending || sec.content.trim() === ""
-														? "text-muted-foreground italic"
-														: "text-foreground"
-												}`}
-											>
-												{sec.content || t.detail.notReported}
-											</p>
-										)}
-										{sec.evidence.length ? (
-											<p className="mt-1 text-[11px] text-muted-foreground">
-												<QuoteIcon className="mr-1 inline size-3" />
-												{t.detail.evidence(sec.evidence.length)}
-											</p>
-										) : null}
-									</AnamnesisSection>
-								);
-							})}
-						</div>
-					</ScrollArea>
-					{api?.approveAnamnesis || (hasEdits && api?.generateAnamnesis) ? (
-						<HomologationBar
-							className="mt-4"
-							title={t.review.stepAnamnesis}
-							description={t.reviewUi.approveHint}
-							onApprove={api?.approveAnamnesis ? approve : undefined}
-							approveLabel={t.detail.approveAndNext}
-							approveDisabled={busy}
-							onRegenerate={hasEdits && api?.generateAnamnesis ? regenerate : undefined}
-							regenerateLabel={t.review.regenerateAnamnesis}
-							regenerateDisabled={busy}
-						/>
-					) : null}
-				</CardContent>
-			</Card>
-		</div>
+									: undefined
+							}
+							// Whole-section click toggles the evidence highlight —
+							// interactive descendants (edit pencil, editor
+							// buttons, audio link) keep their own behavior.
+							onClick={(e) => {
+								if ((e.target as HTMLElement).closest("button, textarea, input, select, a")) {
+									return;
+								}
+								setEvidence(active ? null : { section: key, sentences: sec.evidence });
+								// Selecting a section also parks the playhead on its
+								// evidence — one click shows where it was said and
+								// leaves the player ready to play from there.
+								if (!active && at !== undefined) onSeek?.(at, false);
+							}}
+							className={`-mx-2 cursor-pointer rounded-lg px-2 py-1 transition-colors ${
+								active ? "bg-info/10" : "hover:bg-muted/50"
+							}`}
+						>
+							{editingKey === key ? (
+								<div className="space-y-2">
+									<textarea
+										className="w-full rounded-md border bg-background px-2 py-1.5 text-sm leading-relaxed"
+										rows={Math.min(12, Math.max(3, editDraft.split("\n").length + 1))}
+										value={editDraft}
+										onChange={(e) => setEditDraft(e.target.value)}
+									/>
+									<div className="flex gap-2">
+										<Button type="button" size="sm" disabled={busy} onClick={saveSection}>
+											{t.review.saveEdit}
+										</Button>
+										<Button
+											type="button"
+											variant="ghost"
+											size="sm"
+											onClick={() => setEditingKey(null)}
+										>
+											{t.review.cancelEdit}
+										</Button>
+									</div>
+								</div>
+							) : (
+								<AnamnesisSectionBody
+									className={`whitespace-pre-wrap ${
+										pending || sec.content.trim() === "" ? "text-muted-foreground italic" : ""
+									}`}
+								>
+									{sec.content || t.detail.notReported}
+								</AnamnesisSectionBody>
+							)}
+							{sec.evidence.length ? (
+								<p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+									<span>
+										<QuoteIcon className="mr-1 inline size-3" />
+										{t.detail.evidence(sec.evidence.length)}
+									</span>
+									{onSeek && at !== undefined ? (
+										<AnamnesisAudioSegment
+											range={fmtTime(at)}
+											label={t.reviewUi.listenSegment}
+											onClick={() => onSeek(at)}
+										/>
+									) : null}
+								</p>
+							) : null}
+						</AnamnesisSection>
+					);
+				})}
+				{pendingKeys.length > 0 ? (
+					<PendingDataStrip
+						title={t.reviewUi.pendingTitle}
+						items={pendingKeys.map((k) => t.sections[k])}
+					/>
+				) : null}
+			</CardContent>
+		</Card>
+	);
+
+	// The catalog's AnamnesisReview layout — record card (8 cols),
+	// support transcript (4 cols), homologation bar underneath. The
+	// cockpit already carries the patient header and the player, so
+	// both are switched off here.
+	return (
+		<AnamnesisReview
+			className="min-h-0 flex-1 overflow-y-auto p-4"
+			// `patient` only feeds the built-in header, which the empty
+			// `header` below replaces — the cockpit header carries it.
+			patient={{ name: `#${c.id}` }}
+			header={<></>}
+			sections={{}}
+			recordCard={recordCard}
+			audio={null}
+			transcript={{
+				ref: supportRef,
+				title: t.reviewUi.supportTranscript,
+				turns: supportTurns,
+				uncertainLabel: t.reviewUi.uncertainTag,
+			}}
+			homologation={
+				api?.approveAnamnesis || (hasEdits && api?.generateAnamnesis)
+					? {
+							title: t.review.stepAnamnesis,
+							description: t.reviewUi.approveHint,
+							onApprove: api?.approveAnamnesis ? approve : undefined,
+							approveLabel: t.detail.approveAndNext,
+							approveDisabled: busy,
+							onRegenerate: hasEdits && api?.generateAnamnesis ? regenerate : undefined,
+							regenerateLabel: t.review.regenerateAnamnesis,
+							regenerateDisabled: busy,
+						}
+					: null
+			}
+		/>
 	);
 }
 
@@ -1446,8 +1456,8 @@ function DeferControl({
 		});
 	return (
 		<Popover open={open} onOpenChange={setOpen}>
-			<PopoverTrigger render={<Button variant="outline" size="sm" />}>
-				<CalendarIcon data-icon="inline-start" />
+			<PopoverTrigger render={<Button variant="secondary" size="sm" />}>
+				<ClockIcon data-icon="inline-start" />
 				{label}
 			</PopoverTrigger>
 			<PopoverContent className="w-auto p-0" align="end">

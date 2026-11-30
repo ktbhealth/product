@@ -2254,11 +2254,45 @@ describe("NewConsultationPage", () => {
 			act(() => micCb!({ type: "partial", text: "como" }));
 			await screen.findByText(/como/);
 
-			// ending returns to the workspace — the room does not reappear
+			// ending keeps the stage, flipped to its ended state — neither
+			// the room nor the text workspace takes over
 			await user.click(screen.getByText("End Consultation"));
 			expect(micStop).toHaveBeenCalled();
-			expect(screen.getByLabelText("Consultation text")).toBeTruthy();
+			expect(screen.getByText("ENDED")).toBeTruthy();
+			expect(screen.queryByText("End Consultation")).toBeNull();
 			expect(screen.queryByText("Ready to start the consultation?")).toBeNull();
+			// the way out lives in the stage header
+			expect(
+				screen.getAllByRole("link").filter((a) => a.getAttribute("href") === "/consultations")
+					.length,
+			).toBeGreaterThan(0);
+
+			// hand corrections happen in place: the turns swap for a text area
+			expect(screen.queryByLabelText("Consultation text")).toBeNull();
+			await user.click(screen.getByRole("button", { name: "Consultation text" }));
+			fireEvent.change(screen.getByLabelText("Consultation text"), {
+				target: { value: "Doctor: bom dia corrigido" },
+			});
+			await user.click(screen.getByRole("button", { name: "Done" }));
+			expect(screen.queryByLabelText("Consultation text")).toBeNull();
+			expect(await screen.findByText("bom dia corrigido")).toBeTruthy();
+		});
+
+		it("ended stage generates, saves and links to the saved consultation", async () => {
+			const user = userEvent.setup();
+			const api = makeApi();
+			renderPage(api, PATIENTS, undefined, undefined, undefined, true, "Dr. House");
+			await roomConsent(user);
+			await user.click(screen.getByText("Start Session"));
+			act(() => micCb!({ type: "final", text: "paciente relata dor" }));
+			await user.click(screen.getByText("End Consultation"));
+			// nothing saved yet — no link to a consultation
+			expect(screen.queryByText("View consultation")).toBeNull();
+			await user.click(await screen.findByText("Generate anamnesis →"));
+			await user.click(await screen.findByText("Save consultation"));
+			await screen.findByText("Anamnesis saved successfully");
+			// dialog + stage header both link to the saved row
+			expect(screen.getAllByText("View consultation").length).toBe(2);
 		});
 
 		it("telemedicine modality starts tab capture", async () => {
@@ -2397,16 +2431,15 @@ describe("NewConsultationPage", () => {
 			await user.click(screen.getByRole("button", { name: "Room microphone" }));
 		});
 
-		it("live screen sample/clear/anamnesis controls drive capture state", async () => {
+		it("live screen anamnesis controls toggle the drawer", async () => {
 			const user = userEvent.setup();
 			renderPage(makeApi(), PATIENTS, undefined, undefined, undefined, true, "Dr. House");
 			await roomConsent(user);
 			await user.click(screen.getByText("Start Session"));
 			expect(screen.getByText("Live Consultation Transcript")).toBeTruthy();
-			await user.click(screen.getByText("Use sample"));
-			const clear = screen.getByText("Clear");
-			expect((clear.closest("button") as HTMLButtonElement).disabled).toBe(false);
-			await user.click(clear);
+			// the stage carries no transcript utilities — they stay in the
+			// text workspace
+			expect(screen.queryByText("Use sample")).toBeNull();
 			// anamnesis toggles exist in both the header and the control bar
 			const anamnesisButtons = await screen.findAllByText("AI anamnesis");
 			expect(anamnesisButtons.length).toBeGreaterThanOrEqual(2);
@@ -2662,7 +2695,7 @@ describe("NewConsultationPage", () => {
 			expect(within(menu).getAllByRole("menuitem")).toHaveLength(4);
 		});
 
-		it("live screen shows the engine badge and surfaces generate errors", async () => {
+		it("live screen surfaces generate errors", async () => {
 			statusImpl = () => ({ state: "ready", device: "webgpu" });
 			const user = userEvent.setup();
 			const api = makeApi({
@@ -2673,9 +2706,8 @@ describe("NewConsultationPage", () => {
 			renderPage(api, PATIENTS, undefined, undefined, undefined, true);
 			await roomConsent(user);
 			await user.click(screen.getByText("Start Session"));
-			expect(await screen.findByText(/model ready \(webgpu\)/)).toBeTruthy();
 			// a transcript final keeps the capture live; a failed generate
-			// then surfaces its error inside the live strip itself.
+			// then surfaces its error above the stage header.
 			await vi.waitFor(() => expect(micCb).not.toBeNull());
 			act(() => micCb!({ type: "final", text: "paciente relata dor" }));
 			// both anamnesis toggles flip the same Sheet — one click opens it

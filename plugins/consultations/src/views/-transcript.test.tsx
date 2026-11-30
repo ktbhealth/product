@@ -846,6 +846,32 @@ describe("ReviewAudioPlayer", () => {
 	const playing = (audio: HTMLAudioElement, paused: boolean) =>
 		Object.defineProperty(audio, "paused", { value: paused, configurable: true });
 
+	it("probes the real duration of a header-less recording (Infinity)", () => {
+		const onTimeUpdate = vi.fn<(t: number) => void>();
+		const audio = renderReview({ onTimeUpdate });
+		let duration = Number.POSITIVE_INFINITY;
+		Object.defineProperty(audio, "duration", { get: () => duration, configurable: true });
+		// Metadata arrives without a duration → the hook seeks far past
+		// the end and flags the element while the browser scans the file.
+		fireEvent.loadedMetadata(audio);
+		expect(audio.dataset.durationProbe).toBe("1");
+		expect(audio.currentTime).toBeGreaterThan(1e9);
+		// A second metadata event does not start another probe.
+		fireEvent.loadedMetadata(audio);
+		// Mid-probe: the far-end playhead is neither mirrored nor "heard",
+		// and a duration that is still unknown keeps the probe open.
+		fireEvent.timeUpdate(audio);
+		expect(onTimeUpdate).not.toHaveBeenCalled();
+		fireEvent.durationChange(audio);
+		expect(audio.dataset.durationProbe).toBe("1");
+		// The real duration lands → back to the start, bar shows it.
+		duration = 22;
+		fireEvent.durationChange(audio);
+		expect(audio.dataset.durationProbe).toBeUndefined();
+		expect(audio.currentTime).toBe(0);
+		expect(screen.getByText("0:22")).toBeTruthy();
+	});
+
 	it("forwards the audio element through audioRef and toggles play/pause", () => {
 		const ref = { current: null as HTMLAudioElement | null };
 		const audio = renderReview({ audioRef: ref });
