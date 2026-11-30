@@ -61,6 +61,7 @@ export const plugins: readonly Plugin[] = [
 		],
 	}),
 	definePlugin({
+		i18nKeys: { labels: { "/portal/patient": "nav_home" } },
 		id: "patient-portal.chrome",
 		meta: { keywords: ["patient-portal", "ui", "patient"] },
 		requiredDeps: ["patient-portal.portal"],

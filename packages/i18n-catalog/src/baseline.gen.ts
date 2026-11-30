@@ -882,6 +882,12 @@ export const I18N_BASELINE = [
 	},
 	{
 		namespace: "app",
+		key: "nav_home",
+		locale: "en",
+		value: "Home",
+	},
+	{
+		namespace: "app",
 		key: "nav_login",
 		locale: "en",
 		value: "Sign in",
@@ -1023,6 +1029,12 @@ export const I18N_BASELINE = [
 		key: "panel_group_account",
 		locale: "en",
 		value: "Account",
+	},
+	{
+		namespace: "app",
+		key: "panel_group_care",
+		locale: "en",
+		value: "Care",
 	},
 	{
 		namespace: "app",
@@ -1239,6 +1251,42 @@ export const I18N_BASELINE = [
 		key: "portal_login_name",
 		locale: "en",
 		value: "Full name",
+	},
+	{
+		namespace: "app",
+		key: "portal_label_doctor",
+		locale: "en",
+		value: "Doctor",
+	},
+	{
+		namespace: "app",
+		key: "portal_label_secretary",
+		locale: "en",
+		value: "Secretary",
+	},
+	{
+		namespace: "app",
+		key: "portal_label_patient",
+		locale: "en",
+		value: "Patient",
+	},
+	{
+		namespace: "app",
+		key: "crumb_new",
+		locale: "en",
+		value: "New",
+	},
+	{
+		namespace: "app",
+		key: "crumb_edit",
+		locale: "en",
+		value: "Edit",
+	},
+	{
+		namespace: "app",
+		key: "crumb_review",
+		locale: "en",
+		value: "Review",
 	},
 	{
 		namespace: "app",
@@ -2230,6 +2278,12 @@ export const I18N_BASELINE = [
 	},
 	{
 		namespace: "app",
+		key: "nav_home",
+		locale: "es",
+		value: "Inicio",
+	},
+	{
+		namespace: "app",
 		key: "nav_login",
 		locale: "es",
 		value: "Iniciar sesión",
@@ -2371,6 +2425,12 @@ export const I18N_BASELINE = [
 		key: "panel_group_account",
 		locale: "es",
 		value: "Cuenta",
+	},
+	{
+		namespace: "app",
+		key: "panel_group_care",
+		locale: "es",
+		value: "Atención",
 	},
 	{
 		namespace: "app",
@@ -2587,6 +2647,42 @@ export const I18N_BASELINE = [
 		key: "portal_login_name",
 		locale: "es",
 		value: "Nombre completo",
+	},
+	{
+		namespace: "app",
+		key: "portal_label_doctor",
+		locale: "es",
+		value: "Médico",
+	},
+	{
+		namespace: "app",
+		key: "portal_label_secretary",
+		locale: "es",
+		value: "Secretaría",
+	},
+	{
+		namespace: "app",
+		key: "portal_label_patient",
+		locale: "es",
+		value: "Paciente",
+	},
+	{
+		namespace: "app",
+		key: "crumb_new",
+		locale: "es",
+		value: "Nuevo",
+	},
+	{
+		namespace: "app",
+		key: "crumb_edit",
+		locale: "es",
+		value: "Editar",
+	},
+	{
+		namespace: "app",
+		key: "crumb_review",
+		locale: "es",
+		value: "Revisión",
 	},
 	{
 		namespace: "app",
@@ -3578,6 +3674,12 @@ export const I18N_BASELINE = [
 	},
 	{
 		namespace: "app",
+		key: "nav_home",
+		locale: "pt-BR",
+		value: "Início",
+	},
+	{
+		namespace: "app",
 		key: "nav_login",
 		locale: "pt-BR",
 		value: "Entrar",
@@ -3719,6 +3821,12 @@ export const I18N_BASELINE = [
 		key: "panel_group_account",
 		locale: "pt-BR",
 		value: "Conta",
+	},
+	{
+		namespace: "app",
+		key: "panel_group_care",
+		locale: "pt-BR",
+		value: "Atendimento",
 	},
 	{
 		namespace: "app",
@@ -3935,6 +4043,42 @@ export const I18N_BASELINE = [
 		key: "portal_login_name",
 		locale: "pt-BR",
 		value: "Nome completo",
+	},
+	{
+		namespace: "app",
+		key: "portal_label_doctor",
+		locale: "pt-BR",
+		value: "Médico",
+	},
+	{
+		namespace: "app",
+		key: "portal_label_secretary",
+		locale: "pt-BR",
+		value: "Secretaria",
+	},
+	{
+		namespace: "app",
+		key: "portal_label_patient",
+		locale: "pt-BR",
+		value: "Paciente",
+	},
+	{
+		namespace: "app",
+		key: "crumb_new",
+		locale: "pt-BR",
+		value: "Novo",
+	},
+	{
+		namespace: "app",
+		key: "crumb_edit",
+		locale: "pt-BR",
+		value: "Editar",
+	},
+	{
+		namespace: "app",
+		key: "crumb_review",
+		locale: "pt-BR",
+		value: "Revisão",
 	},
 	{
 		namespace: "app",
@@ -7067,6 +7211,36 @@ export const I18N_BASELINE = [
 	},
 	{
 		namespace: "consultations",
+		key: "newConsultation.menuPortalHome",
+		locale: "en",
+		value: "Portal home",
+	},
+	{
+		namespace: "consultations",
+		key: "newConsultation.menuPatients",
+		locale: "en",
+		value: "Patients",
+	},
+	{
+		namespace: "consultations",
+		key: "newConsultation.menuReviewQueue",
+		locale: "en",
+		value: "Review queue",
+	},
+	{
+		namespace: "consultations",
+		key: "newConsultation.audioTestSilent",
+		locale: "en",
+		value: "Audio test failed — no sound detected. Check your microphone.",
+	},
+	{
+		namespace: "consultations",
+		key: "newConsultation.audioTestUnavailable",
+		locale: "en",
+		value: "Audio test failed — microphone unavailable or permission denied.",
+	},
+	{
+		namespace: "consultations",
 		key: "newConsultation.confirm",
 		locale: "en",
 		value: "Confirm",
@@ -7754,6 +7928,18 @@ export const I18N_BASELINE = [
 		key: "liveFlow.connectionStable",
 		locale: "en",
 		value: "Stable connection",
+	},
+	{
+		namespace: "consultations",
+		key: "liveFlow.selfSuffix",
+		locale: "en",
+		value: "(You)",
+	},
+	{
+		namespace: "consultations",
+		key: "liveFlow.consentRequiredHint",
+		locale: "en",
+		value: "Check the consent box to enable",
 	},
 	{
 		namespace: "consultations",
@@ -9455,6 +9641,36 @@ export const I18N_BASELINE = [
 	},
 	{
 		namespace: "consultations",
+		key: "newConsultation.menuPortalHome",
+		locale: "pt-BR",
+		value: "Início do portal",
+	},
+	{
+		namespace: "consultations",
+		key: "newConsultation.menuPatients",
+		locale: "pt-BR",
+		value: "Pacientes",
+	},
+	{
+		namespace: "consultations",
+		key: "newConsultation.menuReviewQueue",
+		locale: "pt-BR",
+		value: "Fila de revisão",
+	},
+	{
+		namespace: "consultations",
+		key: "newConsultation.audioTestSilent",
+		locale: "pt-BR",
+		value: "Teste de áudio falhou: nenhum som detectado. Verifique o microfone.",
+	},
+	{
+		namespace: "consultations",
+		key: "newConsultation.audioTestUnavailable",
+		locale: "pt-BR",
+		value: "Teste de áudio falhou: microfone indisponível ou permissão negada.",
+	},
+	{
+		namespace: "consultations",
 		key: "newConsultation.confirm",
 		locale: "pt-BR",
 		value: "Confirmar",
@@ -10142,6 +10358,18 @@ export const I18N_BASELINE = [
 		key: "liveFlow.connectionStable",
 		locale: "pt-BR",
 		value: "Conexão estável",
+	},
+	{
+		namespace: "consultations",
+		key: "liveFlow.selfSuffix",
+		locale: "pt-BR",
+		value: "(Você)",
+	},
+	{
+		namespace: "consultations",
+		key: "liveFlow.consentRequiredHint",
+		locale: "pt-BR",
+		value: "Marque o consentimento para habilitar",
 	},
 	{
 		namespace: "consultations",
@@ -11844,6 +12072,36 @@ export const I18N_BASELINE = [
 	},
 	{
 		namespace: "consultations",
+		key: "newConsultation.menuPortalHome",
+		locale: "es",
+		value: "Inicio del portal",
+	},
+	{
+		namespace: "consultations",
+		key: "newConsultation.menuPatients",
+		locale: "es",
+		value: "Pacientes",
+	},
+	{
+		namespace: "consultations",
+		key: "newConsultation.menuReviewQueue",
+		locale: "es",
+		value: "Cola de revisión",
+	},
+	{
+		namespace: "consultations",
+		key: "newConsultation.audioTestSilent",
+		locale: "es",
+		value: "La prueba de audio falló: no se detectó sonido. Revise el micrófono.",
+	},
+	{
+		namespace: "consultations",
+		key: "newConsultation.audioTestUnavailable",
+		locale: "es",
+		value: "La prueba de audio falló: micrófono no disponible o permiso denegado.",
+	},
+	{
+		namespace: "consultations",
 		key: "newConsultation.confirm",
 		locale: "es",
 		value: "Confirmar",
@@ -12532,6 +12790,18 @@ export const I18N_BASELINE = [
 		key: "liveFlow.connectionStable",
 		locale: "es",
 		value: "Conexión estable",
+	},
+	{
+		namespace: "consultations",
+		key: "liveFlow.selfSuffix",
+		locale: "es",
+		value: "(Usted)",
+	},
+	{
+		namespace: "consultations",
+		key: "liveFlow.consentRequiredHint",
+		locale: "es",
+		value: "Marque el consentimiento para habilitar",
 	},
 	{
 		namespace: "consultations",
