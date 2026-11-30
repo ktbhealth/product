@@ -1,6 +1,6 @@
 /**
  * acp.ts — TaskEnvelope wire contract for ACP-delegated generation
- * (T-103). Pure serialization — no transport, no I/O. The format is
+ *. Pure serialization — no transport, no I/O. The format is
  * frozen by tests: any change here is a protocol change.
  *
  * Wire shape (JSON-RPC 2.0 flavored):

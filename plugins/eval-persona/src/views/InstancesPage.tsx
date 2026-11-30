@@ -2,34 +2,39 @@ import { useRouter } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PlayIcon, PlusIcon, Trash2Icon } from "lucide-react";
 
-import { sliceMessages } from "@ktb/i18n";
-import type { PageI18nSlice } from "@ktb/kernel";
+import { sliceMessages } from "@physal/framework/i18n";
+import type { PageI18nSlice } from "@physal/framework/kernel";
 import type { EndpointCard } from "@ktb/ai-provider";
 import { listEndpointsFn } from "@ktb/ai-provider/fns";
-import { Badge } from "@ktbhealth/ui/components/badge";
-import { Button } from "@ktbhealth/ui/components/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@ktbhealth/ui/components/card";
-import { Checkbox } from "@ktbhealth/ui/components/checkbox";
+import { Badge } from "@physal/framework/ui/components/badge";
+import { Button } from "@physal/framework/ui/components/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@physal/framework/ui/components/card";
+import { Checkbox } from "@physal/framework/ui/components/checkbox";
 import {
 	Dialog,
 	DialogContent,
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
-} from "@ktbhealth/ui/components/dialog";
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@ktbhealth/ui/components/empty";
-import { Field, FieldLabel } from "@ktbhealth/ui/components/field";
-import { Input } from "@ktbhealth/ui/components/input";
-import { PageContainer } from "@ktbhealth/ui/components/page-container";
-import { PageHeader } from "@ktbhealth/ui/components/page-header";
-import { Progress } from "@ktbhealth/ui/components/progress";
+} from "@physal/framework/ui/components/dialog";
+import {
+	Empty,
+	EmptyDescription,
+	EmptyHeader,
+	EmptyTitle,
+} from "@physal/framework/ui/components/empty";
+import { Field, FieldLabel } from "@physal/framework/ui/components/field";
+import { Input } from "@physal/framework/ui/components/input";
+import { PageContainer } from "@physal/framework/ui/components/page-container";
+import { PageHeader } from "@physal/framework/ui/components/page-header";
+import { Progress } from "@physal/framework/ui/components/progress";
 import {
 	Select,
 	SelectContent,
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
-} from "@ktbhealth/ui/components/select";
+} from "@physal/framework/ui/components/select";
 
 import {
 	createInstanceFn,
@@ -135,7 +140,7 @@ export function InstancesPage({
 	instances: readonly InstanceCard[];
 	defs: readonly PersonaDefCard[];
 	endpoints: readonly EndpointCard[];
-	/** DB catalog slice for this route's namespaces (PL-008). */
+	/** DB catalog slice for this route's namespaces. */
 	i18n?: PageI18nSlice;
 	locale: string;
 }) {

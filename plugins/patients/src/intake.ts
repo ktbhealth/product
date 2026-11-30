@@ -1,7 +1,7 @@
-import type { ApiExposure } from "@ktb/api";
-import type { DocumentCollection, FieldDescriptor } from "@ktb/document-store";
-import type { ViewDef } from "@ktb/views";
-import type { WizardDefinition, WizardFormStep } from "@ktb/wizards";
+import type { ApiExposure } from "@physal/framework/api";
+import type { DocumentCollection, FieldDescriptor } from "@physal/framework/document-store";
+import type { ViewDef } from "@physal/framework/views";
+import type { WizardDefinition, WizardFormStep } from "@physal/framework/wizards";
 
 /**
  * Patient pre-consult intake — the first real consumer of the
@@ -18,7 +18,7 @@ import type { WizardDefinition, WizardFormStep } from "@ktb/wizards";
  *
  * Design notes:
  * - `birthDate` is a `string` field holding an ISO `YYYY-MM-DD` date,
- *   NOT the document-store `date` kind (epoch ms): @ktb/forms
+ *   NOT the document-store `date` kind (epoch ms): @physal/forms
  *   SchemaForm has no date widget — the value arrives as a string —
  *   and wizard completion templates cannot convert ISO → epoch ms.
  *   The pattern constraint keeps the stored shape honest.
@@ -196,7 +196,7 @@ export const intakeWizard: WizardDefinition = {
 	description:
 		"Conte um pouco sobre você e o motivo da consulta antes do atendimento. Suas respostas ficam registradas no seu prontuário.",
 	// Same catalog grant as creating a patient record — the intake is
-	// the front door to the patient chart (see packages/rbac vocabulary).
+	// the front door to the patient chart (see plugins/rbac catalog).
 	permission: "patient.create",
 	submitLabel: "Continuar",
 	steps: [
@@ -251,7 +251,7 @@ export const intakeWizard: WizardDefinition = {
 /** `view.def` — staff browse table over submitted intakes at
  * `/v/patients-intake`. Title/field labels are `patients.*` catalog
  * keys (resolved via `ctx.i18n.catalog`); filter labels have no i18n
- * path in @ktb/views v1 and stay pt-BR literals. */
+ * path in @physal/views v1 and stay pt-BR literals. */
 export const intakeView: ViewDef = {
 	id: "patients-intake",
 	title: "patients.intake.viewTitle",

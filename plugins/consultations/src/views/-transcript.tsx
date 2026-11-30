@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
-import { sliceMessages } from "@ktb/i18n";
-import type { PageI18nSlice } from "@ktb/kernel";
+import { sliceMessages } from "@physal/framework/i18n";
+import type { PageI18nSlice } from "@physal/framework/kernel";
 
-import { Badge } from "@ktbhealth/ui/components/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@ktbhealth/ui/components/tabs";
+import { Badge } from "@physal/framework/ui/components/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@physal/framework/ui/components/tabs";
 
 import { BADGE_TONES, SPEAKER_STYLE } from "./-ui.ts";
 import { consultationMessages, I18N_NAMESPACE } from "../i18n.ts";
@@ -83,7 +83,7 @@ function Transcript({
 	);
 }
 
-// ---------- audio pipeline (P-015..P-018) ----------
+// ---------- audio pipeline ----------
 
 /** Subset of the consultation detail the transcript panel needs. */
 export interface AudioPipelineInfo {
@@ -158,7 +158,7 @@ export function useConsultationAudio<T extends AudioPipelineInfo>(
 	return state !== null && state.id === consultationId ? state.data : null;
 }
 
-// ---------- original vs corrected transcript view (P-018) ----------
+// ---------- original vs corrected transcript view ----------
 
 export interface TranscriptView {
 	text: string;
@@ -229,7 +229,7 @@ export function AudioTranscriptPanel({
 	locale = "en",
 }: {
 	consultationId: number | null;
-	/** DB catalog slice for this route's namespaces (PL-008). */
+	/** DB catalog slice for this route's namespaces. */
 	i18n?: PageI18nSlice;
 	/** Active UI locale — resolves the panel's copy and source captions. */
 	locale?: string;
@@ -241,7 +241,7 @@ export function AudioTranscriptPanel({
 	/** Reports the text currently on screen so callers (anamnesis
 	 *  generation) use exactly what the doctor is viewing. */
 	onActiveText?: (view: TranscriptView) => void;
-	/** Pre-resolved playback URL — the ZK path (T-147) fetches the
+	/** Pre-resolved playback URL — the ZK path fetches the
 	 * ciphertext, decrypts it in the browser and hands an object URL;
 	 * absent = the default authenticated endpoint. */
 	audioSrc?: string;

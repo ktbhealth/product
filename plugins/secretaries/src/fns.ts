@@ -4,9 +4,17 @@ import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import { Schema } from "effect";
 
-import { Email } from "@ktb/email";
-import { inviteAcceptPath } from "@ktb/invites";
-import { getDoctorContext, getLocale, getSessionUser, run, runAs } from "@ktb/server-fns";
+import { Email } from "@physal/framework/email";
+import { sendInviteEmail } from "@physal/framework/invites";
+import {
+	forbiddenTo,
+	getDoctorContext,
+	getLocale,
+	getSessionUser,
+	optionalSessionHandler,
+	run,
+	runAs,
+} from "@physal/framework/server-fns";
 
 import { secretaryMessages } from "./i18n.ts";
 import { Secretaries, type InviteErrorCode } from "./index.ts";
@@ -14,7 +22,7 @@ import type { DoctorAccess } from "./schema.ts";
 
 // Secretaries plugin server functions: the route modules under
 // src/routes/** are owned by this package and reach the app runtime
-// through @ktb/server-fns — no host imports. Every call runs as the
+// through @physal/server-fns — no host imports. Every call runs as the
 // *session* user: a doctor manages their own secretaries, never the
 // ones of a doctor they are acting for.
 
@@ -52,18 +60,20 @@ export const emailEnabledFn = createServerFn({ method: "GET" }).handler(() =>
 
 /** The session doctor's secretaries; null when the caller is anonymous
  * or has no doctor profile of their own. */
-export const listSecretariesFn = createServerFn({ method: "GET" }).handler(async () => {
-	const user = await getSessionUser();
-	if (!user) return null;
-	return runAs(
-		user,
-		Effect.gen(function* () {
-			const secretaries = yield* Secretaries;
-			const rows = yield* secretaries.list();
-			return rows.map(toItem);
-		}).pipe(Effect.catchTag("Forbidden", () => Effect.succeed(null))),
-	);
-});
+export const listSecretariesFn = createServerFn({ method: "GET" }).handler(
+	optionalSessionHandler(
+		() => null,
+		async ({ run }) => {
+			return run(
+				Effect.gen(function* () {
+					const secretaries = yield* Secretaries;
+					const rows = yield* secretaries.list();
+					return rows.map(toItem);
+				}).pipe(forbiddenTo(null)),
+			);
+		},
+	),
+);
 
 export type InviteSecretaryResult =
 	| { readonly ok: true; readonly secretary: SecretaryItem }
@@ -73,29 +83,20 @@ export type InviteSecretaryResult =
  * Tell the invitee by email, in the inviting doctor's current locale.
  * Someone with no account yet gets a single-use accept link that
  * creates it; an existing account is pointed at the staff sign-in.
- * Best effort: the delegation already exists, so a deployment without
- * email or a failed delivery never fails the invite.
+ * Delivery goes through the shared invites-kit sender (@physal/invites
+ * `sendInviteEmail`): queued on the outbox when bound, inline
+ * otherwise — best effort, the delegation already exists.
  */
-const notifyInvitee = async (to: string, doctorName: string): Promise<void> => {
-	const { getRequestUrl } = await import("@tanstack/react-start/server");
+const notifyInvitee = (to: string, doctorName: string): Promise<boolean> => {
 	const copy = secretaryMessages(getLocale()).inviteEmail;
-	const sender = await run(
-		Effect.map(Effect.serviceOption(Email), (email) => Option.getOrNull(email)),
-	);
-	if (!sender) return;
-	const acceptPath = await run(
-		inviteAcceptPath({ email: to, kind: "secretary", inviterName: doctorName }),
-	);
-	const url = new URL(acceptPath ?? "/login/secretary", getRequestUrl()).toString();
-	try {
-		await sender.send({
-			to,
-			subject: copy.subject(doctorName),
-			text: copy.body(doctorName, url, acceptPath !== null),
-		});
-	} catch (error) {
-		console.error("secretary invite email failed", error);
-	}
+	return sendInviteEmail({
+		to,
+		kind: "secretary",
+		inviterName: doctorName,
+		subject: copy.subject(doctorName),
+		body: (url, accept) => copy.body(doctorName, url, accept),
+		errorLabel: "secretary invite email failed",
+	});
 };
 
 /** Invite an email to act for the session doctor. */
@@ -114,9 +115,7 @@ export const inviteSecretaryFn = createServerFn({ method: "POST" })
 				Effect.catchTag("InviteRejected", (e) =>
 					Effect.succeed({ ok: false as const, error: e.code }),
 				),
-				Effect.catchTag("Forbidden", () =>
-					Effect.succeed({ ok: false as const, error: "failed" as const }),
-				),
+				forbiddenTo({ ok: false as const, error: "failed" as const }),
 			),
 		);
 		if (result.ok) {
@@ -130,14 +129,16 @@ export const inviteSecretaryFn = createServerFn({ method: "POST" })
  * not the session doctor's. */
 export const revokeSecretaryFn = createServerFn({ method: "POST" })
 	.validator((id: number) => decodeNumber(id))
-	.handler(async ({ data: id }) => {
-		const user = await getSessionUser();
-		if (!user) return { ok: false };
-		return runAs(
-			user,
-			Effect.gen(function* () {
-				const secretaries = yield* Secretaries;
-				return { ok: yield* secretaries.revoke(id) };
-			}).pipe(Effect.catchTag("Forbidden", () => Effect.succeed({ ok: false }))),
-		);
-	});
+	.handler(
+		optionalSessionHandler(
+			({ data: id }) => ({ ok: false }),
+			async ({ data: id, run }) => {
+				return run(
+					Effect.gen(function* () {
+						const secretaries = yield* Secretaries;
+						return { ok: yield* secretaries.revoke(id) };
+					}).pipe(forbiddenTo({ ok: false })),
+				);
+			},
+		),
+	);

@@ -1,22 +1,26 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { EventBus, type EventBusShape, makeEventBus } from "@effect-server-utils/cqrs";
-import { Forbidden, Principal } from "@ktb/authz";
-import { buildPermissions, Permissions } from "@ktb/rbac";
+import { Forbidden, Principal } from "@physal/framework/authz";
+import { buildPermissions, Permissions } from "@physal/framework/rbac";
 import { ConsultationsLive } from "@ktb/consultations";
-import { Db, makeDb } from "@ktb/db";
-import { makeD1 } from "@ktb/db/testing";
-import { consultations } from "@ktb/db/schema";
-import { eq } from "drizzle-orm";
+import { Db } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
+import { makeTestD1 } from "@ktb/app-db/testing";
+import { appointments, consultations, patients } from "@ktb/app-db/schema";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import { Patients, PatientsQueriesLive } from "@ktb/patients";
-import { makePlatformAdminGate, parsePlatformAdminEmails, PlatformAdmin } from "@ktb/platform";
-import { Tenant, type Tenant as TenantScope } from "@ktb/tenant";
+import {
+	makePlatformAdminGate,
+	parsePlatformAdminEmails,
+	PlatformAdmin,
+} from "@physal/framework/platform";
+import { Tenant, type Tenant as TenantScope } from "@physal/framework/tenant";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as ManagedRuntime from "effect/ManagedRuntime";
 
 import {
-	AGENDA_TEST_DDL,
 	agendaChromePlugin,
 	agendaPagesPlugin,
 	agendaServicesPlugin,
@@ -45,19 +49,13 @@ import {
 	AppointmentUpdated,
 } from "./api.ts";
 
-const DDL = `
-CREATE TABLE "user" (id TEXT PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL, email_verified INTEGER NOT NULL, image TEXT, banned INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);
+// Seed rows only — the schema comes from the real drizzle migrations
+// applied by makeTestD1 (@physal/db-testing).
+const FIXTURE_SQL = `
 INSERT INTO "user" (id, name, email, email_verified, image, banned, created_at, updated_at) VALUES ('u1', 'Dra', 'd@x.com', 0, NULL, 0, 0, 0);
 INSERT INTO "user" (id, name, email, email_verified, image, banned, created_at, updated_at) VALUES ('u2', 'Dr B', 'b@x.com', 0, NULL, 0, 0, 0);
-CREATE TABLE groups (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, slug TEXT NOT NULL UNIQUE, kind TEXT NOT NULL, meta TEXT, zk INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL DEFAULT 0);
-INSERT INTO groups (id, name, slug, kind, zk) VALUES (7, 'Clínica A', 'clinica-a', 'clinic', 0), (8, 'Clínica B', 'clinica-b', 'clinic', 0), (9, 'Clínica ZK', 'clinica-zk', 'clinic', 1);
-CREATE TABLE patients (synthetic INTEGER NOT NULL DEFAULT 0, id INTEGER PRIMARY KEY AUTOINCREMENT, owner_id TEXT NOT NULL REFERENCES "user"(id), name TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1, social_name TEXT, gender TEXT, birth_date TEXT, phone TEXT, email TEXT, preferred_language TEXT, address_line TEXT, address_number TEXT, address_complement TEXT, district TEXT, city TEXT, state TEXT, postal_code TEXT, country TEXT, mother_name TEXT, marital_status TEXT, race_color TEXT, nationality TEXT, emergency_contact_name TEXT, emergency_contact_relationship TEXT, emergency_contact_phone TEXT, created_at INTEGER, updated_at INTEGER, tenant_id INTEGER);
-CREATE TABLE patient_documents (id INTEGER PRIMARY KEY AUTOINCREMENT, patient_id INTEGER NOT NULL REFERENCES patients(id) ON DELETE CASCADE, type TEXT NOT NULL, country TEXT, number TEXT NOT NULL, created_at INTEGER NOT NULL DEFAULT 0, UNIQUE (patient_id, type));
-CREATE TABLE consultations (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT REFERENCES "user"(id), patient_id INTEGER REFERENCES patients(id), tenant_id INTEGER REFERENCES groups(id) ON DELETE SET NULL, transcript TEXT NOT NULL, anamnesis TEXT, review TEXT, engine TEXT, source TEXT NOT NULL DEFAULT 'browser', status TEXT NOT NULL DEFAULT 'done', bot_id TEXT, consent_at INTEGER, audio_key TEXT, audio_status TEXT NOT NULL DEFAULT 'none', audio_content_type TEXT, audio_size INTEGER, audio_error TEXT, server_transcript TEXT, corrected_transcript TEXT, enhancement_engine TEXT, anamnesis_hash TEXT, anamnesis_version INTEGER, blob_hash TEXT, synthetic INTEGER NOT NULL DEFAULT 0, eval_item_id INTEGER, created_at INTEGER NOT NULL, transcript_reviewed_at INTEGER, transcript_reviewed_by TEXT, anamnesis_reviewed_at INTEGER, anamnesis_reviewed_by TEXT, anamnesis_reviewed_version INTEGER, deferred_until INTEGER);
-CREATE TABLE permission_epoch (id INTEGER PRIMARY KEY, epoch INTEGER NOT NULL DEFAULT 0);
-CREATE TABLE relation_tuples (id INTEGER PRIMARY KEY AUTOINCREMENT, object_type TEXT NOT NULL, object_id TEXT NOT NULL, relation TEXT NOT NULL, subject_kind TEXT NOT NULL, subject_id TEXT NOT NULL, effect TEXT NOT NULL, tenant_id TEXT, expires_at INTEGER, granted_by TEXT, created_at INTEGER NOT NULL);
-${AGENDA_TEST_DDL}
-INSERT INTO patients (id, owner_id, name) VALUES (1, 'u1', 'Ana'), (2, 'u1', 'Bia'), (3, 'u2', 'Other Doc Patient'), (4, 'u1', 'Shared Pat');
+INSERT INTO groups (id, name, slug, kind, zk, created_at, updated_at) VALUES (7, 'Clínica A', 'clinica-a', 'clinic', 0, 0, 0), (8, 'Clínica B', 'clinica-b', 'clinic', 0, 0, 0), (9, 'Clínica ZK', 'clinica-zk', 'clinic', 1, 0, 0);
+INSERT INTO patients (id, owner_id, name, created_at) VALUES (1, 'u1', 'Ana', 0), (2, 'u1', 'Bia', 0), (3, 'u2', 'Other Doc Patient', 0), (4, 'u1', 'Shared Pat', 0);
 UPDATE patients SET tenant_id = 7 WHERE id = 4;
 -- T-182: personal-patient record authz resolves owner tuples — the raw
 -- inserts above bypass createPatient's tuple write, so mirror it.
@@ -74,7 +72,7 @@ describe("agenda repo", () => {
 	let db: ReturnType<typeof makeDb>;
 
 	beforeAll(() => {
-		db = makeDb(makeD1(DDL));
+		db = makeDb(makeTestD1(FIXTURE_SQL));
 	});
 
 	it("creates, gets and lists appointments in window order", async () => {
@@ -189,6 +187,37 @@ describe("agenda repo", () => {
 		expect(rows.map((r) => r.id)).not.toContain(cancelled?.id);
 	});
 
+	it("due-reminder listing skips ZK-tenant patients (ciphertext names)", async () => {
+		const now = new Date();
+		const soon = new Date(now.getTime() + 5 * 60 * 1000);
+		// Patient under the seeded ZK clinic (group 9, zk=1) — its name is
+		// a `v1.` envelope the sweep cannot decrypt, so the appointment
+		// must never reach AppointmentReminderDue.
+		const [zkPatient] = await db
+			.insert(patients)
+			.values({ ownerId: "u1", tenantId: 9, name: "v1.ciphertext", createdAt: new Date() })
+			.returning();
+		const zkDue = await createAppointment(db, {
+			ownerId: "u1",
+			patientId: zkPatient!.id,
+			tenantId: 9,
+			startsAt: soon,
+			durationMin: 30,
+		});
+		// Control: a non-ZK clinic patient (group 7) still reminds.
+		const plainDue = await createAppointment(db, {
+			ownerId: "u1",
+			patientId: 4,
+			tenantId: 7,
+			startsAt: soon,
+			durationMin: 30,
+		});
+
+		const rows = await listDueAppointments(db, now, REMINDER_LEAD_MS);
+		expect(rows.map((r) => r.id)).not.toContain(zkDue?.id);
+		expect(rows.map((r) => r.id)).toContain(plainDue?.id);
+	});
+
 	it("findOverlappingAppointment is per-owner, half-open and ignores freed slots", async () => {
 		const base = new Date(Date.now() + 30 * day);
 		const at = (min: number) => new Date(base.getTime() + min * 60_000);
@@ -237,7 +266,7 @@ describe("AppointmentsLive", () => {
 	const TENANT_A: TenantScope = { id: 7, kind: "clinic", slug: "clinica-a", role: "member" };
 
 	beforeAll(async () => {
-		db = makeDb(makeD1(DDL));
+		db = makeDb(makeTestD1(FIXTURE_SQL));
 		const busRuntime = ManagedRuntime.make(makeEventBus());
 		bus = await busRuntime.runPromise(EventBus);
 		const infra = Layer.mergeAll(
@@ -286,7 +315,7 @@ describe("AppointmentsLive", () => {
 
 	const input = (startsAt: Date, patientId = 1) => ({ patientId, startsAt });
 
-	// The overlap guard (P-119-A) rejects double-bookings, and these cases
+	// The overlap guard rejects double-bookings, and these cases
 	// share one DB — every slot() is a fresh hour, tomorrow onwards.
 	let slotSeq = 0;
 	const slot = (offset = 0) => new Date(Date.now() + day + offset + slotSeq++ * 60 * 60 * 1000);
@@ -564,6 +593,127 @@ describe("AppointmentsLive", () => {
 		).toBeNull();
 	});
 
+	// A Db whose appointments-claim UPDATE first runs `sentinel` —
+	// simulating a concurrent start winning the `consultation_id IS
+	// NULL` race — and whose consultations DELETE always fails, so the
+	// loser's orphan-cleanup takes its logged catchCause path.
+	const racingDb = (sentinel: () => Promise<unknown>) => {
+		const wrap = (node: object): object =>
+			new Proxy(node, {
+				get(b, p, r) {
+					const v = Reflect.get(b, p, b);
+					if (typeof v !== "function") return v;
+					return (...args: unknown[]) => {
+						const out = v.apply(b, args);
+						if (p === "returning") {
+							return (async () => {
+								await sentinel();
+								return out;
+							})();
+						}
+						return out !== null && typeof out === "object" ? wrap(out) : out;
+					};
+				},
+			});
+		return new Proxy(db, {
+			get(target, prop, receiver) {
+				if (prop === "update") {
+					return (table: unknown) => {
+						if (table !== appointments) return target.update(table as never);
+						return wrap(target.update(table as never) as object);
+					};
+				}
+				if (prop === "delete") {
+					return (table: unknown) => {
+						if (table === consultations) {
+							return { where: () => Promise.reject(new Error("consultation delete down")) };
+						}
+						return target.delete(table as never);
+					};
+				}
+				return Reflect.get(target, prop, receiver);
+			},
+		});
+	};
+
+	const runtimeWithDb = (dbClient: unknown) => {
+		const infra = Layer.mergeAll(
+			Layer.succeed(Db, dbClient as never),
+			Layer.succeed(PlatformAdmin, makePlatformAdminGate(parsePlatformAdminEmails("admin@x.com"))),
+			Layer.succeed(Permissions, buildPermissions(db)),
+			Layer.succeed(EventBus, bus),
+		);
+		const queries = PatientsQueriesLive.pipe(Layer.provide(infra));
+		const consults = ConsultationsLive.pipe(Layer.provideMerge(queries), Layer.provideMerge(infra));
+		const services = AppointmentsLive.pipe(
+			Layer.provideMerge(consults),
+			Layer.provideMerge(queries),
+			Layer.provideMerge(infra),
+		);
+		return ManagedRuntime.make(services);
+	};
+
+	it("start reuses the winner's link when a concurrent claim wins", async () => {
+		const row = await asUser(
+			"u1",
+			call((p) => p.create("u1", input(slot()))),
+		);
+		const appointmentId = row!.id;
+		// The winner linked a consultation first — the loser's claim
+		// UPDATE matches zero rows and it must adopt the stored link.
+		const winnerDb = racingDb(
+			() =>
+				Promise.resolve(
+					db
+						.update(appointments)
+						.set({
+							consultationId: sql`(SELECT MAX(id) FROM consultations)`,
+						})
+						.where(and(eq(appointments.id, appointmentId), isNull(appointments.consultationId))),
+				) as Promise<unknown>,
+		);
+		const rt = runtimeWithDb(winnerDb);
+		try {
+			const result = await rt.runPromise(
+				call((p) => p.start("u1", appointmentId)).pipe(
+					Effect.provideService(Principal, { userId: "u1" }),
+				),
+			);
+			expect(result?.consultationId).toBeTypeOf("number");
+			const stored = await getAppointment(db, appointmentId);
+			expect(stored?.consultationId).toBe(result?.consultationId);
+		} finally {
+			await rt.dispose();
+		}
+	});
+
+	it("start returns null when the appointment disappears mid-claim", async () => {
+		const row = await asUser(
+			"u1",
+			call((p) => p.create("u1", input(slot()))),
+		);
+		const appointmentId = row!.id;
+		// The row is deleted before the claim lands — the loser finds
+		// nothing to adopt and reports null.
+		const goneDb = racingDb(
+			() =>
+				Promise.resolve(
+					db.delete(appointments).where(eq(appointments.id, appointmentId)),
+				) as Promise<unknown>,
+		);
+		const rt = runtimeWithDb(goneDb);
+		try {
+			const result = await rt.runPromise(
+				call((p) => p.start("u1", appointmentId)).pipe(
+					Effect.provideService(Principal, { userId: "u1" }),
+				),
+			);
+			expect(result).toBeNull();
+		} finally {
+			await rt.dispose();
+		}
+	});
+
 	it("start refuses terminal appointments", async () => {
 		const row = await asUser(
 			"u1",
@@ -761,15 +911,15 @@ describe("AppointmentsLive", () => {
 // ---------- service without the Permissions port ----------
 
 describe("AppointmentsLive without the Permissions port", () => {
-	// T-182: the patient-link guard resolves owner tuples through
-	// @ktb/rbac's Permissions service — when the rbac plugin isn't
+	// the patient-link guard resolves owner tuples through
+	// @physal/rbac's Permissions service — when the rbac plugin isn't
 	// composed the check must fail closed (Forbidden), never allow.
 	let runtime: ManagedRuntime.ManagedRuntime<Appointments, never>;
 	let db: ReturnType<typeof makeDb>;
 	let bus: EventBusShape;
 
 	beforeAll(async () => {
-		db = makeDb(makeD1(DDL));
+		db = makeDb(makeTestD1(FIXTURE_SQL));
 		const busRuntime = ManagedRuntime.make(makeEventBus());
 		bus = await busRuntime.runPromise(EventBus);
 		const infra = Layer.mergeAll(
@@ -846,10 +996,42 @@ describe("agenda plugins", () => {
 		}
 	});
 
+	it("projects AppointmentReminderDue into a localized notification draft", () => {
+		const ingestion = agendaServicesPlugin.notificationIngestions?.[0];
+		expect(ingestion?.event).toBe(AppointmentReminderDue);
+		const event = {
+			id: 7,
+			ownerId: "u1",
+			patientName: "Ana",
+			startsAt: new Date("2026-01-02T14:30:00Z"),
+		};
+		const draft = ingestion!.project(event, { zk: false, locale: "en" });
+		expect(draft).toMatchObject({
+			userId: "u1",
+			kind: "appointment.reminder",
+			title: "Appointment starting soon",
+			payload: JSON.stringify({ appointmentId: 7 }),
+		});
+		expect(draft.body).toMatch(/^Ana — \d{1,2}:\d{2}/);
+
+		// ZK tenants get the metadata-only body — the patient name never lands.
+		const zkDraft = ingestion!.project(event, { zk: true, locale: "pt-BR" });
+		expect(zkDraft.title).toBe("Consulta prestes a começar");
+		expect(zkDraft.body).not.toContain("Ana");
+
+		// A null patientName degrades to the ZK-safe body too.
+		const nullName = ingestion!.project(
+			{ ...event, patientName: null },
+			{ zk: false, locale: "en" },
+		);
+		expect(nullName.body).toContain("Starts at");
+	});
+
 	it("exports the discovery plugins array", () => {
 		expect(plugins.map((p) => p.id)).toEqual([
 			"agenda.tables",
 			"agenda.services",
+			"agenda.routes",
 			"agenda.pages",
 			"agenda.chrome",
 		]);

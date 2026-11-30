@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { TriangleAlertIcon } from "lucide-react";
 
-import { Alert } from "@ktbhealth/ui/components/alert";
+import { Alert } from "@physal/framework/ui/components/alert";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -11,9 +11,9 @@ import {
 	AlertDialogFooter,
 	AlertDialogHeader,
 	AlertDialogTitle,
-} from "@ktbhealth/ui/components/alert-dialog";
-import { Checkbox } from "@ktbhealth/ui/components/checkbox";
-import { Spinner } from "@ktbhealth/ui/components/spinner";
+} from "@physal/framework/ui/components/alert-dialog";
+import { Checkbox } from "@physal/framework/ui/components/checkbox";
+import { Spinner } from "@physal/framework/ui/components/spinner";
 import type { PatientMessages } from "../i18n.ts";
 
 /** Host-injected deletion: impact preview + the cascade itself. */

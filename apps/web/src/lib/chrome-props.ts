@@ -1,10 +1,10 @@
-import type { ChromeProps, Plugin } from "@ktb/kernel";
-import type { ResolvedTheme } from "@ktb/theme/types";
+import type { ChromeProps, Plugin } from "@physal/framework/kernel";
+import type { ResolvedTheme } from "@physal/framework/theme/types";
 
 import { changeLocale, localeName } from "#/lib/i18n.ts";
 
 /**
- * ChromeProps factory for portal shells (P-082): `portal.brand`
+ * ChromeProps factory for portal shells: `portal.brand`
  * contributions are `component` chrome entries that need the full
  * host-injected context (locale, user, labels, sign-out). Plugins may
  * not import the host's i18n/auth, so the route builds the payload
@@ -13,7 +13,7 @@ import { changeLocale, localeName } from "#/lib/i18n.ts";
  * `labels` stays empty — chrome components fall back to their own
  * English literals per documented key. `signOut` is injected by the
  * route (it already owns the auth-client call for PortalShell).
- * `locales`/`localeName` derive from the route's i18n slice (PL-008):
+ * `locales`/`localeName` derive from the route's i18n slice:
  * enabled locale codes plus endonyms resolved from `app.locale_*`.
  */
 export const portalChromeProps = (
@@ -34,7 +34,7 @@ export const portalChromeProps = (
 	setLocale: changeLocale,
 	labels: {},
 	signOut,
-	// Resolved theme for brand chrome (PL-006 phase 7) — same injection
+	// Resolved theme for brand chrome — same injection
 	// the app shell gives `app.header.brand` components.
 	theme: theme ?? null,
 });

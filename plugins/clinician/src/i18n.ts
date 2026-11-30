@@ -68,7 +68,7 @@ export const isClinicianLocale = (locale: string): locale is ClinicianLocale =>
 export const clinicianMessages = (locale: string): ClinicianMessages =>
 	CATALOGS[isClinicianLocale(locale) ? locale : BASE_LOCALE];
 
-/** DB namespace this catalog imports into (PL-008 Phase 4). */
+/** DB namespace this catalog imports into (Phase 4). */
 export const I18N_NAMESPACE = "clinician";
 
 /** Manifest importer entrypoint (tools/gen-i18n-manifest.mjs). */

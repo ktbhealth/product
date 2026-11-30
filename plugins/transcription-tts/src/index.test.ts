@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ContributionRegistry } from "@ktb/eval-core";
+import { ContributionRegistry } from "@physal/framework/eval-core";
 import { TtsPort } from "@ktb/eval-consultation/ports";
 
 import { plugins } from "./index.ts";

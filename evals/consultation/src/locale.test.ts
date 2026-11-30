@@ -8,7 +8,7 @@ import { buildScriptContext, renderScript } from "./scriptgen.ts";
 import type { Persona } from "./schema.ts";
 
 /**
- * Locale-profile injection tests (T-118): a toy "xx" profile must
+ * Locale-profile injection tests: a toy "xx" profile must
  * change normalize/numberToWords/speaker-label/PII/script behavior,
  * while every default stays pt-BR. The profile is plain data — no
  * framework, no registry lookup.

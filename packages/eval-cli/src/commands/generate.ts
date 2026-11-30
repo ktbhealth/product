@@ -7,9 +7,8 @@
  *     [--run-id id]
  *
  * Persona matrix (sub-sampled) → Eta script → TTS → sqlite manifest +
- * blob provenance + JSONL report — the same flow as the retired
- * eval-adapter-local generate script, now driven by the suite
- * manifest's dataset pin and resolved adapter profile.
+ * blob provenance + JSONL report, driven by the suite manifest's
+ * dataset pin and resolved adapter profile.
  */
 
 import * as fs from "node:fs";
@@ -21,7 +20,7 @@ import * as Layer from "effect/Layer";
 import * as Schedule from "effect/Schedule";
 import { Argument, Command, Flag } from "effect/cli";
 
-import { EvalStorePort, type DatasetManifest, type Experiment } from "@ktb/eval-core";
+import { EvalStorePort, type DatasetManifest, type Experiment } from "@physal/framework/eval-core";
 import {
 	DEFAULT_MATRIX,
 	generateDataset,
@@ -89,10 +88,10 @@ export const makeGenerateCommand = (ctx: CmdContext) =>
 				const manifest = suite.manifest;
 				const profile = yield* selectProfile(cfg.profile, suite);
 				const { resolution } = resolveFor(suite, profile);
-				// Domain definition (P-079): the manifest's `domain` id
+				// Domain definition: the manifest's `domain` id
 				// resolves to a discovered domain.ts (extends chain +
 				// domainParams overrides merged). Absent definition →
-				// pre-P-079 defaults below; invalid domainParams is a
+				// pre- defaults below; invalid domainParams is a
 				// manifest bug → usage error.
 				const domains = yield* Effect.tryPromise({
 					try: () => loadDomains(ctx.evalsDir),
@@ -107,7 +106,7 @@ export const makeGenerateCommand = (ctx: CmdContext) =>
 				// generate-only profile.
 				yield* assertCapabilities(suite, profile, resolution, ["tts"]);
 
-				// Domain params (P-079): `params.dataset` supplies the
+				// Domain params: `params.dataset` supplies the
 				// generator defaults flags fall back to; `params.voices`
 				// the voice rotation. Flags always win.
 				const domainParams = effDomain?.definition.params;
@@ -156,7 +155,7 @@ export const makeGenerateCommand = (ctx: CmdContext) =>
 				// chain dir (leaf first) so an extending domain still
 				// finds templates declared by its parent pack. No
 				// templates section (or no domain definition) → the
-				// pre-P-079 consultation path.
+				// pre- consultation path.
 				const templateRel = effDomain?.definition.templates?.dir;
 				const templateCandidates =
 					templateRel !== undefined && effDomain !== undefined && effDomain.dirs.length > 0
@@ -168,7 +167,7 @@ export const makeGenerateCommand = (ctx: CmdContext) =>
 					try: () => fs.readFileSync(path.join(templateDir, locale, `${templateName}.eta`), "utf8"),
 					catch: userError,
 				});
-				// T-135: the .eta template IS the generation prompt on the
+				// the.eta template IS the generation prompt on the
 				// deterministic path — name+version+fnv1a content hash,
 				// recorded on both the DatasetManifest generator block and
 				// the Experiment summary.
@@ -179,7 +178,7 @@ export const makeGenerateCommand = (ctx: CmdContext) =>
 				const startedAt = Date.now();
 				const ttsKey = resolution.adapters.tts ?? "stub";
 				const voices = jsonStringArray(domainParams?.voices) ?? ["br_male_1", "br_female_1"];
-				// Multi-speaker voices (P-080): `params.speakerVoices` maps
+				// Multi-speaker voices: `params.speakerVoices` maps
 				// dialogue roles → voice aliases, e.g.
 				// {"doctor":"br_male_1","patient":"br_female_1"}. Present →
 				// the TTS adapter renders each script turn with its own
@@ -201,7 +200,7 @@ export const makeGenerateCommand = (ctx: CmdContext) =>
 					...(speakerVoices !== undefined ? { speakerVoices } : {}),
 				});
 
-				// Persona matrix from the domain definition (P-079) —
+				// Persona matrix from the domain definition —
 				// domainParams.personas may have narrowed it; absent a
 				// definition, the pack's DEFAULT_MATRIX applies.
 				const matrix = effDomain?.definition.personas ?? DEFAULT_MATRIX;
@@ -243,7 +242,7 @@ export const makeGenerateCommand = (ctx: CmdContext) =>
 							},
 						});
 
-						// Market-parity artifacts (P-076): the generated
+						// Market-parity artifacts: the generated
 						// cohort registers a DatasetManifest (id+version
 						// pinned by contentHash — a same-version regen with
 						// different content is rejected by the store) and
@@ -304,7 +303,7 @@ export const makeGenerateCommand = (ctx: CmdContext) =>
 								failed: r.failed.length,
 								latencyMs: r.latencyMs,
 								datasetVersion,
-								// T-135: record the resolved adapter identity —
+								// record the resolved adapter identity —
 								// which TTS engine produced the cohort — plus a
 								// hash of the .eta template source so prompt
 								// drift shows up in experiment compares.

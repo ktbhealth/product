@@ -1,7 +1,7 @@
 import * as Effect from "effect/Effect";
 import { describe, expect, it } from "vitest";
 
-import { PortError } from "@ktb/eval-core";
+import { PortError } from "@physal/framework/eval-core";
 import { fnvHex, LlmPort } from "@ktb/eval-consultation";
 
 import { makeAcpSessionLlm } from "./acp-llm.ts";

@@ -1,25 +1,42 @@
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
-import type * as Layer from "effect/Layer";
 
-import type { DecisionsPort, PortError, TaskEnvelope } from "@ktb/eval-core";
+import type { PortError } from "@physal/framework/eval-core";
 
 import type {
 	AcousticProfile,
 	AsrResult,
 	AudioRef,
 	BlobMeta,
-	EditList,
 	RunRecord,
 	Sample,
 	SampleOrigin,
 	SampleResult,
 } from "./schema.ts";
 
-// Generic ports moved to @ktb/eval-core (P-074) — re-exported so
-// consumers import the tags from `@ktb/eval-consultation` directly.
-export { DecisionsPort, EvalPort, PortError, ReportPort } from "@ktb/eval-core";
-export type { TaskEnvelope } from "@ktb/eval-core";
+// Port contracts live in @physal/eval-core — the generative/
+// decision ENDPOINT contracts (LlmPort, the factories and the
+// Platform* services) live there too, so production plugins depend on
+// @physal/eval-core rather than this evals/-workspace pack. Re-exported so
+// consumers keep importing the tags from `@ktb/eval-consultation`
+// directly. The Context key strings are contract — serialized service
+// references key on them.
+export {
+	DecisionsFactory,
+	DecisionsPort,
+	EvalPort,
+	LlmFactory,
+	LlmPort,
+	PlatformDecisions,
+	PlatformLlm,
+	PortError,
+	ReportPort,
+} from "@physal/framework/eval-core";
+export type {
+	LlmEndpointDescriptor,
+	LlmEndpointPreset,
+	TaskEnvelope,
+} from "@physal/framework/eval-core";
 
 /**
  * Eval-dataset ports — hexagonal boundary. The domain pipeline
@@ -28,7 +45,7 @@ export type { TaskEnvelope } from "@ktb/eval-core";
  * literals.
  *
  * The GENERIC ports (PortError, TaskEnvelope, EvalPort, ReportPort)
- * live in @ktb/eval-core; this file keeps the transcription/consult
+ * live in @physal/eval-core; this file keeps the transcription/consult
  * domain ports — the domain-specific half of the pack's boundary.
  */
 
@@ -44,7 +61,7 @@ export type { TaskEnvelope } from "@ktb/eval-core";
  * output straight in, so a caller that routes real consult text
  * through TtsPort would egress unscrubbed PHI to a hosted voice
  * endpoint. Today the only producer is the synthetic dataset
- * generator — keep it that way. TODO(phase-2): a guardTtsPort
+ * generator — keep it that way. TODO: a guardTtsPort
  * mirroring guardAsrPort (scrub-or-refuse on untrusted provenance)
  * once real-audio ingest exists. */
 export class TtsPort extends Context.Service<
@@ -95,26 +112,6 @@ export class AsrPort extends Context.Service<
 		) => Effect.Effect<{ asr: AsrResult; record: RunRecord }, PortError>;
 	}
 >()("@ktb/eval-consultation/AsrPort") {}
-
-/** Generative model port — ACP-delegated in live adapters.
- * `egress` declares whether envelope input text may leave the
- * perimeter (remote agent vs in-process); the pipeline only ever sends
- * scrubbed text, so this is informational today — declared for the
- * same structural policy as the other ports. */
-export class LlmPort extends Context.Service<
-	LlmPort,
-	{
-		readonly egress?: boolean;
-		readonly generate: (
-			envelope: TaskEnvelope,
-		) => Effect.Effect<{ text: string; record: RunRecord }, PortError>;
-		/** Surface correction: returns a reversible edit list, never a
-		 * rewritten blob — edits stay auditable/rollback-able. */
-		readonly correct: (
-			envelope: TaskEnvelope,
-		) => Effect.Effect<{ edits: EditList; record: RunRecord }, PortError>;
-	}
->()("@ktb/eval-consultation/LlmPort") {}
 
 /**
  * Cleanup gate — decides WHICH spans of an ASR transcript the
@@ -185,7 +182,7 @@ export class DatasetStorePort extends Context.Service<
 		 * `file://` AudioRefs, provider-hosted URLs). Same meta contract
 		 * as `putBlob`: omitted origin records `unknown`. This is what
 		 * makes `getBlobMeta` answer in the real generate→transcribe
-		 * flow (M1). */
+		 * flow. */
 		readonly putBlobMeta: (
 			uri: string,
 			meta?: { readonly origin: SampleOrigin },
@@ -239,7 +236,7 @@ export interface EvalRunnerOutcome {
 
 /**
  * Executes the transcription-eval pipeline over caller-owned items —
- * the in-app validator workflow's run step (P-081). The caller keeps
+ * the in-app validator workflow's run step. The caller keeps
  * state (progress rows, verdicts); the port reports per-item outcomes
  * through `onSample` so progress lands durably as each sample finishes
  * rather than in one end-of-run blob. Implementations live in adapter
@@ -271,130 +268,3 @@ export class EvalArtifacts extends Context.Service<
 		readonly getAudio: (uri: string) => Effect.Effect<Uint8Array | null, PortError>;
 	}
 >()("@ktb/eval-consultation/EvalArtifacts") {}
-
-/** Provider descriptor for a generative endpoint — the rows the eval
- * lab's endpoint CRUD persists. `kind` selects the wire protocol:
- * `acp` = JSON-RPC agent transport (Claude Code, Gemini CLI, custom
- * agents); `openai` = OpenAI-compatible chat completions (Ollama, LM
- * Studio, GPT, Gemini's compat endpoint); `systemone` = a System One
- * decision-model endpoint (`POST /v1/systemone`) — NOT generative, so
- * it resolves through DecisionsFactory/DecisionsPort, never LlmFactory.
- * `secretRef` is the NAME of
- * an env var holding the API key — keys never live in tables. */
-export interface LlmEndpointDescriptor {
-	readonly kind: "acp" | "openai" | "systemone";
-	/** Optional for acp+ws bridge endpoints (F3b): absent/empty means
-	 * "connect through the AcpBridge durable object" — the agent lives
-	 * behind a local ai-bridge CLI, not a URL. */
-	readonly baseUrl: string;
-	/** Owning ai_endpoint row id — set by the plugin's descriptor
-	 * resolution; the bridge DO names itself `idFromName(endpointId)`. */
-	readonly endpointId?: number;
-	readonly model?: string;
-	readonly sessionId?: string;
-	readonly secretRef?: string;
-	/** ACP transport — `ws` is the HTTP/WebSocket path adapters in this
-	 * runtime support; `child`/`ssh` require a Node-runtime driver and
-	 * resolve to a PortError under workerd. Absent = `ws`. */
-	readonly transport?: "ws" | "child" | "ssh";
-	/** Agent command for `child`/`ssh` ACP transports — e.g.
-	 * `claude-agent-acp` or `gemini --acp`. Spawned by
-	 * @ktb/ai-adapter-node; unused by `ws`/`openai`. */
-	readonly agentCmd?: string;
-	/** SSH target (`user@host`) for the `ssh` ACP transport — the
-	 * `agentCmd` runs on that host. Unused by `child`/`ws`. */
-	readonly sshHost?: string;
-	/** Raw API key resolved server-side (e.g. from the credentials
-	 * store) — never persisted on the endpoint row. */
-	readonly apiKey?: string;
-	readonly timeoutMs?: number;
-}
-
-/** A starter endpoint for the eval lab's endpoint form — surfaced by
- * the bound adapter so provider endpoints stay in the exempt edge
- * (the arch preset bans provider literals in port/domain code). `label`
- * is the UI-facing chip name; the rest pre-fills the form fields. */
-export interface LlmEndpointPreset {
-	readonly label: string;
-	readonly kind: LlmEndpointDescriptor["kind"];
-	readonly baseUrl: string;
-	readonly model?: string;
-}
-
-/** Factory port — resolves an endpoint descriptor into a bound
- * LlmPort layer on demand. Lives next to the other eval ports so
- * plugins (eval lab) can build per-endpoint generators without
- * importing adapters: the composition root binds one factory and the
- * plugin asks it for concrete ports. `test` is a liveness ping used
- * by the endpoint CRUD's "test connection" action. `presets` is the
- * adapter's list of provider starter endpoints the endpoint dialog
- * offers as one-click chips — optional since adapters may know no
- * hosted providers. */
-export class LlmFactory extends Context.Service<
-	LlmFactory,
-	{
-		readonly resolve: (
-			descriptor: LlmEndpointDescriptor,
-		) => Effect.Effect<Layer.Layer<LlmPort>, PortError>;
-		readonly test: (descriptor: LlmEndpointDescriptor) => Effect.Effect<void, PortError>;
-		readonly presets?: readonly LlmEndpointPreset[];
-	}
->()("@ktb/eval-consultation/LlmFactory") {}
-
-/**
- * Platform-default generative endpoint for PRODUCTION surfaces
- * (transcript cleanup, anamnesis extraction) — bound by the
- * ai-provider plugin's services layer. `defaultLayer` resolves the
- * enabled `scope='platform'` `is_default` endpoint through LlmFactory
- * on every call, so admin changes apply without a restart; `null`
- * means "no platform default configured" and consumers fall back to
- * env-derived provider config, then their deterministic path. Absent
- * service (plugin not registered) is the same fallback — read it via
- * `Effect.serviceOption`.
- */
-export class PlatformLlm extends Context.Service<
-	PlatformLlm,
-	{
-		readonly defaultLayer: () => Effect.Effect<Layer.Layer<LlmPort> | null, never, unknown>;
-	}
->()("@ktb/eval-consultation/PlatformLlm") {}
-
-/**
- * Factory port for DECISION endpoints — the `systemone` kind of the
- * shared `ai_endpoint` table. Mirrors LlmFactory: the composition root
- * binds one factory (adapter edge) and consumers (the ai-provider
- * plugin's PlatformDecisions, eval tooling) ask it for concrete
- * DecisionsPort layers per descriptor, never importing adapters.
- * `resolve` fails PortError for non-`systemone` kinds — a generative
- * descriptor is LlmFactory's job, not this port's. `test` is the same
- * liveness ping contract as LlmFactory.test. `presets` carries the
- * adapter's provider starter endpoints (e.g. a hosted System One
- * baseUrl) for the endpoint dialog's preset chips. */
-export class DecisionsFactory extends Context.Service<
-	DecisionsFactory,
-	{
-		readonly resolve: (
-			descriptor: LlmEndpointDescriptor,
-		) => Effect.Effect<Layer.Layer<DecisionsPort>, PortError>;
-		readonly test: (descriptor: LlmEndpointDescriptor) => Effect.Effect<void, PortError>;
-		readonly presets?: readonly LlmEndpointPreset[];
-	}
->()("@ktb/eval-consultation/DecisionsFactory") {}
-
-/**
- * Platform-default DECISION endpoint — the `systemone` sibling of
- * PlatformLlm, bound by the ai-provider plugin's services layer.
- * `defaultLayer` resolves the enabled `scope='platform'` `is_default`
- * endpoint of kind `systemone` through DecisionsFactory on every call,
- * so admin changes apply without a restart; `null` means "no platform
- * decision default configured" and consumers fall back to their own
- * env-derived decision config (e.g. EVAL_SYSTEMONE_URL). Absent service
- * (plugin not registered, or no DecisionsFactory bound) is the same
- * fallback — read it via `Effect.serviceOption`.
- */
-export class PlatformDecisions extends Context.Service<
-	PlatformDecisions,
-	{
-		readonly defaultLayer: () => Effect.Effect<Layer.Layer<DecisionsPort> | null, never, unknown>;
-	}
->()("@ktb/eval-consultation/PlatformDecisions") {}

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { reactStartMock } from "@ktb/server-fns/testing";
+import { reactStartMock } from "@physal/framework/server-fns/testing";
 
 import * as Effect from "effect/Effect";
 
@@ -18,13 +18,21 @@ vi.mock("@tanstack/react-start", () => reactStartMock());
 vi.mock("@tanstack/react-start/server", () => ({
 	getRequestUrl: () => new URL("https://app.ktb.test/consultations/new"),
 }));
-vi.mock("@ktb/server-fns", () => mocks);
+vi.mock("@physal/framework/server-fns", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@physal/framework/server-fns")>();
+	return Object.assign({}, actual, mocks, actual.serverFnHandlerMocks(), {
+		forbiddenTo: actual.forbiddenTo,
+	});
+});
 
-import { Forbidden } from "@ktb/authz";
-import { Db, makeDb } from "@ktb/db";
-import { makeD1 } from "@ktb/db/testing";
-import { Email, type EmailSender } from "@ktb/email";
-import { Invites } from "@ktb/invites";
+import { Forbidden } from "@physal/framework/authz";
+import { Db } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
+import { makeTestD1 } from "@ktb/app-db/testing";
+
+import { Email, type EmailSender } from "@physal/framework/email";
+import { Invites } from "@physal/framework/invites";
+import { Outbox } from "@physal/framework/outbox";
 
 import { PatientInviteRejected, PatientLinks } from "./index.ts";
 import {
@@ -38,31 +46,26 @@ import {
 } from "./fns.ts";
 
 const DDL = `
-CREATE TABLE groups (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, slug TEXT NOT NULL UNIQUE, kind TEXT NOT NULL, meta TEXT, zk INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL DEFAULT 0);
-INSERT INTO groups (id, name, slug, kind, zk) VALUES (8, 'ZK Clinic', 'clinic-8', 'clinic', 1);
-CREATE TABLE patients (synthetic INTEGER NOT NULL DEFAULT 0, id INTEGER PRIMARY KEY AUTOINCREMENT, owner_id TEXT NOT NULL, name TEXT NOT NULL, email TEXT, tenant_id INTEGER);
-INSERT INTO patients (id, owner_id, name, email) VALUES
-  (1, 'doc', 'Ana', 'ana@ktb.test'), (2, 'doc', 'Leo', NULL), (3, 'other', 'Rui', 'rui@ktb.test');
-CREATE TABLE patient_access (id INTEGER PRIMARY KEY AUTOINCREMENT, patient_id INTEGER NOT NULL, user_id TEXT, email TEXT, relation TEXT NOT NULL, status TEXT NOT NULL, source TEXT NOT NULL, granted_by TEXT, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);
+INSERT INTO groups (id, name, slug, kind, zk, created_at, updated_at) VALUES (8, 'ZK Clinic', 'clinic-8', 'clinic', 1, 0, 0);
+INSERT INTO patients (id, owner_id, name, email, created_at) VALUES
+  (1, 'doc', 'Ana', 'ana@ktb.test', 0), (2, 'doc', 'Leo', NULL, 0), (3, 'other', 'Rui', 'rui@ktb.test', 0);
 INSERT INTO patient_access (patient_id, user_id, relation, status, source, created_at, updated_at) VALUES
   (1, 'ana', 'self', 'active', 'invite', 0, 0),
   (1, 'eva', 'guardian', 'invited', 'invite', 0, 0);
 INSERT INTO patient_access (patient_id, user_id, email, relation, status, source, created_at, updated_at) VALUES
   (1, NULL, 'nobody@ktb.test', 'self', 'invited', 'invite', 0, 0),
   (2, NULL, 'leo@ktb.test', 'self', 'invited', 'invite', 0, 0);
-CREATE TABLE portal_keys (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT NOT NULL, wrap_public_key TEXT NOT NULL, sign_public_key TEXT NOT NULL, created_at INTEGER NOT NULL DEFAULT 0);
-INSERT INTO portal_keys (user_id, wrap_public_key, sign_public_key) VALUES
-  ('ana', 'anaDev1', 's1'), ('ana', 'anaDev2', 's2');
-CREATE TABLE consultations (id INTEGER PRIMARY KEY AUTOINCREMENT, patient_id INTEGER, transcript TEXT NOT NULL, anamnesis TEXT, synthetic INTEGER NOT NULL DEFAULT 0, eval_item_id INTEGER, transcript_reviewed_at INTEGER, transcript_reviewed_by TEXT, anamnesis_reviewed_at INTEGER, anamnesis_reviewed_by TEXT, anamnesis_reviewed_version INTEGER, deferred_until INTEGER);
-INSERT INTO consultations (id, patient_id, transcript, anamnesis) VALUES
-  (10, 1, 'v1.ct', NULL), (11, 1, 'plain', '{}'), (12, 1, 'plain', 'v1.ct');
+INSERT INTO portal_keys (user_id, wrap_public_key, sign_public_key, created_at) VALUES
+  ('ana', 'anaDev1', 's1', 0), ('ana', 'anaDev2', 's2', 0);
+INSERT INTO consultations (id, patient_id, transcript, anamnesis, created_at) VALUES
+  (10, 1, 'v1.ct', NULL, 0), (11, 1, 'plain', '{}', 0), (12, 1, 'plain', 'v1.ct', 0);
 -- ZK tenant (group 8) and an unresolvable tenantId (999, fail-closed):
--- both store ciphertext names the server cannot read (T-149).
-INSERT INTO patients (id, owner_id, name, email, tenant_id) VALUES
-  (4, 'doc', 'v1.aXYz.cipheredAna', 'zk@ktb.test', 8),
-  (5, 'doc', 'v1.bYZa.cipheredGhost', 'ghost@ktb.test', 999);
+-- both store ciphertext names the server cannot read.
+INSERT INTO patients (id, owner_id, name, email, tenant_id, created_at) VALUES
+  (4, 'doc', 'v1.aXYz.cipheredAna', 'zk@ktb.test', 8, 0),
+  (5, 'doc', 'v1.bYZa.cipheredGhost', 'ghost@ktb.test', 999, 0);
 `;
-const db = makeDb(makeD1(DDL));
+const db = makeDb(makeTestD1(DDL));
 
 // A secretary acting for the doctor: data scope is the doctor's, the
 // email is issued under the doctor's name.
@@ -87,6 +90,11 @@ const sent: Array<{ to: string; subject: string; text: string }> = [];
 let sender: EmailSender | null = null;
 /** The invites plugin's `issue`, or null when it is not deployed. */
 let issue: ReturnType<typeof vi.fn> | null = null;
+/** The outbox service's enqueue spy; null = service unbound (the
+ * invites-kit sender then falls back to a direct Email send). The
+ * default impl records the payload into `sent` — the messages that
+ * would be delivered — so assertions read the same either way. */
+let enqueue: ReturnType<typeof vi.fn> | null = null;
 const delivering: EmailSender = {
 	send: async (message) => {
 		sent.push(message);
@@ -98,24 +106,37 @@ beforeEach(() => {
 	sent.length = 0;
 	sender = delivering;
 	issue = null;
+	enqueue = vi.fn(async (write: { readonly payload: unknown }) => {
+		sent.push(write.payload as (typeof sent)[number]);
+		return { id: "ob1" };
+	});
 	mocks.getLocale.mockReturnValue("en");
 	mocks.getDoctorUser.mockResolvedValue(acting);
 	const provide = (effect: Effect.Effect<unknown, unknown, unknown>) => {
-		const base = (effect as Effect.Effect<unknown, unknown, PatientLinks | Db | Email>).pipe(
+		const bound = (effect as Effect.Effect<unknown, unknown, PatientLinks | Db | Email>).pipe(
 			Effect.provideService(PatientLinks, links as never),
-			Effect.provideService(Db, db),
 			Effect.provideService(Email, sender),
+			Effect.provideService(Db, db),
 		);
+		const withOutbox =
+			enqueue === null
+				? bound
+				: bound.pipe(
+						Effect.provideService(Outbox, {
+							enqueue,
+							drain: vi.fn(),
+						} as never),
+					);
 		return Effect.runPromise(
-			issue === null
-				? base
-				: base.pipe(
+			(issue === null
+				? withOutbox
+				: withOutbox.pipe(
 						Effect.provideService(Invites, {
 							issue: issue as never,
 							preview: vi.fn(),
 							accept: vi.fn(),
 						}),
-					),
+					)) as Effect.Effect<unknown>,
 		);
 	};
 	mocks.runAs.mockImplementation((_user: unknown, effect: never) => provide(effect));
@@ -243,7 +264,7 @@ describe("invitePatientFn", () => {
 		expect(sent[0]!.subject).toContain("bia@ktb.test");
 	});
 
-	it("sends metadata-only copy for a ZK tenant's patient (T-149)", async () => {
+	it("sends metadata-only copy for a ZK tenant's patient", async () => {
 		await expect(
 			invitePatientFn({ data: { patientId: 4, email: "zk@ktb.test", relation: "self" } }),
 		).resolves.toMatchObject({ ok: true, emailed: true });
@@ -268,8 +289,49 @@ describe("invitePatientFn", () => {
 		});
 	});
 
-	it("still grants access, but says so, when the delivery fails", async () => {
+	it("queues the invite email on the outbox when the service is bound", async () => {
+		enqueue = vi.fn().mockResolvedValue({ id: "ob1" });
+		await expect(invitePatientFn({ data: invite })).resolves.toMatchObject({
+			ok: true,
+			emailed: true,
+		});
+		expect(sent).toHaveLength(0);
+		expect(enqueue).toHaveBeenCalledWith({
+			kind: "email",
+			payload: expect.objectContaining({
+				to: "ana@ktb.test",
+				subject: expect.any(String),
+				text: expect.any(String),
+			}),
+		});
+	});
+
+	it("reports emailed:false when the outbox write fails", async () => {
 		const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+		enqueue = vi.fn().mockRejectedValue(new Error("db down"));
+		await expect(invitePatientFn({ data: invite })).resolves.toMatchObject({
+			ok: true,
+			emailed: false,
+		});
+		expect(logged).toHaveBeenCalledWith("patient invite email failed", expect.any(Error));
+		logged.mockRestore();
+	});
+
+	it("sends inline when the Outbox service is unbound", async () => {
+		// The invites-kit sender falls back to a direct Email send when no
+		// Outbox service is bound — the grant still reports emailed:true.
+		enqueue = null;
+		await expect(invitePatientFn({ data: invite })).resolves.toMatchObject({
+			ok: true,
+			emailed: true,
+		});
+		expect(sent).toHaveLength(1);
+		expect(sent[0]).toMatchObject({ to: "ana@ktb.test" });
+	});
+
+	it("reports emailed:false when the inline send fails", async () => {
+		const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+		enqueue = null;
 		sender = {
 			send: async () => {
 				throw new Error("smtp down");

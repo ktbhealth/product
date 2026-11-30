@@ -1,12 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { reactStartMock } from "@ktb/server-fns/testing";
+import { reactStartMock } from "@physal/framework/server-fns/testing";
 
 import * as Effect from "effect/Effect";
 
-import { Forbidden } from "@ktb/authz";
-import { Email } from "@ktb/email";
-import { Invites } from "@ktb/invites";
+import { Forbidden } from "@physal/framework/authz";
+import { Email } from "@physal/framework/email";
+import { Invites } from "@physal/framework/invites";
+import { Outbox } from "@physal/framework/outbox";
 
 const mocks = vi.hoisted(() => ({
 	getDoctorContext: vi.fn(),
@@ -18,7 +19,10 @@ const mocks = vi.hoisted(() => ({
 	invite: vi.fn(),
 	revoke: vi.fn(),
 	send: vi.fn(),
+	enqueue: vi.fn(),
 	emailService: { current: "sender" as "sender" | "disabled" | "absent" },
+	/** Whether the outbox service is bound (app-host always binds it). */
+	outboxService: { current: true },
 	issue: vi.fn(),
 	/** Whether the invites plugin is deployed (its service resolvable). */
 	inviteLinks: { current: false },
@@ -29,13 +33,19 @@ vi.mock("@tanstack/react-start", () => reactStartMock());
 vi.mock("@tanstack/react-start/server", () => ({
 	getRequestUrl: () => new URL("https://app.ktb.test/secretaries"),
 }));
-vi.mock("@ktb/server-fns", () => ({
-	getDoctorContext: mocks.getDoctorContext,
-	getLocale: mocks.getLocale,
-	getSessionUser: mocks.getSessionUser,
-	run: mocks.run,
-	runAs: mocks.runAs,
-}));
+vi.mock("@physal/framework/server-fns", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@physal/framework/server-fns")>();
+	return {
+		...actual,
+		getDoctorContext: mocks.getDoctorContext,
+		getLocale: mocks.getLocale,
+		getSessionUser: mocks.getSessionUser,
+		run: mocks.run,
+		runAs: mocks.runAs,
+		forbiddenTo: actual.forbiddenTo,
+		...actual.serverFnHandlerMocks(),
+	};
+});
 
 import { InviteRejected, Secretaries } from "./index.ts";
 import {
@@ -74,8 +84,15 @@ beforeEach(() => {
 	vi.clearAllMocks();
 	mocks.getLocale.mockReturnValue("en");
 	mocks.emailService.current = "sender";
+	mocks.outboxService.current = true;
 	mocks.inviteLinks.current = false;
 	mocks.send.mockResolvedValue(undefined);
+	// Default: the outbox path "delivers" through the send spy so the
+	// message-content assertions read the same as the old inline send.
+	mocks.enqueue.mockImplementation(async (write: { payload: unknown }) => {
+		await mocks.send(write.payload);
+		return { id: "ob1" };
+	});
 	const service = {
 		list: mocks.list,
 		invite: mocks.invite,
@@ -85,8 +102,8 @@ beforeEach(() => {
 		(_user: unknown, effect: Effect.Effect<unknown, never, Secretaries>) =>
 			Effect.runPromise(effect.pipe(Effect.provideService(Secretaries, service))),
 	);
-	// `run` resolves the optional Email and Invites services like the app
-	// runtime would.
+	// `run` resolves the optional Email, Outbox and Invites services like
+	// the app runtime would.
 	mocks.run.mockImplementation((effect: Effect.Effect<unknown, never, Email | Invites>) => {
 		const withEmail =
 			mocks.emailService.current === "absent"
@@ -97,16 +114,24 @@ beforeEach(() => {
 							mocks.emailService.current === "sender" ? { send: mocks.send } : null,
 						),
 					);
+		const withOutbox = mocks.outboxService.current
+			? withEmail.pipe(
+					Effect.provideService(Outbox, {
+						enqueue: mocks.enqueue,
+						drain: vi.fn(),
+					} as never),
+				)
+			: withEmail;
 		return Effect.runPromise(
 			(mocks.inviteLinks.current
-				? withEmail.pipe(
+				? withOutbox.pipe(
 						Effect.provideService(Invites, {
 							issue: mocks.issue,
 							preview: vi.fn(),
 							accept: vi.fn(),
 						}),
 					)
-				: withEmail) as Effect.Effect<unknown>,
+				: withOutbox) as Effect.Effect<unknown>,
 		);
 	});
 });
@@ -232,6 +257,57 @@ describe("inviteSecretaryFn", () => {
 			expect(mocks.send).not.toHaveBeenCalled();
 		},
 	);
+
+	it("queues the invite email on the outbox when the service is bound", async () => {
+		mocks.enqueue.mockResolvedValue({ id: "ob1" });
+		mocks.getDoctorContext.mockResolvedValue(context);
+		mocks.invite.mockReturnValue(Effect.succeed(row));
+		await invite();
+		expect(mocks.send).not.toHaveBeenCalled();
+		expect(mocks.enqueue).toHaveBeenCalledWith({
+			kind: "email",
+			payload: expect.objectContaining({
+				to: "sec@ktb.test",
+				subject: expect.any(String),
+				text: expect.any(String),
+			}),
+		});
+	});
+
+	it("sends inline when the Outbox service is unbound", async () => {
+		// The invites-kit sender falls back to a direct Email send when no
+		// Outbox service is bound — the delegation still reports ok.
+		mocks.outboxService.current = false;
+		mocks.getDoctorContext.mockResolvedValue(context);
+		mocks.invite.mockReturnValue(Effect.succeed(row));
+		await expect(invite()).resolves.toMatchObject({ ok: true });
+		expect(mocks.enqueue).not.toHaveBeenCalled();
+		expect(mocks.send).toHaveBeenCalledTimes(1);
+		expect(mocks.send.mock.calls[0]![0]).toMatchObject({ to: "sec@ktb.test" });
+	});
+
+	it("sends nothing when no email sender is bound", async () => {
+		// No Outbox service and no Email sender — there is nowhere the
+		// message can go, but the invite itself still lands.
+		mocks.outboxService.current = false;
+		mocks.emailService.current = "disabled";
+		mocks.getDoctorContext.mockResolvedValue(context);
+		mocks.invite.mockReturnValue(Effect.succeed(row));
+		await expect(invite()).resolves.toMatchObject({ ok: true });
+		expect(mocks.send).not.toHaveBeenCalled();
+		expect(mocks.enqueue).not.toHaveBeenCalled();
+	});
+
+	it("still succeeds when the outbox write fails", async () => {
+		const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+		mocks.outboxService.current = true;
+		mocks.enqueue.mockRejectedValue(new Error("db down"));
+		mocks.getDoctorContext.mockResolvedValue(context);
+		mocks.invite.mockReturnValue(Effect.succeed(row));
+		await expect(invite()).resolves.toMatchObject({ ok: true });
+		expect(errors).toHaveBeenCalledWith("secretary invite email failed", expect.any(Error));
+		errors.mockRestore();
+	});
 
 	it("still succeeds when the email delivery fails", async () => {
 		const errors = vi.spyOn(console, "error").mockImplementation(() => {});

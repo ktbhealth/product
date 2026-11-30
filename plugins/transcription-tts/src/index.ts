@@ -1,9 +1,9 @@
-import { definePlugin, type Plugin } from "@ktb/kernel";
-import type { Contribution } from "@ktb/eval-core";
+import { definePlugin, type Plugin } from "@physal/framework/kernel";
+import type { Contribution } from "@physal/framework/eval-core";
 import { TtsPort } from "@ktb/eval-consultation/ports";
 
 /**
- * transcription.tts — TTS capability plugin (P-074 phase 3, P-070).
+ * transcription.tts — TTS capability plugin.
  *
  * Capability plugins are DATA-ONLY registrars: they declare which
  * eval-core contributions (eval.stage/eval.capability kinds on the
@@ -60,7 +60,7 @@ export const plugins: readonly Plugin[] = [ttsPlugin];
 
 // Compile-time dep registry: ids declared here are referenceable in
 // requiredDeps/optionalDeps of any plugin that imports this module.
-declare module "@ktb/kernel" {
+declare module "@physal/framework/kernel" {
 	interface PluginRegistry {
 		"transcription.tts": true;
 	}

@@ -1,6 +1,6 @@
 /**
  * ai-bridge-cli.ts — the argv prefix `createBridgeLinkFn` mints for the
- * `ai-bridge connect` command (F3b).
+ * `ai-bridge connect` command.
  *
  * `@ktb/ai-bridge` is unpublished, so `bunx @ktb/ai-bridge` 404s — dev
  * emits `bun <repo>/packages/ai-bridge/src/cli.ts` (resolved by the

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { makeKeyring, memoryStore } from "@ktb/crypto/keyring";
+import { makeKeyring, memoryStore } from "@physal/framework/crypto/keyring";
 import { HeuristicExtractor, type Anamnesis } from "@ktb/anamnesis";
 
 import { consultationCipher, CONSULTATION_CIPHERED_FIELDS } from "./cipher.ts";
@@ -41,7 +41,7 @@ const anamnesis = async (
 	transcript = "Paciente com dor de cabeça há três dias e febre.",
 ): Promise<Anamnesis> => new HeuristicExtractor().extract(transcript);
 
-describe("consultationCipher spec (T-145)", () => {
+describe("consultationCipher spec", () => {
 	it("classifies every clinical column and keeps operational metadata plaintext", () => {
 		expect(consultationCipher.entity).toBe("consultation");
 		expect([...consultationCipher.fields].sort()).toEqual(
@@ -112,7 +112,7 @@ describe("encryptConsultationDraft / encryptAnamnesis", () => {
 
 /** Roundtrip through decryptRow the way decryptConsultations does. */
 const decryptWith = async (dek: CryptoKey, row: { transcript: string; anamnesis: string }) => {
-	const { decryptRow } = await import("@ktb/crypto/cipher");
+	const { decryptRow } = await import("@physal/framework/crypto/cipher");
 	return decryptRow(consultationCipher, dek, row);
 };
 
@@ -153,7 +153,7 @@ describe("decryptConsultations", () => {
 		const { wrapPublicKey } = await k.deviceKeys();
 		const { dek: consultDek, envelope: consultEnv } = await k.mintDek(wrapPublicKey);
 		const { dek: patientDek, envelope: patientEnv } = await k.mintDek(wrapPublicKey);
-		const { encrypt } = await import("@ktb/crypto/aead");
+		const { encrypt } = await import("@physal/framework/crypto/aead");
 		const doc = await anamnesis();
 		const draft = await encryptConsultationDraft(consultDek, { transcript: "t", anamnesis: doc });
 		const rows = [
@@ -196,7 +196,7 @@ describe("decryptConsultations", () => {
 		const k = keyring();
 		const { wrapPublicKey } = await k.deviceKeys();
 		const { dek: patientDek } = await k.mintDek(wrapPublicKey);
-		const { encrypt } = await import("@ktb/crypto/aead");
+		const { encrypt } = await import("@physal/framework/crypto/aead");
 		const row = {
 			id: 3,
 			patientId: 11,
@@ -213,7 +213,7 @@ describe("decryptConsultations", () => {
 		const k = keyring();
 		const { wrapPublicKey } = await k.deviceKeys();
 		const { dek: patientDek, envelope: patientEnv } = await k.mintDek(wrapPublicKey);
-		const { encrypt } = await import("@ktb/crypto/aead");
+		const { encrypt } = await import("@physal/framework/crypto/aead");
 		const patientName = await encrypt(patientDek, "Maria Silva");
 		const rows = [
 			{ id: 1, patientId: 11, patientName, anamnesis: null, transcript: "a" },
@@ -249,7 +249,7 @@ describe("decryptConsultation", () => {
 		const k = keyring();
 		const { wrapPublicKey } = await k.deviceKeys();
 		const { dek: patientDek, envelope: patientEnv } = await k.mintDek(wrapPublicKey);
-		const { encrypt } = await import("@ktb/crypto/aead");
+		const { encrypt } = await import("@physal/framework/crypto/aead");
 		const row = {
 			id: 4,
 			patientId: 11,
@@ -298,7 +298,7 @@ describe("signAnamnesis / extractAnamnesisZk", () => {
 	it("signs the canonical content hash with the device key", async () => {
 		const k = keyring();
 		const doc = await anamnesis();
-		const { contentHash } = await import("@ktb/crypto/digest");
+		const { contentHash } = await import("@physal/framework/crypto/digest");
 		const { contentHash: hash, signature } = await signAnamnesis(k, doc);
 		expect(hash).toBe(await contentHash(doc));
 		expect(signature).toBeTypeOf("string");
@@ -311,7 +311,7 @@ describe("signAnamnesis / extractAnamnesisZk", () => {
 		expect(res.anamnesis.queixa_principal.content.length).toBeGreaterThan(0);
 	});
 
-	it("uses the clinic BYOK extractor when configured (T-146)", async () => {
+	it("uses the clinic BYOK extractor when configured", async () => {
 		const extractor = {
 			name: "byok",
 			extract: vi.fn(async () => anamnesis()),

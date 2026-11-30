@@ -8,7 +8,7 @@ import { Command } from "effect/cli";
 import { ChildProcessSpawner } from "effect/process";
 import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
 
-import { EvalStorePort } from "@ktb/eval-core";
+import { EvalStorePort } from "@physal/framework/eval-core";
 import { storeReportLayers } from "./adapters.ts";
 import { repoRoot, type CmdContext } from "./context.ts";
 import { exitCodeOf, run } from "./cli.ts";
@@ -88,7 +88,7 @@ const SUITE_ASR = SUITE.replace(
 	'stages: ["script_gen", "synthesize", "transcribe"]',
 ).replace('id: "fx"', 'id: "fx-asr"');
 
-/** Domain-parametrized suite (P-079): `domain` points at the
+/** Domain-parametrized suite: `domain` points at the
  * paramsdom domain.ts fixture; `domainParams` overrides merge over
  * it — dataset defaults, a cohort tag, and an entity-category
  * subset the pipeline actually consumes. */
@@ -101,7 +101,7 @@ const SUITE_PARAMS = SUITE.replace('id: "fx"', 'id: "fx-params"')
 	domainParams: { params: { dataset: { count: 1 }, cohort: "p1", entityCategories: ["medication"] } },`,
 	);
 
-/** Long-form variant suite (P-080): domainParams select the
+/** Long-form variant suite: domainParams select the
  * anamnesis script variant (long timeout budget in both generate
  * and run) and pin per-speaker voices — exercises the
  * speakerVoices record filter and the anamnesis timeout branches. */
@@ -120,7 +120,7 @@ beforeAll(() => {
 	fs.writeFileSync(path.join(evalsDir, "fx-badorder.suite.ts"), SUITE_BADORDER);
 	fs.writeFileSync(path.join(evalsDir, "fx-asr.suite.ts"), SUITE_ASR);
 	fs.writeFileSync(path.join(evalsDir, "fx-params.suite.ts"), SUITE_PARAMS);
-	// Domain definitions (P-079): eval.consult mirrors the consultation
+	// Domain definitions: eval.consult mirrors the consultation
 	// pack's vocabulary closely enough that fixture behavior is
 	// unchanged; eval.paramsdom exercises param overrides. templates
 	// resolves through a symlink to the real pack templates.
@@ -169,7 +169,7 @@ describe("list", () => {
 			const out = spy.mock.calls.map((c) => String(c[0])).join("\n");
 			expect(out).toContain("fx — ");
 			expect(out).toContain("0 unresolved ref(s)");
-			// T-120: per-profile capability satisfiability — the stub
+			// per-profile capability satisfiability — the stub
 			// profile covers every cap the fixture declares.
 			expect(out).toMatch(/caps {2,}stub ok/);
 		} finally {
@@ -193,7 +193,7 @@ describe("list", () => {
 		}
 	});
 
-	test("list prints preset expansion and invalid configs (P-078)", async () => {
+	test("list prints preset expansion and invalid configs", async () => {
 		const dir = fs.mkdtempSync(path.join(os.tmpdir(), "eval-cmd-listcfg-"));
 		fs.writeFileSync(
 			path.join(dir, "cfg.suite.ts"),
@@ -229,7 +229,7 @@ describe("list", () => {
 		}
 	});
 
-	test("list resolves domain definitions and reports domain errors (P-079)", async () => {
+	test("list resolves domain definitions and reports domain errors", async () => {
 		const dir = fs.mkdtempSync(path.join(os.tmpdir(), "eval-cmd-listdom-"));
 		fs.writeFileSync(
 			path.join(dir, "domain.ts"),
@@ -301,7 +301,7 @@ describe("generate", () => {
 		30000,
 	);
 
-	test("domainParams flow into generate + run (P-079)", async () => {
+	test("domainParams flow into generate + run", async () => {
 		vi.spyOn(console, "log").mockImplementation(() => {});
 		try {
 			// eval.paramsdom supplies noise=clinic; domainParams
@@ -318,7 +318,7 @@ describe("generate", () => {
 	test("anamnesis scriptVariant + speakerVoices flow through generate and run", async () => {
 		// Dedicated evals dir: the suite's domain id has no domain.ts,
 		// so domainParams merge over a synthetic definition and the
-		// pre-P-079 fallbacks (pt-BR, DEFAULT_MATRIX, the real
+		// pre- fallbacks (pt-BR, DEFAULT_MATRIX, the real
 		// consultation templates under repoRoot) apply.
 		const dir = fs.mkdtempSync(path.join(os.tmpdir(), "eval-cmd-anamd-"));
 		const wd = fs.mkdtempSync(path.join(os.tmpdir(), "eval-cmd-anam-"));
@@ -346,7 +346,7 @@ describe("generate", () => {
 			path.join(dir, "domain.ts"),
 			`export const domain = { id: "eval.d", version: "1", templates: { dir: "nope" } };`,
 		);
-		// No domain.ts for "d" → full pre-P-079 fallback path.
+		// No domain.ts for "d" → full pre- fallback path.
 		fs.writeFileSync(path.join(dir, "plain.suite.ts"), suiteFor("plain", "d", "dp"));
 		// templates.dir resolves to a missing dir → honest read failure.
 		fs.writeFileSync(path.join(dir, "badtmpl.suite.ts"), suiteFor("badtmpl", "eval.d", "dt"));
@@ -449,7 +449,7 @@ describe("generate", () => {
 		}
 	});
 
-	test("generate under the partial cloud profile names the missing tts cap (T-120)", async () => {
+	test("generate under the partial cloud profile names the missing tts cap", async () => {
 		const err = vi.spyOn(console, "error").mockImplementation(() => {});
 		vi.spyOn(console, "log").mockImplementation(() => {});
 		try {
@@ -478,14 +478,26 @@ describe("generate", () => {
 
 	test("adapter failures surface as failed outcomes (exit 1)", { timeout: 30_000 }, async () => {
 		const wd = fs.mkdtempSync(path.join(os.tmpdir(), "eval-cmd-edge-"));
+		// Hermetic failure: a stub edge-tts first on PATH exits 1 with a
+		// permanent signature (no retries) — the outcome must not depend
+		// on whether the real binary happens to be installed.
+		const bin = path.join(wd, "bin");
+		fs.mkdirSync(bin);
+		fs.writeFileSync(
+			path.join(bin, "edge-tts"),
+			'#!/bin/sh\necho "edge-tts failed: 401 Unauthorized" >&2\nexit 1\n',
+		);
+		fs.chmodSync(path.join(bin, "edge-tts"), 0o755);
+		const oldPath = process.env.PATH;
+		process.env.PATH = `${bin}${path.delimiter}${oldPath ?? ""}`;
 		vi.spyOn(console, "log").mockImplementation(() => {});
 		try {
-			// local profile → edge-tts: the binary is absent in test env,
-			// so every synthesis fails and the command reports failures.
 			expect(
 				await exec(["generate", "fx", "--profile", "local", "--n", "1", "--workdir", wd]),
 			).toBe(1);
 		} finally {
+			if (oldPath === undefined) delete process.env.PATH;
+			else process.env.PATH = oldPath;
 			vi.restoreAllMocks();
 			fs.rmSync(wd, { recursive: true, force: true });
 		}
@@ -531,7 +543,7 @@ describe("run/gate/report round-trip", () => {
 		}
 	});
 
-	test("run under cloud resolves all caps then fails on missing CF env (T-120)", async () => {
+	test("run under cloud resolves all caps then fails on missing CF env", async () => {
 		const err = vi.spyOn(console, "error").mockImplementation(() => {});
 		vi.spyOn(console, "log").mockImplementation(() => {});
 		try {
@@ -551,7 +563,7 @@ describe("run/gate/report round-trip", () => {
 		// faster-whisper ASR + systemone judge over stubbed loopback
 		// endpoints: the judge's RunRecord carries `model` +
 		// `engineVersion`, which engineIdentityOf must preserve into
-		// Experiment.summary.engines (T-135). The stub answers every
+		// Experiment.summary.engines. The stub answers every
 		// question kind the judge can emit.
 		const asrUrl = "http://127.0.0.1:18765";
 		const systemoneUrl = "http://127.0.0.1:18766";
@@ -664,7 +676,7 @@ describe("run/gate/report round-trip", () => {
 		}
 	});
 
-	test("run fails on invalid contribution config before any work (P-078)", async () => {
+	test("run fails on invalid contribution config before any work", async () => {
 		const dir = fs.mkdtempSync(path.join(os.tmpdir(), "eval-cmd-cfg-"));
 		fs.writeFileSync(
 			path.join(dir, "cfg.suite.ts"),
@@ -826,7 +838,7 @@ describe("run/gate/report round-trip", () => {
 		}
 	});
 
-	test("gate expands preset refs and applies overrides (P-078)", async () => {
+	test("gate expands preset refs and applies overrides", async () => {
 		const dir = fs.mkdtempSync(path.join(os.tmpdir(), "eval-cmd-pgate-"));
 		fs.writeFileSync(
 			path.join(dir, "pgate.suite.ts"),
@@ -1033,7 +1045,7 @@ describe("stage dispatch", () => {
 				);
 				expect(r.editVerdicts.every((v) => v.classification === "unjudged")).toBe(true);
 			}
-			// T-135: judge never ran → only the cleanup prompt binding.
+			// judge never ran → only the cleanup prompt binding.
 			const expNj = await Effect.runPromise(
 				Effect.gen(function* () {
 					const s = yield* EvalStorePort;
@@ -1071,7 +1083,7 @@ describe("stage dispatch", () => {
 				expect(r.correctedText).toBeUndefined();
 				expect(r.edits).toBeUndefined();
 			}
-			// T-135: no LLM stage ran → the experiment records no
+			// no LLM stage ran → the experiment records no
 			// `prompts` key at all (absent, never an empty claim).
 			const expAsr = await Effect.runPromise(
 				Effect.gen(function* () {
@@ -1512,7 +1524,7 @@ describe("cli.run dispatch", () => {
 	});
 });
 
-describe("market parity (P-076)", () => {
+describe("market parity", () => {
 	/** EvalStorePort helpers over a workdir's local store. */
 	const withEvalStore = <A>(wd: string, e: Effect.Effect<A, unknown, EvalStorePort>) =>
 		Effect.runPromise(Effect.provide(e, storeReportLayers(wd).evalStore));
@@ -1543,7 +1555,7 @@ describe("market parity (P-076)", () => {
 			expect(ds?.sampleCount).toBe(2);
 			expect(ds?.contentHash).toMatch(/^[0-9a-f]{64}$/);
 			expect(ds?.generator).toMatchObject({ suiteId: "fx", seed: 11 });
-			// T-135: the .eta template IS the generation prompt — its
+			// the.eta template IS the generation prompt — its
 			// declared identity + fnv1a content hash ride the manifest.
 			const genPrompts = ds?.generator.prompts as { name: string; hash: string }[] | undefined;
 			expect(genPrompts).toHaveLength(1);
@@ -1570,13 +1582,13 @@ describe("market parity (P-076)", () => {
 			expect(exp?.summary).toMatchObject({
 				samples: 2,
 				failed: 0,
-				// T-135: resolved TTS adapter + template identity.
+				// resolved TTS adapter + template identity.
 				adapters: { tts: "stub" },
 				template: "consultation",
 			});
 			const genSummary = exp?.summary as Record<string, unknown> | undefined;
 			expect(genSummary?.templateHash).toMatch(/^[0-9a-f]{64}$/);
-			// T-135: prompt identity alongside the template hash.
+			// prompt identity alongside the template hash.
 			expect(genSummary?.prompts).toEqual([
 				expect.objectContaining({ name: "eval.consultation/script-template", version: 1 }),
 			]);
@@ -1625,12 +1637,12 @@ describe("market parity (P-076)", () => {
 			expect(expA).toMatchObject({ kind: "run", suiteId: "fx" });
 			const summaryA = (expA as { summary: Record<string, unknown> }).summary;
 			expect(summaryA.meanWerAsr).toBeTypeOf("number");
-			// T-135: resolved adapter keys + observed engine identities.
+			// resolved adapter keys + observed engine identities.
 			expect(summaryA.adapters).toEqual({ asr: "stub", llm: "stub", eval: "stub" });
 			expect(summaryA.engines).toEqual(
 				expect.arrayContaining([expect.objectContaining({ engine: "stub-asr" })]),
 			);
-			// T-135: declared prompt identities for the dispatched
+			// declared prompt identities for the dispatched
 			// LLM stages — cleanup corrector + judge questions.
 			expect(summaryA.prompts).toEqual([
 				expect.objectContaining({
@@ -2154,7 +2166,7 @@ describe("market parity (P-076)", () => {
 	});
 });
 
-describe("cross-suite inputs + stage DAG guards (P-077)", () => {
+describe("cross-suite inputs + stage DAG guards", () => {
 	/** Suite consuming fx's persisted asrText — same dataset pin so
 	 * the cohort matches; transcribe omitted (prior text replaces it). */
 	const reviewSuite = (runId: string) => `export const suite = {
@@ -2319,7 +2331,7 @@ describe("cross-suite inputs + stage DAG guards (P-077)", () => {
 	});
 });
 
-describe("stage DAG node guards + non-asrText inputs (P-077)", () => {
+describe("stage DAG node guards + non-asrText inputs", () => {
 	const CAPS = `caps: { tts: "transcription.tts", asr: "transcription.asr", llm: "llm.eval", eval: "llm.eval", store: "storage.dataset", report: "storage.dataset" }`;
 	const base = (id: string, stages: string, extra = "") =>
 		`export const suite = { id: "${id}", domain: "d", dataset: { id: "fx", version: "v1" }, stages: ${stages}, ${CAPS}, metrics: [], gates: [], schemaVersion: 1, adapterProfile: "stub" ${extra} };`;

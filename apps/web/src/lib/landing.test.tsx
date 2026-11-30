@@ -23,8 +23,8 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
 		useNavigate: () => vi.fn(),
 		getRouteApi: () => ({
 			useLoaderData: () => ({
-				// Resolved theme for the MissingLanding brand (PL-006
-				// phase 7) — tests vary it to cover the no-theme path.
+				// Resolved theme for the MissingLanding brand —
+				// tests vary it to cover the no-theme path.
 				theme: state.theme,
 				pluginStates: {
 					enabled: (state.plugins ?? state.realPlugins)
@@ -56,7 +56,7 @@ vi.mock("#/plugins.ts", async (importOriginal) => {
 });
 
 // Base UI's Select needs pointer/portal plumbing jsdom lacks.
-vi.mock("@ktbhealth/ui/components/select", () => ({
+vi.mock("@physal/framework/ui/components/select", () => ({
 	Select: ({ children }: { children: ReactNode }) => createElement("div", null, children),
 	SelectTrigger: ({ children, ...props }: { children: ReactNode }) =>
 		createElement("button", props, children),
@@ -99,7 +99,7 @@ describe("Landing dispatch", () => {
 		expect(screen.getByTestId("landing-locale").textContent).toBe("pt-BR|pt-BR");
 	});
 
-	it("skips a disabled landing plugin and renders the fallback (P-058)", () => {
+	it("skips a disabled landing plugin and renders the fallback", () => {
 		state.disabledIds = ["audience.landing"];
 		render(createElement(Landing));
 		expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("KTB Health");

@@ -3,7 +3,7 @@ import * as Layer from "effect/Layer";
 import * as Schedule from "effect/Schedule";
 import { describe, expect, it } from "vitest";
 
-import { runBatch } from "@ktb/eval-core";
+import { runBatch } from "@physal/framework/eval-core";
 
 import { processSample } from "./pipeline.ts";
 import { AsrPort, DatasetStorePort, EvalPort, LlmPort, PortError, ReportPort } from "./ports.ts";

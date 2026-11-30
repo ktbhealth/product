@@ -1,6 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
 
-import type { PageContext } from "@ktb/kernel";
+import type { PageContext } from "@physal/framework/kernel";
 import type { Patient } from "@ktb/patients";
 import { editPatientApi, newPatientApi, patientDeleteApi } from "@ktb/patients/apis";
 import {
@@ -25,7 +25,7 @@ type ClinicianPatientRecordData =
 	| { readonly view: "missing" };
 
 /** patients/{new,$id,$id/edit} under the current instance — patient
- * record surfaces mounted inside the portal shell (P-081). In-view
+ * record surfaces mounted inside the portal shell. In-view
  * links stay under the live base so drill-down never drops the
  * clinician back into the app shell. */
 export function ClinicianPatientRecordPage({ data, ctx }: { data: unknown; ctx: PageContext }) {

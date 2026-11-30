@@ -11,13 +11,13 @@ import { AsteriskIcon, CalendarIcon } from "lucide-react";
 import type { Locale as CalendarLocale } from "react-day-picker";
 import { enUS, es, ptBR } from "react-day-picker/locale";
 
-import { sliceMessages } from "@ktb/i18n";
-import type { PageI18nSlice } from "@ktb/kernel";
+import { sliceMessages } from "@physal/framework/i18n";
+import type { PageI18nSlice } from "@physal/framework/kernel";
 
-import { Alert } from "@ktbhealth/ui/components/alert";
-import { Button } from "@ktbhealth/ui/components/button";
-import { Calendar } from "@ktbhealth/ui/components/calendar";
-import { Checkbox } from "@ktbhealth/ui/components/checkbox";
+import { Alert } from "@physal/framework/ui/components/alert";
+import { Button } from "@physal/framework/ui/components/button";
+import { Calendar } from "@physal/framework/ui/components/calendar";
+import { Checkbox } from "@physal/framework/ui/components/checkbox";
 import {
 	Field,
 	FieldDescription,
@@ -25,17 +25,17 @@ import {
 	FieldLabel,
 	FieldLegend,
 	FieldSet,
-} from "@ktbhealth/ui/components/field";
-import { Input } from "@ktbhealth/ui/components/input";
-import { Popover, PopoverContent, PopoverTrigger } from "@ktbhealth/ui/components/popover";
+} from "@physal/framework/ui/components/field";
+import { Input } from "@physal/framework/ui/components/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@physal/framework/ui/components/popover";
 import {
 	Select,
 	SelectContent,
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
-} from "@ktbhealth/ui/components/select";
-import { Spinner } from "@ktbhealth/ui/components/spinner";
+} from "@physal/framework/ui/components/select";
+import { Spinner } from "@physal/framework/ui/components/spinner";
 import type { Patient } from "../index.ts";
 import { patientMessages, type PatientLocale, I18N_NAMESPACE } from "../i18n.ts";
 import {
@@ -108,20 +108,20 @@ interface PatientFormPageProps {
 	patient?: Patient;
 	api: PatientFormApi;
 	onSaved: (id: number) => void;
-	/** DB catalog slice for this route's namespaces (PL-008). */
+	/** DB catalog slice for this route's namespaces. */
 	i18n?: PageI18nSlice;
 	/** Active UI locale, injected by the host. */
 	locale: string;
-	/** Portal instance base path — internal links stay under it (P-081). */
+	/** Portal instance base path — internal links stay under it. */
 	portalBase?: string;
-	/** ZK context (T-144): present on ZK tenants — saves encrypt the
+	/** ZK context: present on ZK tenants — saves encrypt the
 	 * draft client-side and grant the record DEK to clinic devices. */
 	zk?: PatientZk;
 }
 
 export function PatientFormPage(props: PatientFormPageProps) {
 	const { patient } = props;
-	// ZK edit path (T-144): a ciphered record must be decrypted in the
+	// ZK edit path: a ciphered record must be decrypted in the
 	// browser BEFORE the form mounts — its state initializes from
 	// plaintext field values.
 	if (patient !== undefined && isCipheredPatient(patient)) {
@@ -233,7 +233,7 @@ function PatientForm({
 		setFormError(null);
 		setSaving(true);
 		try {
-			// ZK write path (T-144): encrypt the validated fields with the
+			// ZK write path: encrypt the validated fields with the
 			// record DEK before they leave the browser. Updates reuse the
 			// existing DEK (own grant); creates mint one and persist the
 			// wrapped envelopes for every approved clinic device AFTER the

@@ -20,7 +20,7 @@
 import * as Effect from "effect/Effect";
 import type * as Scope from "effect/Scope";
 
-import { PortError } from "@ktb/eval-core";
+import { PortError } from "@physal/framework/eval-core";
 
 const PROTOCOL_VERSION = 1;
 const DEFAULT_TIMEOUT_MS = 60_000;

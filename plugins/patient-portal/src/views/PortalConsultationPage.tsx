@@ -4,9 +4,9 @@ import { ArrowLeftIcon, LockIcon } from "lucide-react";
 import type { AnamnesisSectionKey } from "@ktb/anamnesis/types";
 
 import { portalMessages, I18N_NAMESPACE } from "../i18n.ts";
-import { sliceMessages } from "@ktb/i18n";
-import type { PageI18nSlice } from "@ktb/kernel";
-import { LocalDateTime } from "@ktb/views/views";
+import { sliceMessages } from "@physal/framework/i18n";
+import type { PageI18nSlice } from "@physal/framework/kernel";
+import { LocalDateTime } from "@physal/framework/views/views";
 
 export interface PortalConsultationView {
 	readonly id: number;
@@ -30,10 +30,10 @@ export function PortalConsultationPage({
 }: {
 	consultation: PortalConsultationView;
 	/** The record is client-encrypted and this device holds no grant
-	 * (T-148) — renders the locked card instead of empty sections. */
+	 * — renders the locked card instead of empty sections. */
 	locked?: boolean;
 	/** Active UI locale, injected by the host. */
-	/** DB catalog slice for this route's namespaces (PL-008). */
+	/** DB catalog slice for this route's namespaces. */
 	i18n?: PageI18nSlice;
 	locale: string;
 }) {

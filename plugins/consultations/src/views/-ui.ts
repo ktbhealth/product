@@ -15,7 +15,7 @@ export const CONF_BAR: Record<Confidence, string> = {
 export const SPEAKER_STYLE: Record<string, string> = {
 	Doctor: "bg-info/10 text-info ring-info/20",
 	Patient: "bg-primary/10 text-primary ring-primary/20",
-	// legacy pt-BR speaker labels from bot/dictation transcripts
+	// pt-BR speaker labels from bot/dictation transcripts
 	Médico: "bg-info/10 text-info ring-info/20",
 	Paciente: "bg-primary/10 text-primary ring-primary/20",
 };

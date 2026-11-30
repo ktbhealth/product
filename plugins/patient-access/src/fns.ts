@@ -1,23 +1,23 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import * as Effect from "effect/Effect";
-import * as Option from "effect/Option";
 import { Schema } from "effect";
 import { and, eq, inArray, isNotNull, like, or } from "drizzle-orm";
 
-import { Db } from "@ktb/db";
-import { consultations, patientAccess, patients, portalKeys } from "@ktb/db/schema";
-import { Email } from "@ktb/email";
-import { inviteAcceptPath } from "@ktb/invites";
+import { Db } from "@physal/framework/db";
+import { consultations, patientAccess, patients, portalKeys } from "@ktb/app-db/schema";
+import { sendInviteEmail } from "@physal/framework/invites";
 import {
+	forbiddenTo,
 	getDoctorAccess,
 	getDoctorContext,
 	getDoctorUser,
 	getLocale,
+	optionalDoctorHandler,
 	run,
 	runAs,
-} from "@ktb/server-fns";
-import { tenantZkOrClosed } from "@ktb/vault";
+} from "@physal/framework/server-fns";
+import { tenantZkOrClosed } from "@physal/framework/vault";
 
 import { patientAccessMessages } from "./i18n.ts";
 import { PatientLinks, type PatientInviteErrorCode, type PatientLink } from "./index.ts";
@@ -55,38 +55,41 @@ export const clinicalPortalFn = createServerFn({ method: "GET" }).handler(async 
  */
 export const patientLinksFn = createServerFn({ method: "GET" })
 	.validator((patientId: number) => decodeNumber(patientId))
-	.handler(async ({ data: patientId }) => {
-		const user = await getDoctorUser();
-		if (!user) return null;
-		return runAs(
-			user,
-			Effect.gen(function* () {
-				const service = yield* PatientLinks;
-				const links = yield* service.list(patientId);
-				const db = yield* Db;
-				const [patient] = yield* Effect.promise(() =>
-					db
-						.select({
-							id: patients.id,
-							name: patients.name,
-							email: patients.email,
-						})
-						.from(patients)
-						.where(and(eq(patients.id, patientId), eq(patients.ownerId, user.id))),
+	.handler(
+		optionalDoctorHandler(
+			({ data: patientId }) => null,
+			async ({ data: patientId, user, run }) => {
+				return run(
+					Effect.gen(function* () {
+						const service = yield* PatientLinks;
+						const links = yield* service.list(patientId);
+						const db = yield* Db;
+						const [patient] = yield* Effect.promise(() =>
+							db
+								.select({
+									id: patients.id,
+									name: patients.name,
+									email: patients.email,
+								})
+								.from(patients)
+								.where(and(eq(patients.id, patientId), eq(patients.ownerId, user.id))),
+						);
+						// Deleted between the ownership check and this read.
+						if (patient === undefined) return null;
+						return { patient, links };
+					}).pipe(forbiddenTo(null)),
 				);
-				// Deleted between the ownership check and this read.
-				if (patient === undefined) return null;
-				return { patient, links };
-			}).pipe(Effect.catchTag("Forbidden", () => Effect.succeed(null))),
-		);
-	});
+			},
+		),
+	);
 
 export type InvitePatientResult =
 	| {
 			readonly ok: true;
 			readonly link: Pick<PatientLink, "id" | "email" | "status">;
-			/** Whether the access email actually went out — false when this
-			 * deployment sends no email or the delivery failed. */
+			/** Whether the access email was accepted for delivery — false
+			 * when this deployment sends no email or the outbox write
+			 * failed. Delivery itself is async (@physal/outbox). */
 			readonly emailed: boolean;
 	  }
 	| { readonly ok: false; readonly error: PatientInviteErrorCode | "failed" };
@@ -95,90 +98,81 @@ export type InvitePatientResult =
  * Tell the invitee by email, in the acting user's current locale.
  * Someone with no account yet gets a single-use accept link that
  * creates it; an existing account is pointed at the portal sign-in.
- * Best effort: the grant already exists, so a deployment without email
- * or a failed delivery never fails the invite — it only reports `false`.
+ * Delivery goes through the shared invites-kit sender (@physal/invites
+ * `sendInviteEmail`): queued on the outbox when bound, inline
+ * otherwise — best effort, the grant already exists, so a deployment
+ * without email or a failed delivery never fails the invite, it only
+ * reports `false`.
  */
-const notifyInvitee = async (
+const notifyInvitee = (
 	to: string,
 	doctorName: string,
 	patientName: string | null,
 ): Promise<boolean> => {
-	const { getRequestUrl } = await import("@tanstack/react-start/server");
 	const copy = patientAccessMessages(getLocale()).inviteEmail;
-	const sender = await run(
-		Effect.map(Effect.serviceOption(Email), (email) => Option.getOrNull(email)),
-	);
-	if (!sender) return false;
-	const acceptPath = await run(
-		inviteAcceptPath({ email: to, kind: "patient", inviterName: doctorName }),
-	);
-	const url = new URL(acceptPath ?? "/login/patient", getRequestUrl()).toString();
-	try {
-		await sender.send({
-			to,
-			subject: copy.subject(doctorName),
-			text: copy.body(doctorName, patientName, url, acceptPath !== null),
-		});
-		return true;
-	} catch (error) {
-		console.error("patient invite email failed", error);
-		return false;
-	}
+	return sendInviteEmail({
+		to,
+		kind: "patient",
+		inviterName: doctorName,
+		subject: copy.subject(doctorName),
+		body: (url, accept) => copy.body(doctorName, patientName, url, accept),
+		errorLabel: "patient invite email failed",
+	});
 };
 
 /** Invite an email to a patient record of the acting doctor. */
 export const invitePatientFn = createServerFn({ method: "POST" })
 	.validator((input: unknown) => decodeInvite(input))
-	.handler(async ({ data }): Promise<InvitePatientResult> => {
-		const user = await getDoctorUser();
-		if (!user) return { ok: false, error: "failed" };
-		const result = await runAs(
-			user,
-			Effect.gen(function* () {
-				const service = yield* PatientLinks;
-				const row = yield* service.invite(data);
-				const db = yield* Db;
-				const [patient] = yield* Effect.promise(() =>
-					db
-						.select({ name: patients.name, tenantId: patients.tenantId })
-						.from(patients)
-						.where(eq(patients.id, data.patientId)),
+	.handler(
+		optionalDoctorHandler(
+			(): InvitePatientResult => ({ ok: false, error: "failed" }),
+			async ({ data, user, run }): Promise<InvitePatientResult> => {
+				const result = await run(
+					Effect.gen(function* () {
+						const service = yield* PatientLinks;
+						const row = yield* service.invite(data);
+						const db = yield* Db;
+						const [patient] = yield* Effect.promise(() =>
+							db
+								.select({ name: patients.name, tenantId: patients.tenantId })
+								.from(patients)
+								.where(eq(patients.id, data.patientId)),
+						);
+						// under ZK the stored name is ciphertext the server
+						// cannot read — the invite email must be metadata-only (no
+						// patient name). The gate fails closed: an unresolvable
+						// tenant gets the generic copy rather than a leak.
+						const zk =
+							patient !== undefined &&
+							(yield* Effect.promise(() => tenantZkOrClosed(db, patient.tenantId)));
+						return {
+							ok: true as const,
+							link: { id: row.id, email: row.email ?? "", status: row.status },
+							// Deleted between the ownership check and this read — the
+							// grant stands, there is just no name for the email. Under
+							// ZK the name is dropped the same way.
+							patientName: patient === undefined || zk ? null : patient.name,
+							patientExists: patient !== undefined,
+						};
+					}).pipe(
+						Effect.catchTag("PatientInviteRejected", (e) =>
+							Effect.succeed({ ok: false as const, error: e.code }),
+						),
+						forbiddenTo({ ok: false as const, error: "failed" as const }),
+					),
 				);
-				// T-149: under ZK the stored name is ciphertext the server
-				// cannot read — the invite email must be metadata-only (no
-				// patient name). The gate fails closed: an unresolvable
-				// tenant gets the generic copy rather than a leak.
-				const zk =
-					patient !== undefined &&
-					(yield* Effect.promise(() => tenantZkOrClosed(db, patient.tenantId)));
-				return {
-					ok: true as const,
-					link: { id: row.id, email: row.email ?? "", status: row.status },
-					// Deleted between the ownership check and this read — the
-					// grant stands, there is just no name for the email. Under
-					// ZK the name is dropped the same way.
-					patientName: patient === undefined || zk ? null : patient.name,
-					patientExists: patient !== undefined,
-				};
-			}).pipe(
-				Effect.catchTag("PatientInviteRejected", (e) =>
-					Effect.succeed({ ok: false as const, error: e.code }),
-				),
-				Effect.catchTag("Forbidden", () =>
-					Effect.succeed({ ok: false as const, error: "failed" as const }),
-				),
-			),
-		);
-		if (!result.ok) return result;
-		const emailed = !result.patientExists
-			? false
-			: await notifyInvitee(
-					result.link.email,
-					user.doctor.name ?? user.doctor.email,
-					result.patientName,
-				);
-		return { ok: true, link: result.link, emailed };
-	});
+				if (!result.ok) return result;
+				const emailed = !result.patientExists
+					? false
+					: await notifyInvitee(
+							result.link.email,
+							user.doctor.name ?? user.doctor.email,
+							result.patientName,
+						);
+				return { ok: true, link: result.link, emailed };
+			},
+		),
+	);
 
 /** Apply `action` to link `id` as the acting doctor; `{ ok: false }`
  * for non-doctors and for a link that is not one of their patients'. */
@@ -190,7 +184,7 @@ const changeLink = async (action: "approve" | "revoke", id: number) => {
 		Effect.gen(function* () {
 			const service = yield* PatientLinks;
 			return { ok: yield* service[action](id) };
-		}).pipe(Effect.catchTag("Forbidden", () => Effect.succeed({ ok: false }))),
+		}).pipe(forbiddenTo({ ok: false })),
 	);
 };
 
@@ -209,7 +203,7 @@ export const revokePatientLinkFn = createServerFn({ method: "POST" })
 	.handler(({ data: id }) => changeLink("revoke", id));
 
 /** A registered portal device of a user holding an active link — the
- * recipient a clinic device wraps record DEKs to (T-148). */
+ * recipient a clinic device wraps record DEKs to. */
 export interface PortalReader {
 	readonly readerId: string;
 	readonly wrapPublicKey: string;
@@ -217,7 +211,7 @@ export interface PortalReader {
 
 /**
  * Everything an approved clinic device needs to extend portal access
- * to one of the acting doctor's patients (T-148): the registered
+ * to one of the acting doctor's patients: the registered
  * device pubkeys of users holding an *active* link (`portal_keys` —
  * users publish them on portal login) and the patient's ciphered
  * consultations — the entities whose DEKs get wrapped to those
@@ -227,58 +221,62 @@ export interface PortalReader {
 export const portalReadersFn = createServerFn({ method: "GET" })
 	.validator((id: number) => decodeNumber(id))
 	.handler(
-		async ({
-			data: patientId,
-		}): Promise<{
-			readonly readers: readonly PortalReader[];
-			readonly cipheredConsultationIds: readonly number[];
-		} | null> => {
-			const user = await getDoctorUser();
-			if (!user) return null;
-			return runAs(
-				user,
-				Effect.gen(function* () {
-					const service = yield* PatientLinks;
-					// Ownership gate — same authz as the links page itself.
-					yield* service.list(patientId);
-					const db = yield* Db;
-					const linked = yield* Effect.promise(() =>
-						db
-							.select({ userId: patientAccess.userId })
-							.from(patientAccess)
-							.where(
-								and(
-									eq(patientAccess.patientId, patientId),
-									eq(patientAccess.status, "active"),
-									isNotNull(patientAccess.userId),
+		optionalDoctorHandler(
+			({ data: patientId }) => null,
+			async ({
+				data: patientId,
+				run,
+			}): Promise<{
+				readonly readers: readonly PortalReader[];
+				readonly cipheredConsultationIds: readonly number[];
+			} | null> => {
+				return run(
+					Effect.gen(function* () {
+						const service = yield* PatientLinks;
+						// Ownership gate — same authz as the links page itself.
+						yield* service.list(patientId);
+						const db = yield* Db;
+						const linked = yield* Effect.promise(() =>
+							db
+								.select({ userId: patientAccess.userId })
+								.from(patientAccess)
+								.where(
+									and(
+										eq(patientAccess.patientId, patientId),
+										eq(patientAccess.status, "active"),
+										isNotNull(patientAccess.userId),
+									),
 								),
-							),
-					);
-					const userIds = linked.map((l) => l.userId!);
-					const readers = yield* Effect.promise(() =>
-						userIds.length === 0
-							? Promise.resolve([] as PortalReader[])
-							: db
-									.select({
-										readerId: portalKeys.userId,
-										wrapPublicKey: portalKeys.wrapPublicKey,
-									})
-									.from(portalKeys)
-									.where(inArray(portalKeys.userId, userIds)),
-					);
-					const ciphered = yield* Effect.promise(() =>
-						db
-							.select({ id: consultations.id })
-							.from(consultations)
-							.where(
-								and(
-									eq(consultations.patientId, patientId),
-									or(like(consultations.anamnesis, "v1.%"), like(consultations.transcript, "v1.%")),
+						);
+						const userIds = linked.map((l) => l.userId!);
+						const readers = yield* Effect.promise(() =>
+							userIds.length === 0
+								? Promise.resolve([] as PortalReader[])
+								: db
+										.select({
+											readerId: portalKeys.userId,
+											wrapPublicKey: portalKeys.wrapPublicKey,
+										})
+										.from(portalKeys)
+										.where(inArray(portalKeys.userId, userIds)),
+						);
+						const ciphered = yield* Effect.promise(() =>
+							db
+								.select({ id: consultations.id })
+								.from(consultations)
+								.where(
+									and(
+										eq(consultations.patientId, patientId),
+										or(
+											like(consultations.anamnesis, "v1.%"),
+											like(consultations.transcript, "v1.%"),
+										),
+									),
 								),
-							),
-					);
-					return { readers, cipheredConsultationIds: ciphered.map((c) => c.id) };
-				}).pipe(Effect.catchTag("Forbidden", () => Effect.succeed(null))),
-			);
-		},
+						);
+						return { readers, cipheredConsultationIds: ciphered.map((c) => c.id) };
+					}).pipe(forbiddenTo(null)),
+				);
+			},
+		),
 	);

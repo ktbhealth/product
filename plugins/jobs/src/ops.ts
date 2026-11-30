@@ -2,18 +2,18 @@ import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
-import type { Forbidden } from "@ktb/authz";
+import type { Forbidden } from "@physal/framework/authz";
 import { Consultations, type AudioJobRow } from "@ktb/consultations";
-import { PlatformAdmin } from "@ktb/platform";
+import { PlatformAdmin } from "@physal/framework/platform";
 import {
-	getServerRuntime,
+	runtimeProbe,
 	type AudioStorageStats,
 	type QueueDepth,
 	type ServerRuntime,
-} from "@ktb/server-fns";
+} from "@physal/framework/server-fns";
 
 /**
- * Ops console port (T-035): the read side of /platform/ops. Every
+ * Ops console port: the read side of /platform/jobs. Every
  * signal is real or explicitly unavailable — `null` means the host
  * binding cannot report it (prod Cloudflare Queue has no query API;
  * unbound storage), never a fabricated zero.
@@ -44,9 +44,10 @@ type StatProbe<A> = (runtime: ServerRuntime) => (() => Promise<A | null>) | unde
  */
 const probe = <A>(pick: StatProbe<A>) =>
 	Effect.promise(async (): Promise<A | null> => {
+		const read = runtimeProbe(pick);
+		if (read === undefined) return null;
 		try {
-			const read = pick(getServerRuntime());
-			return read === undefined ? null : await read();
+			return await read();
 		} catch {
 			return null;
 		}

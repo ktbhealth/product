@@ -2,8 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import * as Effect from "effect/Effect";
 import * as Schedule from "effect/Schedule";
 
-import { PluginStates } from "@ktb/platform/plugin-states";
-import { Telemetry } from "@ktb/observability";
+import { PluginStates } from "@physal/framework/platform/plugin-states";
+import { Telemetry } from "@physal/framework/observability";
 import { run } from "#/lib/platform.ts";
 
 /**

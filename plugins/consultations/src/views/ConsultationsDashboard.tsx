@@ -1,13 +1,13 @@
 import { Link } from "@tanstack/react-router";
-import { sliceMessages } from "@ktb/i18n";
-import type { PageI18nSlice } from "@ktb/kernel";
-import { LocalDateTime } from "@ktb/views/views";
+import { sliceMessages } from "@physal/framework/i18n";
+import type { PageI18nSlice } from "@physal/framework/kernel";
+import { LocalDateTime } from "@physal/framework/views/views";
 import { ArrowRightIcon, ClipboardListIcon, RadioIcon } from "lucide-react";
 import { useContext, type ReactNode } from "react";
 
-import { Badge } from "@ktbhealth/ui/components/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@ktbhealth/ui/components/card";
-import { ScrollArea } from "@ktbhealth/ui/components/scroll-area";
+import { Badge } from "@physal/framework/ui/components/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@physal/framework/ui/components/card";
+import { ScrollArea } from "@physal/framework/ui/components/scroll-area";
 import {
 	Table,
 	TableBody,
@@ -15,7 +15,7 @@ import {
 	TableHead,
 	TableHeader,
 	TableRow,
-} from "@ktbhealth/ui/components/table";
+} from "@physal/framework/ui/components/table";
 
 import { ConsultationsDashboardContext } from "../context.ts";
 import { consultationMessages, I18N_NAMESPACE } from "../i18n.ts";
@@ -167,7 +167,7 @@ export function ConsultationsDashboardStats({ locale = "en", i18n }: DashboardSl
 /**
  * `portal.dashboard.sections` contribution: by-status/by-source
  * breakdowns plus the most recent consultations table — the domain
- * slice of the console overview the dashboard shell used to own.
+ * slice of the console overview.
  */
 export function ConsultationsDashboardSections({ locale = "en", i18n }: DashboardSlotProps) {
 	const t = sliceMessages(i18n, I18N_NAMESPACE, consultationMessages(locale));

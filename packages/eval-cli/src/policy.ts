@@ -1,6 +1,6 @@
 /**
- * policy.ts — manifest gate config → AcceptPolicy (P-074 phase 4,
- * contribution-owned decoding by P-078).
+ * policy.ts — manifest gate config → AcceptPolicy (phase 4,
+ * contribution-owned decoding by).
  *
  * The auto-accept gate's config SHAPE is domain knowledge: it lives
  * in @ktb/eval-consultation (`decodeAutoAcceptConfig`,

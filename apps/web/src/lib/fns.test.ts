@@ -4,21 +4,21 @@ import {
 	reactStartMock,
 	reactStartServerMock,
 	serverFnRequestHeaders,
-} from "@ktb/server-fns/testing";
+} from "@physal/framework/server-fns/testing";
 
 vi.mock("@tanstack/react-start/server", () => reactStartServerMock());
 vi.mock("@tanstack/react-start", () => reactStartMock());
 
 import { env } from "cloudflare:workers";
 import * as Effect from "effect/Effect";
-import type { Page, PanelPage } from "@ktb/kernel";
+import type { Page, PanelPage } from "@physal/framework/kernel";
 import { appPages, portalPages } from "./registry.ts";
 import { plugins } from "#/plugins.ts";
-import { pluginEnabledFn } from "@ktb/server-fns";
+import { pluginEnabledFn } from "@physal/framework/server-fns";
 import { SAMPLE_TRANSCRIPT, type Anamnesis, type AnamnesisSection } from "@ktb/anamnesis";
 import { auth, db } from "./platform.ts";
 import { signUpDoctor } from "#/test/doctor.ts";
-import { consultations, pluginState } from "@ktb/db/schema";
+import { consultations, groupMembers, groups, pluginState } from "@ktb/app-db/schema";
 import { eq } from "drizzle-orm";
 import { audioBucketStore } from "#/test/cloudflare-workers.ts";
 import {
@@ -46,18 +46,21 @@ import {
 	updatePatientFn,
 } from "@ktb/patients/fns";
 import {
-	countMyUnreadNotificationsFn,
+	boundTenantFn,
 	emailEnabledFn,
 	getSessionUserFn,
-	listMyNotificationsFn,
-	markAllMyNotificationsReadFn,
-	markMyNotificationsReadFn,
 	platformAdminFn,
 	consoleDeniedFn,
 	portalPageDataFn,
 	appPageDataFn,
 	sessionFn,
 } from "./fns.ts";
+import {
+	countMyUnreadNotificationsFn,
+	listMyNotificationsFn,
+	markAllMyNotificationsReadFn,
+	markMyNotificationsReadFn,
+} from "@physal/framework/notifications/fns";
 
 /** Registers a patient through the server fn, failing the test on validation errors. */
 async function newPatient(name: string, extra: Record<string, string> = {}) {
@@ -542,7 +545,7 @@ describe("server fns", () => {
 		// Unknown console paths have no descriptor → notfound.
 		expect(await portalPageDataFn({ data: "/platform/nope" })).toEqual({ status: "notfound" });
 
-		// Signed-in non-admin → still not admin. The P-081 audience gate
+		// Signed-in non-admin → still not admin. The audience gate
 		// hides every /platform page behind the platform-admin rule, so
 		// page data collapses to notfound before any loader runs.
 		serverFnRequestHeaders.current = new Headers({ cookie });
@@ -594,7 +597,7 @@ describe("server fns", () => {
 		// The audioJobs CQRS query answers the same admin gate.
 		const audioJobs = await adminListAudioJobsFn();
 		expect(Array.isArray(audioJobs)).toBe(true);
-		// T-125: domain listings moved to the /platform layout's dashboard
+		// domain listings live in the /platform layout's dashboard
 		// slot contexts — page data carries only the plugin registry feed.
 		const dashboard = (await pageData("/platform")) as {
 			pluginStates?: { pluginId: string; enabled: boolean }[];
@@ -683,7 +686,7 @@ describe("server fns", () => {
 		};
 		// No shipped plugin uses `guard` yet — register throwaway
 		// descriptors directly on the (mutable) registry map. The owner
-		// id must be a real enabled plugin for the P-058 gate.
+		// id must be a real enabled plugin for the gate.
 		const pages = portalPages as unknown as Map<string, { page: PanelPage; pluginId: string }>;
 		pages.set(denied.path, { page: denied, pluginId: "platform.routes" });
 		pages.set(allowed.path, { page: allowed, pluginId: "platform.routes" });
@@ -784,7 +787,7 @@ describe("server fns", () => {
 		expect(await consoleDeniedFn()).toEqual([]);
 	});
 
-	it("clinical portal pages serve doctor-scoped data (P-081)", async () => {
+	it("clinical portal pages serve doctor-scoped data", async () => {
 		// Anonymous → the audience gate fails before any loader runs.
 		serverFnRequestHeaders.current = new Headers();
 		expect(await portalPageDataFn({ data: "/portal/doctor" })).toEqual({
@@ -860,7 +863,7 @@ describe("server fns", () => {
 		});
 	});
 
-	it("platform page data reports notfound for a disabled plugin (P-058)", async () => {
+	it("platform page data reports notfound for a disabled plugin", async () => {
 		serverFnRequestHeaders.current = new Headers({ cookie });
 		const page: PanelPage = {
 			id: "test.disabled",
@@ -869,7 +872,7 @@ describe("server fns", () => {
 			loader: () => Effect.succeed("never"),
 		};
 		const pages = portalPages as unknown as Map<string, { page: PanelPage; pluginId: string }>;
-		// platform.* plugins are system:true (P-062) — isEnabled ignores
+		// platform.* plugins are system:true — isEnabled ignores
 		// rows for them, so the disable probe needs a disableable owner.
 		pages.set(page.path, { page, pluginId: "consultations.services" });
 		// Direct row write: the dep invariant lives in PluginStates.setEnabled
@@ -885,7 +888,7 @@ describe("server fns", () => {
 		}
 	});
 
-	it("app page data fn serves public pages to anonymous callers (P-059)", async () => {
+	it("app page data fn serves public pages to anonymous callers", async () => {
 		serverFnRequestHeaders.current = new Headers();
 		const page: Page = {
 			id: "test.app",
@@ -970,7 +973,7 @@ describe("server fns", () => {
 		}
 	});
 
-	it("app page data fn reports notfound for a disabled plugin (P-058)", async () => {
+	it("app page data fn reports notfound for a disabled plugin", async () => {
 		serverFnRequestHeaders.current = new Headers();
 		const page: Page = {
 			id: "test.app-disabled",
@@ -982,7 +985,7 @@ describe("server fns", () => {
 			string,
 			{ page: Page; pluginId: string; context?: string }
 		>;
-		// platform.* plugins are system:true (P-062) — isEnabled ignores
+		// platform.* plugins are system:true — isEnabled ignores
 		// rows for them, so the disable probe needs a disableable owner.
 		pages.set(page.path, { page, pluginId: "consultations.services", context: "app" });
 		await db
@@ -996,7 +999,7 @@ describe("server fns", () => {
 		}
 	});
 
-	it("page data gates at package granularity: one disabled id keeps the package live (P-058)", async () => {
+	it("page data gates at package granularity: one disabled id keeps the package live", async () => {
 		const adminCookie = await signIn("platform-admin@ktb.test");
 		serverFnRequestHeaders.current = new Headers({ cookie: adminCookie });
 		// /platform is owned by dashboard.panel; the dashboard package's
@@ -1026,7 +1029,7 @@ describe("server fns", () => {
 		expect((await portalPageDataFn({ data: "/platform" })).status).toBe("ok");
 	});
 
-	it("pluginEnabledFn gates plugin file/api routes at package granularity (P-058)", async () => {
+	it("pluginEnabledFn gates plugin file/api routes at package granularity", async () => {
 		const patientIds = plugins.filter((p) => p.pkg === "patients").map((p) => p.id);
 		expect(patientIds).toContain("patients.routes");
 		const disable = (ids: readonly string[]) =>
@@ -1073,5 +1076,40 @@ describe("server fns", () => {
 		expect(await countMyUnreadNotificationsFn()).toBe(0);
 		// Ids that aren't yours are ignored, not errors.
 		expect(await markMyNotificationsReadFn({ data: [999999] })).toBe(true);
+	});
+
+	it("boundTenantFn reports the request's tenant for chrome role gates", async () => {
+		serverFnRequestHeaders.current = new Headers();
+		expect(await boundTenantFn()).toBeNull();
+
+		// Dedicated user: a clinic membership must not leak into the
+		// other tests' personal scope.
+		const tenantCookie = await signIn("fns-tenant@x.com");
+		serverFnRequestHeaders.current = new Headers({ cookie: tenantCookie });
+		const me = await getSessionUserFn();
+		expect(me?.id).toBeTruthy();
+		// No membership → personal scope.
+		expect(await boundTenantFn()).toBeNull();
+
+		const [tenant] = await db
+			.insert(groups)
+			.values({
+				name: "Bound Tenant",
+				slug: "bound-tenant-fn",
+				kind: "clinic",
+				meta: null,
+				createdAt: new Date(),
+				updatedAt: new Date(),
+			})
+			.returning();
+		await db.insert(groupMembers).values({
+			groupId: tenant!.id,
+			memberKind: "user",
+			memberId: me!.id,
+			role: "admin",
+			createdAt: new Date(),
+		});
+		// Exactly one membership → the resolver's default pick binds it.
+		expect(await boundTenantFn()).toEqual({ id: tenant!.id, role: "admin", roleRank: 2 });
 	});
 });

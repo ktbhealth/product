@@ -1,6 +1,6 @@
 import { BotIcon, PlugZapIcon } from "lucide-react";
 
-import { definePlugin, type Plugin } from "@ktb/kernel";
+import { definePlugin, type Plugin } from "@physal/framework/kernel";
 
 import { AgentsPanelPage, EndpointsPanelPage } from "./platform-page.tsx";
 
@@ -33,6 +33,9 @@ export const plugins: readonly Plugin[] = [
 	}),
 	definePlugin({
 		id: "ai.provider.chrome",
+		i18nKeys: {
+			groups: { Intelligence: "panel_group_intelligence" },
+		},
 		meta: { keywords: ["ai", "ui"] },
 		requiredDeps: ["platform.panel"],
 		chrome: [

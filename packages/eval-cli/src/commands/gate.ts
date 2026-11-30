@@ -6,7 +6,7 @@
  *     [--max-risk n] [--max-harmful-edits n] [--max-unjudged-edits n]
  *     [--z n]
  *
- * Gate entries expand first (P-078): `{preset}` refs resolve
+ * Gate entries expand first: `{preset}` refs resolve
  * against `eval.gatepreset` contributions into concrete
  * `{id, config}` invocations (`overrides` merged per gate id), then
  * each gate's config decodes to an AcceptPolicy (policy.ts — the
@@ -27,7 +27,7 @@ import * as Effect from "effect/Effect";
 import { Console, Option } from "effect";
 import { Argument, Command, Flag } from "effect/cli";
 
-import { EvalStorePort, type ExperimentGate } from "@ktb/eval-core";
+import { EvalStorePort, type ExperimentGate } from "@physal/framework/eval-core";
 import {
 	DatasetStorePort,
 	decideAutoAccept,
@@ -129,7 +129,7 @@ export const makeGateCommand = (ctx: CmdContext) =>
 					});
 				}
 
-				// Expand gate presets (P-078) BEFORE touching the store:
+				// Expand gate presets BEFORE touching the store:
 				// `{preset}` refs become concrete `{id, config}`
 				// invocations; expansion problems are usage errors
 				// (exit 2), same rule as malformed gate configs.
@@ -222,7 +222,7 @@ export const makeGateCommand = (ctx: CmdContext) =>
 
 				// Evaluate every declared gate up front — the text, JSON,
 				// and experiment-record paths all consume the same
-				// verdicts (P-076: gate outcomes feed experiment compare).
+				// verdicts (gate outcomes feed experiment compare).
 				const evaluated = gates.map(({ gate, policy }) => ({
 					gate,
 					policy,
@@ -231,7 +231,7 @@ export const makeGateCommand = (ctx: CmdContext) =>
 				const anyRed = evaluated.some((e) => !e.result.green);
 
 				if (format === "json") {
-					// CI-parseable verdict (P-076 §5): same gate semantics
+					// CI-parseable verdict (§5): same gate semantics
 					// as text mode, machine-readable. Empty scoped result
 					// sets serialize honestly (results: 0, gates: []) —
 					// the enforce exit code still carries the verdict.
@@ -277,7 +277,7 @@ export const makeGateCommand = (ctx: CmdContext) =>
 				}
 
 				// Record per-gate verdicts onto the run's Experiment when
-				// one exists (P-076) — `eval report --compare` diffs them.
+				// one exists — `eval report --compare` diffs them.
 				// Only attributable with an explicit --run-id; results
 				// seeded outside `eval run` simply have no experiment.
 				if (runId !== undefined) {

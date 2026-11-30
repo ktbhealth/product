@@ -18,15 +18,21 @@ const portalPageDataFn = vi.fn(
 		data: null,
 	}),
 );
+const boundTenantFn = vi.fn(
+	async () => null as { id: number; role: string; roleRank: number } | null,
+);
 const signOut = vi.fn(async () => {});
 
-vi.mock("@ktb/auth-better/client", () => ({ authClient: { signOut: () => signOut() } }));
+vi.mock("@physal/framework/auth-better/client", () => ({
+	authClient: { signOut: () => signOut() },
+}));
 
 vi.mock("#/lib/fns.ts", () => ({
 	getSessionUserFn: () => getSessionUserFn(),
 	pluginStatesFn: () => pluginStatesFn(),
 	portalAudiencesFn: () => portalAudiencesFn(),
 	portalPageDataFn: (arg: { data: string }) => portalPageDataFn(arg.data),
+	boundTenantFn: () => boundTenantFn(),
 	appPageDataFn: vi.fn(),
 	platformAdminFn: vi.fn(async () => true),
 	consoleDeniedFn: vi.fn(async (): Promise<string[]> => []),
@@ -37,7 +43,7 @@ vi.mock("#/lib/fns.ts", () => ({
 	i18nRouteFn: vi.fn(async () => undefined),
 }));
 // Theme resolution is a server fn — stub it so the loader stays pure.
-vi.mock("@ktb/theme/fns", () => ({
+vi.mock("@physal/framework/theme/fns", () => ({
 	themeScopeFn: vi.fn(async () => null),
 }));
 
@@ -46,7 +52,7 @@ vi.mock("#/lib/registry.ts", async (importOriginal) => {
 	return {
 		...actual,
 		// A locale-pinned instance no real plugin declares — appended so
-		// the pinned-locale chrome branch (PL-008) is reachable in tests.
+		// the pinned-locale chrome branch is reachable in tests.
 		portalInstances: [
 			...actual.portalInstances,
 			{
@@ -108,10 +114,10 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
 });
 
 import { portalBeforeLoad, portalLoader, PortalInstanceShell } from "./portal-dispatch.tsx";
-import { KTB_DEFAULT_THEME } from "@ktb/theme/default-theme";
+import { KTB_DEFAULT_THEME } from "@physal/framework/theme/default-theme";
 import { portalPages } from "#/lib/registry.ts";
 import { plugins } from "#/plugins.ts";
-import type { PanelPage } from "@ktb/kernel";
+import type { PanelPage } from "@physal/framework/kernel";
 
 const ALL_ENABLED = { enabled: plugins.map((p) => p.id) };
 
@@ -145,6 +151,7 @@ const baseLoaderData = {
 	audiences: [] as string[],
 	pluginStates: ALL_ENABLED,
 	theme: null,
+	tenant: null,
 };
 
 const shell = (overrides: Record<string, unknown> = {}) =>
@@ -162,6 +169,7 @@ afterEach(() => {
 	pluginStatesFn.mockReset().mockResolvedValue(ALL_ENABLED);
 	portalAudiencesFn.mockReset().mockResolvedValue([]);
 	portalPageDataFn.mockReset().mockResolvedValue({ status: "ok", data: null });
+	boundTenantFn.mockReset().mockResolvedValue(null);
 	rootData = {
 		user: { id: "u1", email: "doc@x.com", name: "Dra" },
 		pluginStates: ALL_ENABLED,
@@ -212,7 +220,7 @@ describe("portalLoader", () => {
 	it("404s when the page's or the instance's package is fully disabled", async () => {
 		const unregister = registerPage();
 		try {
-			// Package granularity (P-058): the gate is live while ANY
+			// Package granularity: the gate is live while ANY
 			// member id of `plugins/<pkg>` is enabled — disabling every
 			// clinician member kills both the page gate and the portal
 			// instance gate.
@@ -224,6 +232,9 @@ describe("portalLoader", () => {
 			await expect(
 				portalLoader({ params: { _splat: "portal/doctor/test" }, instanceId: "doctor" }),
 			).rejects.toMatchObject({ isNotFound: true });
+			// The enablement gate runs before the page-data server fn —
+			// a disabled package's loader work never starts.
+			expect(portalPageDataFn).not.toHaveBeenCalled();
 		} finally {
 			unregister();
 		}
@@ -312,6 +323,7 @@ describe("portalLoader", () => {
 				audiences: ["doctor"],
 				pluginStates: { enabled: ["clinician.portal", "clinician.pages"] },
 				theme: null,
+				tenant: null,
 			});
 			expect(portalPageDataFn).toHaveBeenCalledWith("/portal/doctor/test");
 		} finally {
@@ -400,6 +412,38 @@ describe("PortalInstanceShell", () => {
 			expect(screen.getAllByText("Test Page").length).toBeGreaterThan(0);
 			expect(screen.getAllByText("Care").length).toBeGreaterThan(0);
 			expect(screen.getByText("HDR-ACTION")).toBeTruthy();
+		} finally {
+			unregister();
+		}
+	});
+
+	it("shows tenant-admin sidebar entries only for admin+ bound tenants", () => {
+		const unregister = registerPage();
+		try {
+			// The real vault.chrome contribution carries
+			// `when.minUserCounts: { tenantRoleRank: 2 }` (admin) —
+			// personal scope hides it.
+			const { unmount } = render(shell({ tenant: null }));
+			expect(screen.queryByText("Vault")).toBeNull();
+			unmount();
+			const member = render(shell({ tenant: { id: 1, role: "member", roleRank: 1 } }));
+			expect(member.queryByText("Vault")).toBeNull();
+			member.unmount();
+			// No session user → clinical/tenant gates fail closed too.
+			rootData = { user: null, pluginStates: ALL_ENABLED };
+			const anon = render(shell({ tenant: { id: 1, role: "admin", roleRank: 2 } }));
+			expect(anon.queryByText("Vault")).toBeNull();
+			anon.unmount();
+			rootData = { pluginStates: ALL_ENABLED } as never;
+			const noUser = render(shell({ tenant: { id: 1, role: "admin", roleRank: 2 } }));
+			expect(noUser.queryByText("Vault")).toBeNull();
+			noUser.unmount();
+			rootData = {
+				user: { id: "u1", email: "doc@x.com", name: "Dra" },
+				pluginStates: ALL_ENABLED,
+			};
+			render(shell({ tenant: { id: 1, role: "admin", roleRank: 2 } }));
+			expect(screen.getAllByText("Vault").length).toBeGreaterThan(0);
 		} finally {
 			unregister();
 		}

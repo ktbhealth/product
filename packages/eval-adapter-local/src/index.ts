@@ -17,7 +17,7 @@ import {
 	ReportPort,
 	renderRunMarkdown,
 	type RunRecord,
-} from "@ktb/eval-core";
+} from "@physal/framework/eval-core";
 import { DatasetStorePort, Sample, SampleResult } from "@ktb/eval-consultation";
 
 import { appendDurable, sweepOrphanTmps, writeAtomic } from "./fsx.ts";
@@ -445,14 +445,9 @@ export const makeLocalReportLayer = (filePath: string) =>
 				}),
 		}),
 	);
-// F3a split: the LLM adapter modules (chat.ts → ai-adapter-openai,
-// acp-transport.ts + llm.ts → ai-adapter-acp, spawned-agent ACP →
-// ai-adapter-node) live in dedicated packages now — re-exported here
-// so existing `@ktb/eval-adapter-local` consumers keep working.
-// F3b: the acp package gained the shared session client (`openAcpSession`,
-// `AcpSessionOptions`) which collides with ai-adapter-node's spawn-
-// flavored compatibility names — the node's win here (its argv-shaped
-// API is what this package has always exported); the transport-agnostic
+// Re-export shim for import stability: the LLM adapter modules live in
+// @ktb/ai-adapter-acp (ACP wire/session client) and @ktb/ai-adapter-node
+// (spawned-agent transport). The transport-agnostic ACP session
 // variants are reachable at `@ktb/ai-adapter-acp` directly.
 export {
 	decodeFrame,

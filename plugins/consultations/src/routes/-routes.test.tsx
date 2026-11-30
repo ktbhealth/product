@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { reactStartMock } from "@ktb/server-fns/testing";
+import { reactStartMock } from "@physal/framework/server-fns/testing";
 
 const mocks = vi.hoisted(() => ({
 	redirectToPortal: vi.fn(async (_subpath: string) => undefined as never),

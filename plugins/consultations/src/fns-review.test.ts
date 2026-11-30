@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { reactStartMock } from "@ktb/server-fns/testing";
+import { reactStartMock } from "@physal/framework/server-fns/testing";
 
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -17,21 +17,26 @@ const mocks = vi.hoisted(() => ({
 // Same fake as fns-zk.test.ts: handlers run as plain async fns and the
 // validator is applied to the incoming `data`.
 vi.mock("@tanstack/react-start", () => reactStartMock());
-vi.mock("@ktb/server-fns", () => ({
-	ensureDoctorUser: vi.fn(async () => ({ id: "u1" })),
-	ensureSessionUser: vi.fn(async () => ({ id: "u1" })),
-	getDoctorAccess: vi.fn(),
-	getDoctorContext: vi.fn(),
-	getDoctorUser: mocks.getDoctorUser,
-	getLocale: vi.fn(),
-	getServerRuntime: vi.fn(),
-	getSessionUser: vi.fn(),
-	purgeAudio: vi.fn(),
-	runAs: mocks.runAs,
-}));
+vi.mock("@physal/framework/server-fns", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@physal/framework/server-fns")>();
+	return {
+		...actual,
+		ensureDoctorUser: vi.fn(async () => ({ id: "u1" })),
+		ensureSessionUser: vi.fn(async () => ({ id: "u1" })),
+		getDoctorAccess: vi.fn(),
+		getDoctorContext: vi.fn(),
+		getDoctorUser: mocks.getDoctorUser,
+		getLocale: vi.fn(),
+		getServerRuntime: vi.fn(),
+		getSessionUser: vi.fn(),
+		purgeAudio: vi.fn(),
+		runAs: mocks.runAs,
+		...actual.serverFnHandlerMocks(),
+	};
+});
 
 import { Consultations } from "./index.ts";
-import { Forbidden } from "@ktb/authz";
+import { Forbidden } from "@physal/framework/authz";
 import {
 	approveAnamnesisFn,
 	deferConsultationFn,

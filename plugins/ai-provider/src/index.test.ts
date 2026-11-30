@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { ApiKeys } from "@ktb/auth";
-import { Principal } from "@ktb/authz";
-import { Credentials, CredentialsLive } from "@ktb/credentials";
-import { Db, makeDb } from "@ktb/db";
-import { makeD1 } from "@ktb/db/testing";
+import { ApiKeys } from "@physal/framework/auth";
+import { Principal } from "@physal/framework/authz";
+import { Credentials, CredentialsLive } from "@physal/framework/credentials";
+import { Db } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
+import { makeTestD1 } from "@ktb/app-db/testing";
+
 import {
 	DecisionsFactory,
 	DecisionsPort,
@@ -15,9 +17,9 @@ import {
 	type LlmEndpointDescriptor,
 	type LlmEndpointPreset,
 } from "@ktb/eval-consultation";
-import { Machines, type MachineCard } from "@ktb/machines";
-import { Permissions } from "@ktb/rbac";
-import { Secrets } from "@ktb/vault";
+import { Machines, type MachineCard } from "@physal/framework/machines";
+import { Permissions } from "@physal/framework/rbac";
+import { Secrets } from "@physal/framework/vault";
 import { eq } from "drizzle-orm";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -25,7 +27,6 @@ import * as ManagedRuntime from "effect/ManagedRuntime";
 
 import {
 	agentLinkStatus,
-	AI_ENDPOINTS_TEST_DDL,
 	AiEndpoints,
 	AiEndpointsLive,
 	aiEndpointsPanelPlugin,
@@ -220,7 +221,7 @@ const make = (
 		decisionsPresets,
 		secrets,
 	} = opts;
-	const d1 = makeD1(AI_ENDPOINTS_TEST_DDL);
+	const d1 = makeTestD1();
 	const db = makeDb(d1);
 	const layers = Layer.mergeAll(
 		Layer.succeed(Db, db as never),
@@ -925,7 +926,7 @@ describe("AiEndpoints.resolveDefault", () => {
 
 describe("aiEndpointsPanelPlugin", () => {
 	it("declares the AI endpoints page with a grant-gated loader", () => {
-		const page = aiEndpointsPanelPlugin.panel?.pages[0];
+		const page = aiEndpointsPanelPlugin.panel?.pages?.[0];
 		expect(page?.id).toBe("ai.provider");
 		expect(page?.path).toBe("/platform/ai/endpoints");
 		expect(page?.component).toBeDefined();
@@ -934,7 +935,7 @@ describe("aiEndpointsPanelPlugin", () => {
 	});
 
 	it("guard mirrors the grant, loader lists endpoints and degrades to []", async () => {
-		const page = aiEndpointsPanelPlugin.panel?.pages[0];
+		const page = aiEndpointsPanelPlugin.panel?.pages?.[0];
 		const allowed = make({ allow: true });
 		await allowed.run(Effect.flatMap(AiEndpoints, (s) => s.create(EP)));
 		expect(await allowed.run(page!.guard!() as Effect.Effect<boolean>)).toBe(true);
@@ -954,7 +955,7 @@ describe("aiEndpointsPanelPlugin", () => {
 	});
 
 	it("declares the Agents page (F4) under the same grant with a combined loader", async () => {
-		const page = aiEndpointsPanelPlugin.panel?.pages[1];
+		const page = aiEndpointsPanelPlugin.panel?.pages?.[1];
 		expect(page?.id).toBe("ai.agents");
 		expect(page?.path).toBe("/platform/ai/agents");
 		expect(page?.component).toBeDefined();

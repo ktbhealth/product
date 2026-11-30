@@ -65,27 +65,27 @@ export default defineConfig({
 				command: "bun run gen:route-types && git add -N plugins && git diff --exit-code -- plugins",
 				dependsOn: ["ci:build"],
 			},
-			// Regenerate packages/db/src/schema.gen.ts from
+			// Regenerate packages/app-db/src/schema.gen.ts from
 			// plugins/*/src/schema.ts and fail on drift. No build needed —
 			// the aggregator is a pure filesystem scan.
 			"ci:db-schema": {
 				command:
-					"bun run gen:db-schema && git add -N packages/db/src && git diff --exit-code -- packages/db/src/schema.gen.ts",
+					"bun run gen:db-schema && git add -N packages/app-db/src && git diff --exit-code -- packages/app-db/src/schema.gen.ts",
 			},
-			// Regenerate drizzle migrations (packages/db/drizzle + the
+			// Regenerate drizzle migrations (packages/app-db/drizzle + the
 			// alchemy-migrations copy produced by sync-alchemy-migrations)
 			// and fail on drift. No build needed — drizzle-kit is a pure
 			// schema scan.
 			"ci:db-migrations": {
 				command:
-					"bun run db:generate && git add -N packages/db && git diff --exit-code -- packages/db/drizzle packages/db/alchemy-migrations",
+					"bun run db:generate && git add -N packages/app-db && git diff --exit-code -- packages/app-db/drizzle packages/app-db/alchemy-migrations",
 			},
 			// Regenerate the i18n manifest + typed contracts and fail on
 			// drift. No build needed — pure filesystem reads of
 			// apps/web/messages + the generated manifest.
 			"ci:i18n": {
 				command:
-					"bun run gen:i18n-manifest && bun run gen:i18n-types && git add -N packages/i18n/src && git diff --exit-code -- packages/i18n/src/manifest.gen.ts packages/i18n/src/types.gen.ts packages/i18n/src/baseline.gen.ts",
+					"bun run gen:i18n-manifest && bun run gen:i18n-types && git add -N packages/i18n-catalog && git diff --exit-code -- packages/i18n-catalog/src/manifest.gen.ts packages/i18n-catalog/src/types.gen.ts packages/i18n-catalog/src/baseline.gen.ts",
 			},
 			// Regenerate apps/web/worker-configuration.d.ts (wrangler
 			// types) and fail on drift. No build needed — reads
@@ -154,13 +154,7 @@ export default defineConfig({
 				// Provider preset quick-fills name real endpoints by design —
 				// the preset's exemption list still carries the pre-rename
 				// plugins/ai-endpoints path; keep the new one exempt too.
-				files: [
-					"plugins/ai-provider/src/views/EndpointsPage.tsx",
-					// fonts plugin's googlefonts adapter builds the css2
-					// URL by design — same deliberate-endpoint class as
-					// theme's font pipeline.
-					"plugins/fonts/src/adapters/googlefonts.ts",
-				],
+				files: ["plugins/ai-provider/src/views/EndpointsPage.tsx"],
 				rules: { "arch/provider-lockin": "off" },
 			},
 			{
@@ -177,20 +171,20 @@ export default defineConfig({
 						"error",
 						{
 							patterns: [
-								"@ktb/auth-better",
-								"@ktb/auth-better/**",
+								"@physal/framework/auth-better",
+								"@physal/framework/auth-better/**",
 								"@ktb/bot-recall",
 								"@ktb/bot-recall/**",
-								"@ktb/captcha-stub",
-								"@ktb/captcha-stub/**",
-								"@ktb/captcha-turnstile",
-								"@ktb/captcha-turnstile/**",
-								"@ktb/email-cloudflare",
-								"@ktb/email-cloudflare/**",
-								"@ktb/email-smtp",
-								"@ktb/email-smtp/**",
-								"@ktb/email-stub",
-								"@ktb/email-stub/**",
+								"@physal/framework/captcha-stub",
+								"@physal/framework/captcha-stub/**",
+								"@physal/framework/captcha-turnstile",
+								"@physal/framework/captcha-turnstile/**",
+								"@physal/framework/email-cloudflare",
+								"@physal/framework/email-cloudflare/**",
+								"@physal/framework/email-smtp",
+								"@physal/framework/email-smtp/**",
+								"@physal/framework/email-stub",
+								"@physal/framework/email-stub/**",
 								"@ktb/transcription-whisper",
 								"@ktb/transcription-whisper/**",
 								"@ktb/transcription-webspeech",
@@ -201,8 +195,8 @@ export default defineConfig({
 								"@ktb/interop-fhir/**",
 								"@ktb/interop-openehr",
 								"@ktb/interop-openehr/**",
-								"@ktb/db-sqlite",
-								"@ktb/db-sqlite/**",
+								"@physal/framework/db-sqlite",
+								"@physal/framework/db-sqlite/**",
 								"@ktb/infra-cloudflare",
 								"@ktb/infra-cloudflare/**",
 								"@ktb/infra-oci",
@@ -221,9 +215,15 @@ export default defineConfig({
 				//   into the deploy target; registry.ts re-exports the
 				//   client-registry collections (page maps, chrome/enabled
 				//   helpers) so routes and server fns share one import path.
+				// - fns.ts / middleware.ts / enabled-ids.ts / app-dispatch.tsx /
+				//   dispatch-target.ts are the page-dispatch composition seam
+				//   (E.17): they bind @ktb/app-host/server's generic
+				//   dispatchPage + middleware runner and @ktb/app-host/client's
+				//   dispatchers to this app's registries, server fns and
+				//   runtime — the same role platform.ts plays for createApp.
 				// - node-cloudflare-workers.ts is the KTB_DEV_NODE env shim —
 				//   it is the composition root for the plain-Node dev target
-				//   and wires @ktb/db-sqlite as AppEnv.DB.
+				//   and wires @physal/db-sqlite as AppEnv.DB.
 				// - consultations plugin modules inject the transcription
 				//   backend client-side (backend.ts resolves the driver;
 				//   routes/new.tsx + routes/index.tsx consume it) — the
@@ -244,25 +244,29 @@ export default defineConfig({
 				files: [
 					"apps/web/src/lib/platform.ts",
 					"apps/web/src/lib/registry.ts",
+					"apps/web/src/lib/fns.ts",
+					"apps/web/src/lib/middleware.ts",
+					"apps/web/src/lib/enabled-ids.ts",
+					"apps/web/src/lib/app-dispatch.tsx",
+					"apps/web/src/lib/dispatch-target.ts",
 					"apps/web/src/lib/node-cloudflare-workers.ts",
 					"apps/web/src/plugins.ts",
 					"apps/web/src/routes/__root.tsx",
 					// Console + namespaced portal shells sign out through
 					// the same auth client and wire host server fns the
 					// platform layout used to (P-081, route collapse).
+					// portal-chrome.tsx is the shared chrome binding both
+					// dispatchers render through (@ktb/app-host/client +
+					// the auth client + theme views).
 					"apps/web/src/lib/platform-dispatch.tsx",
 					"apps/web/src/lib/portal-dispatch.tsx",
+					"apps/web/src/lib/portal-chrome.tsx",
 					"apps/web/src/**/*.test.{ts,tsx}",
-					"plugins/auth/src/views/ForgotPasswordPage.tsx",
+					// Forgot/reset/admin sign-in views moved to
+					// @physal/framework/auth-plugin on the v0.2.0 swap —
+					// node_modules sources are outside this lint scope.
 					"plugins/auth/src/views/LoginPage.tsx",
-					"plugins/auth/src/views/ResetPasswordPage.tsx",
-					// /login/admin is the same impl-bound sign-in surface.
-					"plugins/auth/src/views/AdminLoginPage.tsx",
-					"plugins/invites/src/views/AcceptInvitePage.tsx",
 					"plugins/secretaries/src/views/SecretaryLoginPage.tsx",
-					// Plugin-owned sign-in/verify surfaces (P-099 pages).
-					"plugins/sign-in-page/src/views/PortalSignInPage.tsx",
-					"plugins/verify-email/src/views/VerifyEmailPage.tsx",
 					"plugins/consultations/src/routes/new.tsx",
 					"plugins/consultations/src/backend.ts",
 					// api-routes.test.ts wires the real @ktb/interop-* exporters

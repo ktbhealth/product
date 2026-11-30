@@ -1,7 +1,7 @@
 import * as Effect from "effect/Effect";
 import { describe, expect, it } from "vitest";
 
-import { EvalPort, EvalStorePort, PortError, ReportPort } from "@ktb/eval-core";
+import { EvalPort, EvalStorePort, PortError, ReportPort } from "@physal/framework/eval-core";
 import {
 	AsrPort,
 	DatasetStorePort,
@@ -195,7 +195,7 @@ describe("stub store + report ports", () => {
 		expect(r.all).toHaveLength(1);
 	});
 
-	it("putBlobMeta records provenance without bytes (M1)", async () => {
+	it("putBlobMeta records provenance without bytes", async () => {
 		const { layer } = makeStubLayer();
 		const r = await Effect.runPromise(
 			Effect.provide(
@@ -218,7 +218,7 @@ describe("stub store + report ports", () => {
 		expect(r.blob).toBeNull();
 	});
 
-	it("write-side schema decode rejects what prod rejects (M8)", async () => {
+	it("write-side schema decode rejects what prod rejects", async () => {
 		const { layer } = makeStubLayer();
 		const run = <A, E>(e: Effect.Effect<A, E, DatasetStorePort>) =>
 			Effect.runPromise(Effect.provide(e, layer));
@@ -364,7 +364,7 @@ it("listSamples filters by datasetVersion and non-matching origin", async () => 
 	expect(rows).toEqual([1, 0]);
 });
 
-describe("stub eval store (P-076)", () => {
+describe("stub eval store", () => {
 	const experiment = {
 		id: "run-1",
 		kind: "run" as const,

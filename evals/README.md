@@ -19,13 +19,13 @@ evals/
 ```
 
 - **Domain packs are NOT plugins.** No `definePlugin`, no `plugins`
-  manifest, no `@ktb/kernel` augmentation, no `src/client.ts`. Each
+  manifest, no `@physal/framework/kernel` augmentation, no `src/client.ts`. Each
   pack exports its contribution declarations as a plain array
   (`consultContributions` in `src/index.ts`); the composition root
   (`packages/eval-cli/src/contributions.ts`) appends them to the registry
   after the capability plugins' manifest contributions.
 - **Suite manifests are pure data** (`defineSuite` from
-  `@ktb/eval-core`), one `*.suite.ts` per suite, colocated inside
+  `@physal/framework/eval-core`), one `*.suite.ts` per suite, colocated inside
   their domain pack. The `*.suite.ts` suffix is the manifest
   convention: any other `.ts` file is pack source or a shared helper
   and is never treated as a suite.
@@ -78,7 +78,7 @@ is `unjudged`.
 ### Stage DAGs (P-077)
 
 `stages` entries are `StageEntry` = a bare id **or** a `StageNode`
-`{id, needs?, optional?, when?}` (`@ktb/eval-core` suite.ts). The
+`{id, needs?, optional?, when?}` (`@physal/framework/eval-core` suite.ts). The
 generic machinery lives in `packages/eval-core/src/dag.ts`:
 
 - `needs` absent → depends on **every earlier** entry (the
@@ -147,7 +147,7 @@ entries may carry a `config` JSON object (gates also accept legacy
 `params`, normalized to `config` at resolution). The config SHAPE is
 contributor-owned: each contribution may declare a `validateConfig`
 function beside its registry entry (`ContributionWithConfig` in
-`@ktb/eval-core`) — effect/Schema is not JSON-serializable, so
+`@physal/framework/eval-core`) — effect/Schema is not JSON-serializable, so
 validation is contributor code, never manifest data. `eval list` and
 `eval run` run every declared validator at resolution; unknown config
 keys are rejected, and config on a validator-less contribution is an
@@ -164,7 +164,7 @@ their eval-core evaluators, and domain packs contribute their own
 ## Domain definitions (P-079)
 
 A domain pack may ship **`src/domain.ts`** exporting `domain` — a
-pure-data `DomainDefinition` (`defineDomain` from `@ktb/eval-core`).
+pure-data `DomainDefinition` (`defineDomain` from `@physal/framework/eval-core`).
 Like `defineSuite`, it validates and throws on malformed input;
 `validateDomain`/`validateDomainOverrides` are the nullable helpers
 for untrusted imports. The `domain.ts` basename is the convention —
@@ -228,7 +228,7 @@ a stricter cohort or an entity-category subset) adds a
 consultation specialization is a new `domain.ts` (optionally
 `extends: "eval.consultation"`) — no pipeline fork.
 
-## Pinned datasets (T-042)
+## Pinned datasets
 
 A suite's `dataset {id, version}` IS the pin: `eval generate`
 registers a `DatasetManifest` under that key whose `contentHash`

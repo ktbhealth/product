@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 /**
- * render-ptbr-synthetic-audio — T-164. Synthesizes real TTS audio for the
+ * render-ptbr-synthetic-audio — Synthesizes real TTS audio for the
  * AUTHORED pt-BR cohort (`consult-ptbr-synthetic`) and rewrites each
  * sample's `audio.uri` from the `pending://` placeholder to the
  * produced `file://` ref, so real ASR adapters (faster-whisper)

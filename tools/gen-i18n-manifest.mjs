@@ -1,37 +1,39 @@
 #!/usr/bin/env bun
 /**
  * gen:i18n-manifest — builds the i18n key/param manifest from baseline
- * sources (PL-008 Phase 1). Baseline app copy: apps/web/messages/*.json under
- * the `app` namespace. Plugin catalogs join as their own adapters land
- * (Phase 4). Output is GENERATED — never hand-edit:
+ * sources. Baseline app copy: apps/web/messages/*.json under
+ * the `app` namespace. Plugin catalogs join as their own adapters land.
+ * Output is GENERATED — never hand-edit:
  *
- *   packages/i18n/src/manifest.gen.ts
- *   packages/i18n/src/baseline.gen.ts
+ *   packages/i18n-catalog/src/manifest.gen.ts
+ *   packages/i18n-catalog/src/baseline.gen.ts
  *
  * CI regenerates and diffs (ci:i18n-* tasks). The manifest is the
  * contract: gen-i18n-types turns it into typed t() signatures, the
  * baseline importer turns it into DB rows, the panel uses it for the
  * key tree. baseline.gen.ts is the full seed dataset (every string
- * leaf + every paramMessage template, every locale) mirroring
- * tools/import-i18n-baseline.mjs.
+ * leaf + every paramMessage template, every locale) consumed by
+ * tools/import-i18n-baseline.mjs — the generator owns the scan, the
+ * importer reads the generated rows.
  */
 import { spawnSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { flattenCatalog } from "../packages/i18n/src/catalog.ts";
-import { LOCALE_META } from "../packages/i18n/src/locales.ts";
 import {
+	flattenCatalog,
 	isParametrizedMessage,
-	PSEUDO_LOCALE,
+	LOCALE_META,
 	parseMessage,
-} from "../packages/i18n/src/message.ts";
+	PSEUDO_LOCALE,
+} from "@physal/framework/i18n";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const messagesDir = join(root, "apps/web/messages");
-const outPath = join(root, "packages/i18n/src/manifest.gen.ts");
-const baselinePath = join(root, "packages/i18n/src/baseline.gen.ts");
+const outDir = join(root, "packages/i18n-catalog/src");
+const outPath = join(outDir, "manifest.gen.ts");
+const baselinePath = join(outDir, "baseline.gen.ts");
 
 const BASE_LOCALE = "en";
 
@@ -58,9 +60,10 @@ const manifest = {
 };
 const warnings = [];
 
-// Seed dataset — mirrors tools/import-i18n-baseline.mjs row-for-row:
-// app catalogs contribute every messages/*.json locale; plugin
-// catalogs contribute every LOCALE_META locale except the pseudo one.
+// Seed dataset — the import set tools/import-i18n-baseline.mjs
+// consumes: app catalogs contribute every messages/*.json locale;
+// plugin catalogs contribute every LOCALE_META locale except the
+// pseudo one.
 const baseline = [];
 for (const locale of locales) {
 	for (const [key, value] of Object.entries(catalogs.get(locale))) {
@@ -101,20 +104,33 @@ const toParams = (params) =>
 		...(p.plural ? { plural: true } : {}),
 	}));
 
-// Plugin catalogs (Phase 4): src/i18n.ts exports I18N_NAMESPACE +
+// Plugin catalogs: src/i18n.ts exports I18N_NAMESPACE +
 // i18nMessagesFor(locale). Nested catalogs flatten to dot paths — the
 // same keys the baseline importer writes and sliceMessages reads.
 // String leaves and paramMessage leaves (template + params carried as
 // metadata) become manifest keys; plain function leaves stay skipped —
 // they are call-site code, not t() templates.
 const pluginsDir = join(root, "plugins");
+// Migrated plugin catalogs live inside the installed @physal/framework
+// package — physal.config.ts's `plugins` list names the package dirs;
+// each contributes src/i18n.ts under packages/<dir>/ in node_modules.
+const physalPackagesDir = join(root, "node_modules/@physal/framework/packages");
+const { default: physalConfig } = await import(pathToFileURL(join(root, "physal.config.ts")).href);
+const physalPluginDirs = (physalConfig.plugins ?? []).map((specifier) =>
+	specifier.replace(/^@physal\/framework\//, ""),
+);
 // qps is a pseudo-locale — catalogs render it from the default locale
 // at slice time, so plugins don't need qps baseline entries.
 const pluginLocales = Object.keys(LOCALE_META).filter((l) => l !== PSEUDO_LOCALE);
-// readdir order is filesystem-dependent — sort so generated output is
-// byte-identical across machines (ci:i18n diffs regenerated files).
-for (const dir of readdirSync(pluginsDir).sort()) {
-	const file = join(pluginsDir, dir, "src/i18n.ts");
+const i18nFiles = [
+	// readdir order is filesystem-dependent — sort so generated output is
+	// byte-identical across machines (ci:i18n diffs regenerated files).
+	...readdirSync(pluginsDir)
+		.sort()
+		.map((dir) => join(pluginsDir, dir, "src/i18n.ts")),
+	...physalPluginDirs.map((dir) => join(physalPackagesDir, dir, "src/i18n.ts")),
+];
+for (const file of i18nFiles) {
 	if (!existsSync(file)) continue;
 	const mod = await import(pathToFileURL(file).href);
 	if (typeof mod.I18N_NAMESPACE !== "string" || typeof mod.i18nMessagesFor !== "function") {
@@ -175,12 +191,13 @@ export const I18N_BASE_LOCALES = ${JSON.stringify(locales)} as const;
 export const I18N_BASE_CATALOG = ${JSON.stringify(base, null, "\t")} as const;
 `;
 
+mkdirSync(outDir, { recursive: true });
 writeFileSync(outPath, body);
 
 const baselineBody = `// Generated by tools/gen-i18n-manifest.mjs — do not edit.
 // Regenerate: bun run gen:i18n-manifest
-// Seed dataset mirroring tools/import-i18n-baseline.mjs: every string
-// catalog leaf and every paramMessage template, per locale.
+// Seed dataset consumed by tools/import-i18n-baseline.mjs: every
+// string catalog leaf and every paramMessage template, per locale.
 export const I18N_BASELINE = ${JSON.stringify(baseline, null, "\t")} as const;
 `;
 

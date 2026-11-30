@@ -9,9 +9,9 @@ on:
       package:
         description: >-
           Workspace package path containing a stryker.conf.json and a
-          "mutate" script (e.g. packages/crypto).
+          "mutate" script (e.g. packages/app-host).
         required: true
-        default: packages/crypto
+        default: packages/app-host
         type: string
 
 permissions:
@@ -24,8 +24,8 @@ concurrency:
 jobs:
   mutate:
     runs-on: ubuntu-latest
-    # Stryker runs the full mutant suite serially-per-runner; crypto alone
-    # has ~730 mutants. Generous cap for the largest configured package.
+    # Stryker runs the full mutant suite serially-per-runner; the largest
+    # configured package has hundreds of mutants. Generous cap.
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4

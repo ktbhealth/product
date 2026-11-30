@@ -1,9 +1,9 @@
-import { sliceMessages } from "@ktb/i18n";
-import type { PageI18nSlice } from "@ktb/kernel";
+import { sliceMessages } from "@physal/framework/i18n";
+import type { PageI18nSlice } from "@physal/framework/kernel";
 import { UsersIcon } from "lucide-react";
 import { useContext } from "react";
 
-import { Card, CardContent } from "@ktbhealth/ui/components/card";
+import { Card, CardContent } from "@physal/framework/ui/components/card";
 
 import { PatientsDashboardContext } from "../context.ts";
 import { patientMessages, I18N_NAMESPACE } from "../i18n.ts";

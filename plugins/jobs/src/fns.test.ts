@@ -6,7 +6,7 @@ import {
 	reactStartServerMock,
 	resetServerFnRuntime,
 	serverFnRequestHeaders,
-} from "@ktb/server-fns/testing";
+} from "@physal/framework/server-fns/testing";
 
 vi.mock("@tanstack/react-start/server", () => reactStartServerMock());
 vi.mock("@tanstack/react-start", () => reactStartMock());
@@ -16,41 +16,40 @@ import * as Layer from "effect/Layer";
 import * as ManagedRuntime from "effect/ManagedRuntime";
 
 import { makeEventBus } from "@effect-server-utils/cqrs";
-import { Auth } from "@ktb/auth";
-import { Forbidden } from "@ktb/authz";
+import { Auth } from "@physal/framework/auth";
+import { Forbidden } from "@physal/framework/authz";
 import {
 	attachAudioRecord,
+	beginAudioJob,
 	ConsultationsLive,
 	completeAudioJob,
 	createConsultation,
 	failAudioJob,
+	markAudioQueued,
 } from "@ktb/consultations";
-import { consultations } from "@ktb/db/schema";
-import { Db, makeDb } from "@ktb/db";
-import { makeD1 } from "@ktb/db/testing";
+import { consultations } from "@ktb/app-db/schema";
+import { Db } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
+import { makeTestD1 } from "@ktb/app-db/testing";
+
 import { PatientsCommandsLive, PatientsQueriesLive } from "@ktb/patients";
-import { makePlatformAdminGate, parsePlatformAdminEmails, PlatformAdmin } from "@ktb/platform";
-import type { JobsEnqueuer } from "@ktb/server-fns";
+import {
+	makePlatformAdminGate,
+	parsePlatformAdminEmails,
+	PlatformAdmin,
+} from "@physal/framework/platform";
+import type { JobsEnqueuer } from "@physal/framework/server-fns";
 
 import { retryAudioJobFn } from "./fns.ts";
 
 // Same in-plugin harness as api-jobs.test.ts: the fn reaches the app
-// runtime through @ktb/server-fns, so the test publishes its own
+// runtime through @physal/server-fns, so the test publishes its own
 // ManagedRuntime — stub Auth over an in-memory D1 + the real
 // ConsultationsLive. runAs binds the request Principal (userId +
 // email) for the duration of the effect.
 const DDL = `
-CREATE TABLE "user" (id TEXT PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL, email_verified INTEGER NOT NULL, image TEXT, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);
-INSERT INTO "user" VALUES ('u-admin', 'Admin Ops', 'platform-admin@ktb.test', 0, NULL, 0, 0);
-INSERT INTO "user" VALUES ('u-ops', 'Dra Ops', 'ops-user@x.com', 0, NULL, 0, 0);
-CREATE TABLE patients (synthetic INTEGER NOT NULL DEFAULT 0, id INTEGER PRIMARY KEY AUTOINCREMENT, owner_id TEXT NOT NULL REFERENCES "user"(id), name TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1, social_name TEXT, gender TEXT, birth_date TEXT, phone TEXT, email TEXT, preferred_language TEXT, address_line TEXT, address_number TEXT, address_complement TEXT, district TEXT, city TEXT, state TEXT, postal_code TEXT, country TEXT, mother_name TEXT, marital_status TEXT, race_color TEXT, nationality TEXT, emergency_contact_name TEXT, emergency_contact_relationship TEXT, emergency_contact_phone TEXT, created_at INTEGER, updated_at INTEGER, tenant_id INTEGER);
-CREATE TABLE patient_documents (id INTEGER PRIMARY KEY AUTOINCREMENT, patient_id INTEGER NOT NULL REFERENCES patients(id) ON DELETE CASCADE, type TEXT NOT NULL, country TEXT, number TEXT NOT NULL, created_at INTEGER NOT NULL DEFAULT 0, UNIQUE (patient_id, type));
-CREATE TABLE permission_epoch (id INTEGER PRIMARY KEY, epoch INTEGER NOT NULL DEFAULT 0);
-CREATE TABLE relation_tuples (id INTEGER PRIMARY KEY AUTOINCREMENT, object_type TEXT NOT NULL, object_id TEXT NOT NULL, relation TEXT NOT NULL, subject_kind TEXT NOT NULL, subject_id TEXT NOT NULL, effect TEXT NOT NULL, tenant_id TEXT, expires_at INTEGER, granted_by TEXT, created_at INTEGER NOT NULL);
-CREATE INDEX relation_tuples_object_idx ON relation_tuples (object_type, object_id, relation);
-CREATE INDEX relation_tuples_subject_idx ON relation_tuples (subject_kind, subject_id);
-CREATE INDEX relation_tuples_natural_idx ON relation_tuples (object_type, object_id, relation, subject_kind, subject_id);
-CREATE TABLE consultations (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT REFERENCES "user"(id), patient_id INTEGER REFERENCES patients(id), transcript TEXT NOT NULL, anamnesis TEXT, review TEXT, engine TEXT, source TEXT NOT NULL, status TEXT NOT NULL, bot_id TEXT, consent_at INTEGER, audio_key TEXT, audio_status TEXT NOT NULL DEFAULT 'none', audio_content_type TEXT, audio_size INTEGER, audio_error TEXT, server_transcript TEXT, corrected_transcript TEXT, enhancement_engine TEXT, anamnesis_hash TEXT, anamnesis_version INTEGER, blob_hash TEXT, synthetic INTEGER NOT NULL DEFAULT 0, eval_item_id INTEGER, created_at INTEGER NOT NULL, tenant_id INTEGER, transcript_reviewed_at INTEGER, transcript_reviewed_by TEXT, anamnesis_reviewed_at INTEGER, anamnesis_reviewed_by TEXT, anamnesis_reviewed_version INTEGER, deferred_until INTEGER);
+INSERT INTO "user" (id, name, email, email_verified, image, created_at, updated_at) VALUES ('u-admin', 'Admin Ops', 'platform-admin@ktb.test', 0, NULL, 0, 0);
+INSERT INTO "user" (id, name, email, email_verified, image, created_at, updated_at) VALUES ('u-ops', 'Dra Ops', 'ops-user@x.com', 0, NULL, 0, 0);
 `;
 
 const USERS = new Map([
@@ -74,7 +73,7 @@ const authStub = Auth.of({
 	},
 });
 
-const db = makeDb(makeD1(DDL));
+const db = makeDb(makeTestD1(DDL));
 
 // Wraps the real gate so a test can deny a specific requireAdmin call —
 // the retry fn's phase-2 re-check must swallow a Forbidden the same way
@@ -179,6 +178,12 @@ describe("retryAudioJobFn", () => {
 			source: "browser",
 		}))!;
 		await attachAudioRecord(db, id, { audioKey: "k-done", size: 1 });
+		// Drive the real lifecycle — `complete` may only leave
+		// `processing` (the consumer's begin claim), so attach →
+		// complete without begin would be refused by the machine guard
+		// and leave the row retryable.
+		await markAudioQueued(db, id);
+		await beginAudioJob(db, id);
 		await completeAudioJob(db, id, "done transcript");
 		expect(await retryAudioJobFn({ data: { consultationId: id } })).toEqual({
 			ok: false,

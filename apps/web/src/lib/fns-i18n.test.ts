@@ -1,12 +1,12 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
-import { reactStartMock } from "@ktb/server-fns/testing";
+import { reactStartMock } from "@physal/framework/server-fns/testing";
 
-import { groupMembers, groups } from "@ktb/db/schema";
+import { groupMembers, groups } from "@ktb/app-db/schema";
 
-// i18nRouteFn edge coverage: failure isolation (H3 — the root loader
+// i18nRouteFn edge coverage: failure isolation (the root loader
 // runs this fn on EVERY route, so a broken i18n store must degrade to
-// the base-locale slice, not 500) and portal-scope gating (L2 — an
+// the base-locale slice, not 500) and portal-scope gating (an
 // unregistered /portal/<seg> must not reach portal-scoped rows).
 const hoisted = vi.hoisted(() => ({
 	failLocales: false,
@@ -18,8 +18,8 @@ const hoisted = vi.hoisted(() => ({
 	emptyLocaleChain: false,
 }));
 
-vi.mock("@ktb/i18n", async (importOriginal) => {
-	const actual = await importOriginal<typeof import("@ktb/i18n")>();
+vi.mock("@physal/framework/i18n", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@physal/framework/i18n")>();
 	return {
 		...actual,
 		resolveRequestLocales: (
@@ -38,8 +38,8 @@ vi.mock("@tanstack/react-start/server", () => ({
 	},
 }));
 vi.mock("@tanstack/react-start", () => reactStartMock());
-vi.mock("@ktb/i18n-plugin", async (importOriginal) => {
-	const actual = await importOriginal<typeof import("@ktb/i18n-plugin")>();
+vi.mock("@physal/framework/i18n-plugin", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@physal/framework/i18n-plugin")>();
 	return {
 		...actual,
 		listEnabledLocales: (...args: Parameters<typeof actual.listEnabledLocales>) =>
@@ -136,7 +136,7 @@ describe("i18nRouteFn portal scope gating", () => {
 
 	it("treats /platform paths as the console shell, not a portal instance", async () => {
 		hoisted.scopeChains.length = 0;
-		const res = await i18nRouteFn({ data: "/platform/ops" });
+		const res = await i18nRouteFn({ data: "/platform/jobs" });
 		expect(res.locale).toBeTruthy();
 		expect(hoisted.scopeChains).toHaveLength(1);
 		expect(hoisted.scopeChains[0]!.scopes.every((s) => s.scope === "global")).toBe(true);

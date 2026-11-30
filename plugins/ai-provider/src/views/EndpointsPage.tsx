@@ -2,32 +2,37 @@ import { useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { CopyIcon, PencilIcon, PlugZapIcon, PlusIcon, StarIcon, Trash2Icon } from "lucide-react";
 
-import { Badge } from "@ktbhealth/ui/components/badge";
-import { Button } from "@ktbhealth/ui/components/button";
-import { Card, CardContent } from "@ktbhealth/ui/components/card";
-import { Checkbox } from "@ktbhealth/ui/components/checkbox";
+import { Badge } from "@physal/framework/ui/components/badge";
+import { Button } from "@physal/framework/ui/components/button";
+import { Card, CardContent } from "@physal/framework/ui/components/card";
+import { Checkbox } from "@physal/framework/ui/components/checkbox";
 import {
 	Dialog,
 	DialogContent,
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
-} from "@ktbhealth/ui/components/dialog";
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@ktbhealth/ui/components/empty";
-import { Field, FieldLabel } from "@ktbhealth/ui/components/field";
-import { Input } from "@ktbhealth/ui/components/input";
-import { PageContainer } from "@ktbhealth/ui/components/page-container";
-import { PageHeader } from "@ktbhealth/ui/components/page-header";
+} from "@physal/framework/ui/components/dialog";
+import {
+	Empty,
+	EmptyDescription,
+	EmptyHeader,
+	EmptyTitle,
+} from "@physal/framework/ui/components/empty";
+import { Field, FieldLabel } from "@physal/framework/ui/components/field";
+import { Input } from "@physal/framework/ui/components/input";
+import { PageContainer } from "@physal/framework/ui/components/page-container";
+import { PageHeader } from "@physal/framework/ui/components/page-header";
 import {
 	Select,
 	SelectContent,
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
-} from "@ktbhealth/ui/components/select";
+} from "@physal/framework/ui/components/select";
 
-import { listCredentialsFn } from "@ktb/credentials/fns";
-import type { CredentialCard } from "@ktb/credentials";
+import { listCredentialsFn } from "@physal/framework/credentials/fns";
+import type { CredentialCard } from "@physal/framework/credentials";
 import type { LlmEndpointPreset } from "@ktb/eval-consultation";
 
 import {
@@ -40,8 +45,8 @@ import {
 	setPlatformDefaultEndpointFn,
 	testEndpointFn,
 } from "../fns.ts";
-import { machinesListFn } from "@ktb/machines/fns";
-import type { MachineCard } from "@ktb/machines";
+import { machinesListFn } from "@physal/framework/machines/fns";
+import type { MachineCard } from "@physal/framework/machines";
 import { aiEndpointMessages } from "../i18n.ts";
 import type { BridgeStatus, EndpointCard } from "../index.ts";
 
@@ -55,7 +60,7 @@ const SECRET_CUSTOM = "__custom__";
 
 // `secret_ref` holds either an env var NAME or `credential:<id>` —
 // the select exposes the credential store, "custom" reveals the raw
-// env-var input for the legacy path.
+// env-var input directly.
 const secretSelectValue = (ref: string) =>
 	ref === "" ? SECRET_NONE : ref.startsWith("credential:") ? ref : SECRET_CUSTOM;
 

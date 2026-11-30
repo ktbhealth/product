@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
-import { makePipelineRegistry, type PipelineResult } from "@ktb/pipeline";
+import { makePipelineRegistry, type PipelineResult } from "@physal/framework/pipeline";
 import {
 	DecisionsPort,
 	LlmPort,
@@ -11,7 +11,7 @@ import {
 	PlatformLlm,
 	PortError,
 	type RunRecord,
-} from "@ktb/eval-consultation";
+} from "@physal/framework/eval-core";
 
 import {
 	ENV_CORRECTOR_KEY,

@@ -1,16 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { sliceMessages } from "@ktb/i18n";
-import type { PageI18nSlice } from "@ktb/kernel";
+import { sliceMessages } from "@physal/framework/i18n";
+import type { PageI18nSlice } from "@physal/framework/kernel";
 
-import { Badge } from "@ktbhealth/ui/components/badge";
-import { Button } from "@ktbhealth/ui/components/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@ktbhealth/ui/components/card";
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@ktbhealth/ui/components/empty";
-import { PageContainer } from "@ktbhealth/ui/components/page-container";
-import { PageHeader } from "@ktbhealth/ui/components/page-header";
-import { Progress } from "@ktbhealth/ui/components/progress";
-import { Textarea } from "@ktbhealth/ui/components/textarea";
+import { Badge } from "@physal/framework/ui/components/badge";
+import { Button } from "@physal/framework/ui/components/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@physal/framework/ui/components/card";
+import {
+	Empty,
+	EmptyDescription,
+	EmptyHeader,
+	EmptyTitle,
+} from "@physal/framework/ui/components/empty";
+import { PageContainer } from "@physal/framework/ui/components/page-container";
+import { PageHeader } from "@physal/framework/ui/components/page-header";
+import { Progress } from "@physal/framework/ui/components/progress";
+import { Textarea } from "@physal/framework/ui/components/textarea";
 
 import { wordDiff } from "@ktb/eval-consultation";
 import { EvalSteps } from "@ktb/eval-persona/steps";
@@ -36,7 +41,7 @@ import type {
 const stateVariant = (state: string) =>
 	state === "approved" ? "default" : state === "rejected" ? "destructive" : "secondary";
 
-/** WS-G view widening: `runnerBound`/`queueBound` report whether the
+/** view widening: `runnerBound`/`queueBound` report whether the
  * run can actually execute (a queued run with no bound runner never
  * leaves the queue) and `experiment` is the eval-core record when the
  * server surfaces it. All optional at runtime — older servers omit
@@ -62,7 +67,7 @@ export function EvalValidatorPage({
 	locale,
 }: {
 	cohorts: readonly CohortSummary[];
-	/** DB catalog slice for this route's namespaces (PL-008). */
+	/** DB catalog slice for this route's namespaces. */
 	i18n?: PageI18nSlice;
 	locale: string;
 }) {

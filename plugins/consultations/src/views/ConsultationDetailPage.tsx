@@ -12,16 +12,16 @@ import {
 import type { Locale as CalendarLocale } from "react-day-picker";
 import { enUS, es, ptBR } from "react-day-picker/locale";
 
-import { IntegrityBadge } from "@ktb/integrity/badge";
+import { IntegrityBadge } from "@physal/framework/integrity/badge";
 import { anamnesisToText, factContent } from "@ktb/anamnesis";
 import type { Anamnesis, AnamnesisSectionKey, PatientHistory } from "@ktb/anamnesis";
-import { sliceMessages } from "@ktb/i18n";
-import type { PageI18nSlice } from "@ktb/kernel";
+import { sliceMessages } from "@physal/framework/i18n";
+import type { PageI18nSlice } from "@physal/framework/kernel";
 
-import { Toast, type ToastData } from "@ktbhealth/ui/components/app-toast";
-import { Badge } from "@ktbhealth/ui/components/badge";
-import { Button } from "@ktbhealth/ui/components/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@ktbhealth/ui/components/card";
+import { Toast, type ToastData } from "@physal/framework/ui/components/app-toast";
+import { Badge } from "@physal/framework/ui/components/badge";
+import { Button } from "@physal/framework/ui/components/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@physal/framework/ui/components/card";
 import {
 	Empty,
 	EmptyContent,
@@ -29,18 +29,18 @@ import {
 	EmptyHeader,
 	EmptyMedia,
 	EmptyTitle,
-} from "@ktbhealth/ui/components/empty";
-import { Calendar } from "@ktbhealth/ui/components/calendar";
-import { PageContainer } from "@ktbhealth/ui/components/page-container";
-import { PageHeader } from "@ktbhealth/ui/components/page-header";
-import { Popover, PopoverContent, PopoverTrigger } from "@ktbhealth/ui/components/popover";
-import { ScrollArea } from "@ktbhealth/ui/components/scroll-area";
+} from "@physal/framework/ui/components/empty";
+import { Calendar } from "@physal/framework/ui/components/calendar";
+import { PageContainer } from "@physal/framework/ui/components/page-container";
+import { PageHeader } from "@physal/framework/ui/components/page-header";
+import { Popover, PopoverContent, PopoverTrigger } from "@physal/framework/ui/components/popover";
+import { ScrollArea } from "@physal/framework/ui/components/scroll-area";
 
 import type { ConsultationIntegrityReport } from "../index.ts";
 import { BADGE_TONES, CONF_STYLE } from "./-ui.ts";
 import { consultationMessages, sourceLabel, I18N_NAMESPACE } from "../i18n.ts";
-import { decryptBlob } from "@ktb/crypto/stream";
-import { LocalDateTime } from "@ktb/views/views";
+import { decryptBlob } from "@physal/framework/crypto/stream";
+import { LocalDateTime } from "@physal/framework/views/views";
 
 import {
 	consultationDek,
@@ -83,10 +83,10 @@ export interface ConsultationDetail {
 	consentAt: Date | null;
 	createdAt: Date;
 	patientName: string | null;
-	/** Raw stored `anamnesis` column (T-145): a `v1.` envelope under ZK —
+	/** Raw stored `anamnesis` column: a `v1.` envelope under ZK —
 	 * `anamnesis` stays null there until the client decrypts it. */
 	anamnesisRaw?: string | null;
-	/** Audio pipeline fields (P-015..P-017) — null/none on older rows. */
+	/** Audio pipeline fields — null/none on older rows. */
 	audioKey: string | null;
 	audioStatus: string;
 	audioError: string | null;
@@ -101,7 +101,7 @@ export interface ConsultationDetail {
 	deferredUntil?: Date | null;
 }
 
-/** Raw history rows for the client-side ZK history build (T-145). */
+/** Raw history rows for the client-side ZK history build. */
 export interface ConsultationHistoryRows {
 	readonly count: number;
 	readonly rows: readonly {
@@ -114,7 +114,7 @@ export interface ConsultationHistoryRows {
 /** Optional live refetch — enables polling while the audio pipeline runs. */
 export interface ConsultationDetailApi {
 	getConsultation(input: { data: number }): Promise<ConsultationAudioInfo | null>;
-	/** Integrity re-verification for the anamnesis badge (T-139). */
+	/** Integrity re-verification for the anamnesis badge. */
 	verifyIntegrity?(input: { data: number }): Promise<ConsultationIntegrityReport | null>;
 	/** Review stamps (PL-022). */
 	reviewTranscript?(input: { data: number }): Promise<{ ok: boolean }>;
@@ -152,17 +152,17 @@ export function ConsultationDetailPage({
 }: {
 	c: ConsultationDetail;
 	history: PatientHistory | null;
-	/** Raw history rows — the ZK path (T-145); the view decrypts each
+	/** Raw history rows — the ZK path; the view decrypts each
 	 * row's `anamnesis` and derives the visit facts itself. */
 	historyRows?: ConsultationHistoryRows | null;
 	api?: ConsultationDetailApi;
-	/** DB catalog slice for this route's namespaces (PL-008). */
+	/** DB catalog slice for this route's namespaces. */
 	i18n?: PageI18nSlice;
 	/** Active UI locale, injected by the host (route loader / panel ctx). */
 	locale?: string;
-	/** Portal instance base path — internal links stay under it (P-081). */
+	/** Portal instance base path — internal links stay under it. */
 	portalBase?: string;
-	/** ZK context (T-145): present only on ZK tenants — `c` arrives with
+	/** ZK context: present only on ZK tenants — `c` arrives with
 	 * `v1.` envelopes and is decrypted in the browser; without a grant
 	 * the page renders the locked state. */
 	zk?: ConsultationZk;
@@ -256,7 +256,7 @@ export function ConsultationDetailPage({
 			() => void router.invalidate(),
 		);
 
-	// Client-side decrypt under ZK (T-145): the stored envelopes become
+	// Client-side decrypt under ZK: the stored envelopes become
 	// plaintext fields; a missing/failed grant renders the locked page.
 	const [dec, setDec] = useState<{
 		anamnesis: Anamnesis | null;
@@ -296,7 +296,7 @@ export function ConsultationDetailPage({
 		};
 	}, [zk, c]);
 
-	// Client-side history build under ZK (T-145): decrypt each prior
+	// Client-side history build under ZK: decrypt each prior
 	// consultation's anamnesis and derive the visit facts locally.
 	const [decHistory, setDecHistory] = useState<PatientHistory | null>(null);
 	useEffect(() => {
@@ -324,7 +324,7 @@ export function ConsultationDetailPage({
 		};
 	}, [zk, historyRows]);
 	const history = zk ? decHistory : historyProp;
-	// ZK audio playback (T-147): the stored object is framed ciphertext —
+	// ZK audio playback: the stored object is framed ciphertext —
 	// fetch it, unwrap the consultation DEK, decrypt in the browser and
 	// hand the <audio> element an object URL. Locked/missing grant → no
 	// player, exactly like the rest of the record.
@@ -360,8 +360,8 @@ export function ConsultationDetailPage({
 		(c.audioStatus === "done" && Boolean(c.serverTranscript) && !c.correctedTranscript);
 	const live = useConsultationAudio(api && pipelineActive ? api.getConsultation : undefined, c.id);
 	// `dec` overlays the client-decrypted fields under ZK; `live` the
-	// polled audio-pipeline state — never active under ZK (T-147).
-	const v = { ...c, ...live, ...dec };
+	// polled audio-pipeline state — never active under ZK.
+	const v = { ...c, ...(live ?? {}), ...(dec ?? {}) };
 	// Clickable transcript evidence: at most one section's grounding
 	// sentences are marked up in the transcript at a time; turning a
 	// section on also scrolls the ScrollArea to the first match.
@@ -375,7 +375,7 @@ export function ConsultationDetailPage({
 		// jsdom has no scrollIntoView — the optional call keeps tests quiet.
 		transcriptRef.current?.querySelector("mark")?.scrollIntoView?.({ block: "nearest" });
 	}, [evidence, v.transcript, v.serverTranscript, v.correctedTranscript]);
-	// Tamper-evidence badge (T-139): re-verify the anamnesis version
+	// Tamper-evidence badge: re-verify the anamnesis version
 	// chain once on mount — only meaningful when an anamnesis exists.
 	const [integrity, setIntegrity] = useState<ConsultationIntegrityReport | null>(null);
 	useEffect(() => {
@@ -401,7 +401,7 @@ export function ConsultationDetailPage({
 			.then(() => setToast({ id: Date.now(), text: t.detail.anamnesisCopied }));
 	}
 
-	// Locked record (T-145): the device holds no grant for this
+	// Locked record: the device holds no grant for this
 	// consultation's DEK — nothing clinical is rendered.
 	if (locked) {
 		return (
@@ -521,7 +521,7 @@ export function ConsultationDetailPage({
 								<Button type="button" variant="outline" onClick={copy}>
 									{t.common.copy}
 								</Button>
-								{/* T-146: the server-side PDF reads plaintext columns —
+								{/* the server-side PDF reads plaintext columns —
 								 * impossible under ZK. The export is gated (not hidden):
 								 * a disabled control states why instead of silently
 								 * dropping the affordance. */}

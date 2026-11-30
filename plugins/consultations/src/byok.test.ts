@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
 import type { AnamnesisExtractor } from "@ktb/anamnesis";
-import { makeKeyring, memorySecretStore, memoryStore } from "@ktb/crypto/keyring";
-import { saveByokConfig } from "@ktb/vault/byok";
+import { makeKeyring, memorySecretStore, memoryStore } from "@physal/framework/crypto/keyring";
+import { saveByokConfig } from "@physal/framework/vault/byok";
 
 import { resolveByokExtractor } from "./byok.ts";
 
@@ -16,7 +16,7 @@ const make = (name: string) =>
 		},
 	}));
 
-describe("resolveByokExtractor (T-146)", () => {
+describe("resolveByokExtractor", () => {
 	it("is null without a sealed provider key — factory not called", async () => {
 		const factory = make("stub");
 		expect(await resolveByokExtractor(keyring(), factory)).toBeNull();

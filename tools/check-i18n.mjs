@@ -1,11 +1,11 @@
 #!/usr/bin/env bun
 /**
  * i18n:doctor — health-check the i18n tables in a local database
- * (PL-008 / P-088). Read-only: never migrates, never writes.
+ *. Read-only: never migrates, never writes.
  *
  * Reports:
  *   - i18n_namespaces rows vs the namespaces declared in
- *     packages/i18n/src/manifest.gen.ts (missing = warning)
+ *     packages/i18n-catalog/src/manifest.gen.ts (missing = warning)
  *   - enabled/disabled locales from i18n_locales
  *   - i18n_messages totals split draft/published, plus per-namespace
  *     counts
@@ -27,16 +27,16 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { makeDb } from "@ktb/db";
-import { makeSqliteDatabase, sqliteFilename } from "@ktb/db-sqlite";
+import { makeDb } from "@physal/framework/db";
+import { makeSqliteDatabase, sqliteFilename } from "@physal/framework/db-sqlite";
 
-import { I18N_MANIFEST } from "../packages/i18n/src/manifest.gen.ts";
+import { I18N_MANIFEST } from "../packages/i18n-catalog/src/manifest.gen.ts";
 import {
 	i18nLocales,
 	i18nMessages,
 	i18nNamespaces,
 	i18nRevision,
-} from "../plugins/i18n/src/schema.ts";
+} from "@physal/framework/i18n-plugin/schema";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 

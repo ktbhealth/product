@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 /**
- * llm-cleanup-exp — T-164 follow-up EXPERIMENT (not pipeline code).
+ * llm-cleanup-exp — follow-up EXPERIMENT (not pipeline code).
  *
  * Question: does an LLM cleanup pass reduce WER on the real
  * faster-whisper output of consult-ptbr-synthetic — and do ASR segment
@@ -34,7 +34,7 @@ import * as path from "node:path";
 import * as Effect from "effect/Effect";
 
 import { makeNodeAcpLlm } from "@ktb/ai-adapter-node";
-import { applyEdits } from "@ktb/eval-core";
+import { applyEdits } from "@physal/framework/eval-core";
 import { LlmPort, wer } from "@ktb/eval-consultation";
 
 // ---------- args ----------

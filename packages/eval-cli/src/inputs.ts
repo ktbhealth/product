@@ -1,5 +1,5 @@
 /**
- * inputs.ts — cross-suite composition resolution (P-077).
+ * inputs.ts — cross-suite composition resolution.
  *
  * A suite manifest's `inputs` refs name OTHER suites' persisted
  * artifacts. Resolution happens here, in the composition root, because
@@ -35,7 +35,7 @@
 
 import * as Effect from "effect/Effect";
 
-import type { EvalSuiteManifest, SuiteInput } from "@ktb/eval-core";
+import type { EvalSuiteManifest, SuiteInput } from "@physal/framework/eval-core";
 import { DatasetStorePort, type SampleResult } from "@ktb/eval-consultation";
 
 import { datasetVersionOf } from "./shared.ts";

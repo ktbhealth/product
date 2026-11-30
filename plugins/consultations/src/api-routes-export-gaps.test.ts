@@ -5,14 +5,14 @@ import {
 	reactStartServerMock,
 	resetServerFnRuntime,
 	serverFnRequestHeaders,
-} from "@ktb/server-fns/testing";
+} from "@physal/framework/server-fns/testing";
 
 vi.mock("@tanstack/react-start/server", () => reactStartServerMock());
 
 import * as Layer from "effect/Layer";
 import * as ManagedRuntime from "effect/ManagedRuntime";
 
-import { Auth } from "@ktb/auth";
+import { Auth } from "@physal/framework/auth";
 
 import { Route as ExportRoute } from "./api-routes/patients.$id.export.ts";
 

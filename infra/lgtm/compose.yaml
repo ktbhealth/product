@@ -1,4 +1,4 @@
-# Self-hosted LGTM backend for the KTB platform (P-066).
+# Self-hosted LGTM backend for the KTB platform.
 #
 # Single `grafana/otel-lgtm` container: OpenTelemetry Collector +
 # Prometheus + Loki + Tempo + Pyroscope + Grafana. See README.md for

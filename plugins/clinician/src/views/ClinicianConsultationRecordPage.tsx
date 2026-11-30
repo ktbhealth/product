@@ -1,7 +1,7 @@
 import { useSearch } from "@tanstack/react-router";
 import type { ComponentProps } from "react";
 
-import type { PageContext } from "@ktb/kernel";
+import type { PageContext } from "@physal/framework/kernel";
 import { consultationDetailApi, newConsultationApi } from "@ktb/consultations/apis";
 import { transcriptionBackend } from "@ktb/consultations/backend";
 import { ConsultationDetailPage, NewConsultationPage } from "@ktb/consultations/views";
@@ -18,7 +18,7 @@ type ClinicianConsultationRecordData =
 	| {
 			readonly view: "new";
 			readonly patients: NewProps["initialPatients"];
-			/** `<id>/record` on an agenda shell (T-257) — fill that record. */
+			/** `<id>/record` on an agenda shell — fill that record. */
 			readonly resume?: {
 				readonly consultationId: number;
 				readonly patientId: number | null;
@@ -32,7 +32,7 @@ type ClinicianConsultationRecordData =
 	| { readonly view: "missing" };
 
 /** consultations/{new,$id} under the current instance — consultation
- * surfaces mounted inside the portal shell (P-081). In-view links stay
+ * surfaces mounted inside the portal shell. In-view links stay
  * under the live base so drill-down never drops the clinician back
  * into the app shell. */
 export function ClinicianConsultationRecordPage({

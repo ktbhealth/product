@@ -1,6 +1,6 @@
-import { authClient } from "@ktb/auth-better/client";
-import { initClientTelemetry, instrumentRouter } from "@ktb/observability/client";
-import { TooltipProvider } from "@ktbhealth/ui/components/tooltip";
+import { authClient } from "@physal/framework/auth-better/client";
+import { initClientTelemetry, instrumentRouter } from "@physal/framework/observability/client";
+import { TooltipProvider } from "@physal/framework/ui/components/tooltip";
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import {
 	createRootRoute,
@@ -19,12 +19,13 @@ import {
 	changeLocale,
 	localeName,
 	pluginFooterNote,
-	pluginNavLabel,
+	pluginItemLabel,
 	useRootI18nSlice,
 } from "#/lib/i18n.ts";
 import {
 	boundaryEntries,
 	collectChrome,
+	collectI18nKeys,
 	enabledIdSet,
 	enabledPlugins,
 	KNOWN_CHROME_REGIONS,
@@ -32,12 +33,13 @@ import {
 	selectErrorBoundary,
 	selectNotFoundBoundary,
 	warnUnknownChromeRegions,
+	type PluginStatesResult,
 } from "#/lib/registry.ts";
-import { sessionFn, pluginStatesFn, i18nRouteFn } from "#/lib/fns.ts";
-import { themeScopeFn } from "@ktb/theme/fns";
-import { themeHead, themeTitle } from "@ktb/theme/head";
-import { ThemePreviewBanner } from "@ktb/theme/views";
-import type { ResolvedTheme } from "@ktb/theme/types";
+import { sessionFn, pluginStatesFn, i18nRouteFn, type I18nRouteResult } from "#/lib/fns.ts";
+import { themeScopeFn } from "@physal/framework/theme/fns";
+import { themeHead, themeTitle } from "@physal/framework/theme/head";
+import { ThemePreviewBanner } from "@physal/framework/theme/views";
+import type { ResolvedTheme } from "@physal/framework/theme/types";
 import { plugins } from "#/plugins.ts";
 import type {
 	BoundaryPageProps,
@@ -45,17 +47,17 @@ import type {
 	ChromeProps,
 	ErrorBoundaryPageProps,
 	PageI18nSlice,
-} from "@ktb/kernel";
+} from "@physal/framework/kernel";
 import appCss from "../styles.css?url";
 
-// Chrome regions (P-060): this shell declares the app.* slots; plugins
+// Chrome regions: this shell declares the app.* slots; plugins
 // fill them via `chrome` contributions. The dev warning uses the union
 // of all shell regions so console.* contributions aren't false positives.
 if (import.meta.env.DEV) warnUnknownChromeRegions(plugins, KNOWN_CHROME_REGIONS);
 
 /** Console surfaces own the whole viewport and resolve their OWN theme
  * (portal-instance → tenant → platform) in their route loaders — the
- * app shell must not double-inject branding there (P-082). */
+ * app shell must not double-inject branding there. */
 const isConsolePathname = (pathname: string): boolean => {
 	if (pathname === "/platform" || pathname.startsWith("/platform/")) return true;
 	if (!pathname.startsWith("/portal/")) return false;
@@ -68,22 +70,22 @@ const isConsolePathname = (pathname: string): boolean => {
 };
 
 export const Route = createRootRoute({
-	// Session user + enabled plugin ids (P-058) — chrome/landing/panel
+	// Session user + enabled plugin ids — chrome/landing/panel
 	// contributions are filtered by the enabled set before render. The
-	// theme resolves session → tenant → platform (P-082); console paths
+	// theme resolves session → tenant → platform; console paths
 	// ignore it (their shells resolve per-instance themes).
 	loader: async (ctx) => {
 		// `ctx` is typed non-optional but bare unit tests invoke the
 		// loader without arguments — tolerate that.
 		const pathname = ctx?.location?.pathname ?? "/";
 		// searchStr carries `?locale=` through client-side navigations —
-		// the server-fn RPC request URL would not (PL-008).
+		// the server-fn RPC request URL would not.
 		const search = ctx?.location?.searchStr ?? "";
 		return {
 			user: await sessionFn(),
 			pluginStates: await pluginStatesFn(),
 			theme: await themeScopeFn({ data: { scope: "session" } }),
-			// DB-backed i18n slice for this path (PL-008): namespaces derived
+			// DB-backed i18n slice for this path: namespaces derived
 			// from the registry + resolved catalog for the request locale.
 			i18n: await i18nRouteFn({ data: { pathname, search } }),
 		};
@@ -113,7 +115,7 @@ export const Route = createRootRoute({
 				{ name: "twitter:card", content: "summary" },
 				{ name: "twitter:title", content: title ?? metaTitle },
 				{ name: "twitter:description", content: metaDescription },
-				// Theme og:image only (P-082) — the rest of the theme head
+				// Theme og:image only — the rest of the theme head
 				// (favicon/font links) rides `links` below.
 				...(themed?.meta ?? []),
 			],
@@ -129,6 +131,29 @@ export const Route = createRootRoute({
 	notFoundComponent: NotFound,
 });
 
+/** Shape of the root loader payload. `useLoaderData` returns the match's
+ * loaderData verbatim — `undefined` when the loader itself threw, which
+ * is exactly the scenario the error boundary exists for. Every consumer
+ * below reads through `useRootLoaderData` so a failed loader degrades to
+ * empty chrome props instead of a TypeError inside the boundary. */
+type RootLoaderData = {
+	readonly user: ChromeProps["user"];
+	readonly pluginStates: PluginStatesResult;
+	readonly theme: ResolvedTheme | null;
+	readonly i18n: I18nRouteResult | undefined;
+};
+
+const EMPTY_ROOT_LOADER_DATA: RootLoaderData = {
+	user: null,
+	pluginStates: { enabled: [] },
+	theme: null,
+	i18n: undefined,
+};
+
+function useRootLoaderData(): RootLoaderData {
+	return (Route.useLoaderData() as RootLoaderData | undefined) ?? EMPTY_ROOT_LOADER_DATA;
+}
+
 /** `app.*` copy for shell-level surfaces (404/error) that render outside
  * a page context — they still read the root loader's i18n slice. */
 function useAppCopy() {
@@ -141,7 +166,7 @@ function useAppCopy() {
  * so boundary pages can render `app.*.actions` contributions without
  * duplicating the session/theme wiring. */
 function useChromeProps(): ChromeProps {
-	const { user, pluginStates, theme, i18n } = Route.useLoaderData();
+	const { user, pluginStates, theme, i18n } = useRootLoaderData();
 	const slice = i18n as PageI18nSlice | undefined;
 	const activeLocale = i18n?.locale ?? "en";
 	return {
@@ -176,13 +201,17 @@ const BOUNDARY_ACTION_LINK =
 
 /** Chrome entries allowed in the boundary CTA slots: links and
  * components only — the other content kinds belong to shells/pickers. */
-const renderBoundaryAction = (entry: ChromeContribution, chromeProps: ChromeProps): ReactNode => {
+const renderBoundaryAction = (
+	entry: ChromeContribution,
+	chromeProps: ChromeProps,
+	keys: ReturnType<typeof collectI18nKeys>,
+): ReactNode => {
 	const { content } = entry;
 	switch (content.kind) {
 		case "link":
 			return (
 				<Link key={entry.id} to={content.to} className={BOUNDARY_ACTION_LINK}>
-					{pluginNavLabel(content.to, content.label, chromeProps.i18n)}
+					{pluginItemLabel(content.to, content.label, chromeProps.i18n, keys)}
 				</Link>
 			);
 		case "component":
@@ -202,7 +231,7 @@ type BoundaryKind = "notFound" | "error";
  * built-in surface. */
 function useBoundarySelection(kind: BoundaryKind) {
 	const chromeProps = useChromeProps();
-	const { pluginStates } = Route.useLoaderData();
+	const { pluginStates } = useRootLoaderData();
 	const pathname = useLocation({ select: (l) => l.pathname });
 	const enabled = enabledIdSet(pluginStates);
 	const entry =
@@ -210,8 +239,9 @@ function useBoundarySelection(kind: BoundaryKind) {
 			? selectNotFoundBoundary(boundaryEntries, plugins, enabled)
 			: selectErrorBoundary(boundaryEntries, plugins, enabled);
 	const region = kind === "notFound" ? "app.notFound.actions" : "app.error.actions";
+	const keys = collectI18nKeys(chromeProps.plugins);
 	const actions = collectChrome(chromeProps.plugins, region, pathname, undefined, chromeProps.user)
-		.map((chromeEntry) => renderBoundaryAction(chromeEntry, chromeProps))
+		.map((chromeEntry) => renderBoundaryAction(chromeEntry, chromeProps, keys))
 		.filter((node): node is ReactNode => node !== null);
 	return {
 		entry,
@@ -298,7 +328,7 @@ const NAV_LINK =
 const NAV_ACTIVE = "bg-muted text-foreground";
 
 /**
- * Browser telemetry bootstrap (P-099): instruments fetch (injects
+ * Browser telemetry bootstrap: instruments fetch (injects
  * traceparent/request-id, records request timings), window errors and
  * router navigations, and batches events to /api/telemetry. Runs once
  * per document; `initClientTelemetry` is idempotent across HMR.
@@ -316,7 +346,7 @@ function TelemetryInit() {
 
 function RootDocument({ children }: { children: React.ReactNode }) {
 	const chromeProps = useChromeProps();
-	const { theme } = Route.useLoaderData();
+	const { theme } = useRootLoaderData();
 	const user = chromeProps.user;
 	// A patient account (no doctor profile to act as) only ever sees the
 	// patient portal: no doctor navigation, nothing that creates or
@@ -324,13 +354,13 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 	const patientOnly = user?.patientOnly === true;
 	const pathname = useLocation({ select: (l) => l.pathname });
 	// Portal surfaces are system chrome, not app pages — /platform* and
-	// /portal/<instanceId>/* (P-081) own the whole viewport (their route
+	// /portal/<instanceId>/* own the whole viewport (their route
 	// renders PortalShell) so the marketing header/footer and the
 	// max-w-6xl column don't wrap them. /portal itself and the patient
 	// portal's physical routes keep the marketing chrome: their first
 	// segment is not a contributed instance id.
 	const isConsole = isConsolePathname(pathname);
-	// Theme style block (P-082): exactly one `<style>` per app-shell page,
+	// Theme style block: exactly one `<style>` per app-shell page,
 	// emitted only off-console — portal shells resolve and inject their
 	// own instance theme. `.dark` inside the block stays user-preference
 	// driven; the override only redefines custom properties.
@@ -338,10 +368,13 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 		!isConsole && theme !== null && theme !== undefined
 			? `${theme.styleCss}\n${theme.fontFaceCss}`.trim()
 			: "";
-	// Enabled-state filter (P-058): disabled plugins contribute nothing
+	// Enabled-state filter: disabled plugins contribute nothing
 	// to any chrome region — chromeProps.plugins is already filtered.
 	const visiblePlugins = chromeProps.plugins;
-	// Chrome regions (P-060): the shell owns the slots; plugins fill
+	// Plugin-declared chrome i18n keys (E.19): merged from the enabled
+	// registry — no host-side path→key maps.
+	const i18nKeys = collectI18nKeys(visiblePlugins);
+	// Chrome regions: the shell owns the slots; plugins fill
 	// them via `chrome` contributions filtered by `when` + pathname.
 	const slice = chromeProps.i18n;
 	const activeLocale = chromeProps.locale;
@@ -358,7 +391,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 						className={NAV_LINK}
 						activeProps={{ className: `${NAV_LINK} ${NAV_ACTIVE}` }}
 					>
-						{pluginNavLabel(content.to, content.label, slice)}
+						{pluginItemLabel(content.to, content.label, slice, i18nKeys)}
 					</Link>
 				);
 			case "component":
@@ -396,7 +429,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 		entry.content.kind === "note"
 			? [
 					<div key={entry.id}>
-						{pluginFooterNote(entry.content.key, entry.content.fallback, slice)}
+						{pluginFooterNote(entry.content.key, entry.content.fallback, slice, i18nKeys)}
 					</div>,
 				]
 			: [],

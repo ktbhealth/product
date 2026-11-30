@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { reactStartMock } from "@ktb/server-fns/testing";
+import { reactStartMock } from "@physal/framework/server-fns/testing";
 
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
-import { Db } from "@ktb/db";
-import { Tenant, type Tenant as TenantScope } from "@ktb/tenant";
-import { Vault } from "@ktb/vault";
+import { Db } from "@physal/framework/db";
+import { Tenant, type Tenant as TenantScope } from "@physal/framework/tenant";
+import { Vault } from "@physal/framework/vault";
 
 const mocks = vi.hoisted(() => ({
 	ensureDoctorUser: vi.fn(async () => ({ id: "u1" })),
@@ -21,20 +21,26 @@ const mocks = vi.hoisted(() => ({
 // Same fake as fns-attach-input.test.ts: handlers run as plain async
 // fns and the validator is applied to the incoming `data`.
 vi.mock("@tanstack/react-start", () => reactStartMock());
-vi.mock("@ktb/server-fns", () => ({
-	ensureDoctorUser: mocks.ensureDoctorUser,
-	ensureSessionUser: vi.fn(async () => ({ id: "u1" })),
-	getDoctorAccess: vi.fn(),
-	getDoctorUser: mocks.getDoctorUser,
-	getLocale: vi.fn(),
-	getServerRuntime: vi.fn(),
-	getSessionUser: vi.fn(),
-	purgeAudio: vi.fn(),
-	runAs: mocks.runAs,
-}));
+vi.mock("@physal/framework/server-fns", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@physal/framework/server-fns")>();
+	return {
+		...actual,
+		ensureDoctorUser: mocks.ensureDoctorUser,
+		ensureSessionUser: vi.fn(async () => ({ id: "u1" })),
+		getDoctorAccess: vi.fn(),
+		getDoctorUser: mocks.getDoctorUser,
+		getLocale: vi.fn(),
+		getServerRuntime: vi.fn(),
+		getSessionUser: vi.fn(),
+		purgeAudio: vi.fn(),
+		runAs: mocks.runAs,
+		forbiddenTo: actual.forbiddenTo,
+		...actual.serverFnHandlerMocks(),
+	};
+});
 /** Minimal DbClient — `deleteConsultationRow`'s rollback reads the
  * audio key then deletes: `db.select().from().where().limit()` +
- * `db.delete().where()`; the P-101 tuple cleanup then runs
+ * `db.delete().where()`; the tuple cleanup then runs
  * `db.delete(relationTuples).where(…).returning()` on the same
  * thenable-with-returning shape (empty result → no epoch bump). */
 const whereResult = () =>
@@ -49,7 +55,7 @@ const fakeDb = {
 } as unknown as Db["Service"];
 
 import { Consultations } from "./index.ts";
-import { Forbidden } from "@ktb/authz";
+import { Forbidden } from "@physal/framework/authz";
 import { adminListConsultationsFn, attachAnamnesisFn, saveConsultationFn } from "./fns.ts";
 
 const TENANT_ZK: TenantScope = { id: 9, kind: "clinic", slug: "clinica-zk", role: "member" };
@@ -80,7 +86,7 @@ const runEffects = (
 beforeEach(() => {
 	vi.clearAllMocks();
 	mocks.save.mockReturnValue(Effect.succeed({ id: 1 }));
-	mocks.attachAnamnesis.mockReturnValue(Effect.succeed(undefined));
+	mocks.attachAnamnesis.mockReturnValue(Effect.succeed(true));
 	mocks.grantAccess.mockReturnValue(Effect.succeed([]));
 });
 
@@ -98,7 +104,7 @@ const anamnesis = {
 const version = { contentHash: "sha256:abc", signature: "sig-1" };
 const grant = { readerKind: "device" as const, readerPubkey: "pub-1", wrappedDek: "w1.x.y" };
 
-/** Envelope-shaped save payload — the browser's ZK write (T-145). */
+/** Envelope-shaped save payload — the browser's ZK write. */
 const cipheredSave = (extra: Record<string, unknown> = {}) => ({
 	ciphered: true as const,
 	transcript: "v1.aXYtLmN0",
@@ -125,6 +131,7 @@ describe("saveConsultationFn — ciphered writes", () => {
 			tenantId: 9,
 			entityType: "consultation",
 			entityId: 1,
+			bootstrap: true,
 			grants: [grant],
 		});
 	});

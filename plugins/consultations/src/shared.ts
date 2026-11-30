@@ -1,11 +1,11 @@
 import { Option } from "effect";
 import type { Anamnesis } from "@ktb/anamnesis";
-import { consultations } from "@ktb/db/schema";
+import { consultations } from "@ktb/app-db/schema";
 
 export type ConsultationRow = typeof consultations.$inferSelect;
 
 /**
- * Client-computed version entry for a ciphered write (T-145): the
+ * Client-computed version entry for a ciphered write: the
  * canonical-JSON content hash of the plaintext anamnesis plus the
  * device ECDSA signature — the server cannot derive either under ZK,
  * so the wire carries them into `record_versions`.
@@ -34,7 +34,7 @@ export interface AttachAnamnesisInput {
 	readonly patientId?: number | null;
 	/** Absent keeps the stored transcript (bot-fed live rows fill it
 	 * server-side); present replaces it — a pre-created shell (agenda
-	 * start, T-257) gets its browser-side transcript on first save. */
+	 * start) gets its browser-side transcript on first save. */
 	readonly transcript?: string;
 	readonly version?: SignedVersion;
 }

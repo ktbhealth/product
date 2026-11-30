@@ -1,12 +1,16 @@
 /**
- * Local jobs worker loop (P-098 B2) — transport-agnostic pump: pull a
+ * Local jobs worker loop — transport-agnostic pump: pull a
  * batch, hand it to the kind-dispatched consumer, repeat. Transport
  * errors back off briefly instead of hot-looping; shutdown is driven
  * by the AbortSignal so SIGINT drains cleanly.
  */
 
-import type { DbClient } from "@ktb/db";
-import { makeJobConsumer, type JobHandlers, type JobMessageLike } from "@ktb/jobs-port";
+import type { DbClient } from "@physal/framework/db";
+import {
+	makeJobConsumer,
+	type JobHandlers,
+	type JobMessageLike,
+} from "@physal/framework/jobs-port";
 
 export interface JobWorkerTransport {
 	readonly receive: (count?: number) => Promise<readonly JobMessageLike[]>;
@@ -44,15 +48,16 @@ export const runJobWorker = async (opts: JobWorkerOptions): Promise<void> => {
 	const log = opts.log ?? defaultLog;
 	const sleep = (ms: number) =>
 		new Promise<void>((resolve) => {
-			const t = setTimeout(resolve, ms);
-			opts.signal?.addEventListener(
-				"abort",
-				() => {
-					clearTimeout(t);
-					resolve();
-				},
-				{ once: true },
-			);
+			const signal = opts.signal;
+			const onAbort = () => {
+				clearTimeout(t);
+				resolve();
+			};
+			const t = setTimeout(() => {
+				signal?.removeEventListener("abort", onAbort);
+				resolve();
+			}, ms);
+			signal?.addEventListener("abort", onAbort, { once: true });
 		});
 
 	while (opts.signal?.aborted !== true) {

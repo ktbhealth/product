@@ -18,7 +18,7 @@ vi.mock("@tanstack/react-router", async () => {
 	};
 });
 
-import type { KeyringService } from "@ktb/crypto/keyring";
+import type { KeyringService } from "@physal/framework/crypto/keyring";
 
 const mocks = vi.hoisted(() => ({ decryptPatients: vi.fn() }));
 // Real crypto needs WebCrypto (absent under jsdom) — the decrypt module
@@ -238,7 +238,7 @@ describe("PatientsPage", () => {
 		expect(screen.getByText("Maria Silva")).toBeTruthy();
 	});
 
-	describe("PatientsPage under ZK (T-144)", () => {
+	describe("PatientsPage under ZK", () => {
 		const zkApi = (over: Partial<PatientZkApi> = {}): PatientZkApi => ({
 			devices: vi.fn(async () => []),
 			dekEnvelopes: vi.fn(async () => ({})),

@@ -2,16 +2,16 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import process from "node:process";
 
-import { makeSqliteDatabase } from "@ktb/db-sqlite";
-import { connect as nodeSocketConnect } from "@ktb/email-smtp/node-connect";
-import { OBSERVABILITY_ENV_KEYS } from "@ktb/observability";
-import { createRedisJobsTransport } from "@ktb/jobs-transport-redis";
-import { createRedisPubSubTransport } from "@ktb/pubsub-transport-redis";
+import { makeSqliteDatabase } from "@physal/framework/db-sqlite";
+import { loadDevVars, makeLocalAudioBucket, makeLocalQueue } from "@physal/framework/dev-node";
+import { connect as nodeSocketConnect } from "@physal/framework/email-smtp/node-connect";
+import { observabilityEnvKeys } from "@physal/framework/observability";
+import { createRedisJobsTransport, DEFAULT_QUEUE } from "@physal/framework/jobs-transport-redis";
+import { createRedisPubSubTransport } from "@physal/framework/pubsub-transport-redis";
+import type { QueueTransport } from "@physal/framework/queues-port";
 
 import { resolveAi, type AiEnv } from "./ai.ts";
-import { loadDevVars } from "./dev-vars.ts";
-import { makeLocalAudioBucket } from "./node-audio.ts";
-import { makeLocalQueue } from "./node-queue.ts";
+import { THEME_ASSETS_QUEUE_NAME } from "./queue-names.ts";
 
 /**
  * Node/Bun stand-in for the `cloudflare:workers` module — aliased in
@@ -21,13 +21,13 @@ import { makeLocalQueue } from "./node-queue.ts";
  *
  * Exports the same `env` surface platform.ts consumes, backed by
  * process.env instead of worker bindings. `DB` is a real SQLite file
- * via @ktb/db-sqlite (better-sqlite3) — the explicit non-Cloudflare
+ * via @physal/db-sqlite (better-sqlite3) — the explicit non-Cloudflare
  * dev path — with the drizzle migrations applied at boot.
  *
  * Bindings without a workerd runtime get local equivalents (see
- * node-audio.ts): AUDIO_BUCKET is a filesystem object store under
+ * @physal/dev-node): AUDIO_BUCKET is a filesystem object store under
  * ./data/audio (gitignored; override with AUDIO_BUCKET_DIR), and
- * AUDIO_QUEUE is a SQLite-backed queue (node-queue.ts) dispatching to
+ * AUDIO_QUEUE is a SQLite-backed queue dispatching to
  * the same consumer handler server.ts exports as `queue` — jobs
  * survive restarts and exhausted deliveries sit as `failed` rows (the
  * DLQ) in the queue db. AI still resolves through
@@ -36,16 +36,16 @@ import { makeLocalQueue } from "./node-queue.ts";
  * (mirroring wrangler.dev.jsonc, which drops the binding).
  */
 
-// Repo root from apps/web/src/lib → packages/db/drizzle holds the
+// Repo root from apps/web/src/lib → packages/app-db/drizzle holds the
 // drizzle-kit migrations (+ meta/_journal.json ordering).
 const MIGRATIONS_DIR = resolve(
 	dirname(fileURLToPath(import.meta.url)),
-	"../../../../packages/db/drizzle",
+	"../../../../packages/app-db/drizzle",
 );
 
 // apps/web/.dev.vars is what `dev:secrets` writes for workerd/miniflare;
 // under dev:node nothing loads it, so merge it here — real env vars win
-// (see dev-vars.ts). Key names only; values are never logged.
+// (see @physal/dev-node's loadDevVars). Key names only; values are never logged.
 const devVarsFile = resolve(dirname(fileURLToPath(import.meta.url)), "../../.dev.vars");
 const devVarsKeys = loadDevVars(devVarsFile);
 if (devVarsKeys.length > 0) {
@@ -66,6 +66,7 @@ const ENV_KEYS = [
 	"LLM_MODEL",
 	"WORKERS_AI_MODEL",
 	"RECALL_API_KEY",
+	"RECALL_BOT_NAME",
 	"PLATFORM_ADMIN_EMAILS",
 	"AUDIO_TRANSCRIBE_MODEL",
 	"AI_STUB",
@@ -73,6 +74,14 @@ const ENV_KEYS = [
 	"SMTP_URL",
 	"EMAIL_FROM",
 	"EMAIL_STUB",
+	// Google Calendar import OAuth (T-272) — the driver degrades to
+	// oauth-less when absent.
+	"GOOGLE_CLIENT_ID",
+	"GOOGLE_CLIENT_SECRET",
+	"GOOGLE_OAUTH_REDIRECT_URI",
+	// Vault envelope KEK — without it Secrets fails closed and the
+	// calendar connect callback can't store OAuth tokens.
+	"VAULT_MASTER_KEY",
 	// Eval pipeline drivers (eval-adapter-local): runner dir + ASR
 	// service gate evalRunnerLocalDriver/evalArtifactsLocalDriver;
 	// EVAL_ACP_URL gates the generative script path; SYSTEMONE is the
@@ -91,13 +100,17 @@ const ENV_KEYS = [
 	"AI_BRIDGE_CLI",
 	// Redis jobs transport (dev:node): REDIS_URL/JOBS_QUEUE configure the
 	// ktb:jobs list apps/jobs-worker consumes; platform.ts turns them
-	// into the queue-registry entry behind /platform/queue.
+	// into the queue-registry entry behind /platform/jobs.
 	"REDIS_URL",
 	"JOBS_QUEUE",
-	// Every ObservabilityEnv key — telemetryConfigFromEnv reads them off
-	// the worker env, so dev:node must forward the full canonical list
-	// (single source in @ktb/observability, pinned by its tests).
-	...OBSERVABILITY_ENV_KEYS,
+	// SchedulerDo resolves its dispatch queue through this var (the DO
+	// itself never runs under dev:node, but keep the contract identical).
+	"SCHEDULER_QUEUE_BINDING",
+	// Every observability env key for this deployment's prefix —
+	// telemetryConfigFromEnv reads them off the worker env, so dev:node
+	// must forward the full canonical list (single source in
+	// @physal/observability, pinned by its tests).
+	...observabilityEnvKeys("KTB_"),
 	"METRICS_SCRAPE_TOKEN",
 ] as const;
 
@@ -115,11 +128,17 @@ for (const key of ENV_KEYS) {
 // EMAIL_STUB via driver precedence.
 env.CAPTCHA_STUB ??= "1";
 env.EMAIL_STUB ??= "1";
+// Product literals the generic infra packages read via config — same
+// values alchemy.run.ts binds in prod and wrangler*.jsonc vars set for
+// workerd dev. Explicit env always wins.
+env.RECALL_BOT_NAME ??= "KTB Health";
+env.OBSERVABILITY_ENV_PREFIX ??= "KTB_";
+env.SCHEDULER_QUEUE_BINDING ??= "AUDIO_QUEUE";
 if (env.AI_STUB === undefined && env.AI_BASE_URL === undefined) env.AI_STUB = "1";
 
 // DATABASE_URL selects the SQLite file (default ./data/app.db relative
 // to apps/web — the historical dev location). `sqlite:`/`file:` URLs
-// and `:memory:` are accepted; see @ktb/db-sqlite sqliteFilename.
+// and `:memory:` are accepted; see @physal/db-sqlite sqliteFilename.
 env.DB = makeSqliteDatabase({
 	filename: process.env.DATABASE_URL ?? "./data/app.db",
 	migrate: MIGRATIONS_DIR,
@@ -153,7 +172,7 @@ env.AUDIO_QUEUE = makeLocalQueue({
 	},
 });
 
-// Theme asset storage + dedicated queue stand-ins (PL-006 phase 4):
+// Theme asset storage + dedicated queue stand-ins:
 // same local-object-store and SQLite-queue shapes as audio, but separate
 // files so theme derivatives never mix with consultation recordings.
 // THEME_ASSETS_BUCKET_DIR / KTB_DEV_THEME_QUEUE_DB override the
@@ -166,14 +185,14 @@ env.THEME_ASSETS_QUEUE = makeLocalQueue({
 	dbPath:
 		process.env.KTB_DEV_THEME_QUEUE_DB ??
 		resolve(dirname(fileURLToPath(import.meta.url)), "../../data/theme-queue.db"),
-	queue: "ktb-theme-assets",
+	queue: THEME_ASSETS_QUEUE_NAME,
 	loadHandler: async () => {
 		const { handleThemeQueueBatch } = await import("./theme-jobs.ts");
 		return handleThemeQueueBatch;
 	},
 });
 
-// Media-library image storage stand-in (P-111): same local-object-store
+// Media-library image storage stand-in: same local-object-store
 // shape as audio/theme, separate directory so site images never mix
 // with recordings or brand assets. IMAGES_BUCKET_DIR overrides, same
 // convention as AUDIO_BUCKET_DIR / THEME_ASSETS_BUCKET_DIR.
@@ -182,27 +201,32 @@ const IMAGES_DIR =
 	resolve(dirname(fileURLToPath(import.meta.url)), "../../data/images");
 env.IMAGES_BUCKET = makeLocalAudioBucket(IMAGES_DIR);
 
-// Redis jobs queue probe (dev:node only): apps/jobs-worker consumes the
-// ktb:jobs list off Redis; LLEN gives the pending backlog for the
-// /platform queue registry. The transport connects lazily on the first
-// stats call so an absent Redis never blocks boot, and a failed connect
-// resolves null — the registry's honest "unavailable" state, same
-// contract as the other probes. This file is never bundled for workerd
-// (the cloudflare:workers alias only applies under KTB_DEV_NODE), so
-// the node Redis client is safe to import here.
+// Redis jobs queue (dev:node only): apps/jobs-worker consumes the
+// ktb:jobs list off Redis; the full QueueTransport (send/receive/
+// stats/close + name) is exposed so platform.ts's queue registry
+// derives the /platform/jobs entry from the bound transport itself.
+// The transport connects lazily on first use so an absent Redis never
+// blocks boot, and a failed stats resolves null — the registry's
+// honest "unavailable" state, same contract as the other probes.
+// This file is never bundled for workerd (the cloudflare:workers
+// alias only applies under KTB_DEV_NODE), so the node Redis client is
+// safe to import here.
 let redisJobsTransport: ReturnType<typeof createRedisJobsTransport> | undefined;
 const redisJobsQueue = () => {
 	redisJobsTransport ??= createRedisJobsTransport({
 		url: process.env.REDIS_URL ?? "redis://127.0.0.1:6379",
 		...(process.env.JOBS_QUEUE !== undefined ? { queue: process.env.JOBS_QUEUE } : {}),
 	}).catch((error: unknown) => {
-		// Let the next stats call retry instead of caching the failure.
+		// Let the next call retry instead of caching the failure.
 		redisJobsTransport = undefined;
 		throw error;
 	});
 	return redisJobsTransport;
 };
 env.REDIS_JOBS_QUEUE = {
+	name: process.env.JOBS_QUEUE ?? DEFAULT_QUEUE,
+	send: async (body: unknown) => (await redisJobsQueue()).send(body),
+	receive: async (count?: number) => (await redisJobsQueue()).receive(count),
 	stats: async () => {
 		try {
 			return await (await redisJobsQueue()).stats();
@@ -210,7 +234,11 @@ env.REDIS_JOBS_QUEUE = {
 			return null;
 		}
 	},
-};
+	close: async () => {
+		const transport = await redisJobsQueue().catch(() => undefined);
+		await transport?.close();
+	},
+} satisfies QueueTransport;
 
 // Redis pub/sub stand-in (dev:node only): PUBSUB CHANNELS/NUMSUB give the
 // /platform/pubsub console real cross-process topics — the same Redis
@@ -250,7 +278,7 @@ const aiStandIn = resolveAi(env as AiEnv);
 if (aiStandIn !== undefined) env.AI = aiStandIn;
 
 // Socket transport for the SMTP email driver (node:net stand-in for
-// workerd's cloudflare:sockets connect — see @ktb/email-smtp). Bound
+// workerd's cloudflare:sockets connect — see @physal/email-smtp). Bound
 // unconditionally; the driver only reads it when SMTP_URL is set.
 env.SMTP_CONNECT = nodeSocketConnect;
 

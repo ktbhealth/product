@@ -1,36 +1,35 @@
 import { Link } from "@tanstack/react-router";
 import { EyeIcon, EyeOffIcon } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import { authClient } from "@ktb/auth-better/client";
+import { authClient } from "@physal/framework/auth-better/client";
 import { doctorContextFn, ensureDoctorProfileFn } from "@ktb/doctors/fns";
-import { sliceMessages } from "@ktb/i18n";
-import type { PageI18nSlice } from "@ktb/kernel";
+import { sliceMessages } from "@physal/framework/i18n";
+import type { PageI18nSlice } from "@physal/framework/kernel";
 
-import { Alert, AlertDescription } from "@ktbhealth/ui/components/alert";
-import { Button } from "@ktbhealth/ui/components/button";
+import { Alert, AlertDescription } from "@physal/framework/ui/components/alert";
+import { Button } from "@physal/framework/ui/components/button";
 import {
 	Card,
 	CardContent,
 	CardDescription,
 	CardHeader,
 	CardTitle,
-} from "@ktbhealth/ui/components/card";
-import { Input } from "@ktbhealth/ui/components/input";
-import { Label } from "@ktbhealth/ui/components/label";
-import { Spinner } from "@ktbhealth/ui/components/spinner";
-import { Tabs, TabsList, TabsTrigger } from "@ktbhealth/ui/components/tabs";
-import { Turnstile } from "@ktbhealth/ui/components/turnstile";
+} from "@physal/framework/ui/components/card";
+import { Input } from "@physal/framework/ui/components/input";
+import { Label } from "@physal/framework/ui/components/label";
+import { Spinner } from "@physal/framework/ui/components/spinner";
+import { Tabs, TabsList, TabsTrigger } from "@physal/framework/ui/components/tabs";
+import { Turnstile } from "@physal/framework/ui/components/turnstile";
 
-import { authMessages, I18N_NAMESPACE } from "../i18n.ts";
-import { ForgotPasswordLink } from "./ForgotPasswordLink.tsx";
+import { authMessages, I18N_NAMESPACE } from "@physal/framework/auth-plugin/i18n";
+import { ForgotPasswordLink } from "@physal/framework/auth-plugin/views";
 
 /**
- * Sign-in / create-account page (moved from apps/web/src/routes/login.tsx,
- * P-062). `locale` arrives via the route loader (localeFn) — plugins
+ * Sign-in / create-account page. `locale` arrives via the route loader (localeFn) — plugins
  * cannot import the host's Paraglide runtime. `emailEnabled` tells the
  * sign-up flow whether a verification message can actually be sent.
  * The better-auth client is inherently impl-bound (documented
- * vite.config exception, same role the host route files had).
+ * vite.config exception).
  */
 export function LoginPage({
 	i18n,
@@ -39,11 +38,11 @@ export function LoginPage({
 	emailEnabled,
 	secretaryLoginEnabled,
 }: {
-	/** DB catalog slice for this route's namespaces (PL-008). */
+	/** DB catalog slice for this route's namespaces. */
 	i18n?: PageI18nSlice;
 	readonly locale: string;
 	readonly emailEnabled: boolean;
-	/** Whether /login/secretary's whole flow is live (P-058) — the
+	/** Whether /login/secretary's whole flow is live — the
 	 * /login picker's rule, resolved by the route loader. */
 	readonly secretaryLoginEnabled: boolean;
 }) {
@@ -95,16 +94,26 @@ export function LoginPage({
 			// profile, then goes through the verification step — but only
 			// when this deployment can actually send the email.
 			await ensureDoctorProfileFn();
-			window.location.assign(emailEnabled ? "/verify-email" : "/");
+			window.location.assign(emailEnabled ? "/verify-email" : "/portal/doctor");
 			return;
 		}
-		// Straight in when there is exactly one doctor to act as, the
-		// chooser when there are several. An account with no doctor profile
-		// is a patient account: it only has the patient portal.
+		// Straight into the clinical portal the account belongs to —
+		// owners land on the doctor instance, delegated-only accounts on
+		// the secretary one (the rule /doctors/select applies). An
+		// account with no doctor profile is a patient account: it only
+		// has the patient portal.
 		const context = await doctorContextFn();
-		const profiles = context?.profiles.length;
+		if (context === null) {
+			window.location.assign("/doctors/select");
+			return;
+		}
+		const profiles = context.profiles;
 		window.location.assign(
-			profiles === 0 ? "/portal/patient" : profiles === 1 ? "/" : "/doctors/select",
+			profiles.length === 0
+				? "/portal/patient"
+				: profiles.some((p) => p.role === "owner")
+					? "/portal/doctor"
+					: "/portal/secretary",
 		);
 	};
 

@@ -1,5 +1,5 @@
 /**
- * presets.ts — gate preset expansion (P-078).
+ * presets.ts — gate preset expansion.
  *
  * A manifest `gates` entry is either an `id` invocation
  * (`{id, config?|params?}`) or a `preset` reference
@@ -32,7 +32,7 @@ import {
 	gateEntryConfig,
 	type ContributionRegistry,
 	type SuiteGateEntry,
-} from "@ktb/eval-core";
+} from "@physal/framework/eval-core";
 
 /** One concrete gate invocation after preset expansion. `config` is
  * the merged JSON config (preset config + manifest overrides, or the

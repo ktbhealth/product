@@ -35,10 +35,18 @@ const OPTIONAL = [
 	"EMAIL_STUB",
 	"SMTP_URL",
 	"EMAIL_FROM",
-	// Telemetry config — mirrors OBSERVABILITY_ENV_KEYS in
-	// @ktb/observability (config.ts); keep in sync. These are optional
+	// Google Calendar import OAuth (T-272) — all three or none;
+	// the driver degrades to oauth-less when absent.
+	"GOOGLE_CLIENT_ID",
+	"GOOGLE_CLIENT_SECRET",
+	"GOOGLE_OAUTH_REDIRECT_URI",
+	// Vault envelope KEK — calendar OAuth tokens cannot be sealed without it.
+	"VAULT_MASTER_KEY",
+	// Telemetry config — mirrors observabilityEnvKeys("KTB_") in
+	// @physal/observability (config.ts); keep in sync. These are optional
 	// OTEL_*/KTB_* vars so `OTEL_EXPORTER_OTLP_ENDPOINT=… bun run
 	// dev:secrets` reaches the workerd bindings via .dev.vars.
+	"OBSERVABILITY_ENV_PREFIX",
 	"OTEL_SDK_DISABLED",
 	"OTEL_SERVICE_NAME",
 	"OTEL_RESOURCE_ATTRIBUTES",

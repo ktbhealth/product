@@ -1,7 +1,7 @@
 import * as Schema from "effect/Schema";
 import { describe, expect, it } from "vitest";
 
-import { Forbidden } from "@ktb/authz";
+import { Forbidden } from "@physal/framework/authz";
 
 import { PatientDelete } from "./api.ts";
 

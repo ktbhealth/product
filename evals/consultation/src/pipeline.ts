@@ -1,27 +1,25 @@
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
-import * as Schedule from "effect/Schedule";
 import type { JsonObject } from "effect/Schema";
 
-import {
-	anchorEdits,
-	applyEdits,
-	EditApplyError,
-	type EditList,
-	type EditOp,
-	type PromptRef,
-} from "@ktb/eval-core";
+import { type EditList, type PromptRef } from "@physal/framework/eval-core";
 import {
 	makePipelineRegistry,
 	PipelineStageError,
 	type PipelinePack,
 	type PipelineStage,
 	type StageResult,
-} from "@ktb/pipeline";
+} from "@physal/framework/pipeline";
+import {
+	CLEANUP_PROMPT,
+	charRangesFor,
+	cleanupTranscript,
+	cleanupTranscriptGated,
+	segmentCharSpans,
+	withStagePrompt,
+} from "@ktb/transcript-cleanup";
 
 import { gateTranscript } from "./anonymize.ts";
-import { charRangesFor, segmentCharSpans, type AsrRange } from "./asr-ranges.ts";
-import { sanitizeTimestampOps, timestampedCorrectorInput } from "./cleanup-timestamps.ts";
 import { fnvHex } from "./generate.ts";
 import type { LocaleProfile } from "./locale.ts";
 import { ptBR } from "./locales/pt-BR.ts";
@@ -56,20 +54,29 @@ import type {
 	StageMetrics,
 } from "./schema.ts";
 
+// The cleanup chain (cleanupTranscript[Gated], the ASR-range helpers,
+// timestamp sanitizing, withStagePrompt, CLEANUP_PROMPT) lives in
+// @ktb/transcript-cleanup, shared with production plugins. Re-exported
+// here to preserve this module's (and the package's) public surface.
+export {
+	CLEANUP_PROMPT,
+	cleanupTranscript,
+	cleanupTranscriptGated,
+	withStagePrompt,
+} from "@ktb/transcript-cleanup";
+
 /**
  * Pipeline stage runners — pure port orchestration. The eval path
  * (S3 ASR → S4 cleanup → S7 judging) is composed by `processSample`,
  * which executes the manifest-selected run stages THROUGH the
- * `@ktb/pipeline` engine (`evalRunPack` + `makePipelineRegistry` —
+ * `@physal/pipeline` engine (`evalRunPack` + `makePipelineRegistry` —
  * the same registry the app runtime uses) in declared order; the
  * stage helpers it calls
  * (`transcribeSample`, `cleanupTranscript`, `entityQuestions`,
  * `cleanupQuestions`) stay exported for tests and for callers
  * running stages individually. Generation-side stages (S0 script,
- * S1+S2 TTS) live in generate.ts/scriptgen.ts — the
- * `generateScript`/`synthesizeAudio` wrappers that used to sit here
- * had no callers and were removed. Producing/consuming adapters
- * never appear here.
+ * S1+S2 TTS) live in generate.ts/scriptgen.ts.
+ * Producing/consuming adapters never appear here.
  */
 
 // ---------- S3: ASR ----------
@@ -108,8 +115,8 @@ export const transcribeSample = (
 				: yield* (yield* DatasetStorePort).getBlobMeta(sample.audio.uri);
 		// Structural PHI policy (phi.ts): guardAsrPort refuses
 		// non-verified-synthetic audio BEFORE it reaches any
-		// egress-capable adapter — enforcement no longer depends on
-		// each adapter opting in (M2). Local-only ports (egress:
+		// egress-capable adapter — enforcement does not depend on
+		// each adapter opting in. Local-only ports (egress:
 		// false) are unaffected.
 		const asr = guardAsrPort(yield* AsrPort);
 		const { asr: rawAsr, record } = yield* asr.transcribe(sample.audio, {
@@ -121,7 +128,7 @@ export const transcribeSample = (
 		// ASR text is patient speech — for untrusted origins it is
 		// PHI until scrubbed. Gate it HERE so every downstream consumer
 		// (cleanup input, judge state, metrics, SampleResult) sees only
-		// the de-identified form (H1/H2). The decision uses the EFFECTIVE
+		// the de-identified form. The decision uses the EFFECTIVE
 		// origin (declared ∪ stored blobMeta), not the declared hint
 		// alone: a sample claiming "synthetic" whose blob is recorded
 		// real_anonymized/unknown gets its ASR text scrubbed exactly
@@ -139,138 +146,6 @@ export const transcribeSample = (
 			});
 		}
 		return { asr: scrubbed, record };
-	});
-
-// ---------- S4: LLM cleanup → reversible edits → corrected text ----------
-
-export const cleanupTranscript = (input: {
-	readonly taskId: string;
-	readonly raw: string;
-	/** ASR segments — when non-empty, the corrector sees them rendered
-	 * as `[m:ss] text` lines (temporal context for localizing errors)
-	 * instead of the flat transcript. Returned ops index into the
-	 * TIMESTAMPED text, so they are sanitized (timestamp tokens
-	 * stripped) and re-anchored onto `raw` before application —
-	 * timestamp artifacts can never reach the corrected text, and the
-	 * recorded EditList always spans `raw` (T-207). */
-	readonly timestamps?: readonly { readonly t0: number; readonly text: string }[];
-	/** Invoked with the corrector's RunRecord the moment `correct`
-	 * returns — BEFORE edit application — so a corrupt-edit-list
-	 * failure still leaves the completed call's audit record. Fires
-	 * once per attempt when a corrupt edit list triggers the retry. */
-	readonly onRecord?: (record: RunRecord) => void;
-}) =>
-	Effect.gen(function* () {
-		const llm = yield* LlmPort;
-		const tsMode = input.timestamps !== undefined && input.timestamps.length > 0;
-		const correctorInput = tsMode ? timestampedCorrectorInput(input.timestamps!) : input.raw;
-		// One retry on a corrupt edit list: ops that parse but do not
-		// apply (wrong text, garbage offsets from an unanchored
-		// adapter) get a second correct() call — the model is
-		// stochastic, a fresh attempt often produces applicable ops.
-		// LlmPort failures (port "llm") are NOT retried here — the
-		// batch-level transient retry owns those. Both attempts leave
-		// their RunRecord via onRecord.
-		const attempt = Effect.gen(function* () {
-			const { edits, record } = yield* llm.correct({
-				taskId: input.taskId,
-				role: "corrector",
-				input: correctorInput,
-				outputSchema: "EditList",
-			});
-			// Stamp the pack's declared corrector-prompt identity at the
-			// source — every caller (processSample AND the EvalRunner
-			// driver path) gets it; an adapter-stamped `prompt` always
-			// wins (withStagePrompt never overwrites).
-			const stamped = withStagePrompt(CLEANUP_PROMPT)(record);
-			input.onRecord?.(stamped);
-			// Timestamps mode: ops were authored against the [m:ss]
-			// rendering — sanitize timestamp tokens out of remove/
-			// insert, then anchor onto the plain transcript. Anchored
-			// ops cannot fail applyEdits; unverifiable spans (ops that
-			// only touched a timestamp, quotes that no longer exist
-			// without the markers) drop by the usual contract.
-			const ops = tsMode ? anchorEdits(input.raw, sanitizeTimestampOps(edits.ops)).ops : edits.ops;
-			// Corrupt edit lists are an expected adapter failure (LLMs emit
-			// garbage offsets) — typed failure, never a silent fiber defect.
-			const corrected = yield* Effect.try({
-				try: () => applyEdits(input.raw, ops),
-				catch: (cause) =>
-					new PortError({
-						port: "pipeline",
-						message:
-							cause instanceof EditApplyError
-								? `corrupt edit list at ${cause.at}: expected "${cause.expected}", got "${cause.actual}"`
-								: /* v8 ignore next -- applyEdits only throws EditApplyError */ "corrupt edit list",
-						cause,
-					}),
-			});
-			return { edits: { ops }, corrected, record: stamped };
-		});
-		return yield* attempt.pipe(
-			Effect.retry({
-				while: (e) => e instanceof PortError && e.port === "pipeline",
-				schedule: Schedule.once,
-			}),
-		);
-	});
-
-/**
- * Gated variant of `cleanupTranscript` — the corrector sees ONLY the
- * char spans a CleanupGate flagged, one `correct` call per span, and
- * the returned edits are shifted back to full-transcript offsets.
- * Model ops are re-anchored against each span's slice (adapters that
- * anchor make this idempotent; ones that trust `at` get the same
- * tolerance), so an edit can never land outside its flagged span —
- * the "edits outside a range are discarded" rule holds by
- * construction. `ranges` MUST be sorted and non-overlapping
- * (charRangesFor guarantees both) so the shifted ops stay disjoint —
- * applyEdits requires non-overlapping ops. An empty `ranges` runs no
- * calls and yields the raw text with an empty edit list.
- */
-export const cleanupTranscriptGated = (input: {
-	readonly taskId: string;
-	readonly raw: string;
-	readonly ranges: readonly AsrRange[];
-	readonly onRecord?: (record: RunRecord) => void;
-}) =>
-	Effect.gen(function* () {
-		const llm = yield* LlmPort;
-		const ops: EditOp[] = [];
-		for (const [i, range] of input.ranges.entries()) {
-			const slice = input.raw.slice(range.start, range.end);
-			const { edits, record } = yield* llm.correct({
-				taskId: `${input.taskId}-r${i}`,
-				role: "corrector",
-				input: slice,
-				outputSchema: "EditList",
-			});
-			input.onRecord?.(withStagePrompt(CLEANUP_PROMPT)(record));
-			// Anchor against the SLICE — the model counted offsets into
-			// the only text it saw. Ops it cannot verify there (pure
-			// insertions, quoted text absent from the span, paraphrases)
-			// drop before the offset shift, never in full-text coords.
-			const { ops: anchored } = anchorEdits(slice, edits.ops);
-			for (const op of anchored) {
-				ops.push({ ...op, at: op.at + range.start });
-			}
-		}
-		// Same corrupt-edit-list contract as cleanupTranscript — kept
-		// as a typed failure even though anchored+disjoint ops cannot
-		// throw by construction.
-		const corrected = yield* Effect.try({
-			try: () => applyEdits(input.raw, ops),
-			catch: /* v8 ignore next -- anchored+disjoint ops never throw */ (cause) =>
-				new PortError({
-					port: "pipeline",
-					message:
-						cause instanceof EditApplyError
-							? `corrupt edit list at ${cause.at}: expected "${cause.expected}", got "${cause.actual}"`
-							: "corrupt edit list",
-					cause,
-				}),
-		});
-		return { edits: { ops }, corrected };
 	});
 
 /** Corrector exposure under a bound CleanupGate — the words inside
@@ -302,15 +177,7 @@ export const cleanupQuestions = (edits: EditList): EvalQuestion[] =>
 		options: ["justified_fix", "unnecessary", "harmful"],
 	}));
 
-// ---------- prompt identities (T-135) ----------
-
-/** Fill `prompt` on a stage record when the adapter did not declare
- * one — the pack's declared contract identity, never overwriting a
- * richer adapter-stamped ref. */
-export const withStagePrompt =
-	(prompt: PromptRef) =>
-	(r: RunRecord): RunRecord =>
-		r.prompt === undefined ? { ...r, prompt } : r;
+// ---------- prompt identities ----------
 
 /** Canonical judge question set — the hash input for JUDGE_PROMPT.
  * Covers both entity stages plus one edit-classification question so
@@ -328,17 +195,6 @@ const canonicalJudgeQuestions = (): string =>
 		...entityQuestions(CANONICAL_JUDGE_ENTITIES, "corrected"),
 		...cleanupQuestions(CANONICAL_JUDGE_EDITS),
 	]);
-
-/** Cleanup corrector prompt identity. The corrector prompt TEXT is
- * adapter-owned (each LlmPort.correct implementation builds its own);
- * the pack owns the envelope contract — role "corrector" +
- * outputSchema "EditList" — so the hash pins exactly that contract,
- * nothing more. */
-export const CLEANUP_PROMPT: PromptRef = {
-	name: "eval.consultation/cleanup-corrector",
-	version: 1,
-	hash: fnvHex(JSON.stringify({ role: "corrector", outputSchema: "EditList" })),
-};
 
 /** Judge prompt identity. The pack owns the question text
  * (entityQuestions/cleanupQuestions); adapters own state
@@ -478,7 +334,7 @@ export interface SampleRun {
 	/** The script text every stage actually saw — the GATED (scrubbed)
 	 * form for real_anonymized/unknown samples, the stored script for
 	 * synthetic. Persist via `sampleForPersistence`, never the raw
-	 * ingest script (H2). */
+	 * ingest script. */
 	readonly script: string;
 	/** ASR output — always present: any runnable selection includes
 	 * "transcribe" (see runStageError). */
@@ -504,8 +360,10 @@ export interface SampleRun {
 /** Mutable per-sample state the dispatched stage functions share —
  * each stage reads what earlier stages produced and writes its own
  * outputs back. `processSample` hands this object to the pipeline
- * engine as `StageContext.input`, so the stages' writes are visible
- * to assembly exactly as the direct dispatch left them. */
+ * engine inside an {@link EvalRunInput} envelope (as
+ * `StageContext.input.run`), so the stages' writes are visible to
+ * assembly exactly as the direct dispatch left them while the input
+ * object itself stays untouched. */
 interface StageRun {
 	readonly sample: Sample;
 	readonly profile: LocaleProfile;
@@ -516,7 +374,7 @@ interface StageRun {
 	readonly tag: (r: RunRecord) => RunRecord;
 	readonly records: RunRecord[];
 	readonly provenance: { readonly blobMeta: BlobMeta | null } | undefined;
-	/** domainParams.cleanupTimestamps (T-207) — ungated cleanup sends
+	/** domainParams.cleanupTimestamps — ungated cleanup sends
 	 * the corrector `[m:ss]`-timestamped segments instead of flat
 	 * text; ops are sanitized + re-anchored onto the plain transcript. */
 	readonly cleanupTimestamps: boolean;
@@ -669,7 +527,7 @@ export const RUN_STAGE_FNS: Readonly<
 	judge: stageJudge,
 };
 
-// ---------- @ktb/pipeline adapter ----------
+// ---------- @physal/pipeline adapter ----------
 
 /** Pipeline id for the eval run. One pack is built per manifest stage
  * selection (the def's `stages` mirror the selected subset), so the
@@ -680,8 +538,8 @@ export const EVAL_RUN_PIPELINE_ID = "eval.consultation/run";
 /** The stage's products, returned as the PipelineStage `output` — the
  * registry aliases it at `state[stageId]` for observability. The
  * authoritative hand-off stays on the shared {@link StageRun} (the
- * pipeline `input`), which assembly reads — one source of truth, no
- * dual-write divergence. */
+ * `input.run` payload), which assembly reads — one source of truth,
+ * no dual-write divergence. */
 const stageOutput = (id: RunStage, ctx: StageRun): unknown => {
 	switch (id) {
 		case "transcribe":
@@ -697,11 +555,24 @@ const stageOutput = (id: RunStage, ctx: StageRun): unknown => {
 	}
 };
 
+/** The pipeline `input` envelope `processSample` hands to
+ * `registry.run`: the mutable {@link StageRun} rides as a NAMED
+ * payload (`input.run`) so `StageContext.input` itself is never
+ * mutated — the contract's "input is never mutated" holds literally
+ * for every stage, and the shared working state is an explicit
+ * pack-owned object rather than the input aliased. One envelope per
+ * run invocation; the stages of a run share the SAME payload in
+ * declared order (transcribe → cleanup → judge). */
+interface EvalRunInput {
+	readonly run: StageRun;
+}
+
 /** Adapt a RUN_STAGE_FNS runner to the {@link PipelineStage} contract.
- * The shared StageRun arrives as `StageContext.input` — the registry
- * never mutates `input`, and the stage writes land on the same object
- * the direct dispatch used, so records/answers/PHI decisions behave
- * identically. Ambient ports are probed inside the runners exactly as
+ * The shared StageRun arrives as `StageContext.input.run` (see
+ * {@link EvalRunInput}) — the envelope is never mutated, and the
+ * stage writes land on the same payload object the direct dispatch
+ * used, so records/answers/PHI decisions behave identically.
+ * Ambient ports are probed inside the runners exactly as
  * before (`Effect.serviceOption`/`yield*` against the caller-provided
  * layer). The typed `PortError` channel is normalized to
  * `PipelineStageError`; the registry re-wraps it into
@@ -710,7 +581,7 @@ const stageOutput = (id: RunStage, ctx: StageRun): unknown => {
 const toPipelineStage = (id: RunStage): PipelineStage => ({
 	id,
 	run: (sctx) => {
-		const ctx = sctx.input as StageRun;
+		const ctx = (sctx.input as EvalRunInput).run;
 		return RUN_STAGE_FNS[id](ctx).pipe(
 			Effect.map((): StageResult => ({ output: stageOutput(id, ctx) })),
 			Effect.mapError((e) => new PipelineStageError({ stageId: id, message: e.message, cause: e })),
@@ -718,7 +589,7 @@ const toPipelineStage = (id: RunStage): PipelineStage => ({
 	},
 });
 
-/** The eval run expressed as a `@ktb/pipeline` pack: `stages` is the
+/** The eval run expressed as a `@physal/pipeline` pack: `stages` is the
  * manifest-validated run-stage subset (already a canonical-order
  * subsequence — see runStageError), mirrored as the def's ordered
  * entries. `onError` stays at the default "halt" — that IS today's
@@ -760,10 +631,10 @@ export const processSample = (input: {
 	/** Run-stage selection — ids from RUN_STAGES in executable order
 	 * (see runStageError). Absent = the full pipeline. A selection
 	 * WITHOUT "transcribe" is only valid when `priorAsrText` supplies
-	 * the ASR output (cross-suite composition, P-077). */
+	 * the ASR output (cross-suite composition). */
 	readonly stages?: readonly RunStage[];
 	/** Prior-run ASR text consumed IN PLACE OF the transcribe stage
-	 * (P-077 cross-suite inputs): valid only when `stages` omits
+	 * (cross-suite inputs): valid only when `stages` omits
 	 * "transcribe" — selecting both is a typed error, never a silent
 	 * pick. The text is treated exactly like fresh ASR output:
 	 * cleanup/judge/metrics consume it, and for untrusted samples it
@@ -785,19 +656,19 @@ export const processSample = (input: {
 	 * is returned as `SampleRun.records` on success — do not also
 	 * persist it twice. */
 	readonly recordsOut?: RunRecord[];
-	/** Merged domain params (P-079) — the pack reads domain-owned
+	/** Merged domain params — the pack reads domain-owned
 	 * keys here. Today: `entityCategories` (string[]) restricts the
 	 * gold entities the run scores to that category subset — a
 	 * present-but-malformed value fails the sample honestly rather
 	 * than silently scoring everything. `cleanupTimestamps` (boolean)
 	 * opts the ungated cleanup stage into `[m:ss]`-timestamped
-	 * corrector input (T-207). Absent = all entities, flat cleanup
+	 * corrector input. Absent = all entities, flat cleanup
 	 * input. */
 	readonly domainParams?: JsonObject;
 }) =>
 	Effect.gen(function* () {
 		const profile = input.profile ?? ptBR;
-		// domainParams.entityCategories (P-079): an optional category
+		// domainParams.entityCategories: an optional category
 		// subset restricting which gold entities the run scores. A
 		// present-but-malformed value is a manifest bug — fail the
 		// sample before any port call, never silently score all.
@@ -812,7 +683,7 @@ export const processSample = (input: {
 			}
 			categories = categoryParam as readonly string[];
 		}
-		// domainParams.cleanupTimestamps (T-207): opt-in `[m:ss]`
+		// domainParams.cleanupTimestamps: opt-in `[m:ss]`
 		// timestamped corrector input for the ungated cleanup path —
 		// same fail-honestly rule as entityCategories.
 		const tsParam = input.domainParams?.cleanupTimestamps;
@@ -847,7 +718,7 @@ export const processSample = (input: {
 					};
 		const effective = effectiveOrigin(input.sample.origin, provenance?.blobMeta?.origin);
 		const untrusted = untrustedOrigin(effective);
-		// PHI gate (M4 + H2): untrusted samples (real_anonymized OR
+		// PHI gate: untrusted samples (real_anonymized OR
 		// unknown provenance — declared OR stored) have their script
 		// re-scrubbed before ANY stage can egress it — judge state,
 		// cleanup input via ASR text, metrics, persistence.
@@ -872,7 +743,7 @@ export const processSample = (input: {
 		// de-identified transcript, not the raw consult.
 		const script = gated?.text ?? input.sample.script;
 
-		// Cross-suite prior ASR text (P-077 inputs): consumed in place
+		// Cross-suite prior ASR text (inputs): consumed in place
 		// of the transcribe stage. Re-gate it for untrusted samples
 		// exactly like the script — the text was already scrubbed when
 		// originally produced, so this is defense in depth, and a
@@ -922,12 +793,14 @@ export const processSample = (input: {
 			});
 		}
 
-		// Dispatch through the shared pipeline engine (@ktb/pipeline)
+		// Dispatch through the shared pipeline engine (@physal/pipeline)
 		// rather than calling RUN_STAGE_FNS directly: the validated
 		// selection becomes the def's ordered stage entries (default
 		// "halt" onError = today's fail-the-sample semantics), the
 		// stage impls are thin adapters over the same runners, and the
-		// mutable StageRun rides as the pipeline `input` — records are
+		// mutable StageRun rides as `input.run` inside an
+		// EvalRunInput envelope — `StageContext.input` itself is never
+		// mutated — records are
 		// collected THROUGH the helpers' onRecord hooks fired the
 		// moment each port call returns, before any subsequent
 		// fallible step (PHI scrub gate, edit application), so even
@@ -956,7 +829,7 @@ export const processSample = (input: {
 		}
 		const registry = makePipelineRegistry();
 		registry.register(evalRunPack(stages));
-		yield* registry.run(EVAL_RUN_PIPELINE_ID, ctx).pipe(
+		yield* registry.run(EVAL_RUN_PIPELINE_ID, { run: ctx }).pipe(
 			// PipelineRunError wraps the stage failure twice
 			// (PipelineStageError → run error); its `cause` is the
 			// ORIGINAL typed error — unwrap so callers see the same
@@ -1039,7 +912,7 @@ export const processSample = (input: {
 	});
 
 /**
- * The Sample row to persist after a run (H2). For untrusted origins
+ * The Sample row to persist after a run. For untrusted origins
  * the stored `script` MUST be the scrubbed text every stage saw —
  * `run.script` — never the raw ingest script; `scriptHash` is
  * recomputed so it stays consistent with the stored text. Synthetic

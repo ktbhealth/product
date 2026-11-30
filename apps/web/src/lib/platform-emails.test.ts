@@ -23,8 +23,8 @@ vi.mock("./locale-context.ts", async (importOriginal) => {
 	return { ...actual, currentLocale: () => hoisted.locale };
 });
 
-vi.mock("@ktb/i18n-plugin", async (importOriginal) => {
-	const actual = await importOriginal<typeof import("@ktb/i18n-plugin")>();
+vi.mock("@physal/framework/i18n-plugin", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@physal/framework/i18n-plugin")>();
 	return {
 		...actual,
 		listEnabledLocales: (...args: Parameters<typeof actual.listEnabledLocales>) =>
@@ -34,8 +34,8 @@ vi.mock("@ktb/i18n-plugin", async (importOriginal) => {
 	};
 });
 
-vi.mock("@ktb/i18n", async (importOriginal) => {
-	const actual = await importOriginal<typeof import("@ktb/i18n")>();
+vi.mock("@physal/framework/i18n", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@physal/framework/i18n")>();
 	return {
 		...actual,
 		resolveRequestLocales: (

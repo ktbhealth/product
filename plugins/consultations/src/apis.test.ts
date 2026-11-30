@@ -21,7 +21,7 @@ vi.mock("@ktb/patients/fns", () => ({
 	createPatientFn: mocks.createPatientFn,
 	listPatientsFn: mocks.listPatientsFn,
 }));
-vi.mock("@ktb/vault/fns", () => ({
+vi.mock("@physal/framework/vault/fns", () => ({
 	vaultDevicesFn: mocks.vaultDevicesFn,
 	vaultDekEnvelopesFn: mocks.vaultDekEnvelopesFn,
 	vaultGrantAccessFn: mocks.vaultGrantAccessFn,

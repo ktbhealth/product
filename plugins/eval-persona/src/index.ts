@@ -3,33 +3,34 @@ import * as Data from "effect/Data";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
-import { and, desc, eq, isNull, lt, or } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, lt, or } from "drizzle-orm";
 import { FlaskConicalIcon, Users2Icon } from "lucide-react";
 
 import { AiEndpoints, type EndpointCard } from "@ktb/ai-provider";
-import { Principal, type Forbidden } from "@ktb/authz";
-import { Db, tx, type DbClient } from "@ktb/db";
-import { consultations, doctors, patients, user as userTable } from "@ktb/db/schema";
+import { Principal, type Forbidden } from "@physal/framework/authz";
+import { Db, tx, type DbClient } from "@physal/framework/db";
+import { consultations, doctors, patients, user as userTable } from "@ktb/app-db/schema";
 import {
 	buildScriptPrompt,
 	DEFAULT_MATRIX,
 	enrichPersona,
+	expandPersonaMatrix,
 	LlmFactory,
 	LlmPort,
 	parseScriptTurns,
 	renderScript,
 	rng,
 	ptBR,
-	sampleMatrix,
 	turnsToScript,
 	voiceFor,
 	type Persona,
 } from "@ktb/eval-consultation";
-import { definePlugin, type Plugin } from "@ktb/kernel";
-import { platformPanelPlugin } from "@ktb/platform";
-import { Permissions } from "@ktb/rbac";
+import { definePlugin, type Plugin } from "@physal/framework/kernel";
+import { platformPanelPlugin } from "@physal/framework/platform";
+import { Permissions } from "@physal/framework/rbac";
 
 import { instanceToDatasetManifest } from "./manifest.ts";
+import { evalInstanceItemMachine, evalInstanceMachine } from "./status-machines.ts";
 import { InstancesPanelPage, PersonasPanelPage } from "./platform-page.tsx";
 import {
 	evalInstance,
@@ -42,6 +43,14 @@ import {
 
 export { evalInstance, evalInstanceItem, evalPersonaDef } from "./schema.ts";
 export type { EvalInstance, EvalInstanceItem, EvalPersonaDef } from "./schema.ts";
+export {
+	evalInstanceItemMachine,
+	evalInstanceMachine,
+	type EvalInstanceEvent,
+	type EvalInstanceItemEvent,
+	type EvalInstanceItemStatus,
+	type EvalInstanceStatus,
+} from "./status-machines.ts";
 
 /** Permission the gate checks — same spelling as the rbac catalog
  * (`eval.validator`). Canonical home is this plugin: the eval lab is
@@ -450,17 +459,19 @@ export const EvalPersonasLive = Layer.effect(
 				const sampled =
 					llmDefs.length >= input.count
 						? []
-						: sampleMatrix(DEFAULT_MATRIX, 1, seed)
-								.slice(0, input.count - llmDefs.length)
-								.map((cell, i) => {
-									const p = enrichPersona(cell, rng(seed + i));
-									return {
-										/* v8 ignore next -- enrichPersona fills name; matrix cells carry region */
-										name: `${p.name ?? "Paciente"} · ${cell.region ?? ""}`.trim(),
-										persona: p,
-										notes: `seed ${seed + i} — sampled`,
-									};
-								});
+						: seededPick(
+								expandPersonaMatrix(DEFAULT_MATRIX),
+								input.count - llmDefs.length,
+								seed,
+							).map((cell, i) => {
+								const p = enrichPersona(cell, rng(seed + i));
+								return {
+									/* v8 ignore next -- enrichPersona fills name; matrix cells carry region */
+									name: `${p.name ?? "Paciente"} · ${cell.region ?? ""}`.trim(),
+									persona: p,
+									notes: `seed ${seed + i} — sampled`,
+								};
+							});
 				const defs = [...llmDefs, ...sampled];
 				for (const d of defs) {
 					yield* Effect.promise(() =>
@@ -507,6 +518,23 @@ const STALE_CLAIM_MS = 60_000;
 /** `list` ticks at most this many generating instances per call — a
  * long queue can't starve a single request. */
 const MAX_TICKS_PER_POLL = 5;
+
+// Conditional-write source sets, derived from the status machines
+// (status-machines.ts) so every `WHERE status IN (…)` guard tracks the
+// declared lifecycle instead of a hand-kept literal. A `false` /
+// zero-row result means a concurrent transition won — the tick's
+// claim/finalize semantics already treat that as skip-or-retry.
+const INSTANCE_FAIL_SOURCES = evalInstanceMachine.predecessors("fail");
+const INSTANCE_START_SOURCES = evalInstanceMachine.predecessors("start");
+/** Finalize may land `ready` (finish) or `failed` (fail) — the union
+ * of both events' sources. */
+const INSTANCE_FINALIZE_SOURCES = [
+	...new Set([...evalInstanceMachine.predecessors("finish"), ...INSTANCE_FAIL_SOURCES]),
+];
+const ITEM_CLAIM_SOURCES = evalInstanceItemMachine.predecessors("claim");
+const ITEM_COMPLETE_SOURCES = evalInstanceItemMachine.predecessors("complete");
+const ITEM_FAIL_SOURCES = evalInstanceItemMachine.predecessors("fail");
+const ITEM_RECLAIM_SOURCES = evalInstanceItemMachine.predecessors("reclaim");
 
 export class EvalInstances extends Context.Service<
 	EvalInstances,
@@ -599,7 +627,7 @@ export const EvalInstancesLive = Layer.effect(
 								return { script: r.script, turns: r.turns, mode: "template" };
 							})();
 				const rand = rng(item.id);
-				// WS-F: the generated consultation persists as a REAL
+				// the generated consultation persists as a REAL
 				// consultations row (synthetic=1, evalItemId provenance)
 				// so evals exercise the actual pipeline records — the
 				// gold script lands as the consultation transcript and
@@ -630,7 +658,12 @@ export const EvalInstancesLive = Layer.effect(
 								doctorId: entities.doctorId,
 								scriptMode: rendered.mode,
 							})
-							.where(eq(evalInstanceItem.id, item.id)),
+							.where(
+								and(
+									eq(evalInstanceItem.id, item.id),
+									inArray(evalInstanceItem.status, [...ITEM_COMPLETE_SOURCES]),
+								),
+							),
 					]),
 				);
 			});
@@ -659,7 +692,15 @@ export const EvalInstancesLive = Layer.effect(
 			// on `generating` against a broken table.
 			const initFailed = (cause: unknown) =>
 				Effect.promise(() =>
-					db.update(evalInstance).set({ status: "failed" }).where(eq(evalInstance.id, instanceId)),
+					db
+						.update(evalInstance)
+						.set({ status: "failed" })
+						.where(
+							and(
+								eq(evalInstance.id, instanceId),
+								inArray(evalInstance.status, [...INSTANCE_FAIL_SOURCES]),
+							),
+						),
 				).pipe(Effect.andThen(Effect.fail(cause)));
 			const items = yield* Effect.promise(async () => {
 				// Reclaim stale claims BEFORE the pending scan: without
@@ -673,7 +714,7 @@ export const EvalInstancesLive = Layer.effect(
 					.where(
 						and(
 							eq(evalInstanceItem.instanceId, instanceId),
-							eq(evalInstanceItem.status, "generating"),
+							inArray(evalInstanceItem.status, [...ITEM_RECLAIM_SOURCES]),
 							or(
 								isNull(evalInstanceItem.claimedAt),
 								lt(evalInstanceItem.claimedAt, new Date(Date.now() - STALE_CLAIM_MS)),
@@ -691,7 +732,7 @@ export const EvalInstancesLive = Layer.effect(
 				const inFlight = items.some((i) => i.status === "generating");
 				if (!inFlight) {
 					const okCount = items.filter((i) => i.status === "done").length;
-					// Dataset manifest (WS-D): written whenever the instance
+					// Dataset manifest: written whenever the instance
 					// produced ANY items — `ready` cohorts get the registry
 					// identity runs pin, and a `failed` instance still
 					// records the partial corpus it attempted (sampleCount
@@ -706,7 +747,12 @@ export const EvalInstancesLive = Layer.effect(
 								done: items.filter((i) => i.status === "done" || i.status === "error").length,
 								manifest,
 							})
-							.where(eq(evalInstance.id, instanceId)),
+							.where(
+								and(
+									eq(evalInstance.id, instanceId),
+									inArray(evalInstance.status, [...INSTANCE_FINALIZE_SOURCES]),
+								),
+							),
 					);
 				}
 				return;
@@ -716,7 +762,12 @@ export const EvalInstancesLive = Layer.effect(
 				db
 					.update(evalInstanceItem)
 					.set({ status: "generating", claimedAt: new Date() })
-					.where(and(eq(evalInstanceItem.id, pending.id), eq(evalInstanceItem.status, "pending")))
+					.where(
+						and(
+							eq(evalInstanceItem.id, pending.id),
+							inArray(evalInstanceItem.status, [...ITEM_CLAIM_SOURCES]),
+						),
+					)
 					.returning({ id: evalInstanceItem.id }),
 			);
 			/* v8 ignore next -- second tick losing the claim is a no-op */
@@ -749,22 +800,33 @@ export const EvalInstancesLive = Layer.effect(
 					db
 						.update(evalInstanceItem)
 						.set({ status: "error", error: String(cause) })
-						.where(eq(evalInstanceItem.id, pending.id)),
+						.where(
+							and(
+								eq(evalInstanceItem.id, pending.id),
+								inArray(evalInstanceItem.status, [...ITEM_FAIL_SOURCES]),
+							),
+						),
 				);
 			yield* (
 				persona === null
 					? Effect.fail(new Error("item has no resolved persona — recreate the instance"))
 					: generateItem(instanceId, pending, persona, llmLayer, params.minutes)
 			).pipe(Effect.catch(recordError), Effect.catchDefect(recordError));
+			// Recount from a FRESH item scan — `items` was snapshotted at
+			// tick start, so concurrent ticks finishing sibling items
+			// would leave `done` stale/under-counted. The absolute count
+			// converges regardless of interleaving.
+			const fresh = yield* Effect.promise(() =>
+				db
+					.select({ status: evalInstanceItem.status })
+					.from(evalInstanceItem)
+					.where(eq(evalInstanceItem.instanceId, instanceId)),
+			);
 			yield* Effect.promise(() =>
 				db
 					.update(evalInstance)
 					.set({
-						done:
-							items.filter(
-								(it) =>
-									it.id !== pending.id && it.status !== "pending" && it.status !== "generating",
-							).length + 1,
+						done: fresh.filter((i) => i.status === "done" || i.status === "error").length,
 					})
 					.where(eq(evalInstance.id, instanceId)),
 			);
@@ -1000,7 +1062,15 @@ export const EvalInstancesLive = Layer.effect(
 				);
 				if (inst === undefined || inst.status !== "draft") return;
 				yield* Effect.promise(() =>
-					db.update(evalInstance).set({ status: "generating" }).where(eq(evalInstance.id, id)),
+					db
+						.update(evalInstance)
+						.set({ status: "generating" })
+						.where(
+							and(
+								eq(evalInstance.id, id),
+								inArray(evalInstance.status, [...INSTANCE_START_SOURCES]),
+							),
+						),
 				);
 				// Poll-driven: no detached fiber — workerd kills pending
 				// work when the request ends, orphaning rows mid-flight.
@@ -1016,19 +1086,6 @@ const buildPromptFor = (persona: Persona, minutes: number | undefined): string =
 // ---------------------------------------------------------------------------
 // Plugin manifests
 // ---------------------------------------------------------------------------
-
-/** DDL mirror of schema.ts for in-memory test databases (same
- * contract as EVAL_VALIDATOR_TEST_DDL). */
-export const EVAL_PERSONA_TEST_DDL = `
-CREATE TABLE ai_endpoint (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, kind TEXT NOT NULL, base_url TEXT, model TEXT, session_id TEXT, secret_ref TEXT, transport TEXT, agent_cmd TEXT, ssh_host TEXT, machine_id INTEGER, scope TEXT NOT NULL DEFAULT 'eval', is_default INTEGER NOT NULL DEFAULT 0, timeout_ms INTEGER NOT NULL DEFAULT 60000, enabled INTEGER NOT NULL DEFAULT 1, last_seen_at INTEGER, created_at INTEGER NOT NULL);
-CREATE TABLE eval_persona_def (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, persona TEXT NOT NULL, notes TEXT, created_by TEXT, created_at INTEGER NOT NULL, updated_at INTEGER);
-CREATE TABLE eval_instance (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, mode TEXT NOT NULL, endpoint_id INTEGER REFERENCES ai_endpoint(id) ON DELETE set null, params TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'draft', total INTEGER NOT NULL DEFAULT 0, done INTEGER NOT NULL DEFAULT 0, manifest TEXT, created_by TEXT, created_at INTEGER NOT NULL);
-CREATE TABLE user (id TEXT PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL UNIQUE, email_verified INTEGER NOT NULL DEFAULT 0, image TEXT, banned INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);
-CREATE TABLE doctors (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT NOT NULL UNIQUE REFERENCES user(id) ON DELETE cascade, display_name TEXT NOT NULL, crm TEXT, specialty TEXT, synthetic INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);
-CREATE TABLE patients (id INTEGER PRIMARY KEY AUTOINCREMENT, owner_id TEXT NOT NULL, tenant_id INTEGER, name TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1, social_name TEXT, gender TEXT, birth_date TEXT, phone TEXT, email TEXT, preferred_language TEXT, address_line TEXT, address_number TEXT, address_complement TEXT, district TEXT, city TEXT, state TEXT, postal_code TEXT, country TEXT, mother_name TEXT, marital_status TEXT, race_color TEXT, nationality TEXT, emergency_contact_name TEXT, emergency_contact_relationship TEXT, emergency_contact_phone TEXT, synthetic INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, updated_at INTEGER);
-CREATE TABLE consultations (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT, patient_id INTEGER REFERENCES patients(id), tenant_id INTEGER, transcript TEXT NOT NULL, anamnesis TEXT, review TEXT, engine TEXT, source TEXT NOT NULL DEFAULT 'browser', status TEXT NOT NULL DEFAULT 'done', bot_id TEXT, consent_at INTEGER, audio_key TEXT, audio_status TEXT NOT NULL DEFAULT 'none', audio_content_type TEXT, audio_size INTEGER, audio_error TEXT, server_transcript TEXT, corrected_transcript TEXT, enhancement_engine TEXT, anamnesis_hash TEXT, anamnesis_version INTEGER, blob_hash TEXT, synthetic INTEGER NOT NULL DEFAULT 0, eval_item_id INTEGER, created_at INTEGER NOT NULL, transcript_reviewed_at INTEGER, transcript_reviewed_by TEXT, anamnesis_reviewed_at INTEGER, anamnesis_reviewed_by TEXT, anamnesis_reviewed_version INTEGER, deferred_until INTEGER);
-CREATE TABLE eval_instance_item (id INTEGER PRIMARY KEY AUTOINCREMENT, instance_id INTEGER NOT NULL REFERENCES eval_instance(id) ON DELETE cascade, persona_def_id INTEGER REFERENCES eval_persona_def(id) ON DELETE set null, persona TEXT, script TEXT, turns TEXT, voices TEXT, patient_id INTEGER REFERENCES patients(id) ON DELETE set null, doctor_id INTEGER REFERENCES doctors(id) ON DELETE set null, script_mode TEXT, status TEXT NOT NULL DEFAULT 'pending', error TEXT, state TEXT NOT NULL DEFAULT 'under_review', feedback TEXT, reviewed_by TEXT, reviewed_at INTEGER, claimed_at INTEGER, created_at INTEGER NOT NULL);
-`;
 
 export const evalPersonaTablesPlugin = definePlugin({
 	id: "eval.persona.tables",
@@ -1051,6 +1108,9 @@ export const evalPersonaServicesPlugin = definePlugin({
 
 export const evalPersonaChromePlugin = definePlugin({
 	id: "eval.persona.chrome",
+	i18nKeys: {
+		groups: { Evaluation: "panel_group_evaluation" },
+	},
 	meta: { keywords: ["eval", "persona", "ui"] },
 	requiredDeps: [platformPanelPlugin.id],
 	chrome: [
@@ -1151,7 +1211,7 @@ export const plugins: readonly Plugin[] = [
 	evalPersonaPanelPlugin,
 ];
 
-declare module "@ktb/kernel" {
+declare module "@physal/framework/kernel" {
 	interface PluginRegistry {
 		"eval.persona.tables": true;
 		"eval.persona.services": true;

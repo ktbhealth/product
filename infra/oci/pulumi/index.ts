@@ -4,7 +4,7 @@ import * as oci from "@pulumi/oci";
 
 /**
  * Pulumi program for @ktb/infra-oci (DeployHost port, @ktb/infra-ports,
- * P-068 / T-114). Provisions a single OCI VM: VCN + IGW + route table +
+ *). Provisions a single OCI VM: VCN + IGW + route table +
  * security list (SSH-only ingress) + public subnet + compute instance.
  *
  * Inputs: the adapter validates a HostSpec and writes it as JSON to the

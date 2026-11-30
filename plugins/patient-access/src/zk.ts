@@ -1,15 +1,15 @@
-// Canonical `consultationCipher.entity` — lives in @ktb/crypto/entities
-// because @ktb/consultations already depends on this plugin (apis.ts),
-// so importing its constant here would cycle the package graph.
-import { CONSULTATION_ENTITY_TYPE } from "@ktb/crypto/entities";
-import type { KeyringService } from "@ktb/crypto/keyring";
+// Canonical `consultationCipher.entity` — lives in ./entities.ts: this
+// plugin is the lowest one both consultations (cipher spec) and
+// patient-access (grant pass) can see without a package-graph cycle.
+import { CONSULTATION_ENTITY_TYPE } from "./entities.ts";
+import type { KeyringService } from "@physal/framework/crypto/keyring";
 import { PATIENT_ENTITY_TYPE, type GrantInput } from "@ktb/patients/zk";
-import { vaultDekEnvelopesFn, vaultGrantAccessFn } from "@ktb/vault/fns";
+import { vaultZkApi } from "@physal/framework/vault/zk";
 
 import { portalReadersFn, type PortalReader } from "./fns.ts";
 
 /**
- * Clinic-side portal grant pass (PL-007 F3, T-148): a consultation DEK
+ * Clinic-side portal grant pass: a consultation DEK
  * can only reach a portal device through someone who already holds it —
  * the server never sees key material, so an approved CLINIC device
  * unwraps its own envelopes and re-wraps each DEK to the registered
@@ -42,12 +42,12 @@ export interface PatientAccessZkApi {
 	}) => Promise<{ readonly ok: boolean }>;
 }
 
-/** Binding for the vault + patient-access fns — identical in shape to
- * the consultations/patients ZK api surfaces. */
+/** Binding for the vault + patient-access fns — the shared
+ * `vaultZkApi` envelope/grant surface plus the portal readers plan. */
 export const patientAccessZkApi: PatientAccessZkApi = {
 	portalReaders: (patientId) => portalReadersFn({ data: patientId }),
-	dekEnvelopes: (input) => vaultDekEnvelopesFn({ data: input }),
-	grant: async (input) => vaultGrantAccessFn({ data: input }),
+	dekEnvelopes: vaultZkApi.dekEnvelopes,
+	grant: vaultZkApi.grant,
 };
 
 /**

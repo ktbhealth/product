@@ -1,8 +1,8 @@
-import { makeD1 } from "@ktb/db/testing";
+import { makeD1 } from "@physal/framework/db/testing";
 
 // All drizzle migrations, applied in filename order — keeps the test D1
-// schema in lockstep with packages/db/drizzle without hardcoding names.
-const migrations = import.meta.glob("../../../../packages/db/drizzle/*.sql", {
+// schema in lockstep with packages/app-db/drizzle without hardcoding names.
+const migrations = import.meta.glob("../../../../packages/app-db/drizzle/*.sql", {
 	query: "?raw",
 	import: "default",
 	eager: true,
@@ -62,7 +62,7 @@ const fakeQueue = {
 	},
 };
 
-/** Theme-assets doubles (PL-006 phase 4): separate store + sent log so
+/** Theme-assets doubles: separate store + sent log so
  * theme tests never mix with consultation audio fixtures. */
 export const themeAssetsStore = new Map<string, { data: Uint8Array; contentType?: string }>();
 export const themeAssetsQueueSent: unknown[] = [];
@@ -126,6 +126,11 @@ export const env = {
 	TURNSTILE_SECRET_KEY: undefined as string | undefined,
 	CAPTCHA_STUB: undefined as string | undefined,
 	RECALL_API_KEY: undefined as string | undefined,
+	// Product literals the generic infra packages read via config —
+	// mirrors the alchemy.run.ts / wrangler*.jsonc bindings.
+	RECALL_BOT_NAME: "KTB Health",
+	OBSERVABILITY_ENV_PREFIX: "KTB_",
+	SCHEDULER_QUEUE_BINDING: "AUDIO_QUEUE",
 	// Fixed admin allowlist so platform-gate tests are deterministic.
 	PLATFORM_ADMIN_EMAILS: "platform-admin@ktb.test",
 };

@@ -1,7 +1,10 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
 import { createElement, useContext } from "react";
-import { NotificationsActionsContext, type NotificationsActions } from "@ktb/notifications/context";
+import {
+	NotificationsActionsContext,
+	type NotificationsActions,
+} from "@physal/framework/notifications";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 // A host that registers none of the optional header plugins: the shell
@@ -20,16 +23,19 @@ vi.mock("#/lib/fns.ts", () => ({
 	portalAudiencesFn: vi.fn(async () => [] as string[]),
 	portalPageDataFn: (arg: { data: string }) => portalPageDataFn(arg.data),
 	pluginStatesFn: () => pluginStatesFn(),
-	listMyNotificationsFn: () => listMyNotificationsFn(),
-	countMyUnreadNotificationsFn: () => countMyUnreadNotificationsFn(),
-	markMyNotificationsReadFn: vi.fn(),
-	markAllMyNotificationsReadFn: vi.fn(),
 	getSessionUserFn: vi.fn(async () => ({ id: "u1", email: "a@x.com", name: "A" })),
 	consoleDeniedFn: vi.fn(async (): Promise<string[]> => []),
 	i18nRouteFn: vi.fn(async () => undefined),
 }));
-// The dispatcher imports the audio-jobs and dashboard feed fns from the
-// domain plugins directly — stub those modules the same way.
+// The dispatcher imports the notification fns from the notifications
+// plugin and the dashboard feed fns from the domain plugins — stub
+// those modules the same way.
+vi.mock("@physal/framework/notifications/fns", () => ({
+	listMyNotificationsFn: () => listMyNotificationsFn(),
+	countMyUnreadNotificationsFn: () => countMyUnreadNotificationsFn(),
+	markMyNotificationsReadFn: vi.fn(),
+	markAllMyNotificationsReadFn: vi.fn(),
+}));
 vi.mock("@ktb/consultations/fns", () => ({
 	adminListAudioJobsFn: () => adminListAudioJobsFn(),
 	adminListConsultationsFn: () => adminListConsultationsFn(),
@@ -38,7 +44,7 @@ vi.mock("@ktb/patients/fns", () => ({
 	adminListPatientsFn: () => adminListPatientsFn(),
 }));
 // Theme resolution is a server fn — stub it so the loader stays pure.
-vi.mock("@ktb/theme/fns", () => ({
+vi.mock("@physal/framework/theme/fns", () => ({
 	themeScopeFn: vi.fn(async () => null),
 	listThemesFn: vi.fn(async () => []),
 	getThemeFn: vi.fn(async () => null),
@@ -46,7 +52,7 @@ vi.mock("@ktb/theme/fns", () => ({
 	setThemeEnabledFn: vi.fn(async () => ({ ok: true })),
 	setThemePreviewFn: vi.fn(async () => ({ ok: true })),
 }));
-vi.mock("@ktb/auth-better/client", () => ({ authClient: { signOut: vi.fn() } }));
+vi.mock("@physal/framework/auth-better/client", () => ({ authClient: { signOut: vi.fn() } }));
 
 let pathname = "/platform";
 
@@ -87,7 +93,7 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
 
 import { platformLoader, PlatformShell } from "./platform-dispatch.tsx";
 import { portalPages } from "#/lib/registry.ts";
-import type { PanelPage } from "@ktb/kernel";
+import type { PanelPage } from "@physal/framework/kernel";
 
 const registerPage = (path: string, component: PanelPage["component"]) => {
 	const pages = portalPages as unknown as Map<string, { page: PanelPage; pluginId: string }>;

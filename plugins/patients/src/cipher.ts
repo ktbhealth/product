@@ -1,9 +1,9 @@
-import { defineCipher } from "@ktb/crypto/cipher";
+import { defineCipher } from "@physal/framework/crypto/cipher";
 
 import { TEXT_FIELDS } from "./record.ts";
 
 /**
- * Patient cipher spec (PL-007 F3, T-144): every PII field — all
+ * Patient cipher spec: every PII field — all
  * TEXT_FIELDS, including the identifier fields whose values persist as
  * `patient_documents.number` — is ciphertext at rest for ZK tenants.
  * Plaintext BY DESIGN: ids, owner/tenant attribution, the `active`

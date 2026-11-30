@@ -35,7 +35,7 @@ import Database from "better-sqlite3";
 import { Schema } from "effect";
 
 import { suite } from "../consult-ptbr-synthetic.suite.ts";
-import { DatasetManifest, Experiment } from "@ktb/eval-core";
+import { DatasetManifest, Experiment } from "@physal/framework/eval-core";
 import {
 	buildPtbrSyntheticSamples,
 	PTBR_SYNTHETIC_DATASET_ID,

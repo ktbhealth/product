@@ -16,8 +16,8 @@ vi.mock("#/lib/locale-context.ts", async (importOriginal) => {
 });
 
 import { currentLocale } from "#/lib/locale-context.ts";
-import { setAccessLogSink } from "#/lib/access-log.ts";
-import { serverFnRequestDuration, serverFnRequests, tagged } from "@ktb/observability";
+import { setAccessLogSink } from "@physal/framework/observability-edge";
+import { serverFnRequestDuration, serverFnRequests, tagged } from "@physal/framework/observability";
 import { startInstance } from "./start.ts";
 
 type ServerFn = (options: {

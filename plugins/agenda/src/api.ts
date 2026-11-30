@@ -2,7 +2,7 @@ import * as Schema from "effect/Schema";
 import { Event } from "@effect-server-utils/cqrs";
 
 /**
- * Cross-plugin surface for agenda — events via `EventBus` (P-008).
+ * Cross-plugin surface for agenda — events via `EventBus`.
  * The notifications plugin projects `AppointmentReminderDue` into
  * per-user console notifications; future calendar adapters project the
  * lifecycle events into external pushes.

@@ -5,7 +5,7 @@ import {
 	installServerFnRuntime,
 	reactStartServerMock,
 	serverFnRequestHeaders,
-} from "@ktb/server-fns/testing";
+} from "@physal/framework/server-fns/testing";
 
 vi.mock("@tanstack/react-start/server", () => reactStartServerMock());
 
@@ -13,15 +13,21 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as ManagedRuntime from "effect/ManagedRuntime";
 
-import { adminAudit, AUDIT_TEST_DDL, AuditLive } from "@ktb/audit";
+import { adminAudit, AuditLive } from "@physal/framework/audit";
 import { makeEventBus } from "@effect-server-utils/cqrs";
-import { Auth } from "@ktb/auth";
-import { Db, makeDb } from "@ktb/db";
-import { makeD1 } from "@ktb/db/testing";
-import { buildPermissions, Permissions } from "@ktb/rbac";
+import { Auth } from "@physal/framework/auth";
+import { Db } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
+import { makeTestD1 } from "@ktb/app-db/testing";
+
+import { buildPermissions, Permissions } from "@physal/framework/rbac";
 import { fhirR4Exporter } from "@ktb/interop-fhir";
 import { openEhrExporter } from "@ktb/interop-openehr";
-import { makePlatformAdminGate, parsePlatformAdminEmails, PlatformAdmin } from "@ktb/platform";
+import {
+	makePlatformAdminGate,
+	parsePlatformAdminEmails,
+	PlatformAdmin,
+} from "@physal/framework/platform";
 import {
 	PatientsCommandsLive,
 	PatientsLive,
@@ -29,37 +35,30 @@ import {
 	createPatient,
 } from "@ktb/patients";
 import { validatePatient } from "@ktb/patients/record";
-import { Tenant } from "@ktb/tenant";
+import { Tenant } from "@physal/framework/tenant";
 
-import { consultations as consultationsTable } from "@ktb/db/schema";
+import { consultations as consultationsTable } from "@ktb/app-db/schema";
 import { ConsultationsLive, createConsultation } from "./index.ts";
 import { Route as AudioRoute } from "./api-routes/consultations.$id.audio.ts";
 import { Route as PdfRoute } from "./api-routes/consultations.$id.pdf.ts";
 import { Route as ExportRoute } from "./api-routes/patients.$id.export.ts";
 import { Route as TranscribeRoute } from "./api-routes/transcribe.ts";
+import { Route as WebhookRoute } from "./api-routes/bots.webhook.ts";
 
 const handlersOf = (r: unknown) =>
 	(r as { options: { server: { handlers: Record<string, (a: never) => Promise<Response>> } } })
 		.options.server.handlers;
 
-// In-plugin harness (P-033): the routes reach the app runtime through
-// @ktb/server-fns, so the test publishes its own ManagedRuntime — a stub
+// In-plugin harness: the routes reach the app runtime through
+// @physal/server-fns, so the test publishes its own ManagedRuntime — a stub
 // Auth port (cookie → session) over an in-memory D1 + the real
 // PatientsLive/ConsultationsLive. runAs mirrors @ktb/app-host: it binds
 // the request Principal for the duration of the effect.
 const DDL = `
-CREATE TABLE "user" (id TEXT PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL, email_verified INTEGER NOT NULL, image TEXT, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);
-INSERT INTO "user" VALUES ('u-owner', 'Dra Export', 'export@x.com', 0, NULL, 0, 0);
-INSERT INTO "user" VALUES ('u-other', 'Dra Other', 'other@x.com', 0, NULL, 0, 0);
-INSERT INTO "user" VALUES ('u-plain', 'Plain Doc', 'plain@x.com', 0, NULL, 0, 0);
-CREATE TABLE patients (synthetic INTEGER NOT NULL DEFAULT 0, id INTEGER PRIMARY KEY AUTOINCREMENT, owner_id TEXT NOT NULL REFERENCES "user"(id), name TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1, social_name TEXT, gender TEXT, birth_date TEXT, phone TEXT, email TEXT, preferred_language TEXT, address_line TEXT, address_number TEXT, address_complement TEXT, district TEXT, city TEXT, state TEXT, postal_code TEXT, country TEXT, mother_name TEXT, marital_status TEXT, race_color TEXT, nationality TEXT, emergency_contact_name TEXT, emergency_contact_relationship TEXT, emergency_contact_phone TEXT, created_at INTEGER, updated_at INTEGER, tenant_id INTEGER);
-CREATE TABLE patient_documents (id INTEGER PRIMARY KEY AUTOINCREMENT, patient_id INTEGER NOT NULL REFERENCES patients(id) ON DELETE CASCADE, type TEXT NOT NULL, country TEXT, number TEXT NOT NULL, created_at INTEGER NOT NULL DEFAULT 0, UNIQUE (patient_id, type));
-CREATE TABLE consultations (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT REFERENCES "user"(id), patient_id INTEGER REFERENCES patients(id), transcript TEXT NOT NULL, anamnesis TEXT, review TEXT, engine TEXT, source TEXT NOT NULL, status TEXT NOT NULL, bot_id TEXT, consent_at INTEGER, audio_key TEXT, audio_status TEXT NOT NULL DEFAULT 'none', audio_content_type TEXT, audio_size INTEGER, audio_error TEXT, server_transcript TEXT, corrected_transcript TEXT, enhancement_engine TEXT, anamnesis_hash TEXT, anamnesis_version INTEGER, blob_hash TEXT, synthetic INTEGER NOT NULL DEFAULT 0, eval_item_id INTEGER, created_at INTEGER NOT NULL, tenant_id INTEGER, transcript_reviewed_at INTEGER, transcript_reviewed_by TEXT, anamnesis_reviewed_at INTEGER, anamnesis_reviewed_by TEXT, anamnesis_reviewed_version INTEGER, deferred_until INTEGER);
-CREATE TABLE permission_epoch (id INTEGER PRIMARY KEY, epoch INTEGER NOT NULL DEFAULT 0);
-CREATE TABLE relation_tuples (id INTEGER PRIMARY KEY AUTOINCREMENT, object_type TEXT NOT NULL, object_id TEXT NOT NULL, relation TEXT NOT NULL, subject_kind TEXT NOT NULL, subject_id TEXT NOT NULL, effect TEXT NOT NULL, tenant_id TEXT, expires_at INTEGER, granted_by TEXT, created_at INTEGER NOT NULL);
-${AUDIT_TEST_DDL}
-CREATE TABLE groups (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, slug TEXT NOT NULL UNIQUE, kind TEXT NOT NULL, meta TEXT, zk INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL DEFAULT 0);
-INSERT INTO groups (id, name, slug, kind, zk) VALUES (9, 'ZK Clinic', 'zk', 'clinic', 1), (10, 'Plain Clinic', 'plain', 'clinic', 0);
+INSERT INTO "user" (id, name, email, email_verified, image, created_at, updated_at) VALUES ('u-owner', 'Dra Export', 'export@x.com', 0, NULL, 0, 0);
+INSERT INTO "user" (id, name, email, email_verified, image, created_at, updated_at) VALUES ('u-other', 'Dra Other', 'other@x.com', 0, NULL, 0, 0);
+INSERT INTO "user" (id, name, email, email_verified, image, created_at, updated_at) VALUES ('u-plain', 'Plain Doc', 'plain@x.com', 0, NULL, 0, 0);
+INSERT INTO groups (id, name, slug, kind, zk, created_at, updated_at) VALUES (9, 'ZK Clinic', 'zk', 'clinic', 1, 0, 0), (10, 'Plain Clinic', 'plain', 'clinic', 0, 0, 0);
 `;
 
 /** Mutable enable-state behind the route gate (createPluginApiRoute). */
@@ -92,7 +91,7 @@ const authStub = Auth.of({
 	},
 });
 
-const db = makeDb(makeD1(DDL));
+const db = makeDb(makeTestD1(DDL));
 
 const infra = Layer.mergeAll(
 	Layer.succeed(Db, db),
@@ -112,7 +111,7 @@ const services = Layer.mergeAll(
 	patientsHandlers,
 	PatientsLive.pipe(Layer.provide(infra)),
 	ConsultationsLive.pipe(Layer.provide(Layer.mergeAll(infra, patientsHandlers))),
-	// Real audit service so the sensitive-read emissions (P-086) write
+	// Real audit service so the sensitive-read emissions write
 	// admin_audit rows the tests can assert on.
 	AuditLive.pipe(Layer.provide(infra)),
 );
@@ -255,7 +254,7 @@ describe("GET /api/transcribe", () => {
 		expect(await res.json()).toEqual({ text: "transcrição do servidor" });
 	});
 
-	it("403s inside a zero-knowledge tenant — browser transcription only (T-146)", async () => {
+	it("403s inside a zero-knowledge tenant — browser transcription only", async () => {
 		useSession("owner");
 		const zkRuntime = ManagedRuntime.make(
 			Layer.mergeAll(
@@ -329,7 +328,7 @@ describe("GET /api/consultations/:id/pdf", () => {
 		expect((await pdf.arrayBuffer()).byteLength).toBeGreaterThan(100);
 	});
 
-	it("refuses to render a PDF for a ciphered anamnesis envelope (T-146)", async () => {
+	it("refuses to render a PDF for a ciphered anamnesis envelope", async () => {
 		useSession("owner");
 		const id = (await createConsultation(db, { userId: "u-owner", source: "mic" }))!;
 		await db
@@ -370,7 +369,7 @@ describe("POST/GET /api/consultations/:id/audio", () => {
 		}
 	});
 
-	it("stores ciphertext but never enqueues Whisper under a ZK tenant (T-147)", async () => {
+	it("stores ciphertext but never enqueues Whisper under a ZK tenant", async () => {
 		useSession("owner");
 		const zkRuntime = ManagedRuntime.make(
 			Layer.mergeAll(
@@ -640,7 +639,7 @@ describe("GET /api/patients/:id/export", () => {
 	});
 });
 
-describe("sensitive-read audit emissions (P-086)", () => {
+describe("sensitive-read audit emissions", () => {
 	const auditRows = () => db.select().from(adminAudit);
 	const entriesFor = (action: string, targetId: number | string) =>
 		auditRows().then((rows) =>
@@ -731,5 +730,111 @@ describe("sensitive-read audit emissions (P-086)", () => {
 		expect(exp).toMatchObject({ targetType: "patient", tenantId: null });
 		expect(exp?.detail).toContain('"format":"fhir-r4"');
 		expect(exp?.detail).not.toContain("Audit Export");
+	});
+});
+
+describe("POST /api/bots/webhook", () => {
+	const post = (url: string, body: unknown) =>
+		handlersOf(WebhookRoute).POST!({
+			request: new Request(url, {
+				method: "POST",
+				headers: { "content-type": "application/json" },
+				body: JSON.stringify(body),
+			}),
+		} as never);
+
+	const botConsultation = (botId: string) =>
+		createConsultation(db, { userId: "u-owner", source: "bot", status: "live", botId });
+
+	it("binds writes to the per-bot capability token", async () => {
+		// POST /api/bots stores "<providerBotId>:<token>" — the token only
+		// ever travels inside the webhook URL given to the provider.
+		const id = (await botConsultation("bot-9:tok-9"))!;
+		// The (consultationId, botId) pair alone no longer authorizes.
+		expect(
+			(
+				await post("http://x/api/bots/webhook", {
+					consultationId: id,
+					botId: "bot-9",
+					text: "forged",
+				})
+			).status,
+		).toBe(403);
+		// A wrong token fails the same way.
+		expect(
+			(
+				await post("http://x/api/bots/webhook?token=wrong", {
+					consultationId: id,
+					botId: "bot-9",
+					text: "forged",
+				})
+			).status,
+		).toBe(403);
+		// The provider's token completes the binding — transcript lands
+		// and end finishes the consultation (idempotent on repeat).
+		expect(
+			(
+				await post("http://x/api/bots/webhook?token=tok-9", {
+					consultationId: id,
+					botId: "bot-9",
+					speaker: "MD",
+					text: "Bom dia",
+				})
+			).status,
+		).toBe(200);
+		expect(
+			(
+				await post("http://x/api/bots/webhook?token=tok-9", {
+					consultationId: id,
+					botId: "bot-9",
+					end: true,
+				})
+			).status,
+		).toBe(200);
+		expect(
+			(
+				await post("http://x/api/bots/webhook?token=tok-9", {
+					consultationId: id,
+					botId: "bot-9",
+					end: true,
+				})
+			).status,
+		).toBe(200);
+		const [row] = await db.select().from(consultationsTable).where(eq(consultationsTable.id, id));
+		expect(row?.transcript).toContain("MD: Bom dia");
+		expect(row?.status).toBe("done");
+	});
+
+	it("keeps the legacy bare-botId binding for pre-token rows", async () => {
+		const id = (await botConsultation("bot-legacy"))!;
+		const res = await post("http://x/api/bots/webhook", {
+			consultationId: id,
+			botId: "bot-legacy",
+			text: "linha",
+		});
+		expect(res.status).toBe(200);
+	});
+
+	it("rejects oversized transcript fields before any lookup", async () => {
+		const id = (await botConsultation("bot-big:tok-big"))!;
+		expect(
+			(
+				await post("http://x/api/bots/webhook?token=tok-big", {
+					consultationId: id,
+					botId: "bot-big",
+					text: "x".repeat(100_001),
+				})
+			).status,
+		).toBe(413);
+		expect(
+			(
+				await post("http://x/api/bots/webhook?token=tok-big", {
+					consultationId: id,
+					botId: "bot-big",
+					speaker: "s".repeat(1_001),
+					text: "ok",
+				})
+			).status,
+		).toBe(413);
 	});
 });

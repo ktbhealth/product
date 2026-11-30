@@ -2,8 +2,13 @@ import * as Effect from "effect/Effect";
 import * as Stream from "effect/Stream";
 
 import { Consultations } from "@ktb/consultations";
-import { PlatformAdmin } from "@ktb/platform";
-import { createPluginApiRoute, getDoctorUser, runAs } from "@ktb/server-fns";
+import { PlatformAdmin } from "@physal/framework/platform";
+import {
+	actingAs,
+	createPluginApiRoute,
+	getSessionUser,
+	runAs,
+} from "@physal/framework/server-fns";
 
 /**
  * GET /api/jobs — SSE feed of the consultation audio-pipeline rows behind
@@ -22,15 +27,23 @@ import { createPluginApiRoute, getDoctorUser, runAs } from "@ktb/server-fns";
  *
  * The route module lives in this package and is mounted into the host's
  * virtual route tree by `jobsRoutesPlugin` (physical("/api",
- * "src/api-routes")); the session/runtime boundary is @ktb/server-fns,
- * so no host imports are needed (P-033).
+ * "src/api-routes")); the session/runtime boundary is @physal/server-fns,
+ * so no host imports are needed.
  */
 export const Route = createPluginApiRoute("jobs.routes")("/api/jobs")({
 	server: {
 		handlers: {
 			GET: async () => {
-				const user = await getDoctorUser();
-				if (!user) return new Response("unauthorized", { status: 401 });
+				// Session-only gate: the feed is platform-admin data, not
+				// doctor-scoped — `audioJobsStream` authorizes via
+				// PlatformAdmin.requireAdmin on the bound principal, so a
+				// missing doctor profile (non-doctor superadmin, env
+				// allowlist entry) must not 401 here. `actingAs(user, null)`
+				// binds actorId = the signed-in id, which is what the
+				// isAdmin/requireAdmin grant checks evaluate.
+				const sessionUser = await getSessionUser();
+				if (!sessionUser) return new Response("unauthorized", { status: 401 });
+				const user = actingAs(sessionUser, null);
 
 				const admin = await runAs(
 					user,

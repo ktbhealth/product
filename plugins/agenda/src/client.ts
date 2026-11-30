@@ -1,6 +1,11 @@
 import { CalendarClockIcon } from "lucide-react";
 
-import { definePlugin, type ChromeContribution, type Page, type Plugin } from "@ktb/kernel";
+import {
+	definePlugin,
+	type ChromeContribution,
+	type Page,
+	type Plugin,
+} from "@physal/framework/kernel";
 
 import { AgendaPortalPage } from "./views/AgendaPage.tsx";
 
@@ -57,7 +62,15 @@ export const agendaServicesPlugin = definePlugin({
 	// Mirrors agendaServicesPlugin.requiredDeps (server index.ts).
 	requiredDeps: ["patients.services", "consultations.services"],
 	// Mirrors agendaServicesPlugin.optionalDeps (server index.ts).
-	optionalDeps: ["rbac.services"],
+	optionalDeps: ["rbac.services", "vault.secrets"],
+});
+
+/** Route contributions stay server-only; the mirror keeps the plugin
+ * node and dep edge so client/server topo order stays identical. */
+export const agendaRoutesPlugin = definePlugin({
+	id: "agenda.routes",
+	meta: { keywords: ["agenda", "routes", "calendar"] },
+	requiredDeps: ["agenda.services"],
 });
 
 export const agendaPagesPlugin = definePlugin({
@@ -80,6 +93,7 @@ export const agendaChromePlugin = definePlugin({
 export const plugins: readonly Plugin[] = [
 	agendaTablesPlugin,
 	agendaServicesPlugin,
+	agendaRoutesPlugin,
 	agendaPagesPlugin,
 	agendaChromePlugin,
 ];

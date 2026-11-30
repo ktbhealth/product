@@ -1,10 +1,10 @@
-import { defineDomain } from "@ktb/eval-core";
+import { defineDomain } from "@physal/framework/eval-core";
 
 import { ptBR } from "./locales/pt-BR.ts";
 import { DEFAULT_MATRIX } from "./personas.ts";
 
 /**
- * domain.ts — the consultation domain-pack DEFINITION (P-079).
+ * domain.ts — the consultation domain-pack DEFINITION.
  *
  * Pure data: which registered contributions assemble the eval, the
  * locale/templates/persona-matrix/PHI vocabulary, and the params a
@@ -22,7 +22,7 @@ import { DEFAULT_MATRIX } from "./personas.ts";
  * `params.dataset` holds the generator defaults `eval generate`
  * reads when flags are absent; `params.voices` the default voice
  * rotation. Suite manifests override any of this via `domainParams`
- * (merged over this definition — see @ktb/eval-core domain.ts).
+ * (merged over this definition — see @physal/eval-core domain.ts).
  */
 export const domain = defineDomain({
 	id: "eval.consultation",

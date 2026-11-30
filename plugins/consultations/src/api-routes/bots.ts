@@ -1,8 +1,10 @@
-import { Bot, STUB_CALL } from "@ktb/bot";
+import { Bot } from "@ktb/bot";
 import { Consultations } from "@ktb/consultations";
 import { Effect } from "effect";
-import { ensureDoctorUser, createPluginApiRoute, run, runAs } from "@ktb/server-fns";
-import { Tenant, runAsTenantId, tenantScopeId } from "@ktb/tenant";
+import { ensureDoctorUser, createPluginApiRoute, run, runAs } from "@physal/framework/server-fns";
+import { Tenant, runAsTenantId, tenantScopeId } from "@physal/framework/tenant";
+
+import { STUB_CALL } from "../stub-call.ts";
 
 /**
  * POST /api/bots — send a bot into a teleconsult.
@@ -13,9 +15,9 @@ import { Tenant, runAsTenantId, tenantScopeId } from "@ktb/tenant";
  * missing RECALL_API_KEY is a 503), we simulate them in-process — same
  * appendTranscript path the webhook uses.
  *
- * Moved from apps/web/src/routes/api/bots.ts — the Bot driver, the
- * Consultations service and the session/runtime boundary all resolve
- * through @ktb/server-fns, so the plugin owns the route end to end.
+ * The Bot driver, the Consultations service and the session/runtime
+ * boundary all resolve through @physal/server-fns, so the plugin owns
+ * the route end to end.
  */
 export const Route = createPluginApiRoute("consultations.routes")("/api/bots")({
 	server: {
@@ -25,6 +27,10 @@ export const Route = createPluginApiRoute("consultations.routes")("/api/bots")({
 				if (!body.meetUrl) {
 					return Response.json({ error: "missing meetUrl" }, { status: 400 });
 				}
+				// Auth before any external side effect: provider.join
+				// dispatches a real (paid) bot into the meeting, so an
+				// unauthenticated request must never reach it.
+				const user = await ensureDoctorUser();
 
 				// Bot is provided by the composed app runtime (driver-selected
 				// in @ktb/app-host) — routes never touch impl layers directly.
@@ -42,9 +48,15 @@ export const Route = createPluginApiRoute("consultations.routes")("/api/bots")({
 					);
 					return Response.json({ error: "meeting bot is not configured" }, { status: 503 });
 				}
-				const webhookUrl = new URL("/api/bots/webhook", request.url).toString();
-				const session = await provider.join(body.meetUrl, webhookUrl);
-				const user = await ensureDoctorUser();
+				// Per-bot webhook capability: an unguessable token rides the
+				// webhook URL (only the provider ever sees it) and is stored
+				// on the row as "<botId>:<token>" — /api/bots/webhook binds
+				// all three, so a leaked (consultationId, botId) pair alone
+				// cannot inject transcript events or force-finish a record.
+				const webhookToken = crypto.randomUUID();
+				const webhookUrl = new URL("/api/bots/webhook", request.url);
+				webhookUrl.searchParams.set("token", webhookToken);
+				const session = await provider.join(body.meetUrl, webhookUrl.toString());
 
 				const created = await runAs(
 					user,
@@ -55,11 +67,11 @@ export const Route = createPluginApiRoute("consultations.routes")("/api/bots")({
 							userId: user.id,
 							source: "bot",
 							status: "live",
-							botId: session.botId,
+							botId: `${session.botId}:${webhookToken}`,
 						});
 						// Tenant id stamped on the row travels with the
 						// simulated call so its system-path appends re-bind
-						// the same scope (P-053 phase D).
+						// the same scope.
 						return { id, tenantId: tenantScopeId(tenant) };
 					}),
 				);

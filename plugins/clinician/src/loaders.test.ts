@@ -3,10 +3,10 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import { Query } from "@effect-server-utils/cqrs";
 
-import { Forbidden, Principal } from "@ktb/authz";
-import { Audit } from "@ktb/audit";
+import { Forbidden, Principal } from "@physal/framework/authz";
+import { Audit } from "@physal/framework/audit";
 import { Consultations } from "@ktb/consultations";
-import type { Page } from "@ktb/kernel";
+import type { Page } from "@physal/framework/kernel";
 import { Patients } from "@ktb/patients";
 import { PatientRecordConsultationsQueries } from "@ktb/patients/api";
 
@@ -391,7 +391,7 @@ describe("clinician.consultations.record loader", () => {
 		).resolves.toEqual({ view: "detail", c: consultation, history: null });
 	});
 
-	it("opens the recording flow on an agenda shell via /record (T-257)", async () => {
+	it("opens the recording flow on an agenda shell via /record", async () => {
 		const shell = { id: 5, patientId: 7, status: "live", source: "agenda", anamnesis: null };
 		const patients = [{ id: 7, name: "Ana" }];
 		await expect(

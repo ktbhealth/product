@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import type { AudioStorageStats, QueueDepth } from "@ktb/server-fns";
+import type { AudioStorageStats, QueueDepth } from "@physal/framework/server-fns";
 
 // platform.ts reads the cloudflare:workers env once at composition and
 // publishes the ops probes (audioQueueDepth/audioStorageStats) on the
@@ -15,7 +15,7 @@ const compose = async (configure: (env: Record<string, unknown>) => void) => {
 	const { env } = await import("#/test/cloudflare-workers.ts");
 	configure(env as Record<string, unknown>);
 	await import("./platform.ts");
-	const { getServerRuntime } = await import("@ktb/server-fns");
+	const { getServerRuntime } = await import("@physal/framework/server-fns");
 	return getServerRuntime();
 };
 

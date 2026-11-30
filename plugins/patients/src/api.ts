@@ -1,6 +1,6 @@
 import * as Schema from "effect/Schema";
 import { Command, Event, Query } from "@effect-server-utils/cqrs";
-import { Forbidden } from "@ktb/authz";
+import { Forbidden } from "@physal/framework/authz";
 
 /** `Forbidden` is a `Data.TaggedError`, not a `Schema` — declare a schema
  * view of it so command failures stay typed end to end. */
@@ -29,7 +29,7 @@ export const PatientDelete = Command.make("patients.delete", {
 export const PatientsCommands = Command.group(PatientDelete);
 
 /**
- * Owner-facing consultation slice for the patient record page (P-033).
+ * Owner-facing consultation slice for the patient record page.
  * Defined here — not in @ktb/consultations — so the patients plugin's
  * own server functions can dispatch it without a plugin→plugin package
  * import; the consultations plugin registers the handlers (it owns the
@@ -54,7 +54,7 @@ export const PatientRecordConsultationsQueries = Query.group(PatientRecordConsul
 
 /**
  * Patient delete with the consultations cascade + audio-key handoff
- * (P-033). The consultations plugin owns the orchestration — it already
+ *. The consultations plugin owns the orchestration — it already
  * sequences the consultations row delete, the `patients.delete` command
  * and the authz checks; this command exposes that flow to the patients
  * plugin's server function, which then purges the returned R2 keys.

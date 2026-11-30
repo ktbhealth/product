@@ -1,4 +1,4 @@
-import { createPluginApiRoute } from "@ktb/server-fns";
+import { createPluginApiRoute } from "@physal/framework/server-fns";
 
 import { handleBridgeUpgrade } from "../bridge.ts";
 

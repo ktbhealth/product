@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 
 import type { Anamnesis } from "@ktb/anamnesis";
-import { makeKeyring, memoryStore } from "@ktb/crypto/keyring";
+import { makeKeyring, memoryStore } from "@physal/framework/crypto/keyring";
 import type {
 	SessionStats,
 	Transcriber,
@@ -109,13 +109,13 @@ vi.mock("../zk.ts", async (importOriginal) => {
 const streamMocks = vi.hoisted(() => ({
 	encryptToBlob: vi.fn(async () => new Uint8Array([9])),
 }));
-vi.mock("@ktb/crypto/stream", () => streamMocks);
+vi.mock("@physal/framework/crypto/stream", () => streamMocks);
 
 // jsdom has no layout — every rect is 0,0 so the lib's document-level
 // pointerdown hit-test thinks every click lands on the separator
 // (preventDefault + steals focus). The split behavior is the lib's
 // contract, not this page's — render children inline instead.
-vi.mock("@ktbhealth/ui/components/resizable", () => ({
+vi.mock("@physal/framework/ui/components/resizable", () => ({
 	ResizablePanelGroup: ({ children, className }: { children?: ReactNode; className?: string }) => (
 		<div data-slot="resizable-panel-group" className={className}>
 			{children}
@@ -703,7 +703,7 @@ describe("NewConsultationPage", () => {
 		expect(api["saveConsultation"]).not.toHaveBeenCalled();
 	});
 
-	it("resuming an agenda shell fills it with this browser's transcript (T-257)", async () => {
+	it("resuming an agenda shell fills it with this browser's transcript", async () => {
 		const user = userEvent.setup();
 		const api = makeApi();
 		render(
@@ -1065,7 +1065,7 @@ describe("NewConsultationPage", () => {
 		expect(dialog.textContent).toContain("for Maria");
 	});
 
-	describe("patient portal access, decided up front (T-258)", () => {
+	describe("patient portal access, decided up front", () => {
 		type Access = NonNullable<NewConsultationApi["patientAccess"]>;
 		type Invite = NonNullable<NewConsultationApi["invitePatient"]>;
 
@@ -1849,7 +1849,7 @@ describe("NewConsultationPage", () => {
 		});
 	});
 
-	describe("ZK save paths (T-145)", () => {
+	describe("ZK save paths", () => {
 		const zk = { keyring: { tag: "k" }, api: { tag: "a" } } as never;
 
 		it("encrypts the draft and signs the version for a new consultation", async () => {
@@ -1990,7 +1990,7 @@ describe("NewConsultationPage", () => {
 		});
 	});
 });
-describe("ZK encrypted audio upload (T-147)", () => {
+describe("ZK encrypted audio upload", () => {
 	const zk = { keyring: { tag: "k" }, api: { tag: "a" } } as never;
 	const audioBlob = new Blob(["audio"], { type: "audio/webm" });
 
@@ -2062,12 +2062,12 @@ describe("ZK encrypted audio upload (T-147)", () => {
 		expect(streamMocks.encryptToBlob).not.toHaveBeenCalled();
 	});
 });
-// T-148: ZK saves wrap the record DEK to the portal devices of the
+// ZK saves wrap the record DEK to the portal devices of the
 // linked patient's active links, on top of the clinic-device grants.
 describe("NewConsultationPage ZK portal grants", () => {
 	beforeEach(() => {
 		// Recorder hooks are module-level mock state — without this reset a
-		// `recording()` left over from the T-147 describe makes every save
+		// `recording()` left over from the describe makes every save
 		// here fire the fire-and-forget uploadSessionAudio, whose late
 		// setToast can land after the jsdom teardown (unhandled rejection).
 		micSupported = true;

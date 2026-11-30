@@ -5,21 +5,31 @@ import * as Layer from "effect/Layer";
 import { and, asc, eq, ne } from "drizzle-orm";
 import { ClipboardListIcon, UserCogIcon } from "lucide-react";
 
-import { DoctorDelegations, type DoctorProfile } from "@ktb/auth";
-import { Forbidden, Principal } from "@ktb/authz";
-import { Db, type DbClient } from "@ktb/db";
-import { doctors, user } from "@ktb/db/schema";
+import { DoctorDelegations, type DoctorProfile } from "@physal/framework/server-fns";
+import { Forbidden, Principal } from "@physal/framework/authz";
+import { Db, type DbClient } from "@physal/framework/db";
+import { doctors, user } from "@ktb/app-db/schema";
 import { doctorsServicesPlugin } from "@ktb/doctors";
-import { invitesServicesPlugin } from "@ktb/invites";
-import { definePlugin, type Plugin } from "@ktb/kernel";
-import { routeContribution } from "@ktb/platform/routes";
-import { portalShellPlugin } from "@ktb/portal";
+import {
+	EMAIL_SHAPE,
+	inviteAccessTarget,
+	invitesServicesPlugin,
+	normalizeEmail,
+	verifiedAccountEmail,
+} from "@physal/framework/invites";
+import { definePlugin, type Plugin } from "@physal/framework/kernel";
+import { routeContribution } from "@physal/framework/platform/routes";
+import { portalShellPlugin } from "@physal/framework/portal";
 import { physical, route } from "@tanstack/virtual-file-routes";
 
 import { doctorAccess, type DoctorAccess } from "./schema.ts";
 import { SecretariesPortalPage } from "./views/SecretariesPortalPage.tsx";
 
 export type { DoctorAccess, DoctorAccessRole, DoctorAccessStatus } from "./schema.ts";
+
+// Canonical home is the invites kit — re-exported so existing imports
+// (tests, seed scripts) keep working.
+export { normalizeEmail } from "@physal/framework/invites";
 
 /**
  * The doctor profiles delegated to `userId`: one per *active*
@@ -45,31 +55,18 @@ export async function listDelegatedProfiles(
 	return rows.map((row) => ({ ...row, role: "secretary" as const }));
 }
 
-/** Emails are matched case-insensitively: stored and compared lowercased. */
-export const normalizeEmail = (email: string): string => email.trim().toLowerCase();
-
-const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 /**
  * Activate every pending invite addressed to the user's email — only
  * when that email is verified, so nobody claims a delegation by signing
  * up with someone else's address. Returns how many were claimed.
  */
 export async function claimDoctorInvites(db: DbClient, userId: string): Promise<number> {
-	const [account] = await db
-		.select({ email: user.email, emailVerified: user.emailVerified })
-		.from(user)
-		.where(eq(user.id, userId));
-	if (!account?.emailVerified) return 0;
+	const email = await verifiedAccountEmail(db, userId);
+	if (email === null) return 0;
 	const claimed = await db
 		.update(doctorAccess)
 		.set({ userId, status: "active" })
-		.where(
-			and(
-				eq(doctorAccess.email, normalizeEmail(account.email)),
-				eq(doctorAccess.status, "invited"),
-			),
-		)
+		.where(and(eq(doctorAccess.email, email), eq(doctorAccess.status, "invited")))
 		.returning({ id: doctorAccess.id });
 	return claimed.length;
 }
@@ -115,13 +112,7 @@ export async function inviteSecretary(
 		readonly invitedBy: string;
 	},
 ): Promise<DoctorAccess> {
-	const [account] = await db
-		.select({ id: user.id, emailVerified: user.emailVerified })
-		.from(user)
-		.where(eq(user.email, input.email));
-	const link = account?.emailVerified
-		? { userId: account.id, status: "active" }
-		: { userId: null, status: "invited" };
+	const link = await inviteAccessTarget(db, input.email);
 	const [row] = await db
 		.insert(doctorAccess)
 		.values({
@@ -264,7 +255,7 @@ export const secretariesRoutesPlugin = definePlugin({
 		// host's /login redirect route.
 		route("login/secretary", "../../../../plugins/secretaries/src/routes-login/secretary.tsx"),
 	],
-	// Route-registry defs (PL-011) for the file routes above — the
+	// Route-registry defs for the file routes above — the
 	// portal pages self-register from their descriptors.
 	contributions: [
 		routeContribution("secretaries.index", { path: "/secretaries" }),
@@ -274,11 +265,10 @@ export const secretariesRoutesPlugin = definePlugin({
 });
 
 /**
- * Portal page loader (P-081): the signed-in account's own
+ * Portal page loader: the signed-in account's own
  * secretaries. `subject: "doctor"` binds the ACTING doctor — which
  * the service would deny as a delegated caller — so the list runs
- * under the SESSION principal (`actorId`, never the acted profile),
- * the same semantics the retired app route had.
+ * under the SESSION principal (`actorId`, never the acted profile).
  */
 const secretariesPortalLoader = (_path: string) =>
 	Effect.gen(function* () {
@@ -295,7 +285,7 @@ const secretariesPortalLoader = (_path: string) =>
 		);
 	});
 
-// Portal page (P-081): management lives inside the doctor portal —
+// Portal page: management lives inside the doctor portal —
 // the service denies delegated principals, so the page is scoped to
 // the doctor portal alone. The app route /secretaries redirects here.
 export const secretariesPagesPlugin = definePlugin({
@@ -312,10 +302,16 @@ export const secretariesPagesPlugin = definePlugin({
 	],
 });
 
-// Chrome contribution (P-060): the sidebar entry points at the
+// Chrome contribution: the sidebar entry points at the
 // in-portal page above. The dep edge orders it after the portal
 // shell anchor.
 export const secretariesChromePlugin = definePlugin({
+	i18nKeys: {
+		labels: {
+			"/portal/doctor/secretaries": "nav_secretaries",
+		},
+		groups: { Account: "panel_group_account" },
+	},
 	id: "secretaries.chrome",
 	meta: { keywords: ["secretaries", "ui", "doctor"] },
 	requiredDeps: [portalShellPlugin.id],
@@ -334,7 +330,7 @@ export const secretariesChromePlugin = definePlugin({
 				},
 			},
 		},
-		// /login picker tile (P-099): the secretary sign-in flow also
+		// /login picker tile: the secretary sign-in flow also
 		// needs the doctors package (invite claims via doctorContextFn)
 		// and the clinician portal live — the same gates the route
 		// loader and the old host-side role list applied. The
@@ -369,7 +365,7 @@ export const plugins: readonly Plugin[] = [
 
 // Compile-time dep registry: ids declared here are referenceable in
 // requiredDeps/optionalDeps of any plugin that imports this module.
-declare module "@ktb/kernel" {
+declare module "@physal/framework/kernel" {
 	interface PluginRegistry {
 		"secretaries.tables": true;
 		"secretaries.services": true;
@@ -379,9 +375,9 @@ declare module "@ktb/kernel" {
 	}
 }
 
-// Route-registry keys (PL-011): the path literal must match the
+// Route-registry keys: the path literal must match the
 // `routeContribution` meta above — `Routes.route()` types params off it.
-declare module "@ktb/platform/routes" {
+declare module "@physal/framework/platform/routes" {
 	interface RouteRegistry {
 		"secretaries.index": "/secretaries";
 		"secretaries.login": "/secretaries/login";

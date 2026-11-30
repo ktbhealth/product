@@ -3,9 +3,10 @@ import { eq } from "drizzle-orm";
 
 import {
 	installServerFnRuntime,
+	multipartRequest,
 	reactStartServerMock,
 	serverFnRequestHeaders,
-} from "@ktb/server-fns/testing";
+} from "@physal/framework/server-fns/testing";
 
 const flags = { noBucket: false, noQueue: false };
 const ai = vi.hoisted(() => ({
@@ -18,11 +19,17 @@ import * as Layer from "effect/Layer";
 import * as ManagedRuntime from "effect/ManagedRuntime";
 
 import { makeEventBus } from "@effect-server-utils/cqrs";
-import { Auth } from "@ktb/auth";
-import { Db, makeDb } from "@ktb/db";
-import { makeD1 } from "@ktb/db/testing";
-import { buildPermissions, Permissions } from "@ktb/rbac";
-import { makePlatformAdminGate, parsePlatformAdminEmails, PlatformAdmin } from "@ktb/platform";
+import { Auth } from "@physal/framework/auth";
+import { Db } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
+import { makeTestD1 } from "@ktb/app-db/testing";
+
+import { buildPermissions, Permissions } from "@physal/framework/rbac";
+import {
+	makePlatformAdminGate,
+	parsePlatformAdminEmails,
+	PlatformAdmin,
+} from "@physal/framework/platform";
 import {
 	PatientsCommandsLive,
 	PatientsLive,
@@ -31,7 +38,7 @@ import {
 } from "@ktb/patients";
 import { validatePatient } from "@ktb/patients/record";
 
-import { consultations as consultationsTable } from "@ktb/db/schema";
+import { consultations as consultationsTable } from "@ktb/app-db/schema";
 import { ConsultationsLive, createConsultation } from "./index.ts";
 import { whisperInputs } from "./audio-consumer.ts";
 import { Route as AudioRoute } from "./api-routes/consultations.$id.audio.ts";
@@ -43,20 +50,14 @@ const handlersOf = (r: unknown) =>
 	(r as { options: { server: { handlers: Record<string, (a: never) => Promise<Response>> } } })
 		.options.server.handlers;
 
-// In-plugin harness (P-033) — same shape as api-routes.test.ts: stub Auth
+// In-plugin harness — same shape as api-routes.test.ts: stub Auth
 // port (cookie → session) over an in-memory D1 + the real
 // PatientsLive/ConsultationsLive. The edge suites additionally toggle the
 // host-published capabilities (audio bucket/queue/AI) through getters on
 // the registered runtime, mirroring the old platform-module mocks.
 const DDL = `
-CREATE TABLE "user" (id TEXT PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL, email_verified INTEGER NOT NULL, image TEXT, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);
-INSERT INTO "user" VALUES ('u-owner', 'Dra Export', 'export@x.com', 0, NULL, 0, 0);
-INSERT INTO "user" VALUES ('u-other', 'Dra Other', 'other@x.com', 0, NULL, 0, 0);
-CREATE TABLE patients (synthetic INTEGER NOT NULL DEFAULT 0, id INTEGER PRIMARY KEY AUTOINCREMENT, owner_id TEXT NOT NULL REFERENCES "user"(id), name TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1, social_name TEXT, gender TEXT, birth_date TEXT, phone TEXT, email TEXT, preferred_language TEXT, address_line TEXT, address_number TEXT, address_complement TEXT, district TEXT, city TEXT, state TEXT, postal_code TEXT, country TEXT, mother_name TEXT, marital_status TEXT, race_color TEXT, nationality TEXT, emergency_contact_name TEXT, emergency_contact_relationship TEXT, emergency_contact_phone TEXT, created_at INTEGER, updated_at INTEGER, tenant_id INTEGER);
-CREATE TABLE patient_documents (id INTEGER PRIMARY KEY AUTOINCREMENT, patient_id INTEGER NOT NULL REFERENCES patients(id) ON DELETE CASCADE, type TEXT NOT NULL, country TEXT, number TEXT NOT NULL, created_at INTEGER NOT NULL DEFAULT 0, UNIQUE (patient_id, type));
-CREATE TABLE consultations (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT REFERENCES "user"(id), patient_id INTEGER REFERENCES patients(id), transcript TEXT NOT NULL, anamnesis TEXT, review TEXT, engine TEXT, source TEXT NOT NULL, status TEXT NOT NULL, bot_id TEXT, consent_at INTEGER, audio_key TEXT, audio_status TEXT NOT NULL DEFAULT 'none', audio_content_type TEXT, audio_size INTEGER, audio_error TEXT, server_transcript TEXT, corrected_transcript TEXT, enhancement_engine TEXT, anamnesis_hash TEXT, anamnesis_version INTEGER, blob_hash TEXT, synthetic INTEGER NOT NULL DEFAULT 0, eval_item_id INTEGER, created_at INTEGER NOT NULL, tenant_id INTEGER, transcript_reviewed_at INTEGER, transcript_reviewed_by TEXT, anamnesis_reviewed_at INTEGER, anamnesis_reviewed_by TEXT, anamnesis_reviewed_version INTEGER, deferred_until INTEGER);
-CREATE TABLE permission_epoch (id INTEGER PRIMARY KEY, epoch INTEGER NOT NULL DEFAULT 0);
-CREATE TABLE relation_tuples (id INTEGER PRIMARY KEY AUTOINCREMENT, object_type TEXT NOT NULL, object_id TEXT NOT NULL, relation TEXT NOT NULL, subject_kind TEXT NOT NULL, subject_id TEXT NOT NULL, effect TEXT NOT NULL, tenant_id TEXT, expires_at INTEGER, granted_by TEXT, created_at INTEGER NOT NULL);
+INSERT INTO "user" (id, name, email, email_verified, image, created_at, updated_at) VALUES ('u-owner', 'Dra Export', 'export@x.com', 0, NULL, 0, 0);
+INSERT INTO "user" (id, name, email, email_verified, image, created_at, updated_at) VALUES ('u-other', 'Dra Other', 'other@x.com', 0, NULL, 0, 0);
 `;
 
 const USERS = new Map([
@@ -81,7 +82,7 @@ const authStub = Auth.of({
 	},
 });
 
-const db = makeDb(makeD1(DDL));
+const db = makeDb(makeTestD1(DDL));
 
 const infra = Layer.mergeAll(
 	Layer.succeed(Db, db),
@@ -176,13 +177,15 @@ afterEach(() => {
 
 // ---------- /api/transcribe edge cases ----------
 
-const transcribePost = () => {
-	const form = new FormData();
-	form.set("audio", new File([new Uint8Array([1, 2, 3])], "rec.webm", { type: "audio/webm" }));
-	return handlersOf(TranscribeRoute).POST!({
-		request: new Request("http://x/api/transcribe", { method: "POST", body: form }),
+const transcribePost = async () =>
+	handlersOf(TranscribeRoute).POST!({
+		request: await multipartRequest(
+			"http://x/api/transcribe",
+			{},
+			new File([new Uint8Array([1, 2, 3])], "rec.webm", { type: "audio/webm" }),
+			"audio",
+		),
 	} as never);
-};
 
 describe("/api/transcribe edge cases", () => {
 	it("answers 503 when Workers AI is not bound", async () => {

@@ -1,9 +1,9 @@
 import { and, desc, eq, inArray, isNotNull, isNull, lt, lte, ne, or, type SQL } from "drizzle-orm";
 
-import type { DbClient } from "@ktb/db";
-import { consultations, patients, user as users } from "@ktb/db/schema";
+import type { DbClient } from "@physal/framework/db";
+import { consultations, patients, user as users } from "@ktb/app-db/schema";
 import { decodeAnamnesisOption } from "@ktb/anamnesis/schema";
-import { deleteRelationTuples } from "@ktb/rbac";
+import { deleteRelationTuples } from "@physal/framework/rbac";
 
 import {
 	parseStored,
@@ -38,14 +38,14 @@ export async function deletePatientConsultations(
 	patientId: number,
 	ids: readonly number[],
 ) {
-	// T-182: callers pass the exact rows that passed per-row authz.
+	// callers pass the exact rows that passed per-row authz.
 	// Re-deriving visibility from user_id/tenant_id here would diverge
 	// from the tuple check (user_id is attribution only) and could
 	// leave a authorized row behind → FK-blocked patient delete.
 	if (ids.length === 0) return;
 	const where = and(eq(consultations.patientId, patientId), inArray(consultations.id, [...ids]));
 	// Ids first: relation_tuples has no FK, so each deleted row's owner
-	// tuple must be dropped explicitly (P-101).
+	// tuple must be dropped explicitly.
 	const doomed = await db.select({ id: consultations.id }).from(consultations).where(where);
 	if (doomed.length === 0) return;
 	await db.delete(consultations).where(where);
@@ -97,7 +97,7 @@ export async function listConsultations(
 			// `hasAnamnesis` derives from column presence only — under ZK
 			// the column is an opaque envelope the server cannot parse,
 			// so `chiefComplaint` stays null and clients re-derive it
-			// after decrypting `anamnesis` (T-145).
+			// after decrypting `anamnesis`.
 			hasAnamnesis: c.anamnesis !== null,
 			chiefComplaint: parsed?.queixa_principal.content ?? null,
 		};
@@ -137,7 +137,7 @@ export async function listAllConsultations(db: DbClient): Promise<AdminConsultat
 }
 
 /** Owner lookup for authz checks — fetches by id regardless of caller.
- * `tenantId` lets the service apply tenant visibility (P-053). */
+ * `tenantId` lets the service apply tenant visibility. */
 export async function consultationOwner(db: DbClient, id: number) {
 	const rows = await db
 		.select({
@@ -208,7 +208,7 @@ export async function getConsultation(
 	};
 }
 
-// ── Portal reads (T-141) ────────────────────────────────────────
+// ── Portal reads ────────────────────────────────────────
 // The patient portal's slice of this table: saved records only
 // (`anamnesis` present — a row still being transcribed is not shown),
 // raw column values (`anamnesis` stays a `v1.` envelope under ZK),

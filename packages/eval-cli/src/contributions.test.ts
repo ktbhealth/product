@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import type { Plugin } from "@ktb/kernel";
+import type { Plugin } from "@physal/framework/kernel";
 
 import {
 	ALL_CONTRIBUTIONS,
@@ -24,7 +24,7 @@ describe("buildRegistry", () => {
 			expect(registry.has("eval.metric", id)).toBe(true);
 		}
 		expect(registry.has("eval.gate", "auto-accept")).toBe(true);
-		// P-078: gate presets, domain condition, builtin conditions.
+		// gate presets, domain condition, builtin conditions.
 		expect(registry.has("eval.gatepreset", "consult.standard")).toBe(true);
 		expect(registry.has("eval.gatepreset", "consult.strict")).toBe(true);
 		expect(registry.has("eval.condition", "wer-above")).toBe(true);
@@ -48,7 +48,7 @@ describe("buildRegistry", () => {
 
 describe("evalPlugins", () => {
 	test("discovers the four capability plugin manifests in topo order", () => {
-		// Domain packs are not plugins (P-075) — eval.consult dissolved
+		// Domain packs are not plugins — eval.consult dissolved
 		// into evals/consultation and contributes via consultContributions.
 		expect(evalPlugins.map((p) => p.id)).toEqual([
 			"transcription.tts",

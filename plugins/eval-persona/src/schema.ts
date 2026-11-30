@@ -1,4 +1,4 @@
-import { index, integer, sqliteTable, text } from "@ktb/db/table";
+import { index, integer, sqliteTable, text } from "@physal/framework/db/table";
 
 import { aiEndpoint } from "@ktb/ai-provider/schema";
 import { doctors } from "@ktb/doctors/schema";
@@ -25,13 +25,9 @@ import { patients } from "@ktb/patients/schema";
  *   3 (`state` gates entry into an eval run). Per-item generation
  *   status lets the UI show live progress and partial failures.
  *
- * Design note (the "one pipeline" refactor): the old model had TWO
- * persona tables — this registry plus `eval_persona` (a per-batch
- * generated copy the validator minted itself) — so personas and
- * scripts were generated in two disconnected places. The corpus
- * fields moved onto `eval_instance_item` and `eval_persona`/
- * `eval_persona_batch` were dropped: one persona table, one
- * generation step, one reviewable cohort.
+ * Design note: one persona table, one generation step, one
+ * reviewable cohort — personas and scripts are generated in a single
+ * place and the corpus fields live on `eval_instance_item`.
  */
 
 export const evalPersonaDef = sqliteTable("eval_persona_def", {

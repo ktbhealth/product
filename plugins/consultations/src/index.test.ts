@@ -1,19 +1,25 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { and, eq } from "drizzle-orm";
 
-import { adminAudit, AUDIT_TEST_DDL, AuditLive } from "@ktb/audit";
-import { Integrity, IntegrityLive, RECORD_VERSIONS_TEST_DDL, recordVersions } from "@ktb/integrity";
-import { VAULT_TEST_DDL } from "@ktb/vault";
-import { Db, makeDb } from "@ktb/db";
+import { adminAudit, AuditLive } from "@physal/framework/audit";
+import { Integrity, IntegrityLive, recordVersions } from "@physal/framework/integrity";
+import { Db } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
+import { makeTestD1 } from "@ktb/app-db/testing";
 import {
 	consultations as consultationsTable,
 	patients as patientsTable,
 	relationTuples as relationTuplesTable,
 	user as userTable,
-} from "@ktb/db/schema";
-import { makeD1 } from "@ktb/db/testing";
-import { Forbidden, Principal } from "@ktb/authz";
-import { buildPermissions, deleteRelationTuples, Permissions, writeRelationTuple } from "@ktb/rbac";
+} from "@ktb/app-db/schema";
+
+import { Forbidden, Principal } from "@physal/framework/authz";
+import {
+	buildPermissions,
+	deleteRelationTuples,
+	Permissions,
+	writeRelationTuple,
+} from "@physal/framework/rbac";
 import {
 	Patients,
 	patientsServicesPlugin,
@@ -21,16 +27,16 @@ import {
 	PatientsQueriesLive,
 } from "@ktb/patients";
 import { EventBus, type EventBusShape, makeEventBus, Query } from "@effect-server-utils/cqrs";
-import { Tenant, type Tenant as TenantScope } from "@ktb/tenant";
+import { Tenant, type Tenant as TenantScope } from "@physal/framework/tenant";
 import {
 	makePlatformAdminGate,
 	parsePlatformAdminEmails,
 	PlatformAdmin,
 	platformAdminPlugin,
 	platformPanelPlugin,
-} from "@ktb/platform";
+} from "@physal/framework/platform";
 import { PortalAccess } from "@ktb/patient-access";
-import { ConsultationAudioUpdated, ConsultationsQueries } from "./api.ts";
+import { ConsultationAudioUpdated, ConsultationCreated, ConsultationsQueries } from "./api.ts";
 import { patientHistory, patientHistoryRows } from "./anamnesis.ts";
 import { deletePatientConsultations } from "./queries.ts";
 import {
@@ -64,16 +70,8 @@ import * as ManagedRuntime from "effect/ManagedRuntime";
 import * as Stream from "effect/Stream";
 
 const DDL = `
-CREATE TABLE "user" (id TEXT PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL, email_verified INTEGER NOT NULL, image TEXT, banned INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);
 INSERT INTO "user" (id, name, email, email_verified, image, banned, created_at, updated_at) VALUES ('u1', 'Dra', 'd@x.com', 0, NULL, 0, 0, 0);
-CREATE TABLE patients (synthetic INTEGER NOT NULL DEFAULT 0, id INTEGER PRIMARY KEY AUTOINCREMENT, owner_id TEXT NOT NULL REFERENCES "user"(id), name TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1, social_name TEXT, gender TEXT, birth_date TEXT, phone TEXT, email TEXT, preferred_language TEXT, address_line TEXT, address_number TEXT, address_complement TEXT, district TEXT, city TEXT, state TEXT, postal_code TEXT, country TEXT, mother_name TEXT, marital_status TEXT, race_color TEXT, nationality TEXT, emergency_contact_name TEXT, emergency_contact_relationship TEXT, emergency_contact_phone TEXT, created_at INTEGER, updated_at INTEGER, tenant_id INTEGER);
-CREATE TABLE patient_documents (id INTEGER PRIMARY KEY AUTOINCREMENT, patient_id INTEGER NOT NULL REFERENCES patients(id) ON DELETE CASCADE, type TEXT NOT NULL, country TEXT, number TEXT NOT NULL, created_at INTEGER NOT NULL DEFAULT 0, UNIQUE (patient_id, type));
-CREATE TABLE consultations (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT REFERENCES "user"(id), patient_id INTEGER REFERENCES patients(id), transcript TEXT NOT NULL, anamnesis TEXT, review TEXT, engine TEXT, source TEXT NOT NULL, status TEXT NOT NULL, bot_id TEXT, consent_at INTEGER, audio_key TEXT, audio_status TEXT NOT NULL DEFAULT 'none', audio_content_type TEXT, audio_size INTEGER, audio_error TEXT, server_transcript TEXT, corrected_transcript TEXT, enhancement_engine TEXT, anamnesis_hash TEXT, anamnesis_version INTEGER, blob_hash TEXT, synthetic INTEGER NOT NULL DEFAULT 0, eval_item_id INTEGER, created_at INTEGER NOT NULL, tenant_id INTEGER, transcript_reviewed_at INTEGER, transcript_reviewed_by TEXT, anamnesis_reviewed_at INTEGER, anamnesis_reviewed_by TEXT, anamnesis_reviewed_version INTEGER, deferred_until INTEGER);
-CREATE TABLE permission_epoch (id INTEGER PRIMARY KEY, epoch INTEGER NOT NULL DEFAULT 0);
-CREATE TABLE relation_tuples (id INTEGER PRIMARY KEY AUTOINCREMENT, object_type TEXT NOT NULL, object_id TEXT NOT NULL, relation TEXT NOT NULL, subject_kind TEXT NOT NULL, subject_id TEXT NOT NULL, effect TEXT NOT NULL, tenant_id TEXT, expires_at INTEGER, granted_by TEXT, created_at INTEGER NOT NULL);
-${AUDIT_TEST_DDL}
-${RECORD_VERSIONS_TEST_DDL}
-${VAULT_TEST_DDL}
+
 -- A ZK-flagged tenant for the cipher-gate tests; 7/8 stay plaintext.
 INSERT INTO groups (id, name, slug, kind, zk, created_at, updated_at) VALUES (9, 'Clínica ZK', 'clinica-zk', 'clinic', 1, 0, 0);
 `;
@@ -88,7 +86,7 @@ const liveDeps = (
 	const infra = Layer.mergeAll(
 		Layer.succeed(Db, db),
 		Layer.succeed(PlatformAdmin, makePlatformAdminGate(parsePlatformAdminEmails("admin@x.com"))),
-		// T-182: record authz resolves owner tuples through the real
+		// record authz resolves owner tuples through the real
 		// Permissions port over the test db (relation_tuples +
 		// permission_epoch are in the DDL).
 		Layer.succeed(Permissions, buildPermissions(db)),
@@ -97,11 +95,11 @@ const liveDeps = (
 	return Layer.mergeAll(
 		infra,
 		// Provide the real audit service so admin mutations write
-		// admin_audit rows (T-037); fake-db tests degrade to a no-op
+		// admin_audit rows; fake-db tests degrade to a no-op
 		// insert and the absent-service path stays covered elsewhere.
 		AuditLive.pipe(Layer.provide(infra)),
 		// Real integrity service: save/attach mint record_versions rows
-		// (T-138); a runtime without it exercises the absent-plugin path.
+		//; a runtime without it exercises the absent-plugin path.
 		...(withIntegrity ? [IntegrityLive.pipe(Layer.provide(infra))] : []),
 		// ConsultationsLive dispatches `patients.ownerOf` / `patients.delete`
 		// — register the real handlers against the test db (same impls the
@@ -110,7 +108,7 @@ const liveDeps = (
 	);
 };
 
-/** T-182: raw patient inserts bypass createPatient's tuple write —
+/** raw patient inserts bypass createPatient's tuple write —
  * mirror the `patient:<id>#owner@user:<ownerId>` grant so record
  * authz (requireObject/canObject) sees the same ownership the
  * owner_id column claims. */
@@ -127,7 +125,7 @@ describe("consultations repo", () => {
 	let db: ReturnType<typeof makeDb>;
 
 	beforeAll(() => {
-		db = makeDb(makeD1(DDL));
+		db = makeDb(makeTestD1(DDL));
 	});
 
 	it("creates with defaults", async () => {
@@ -143,7 +141,7 @@ describe("consultations repo", () => {
 		});
 		await appendTranscript(db, id!, "two");
 		await appendTranscript(db, id!, "three");
-		const { consultations } = await import("@ktb/db/schema");
+		const { consultations } = await import("@ktb/app-db/schema");
 		const { eq } = await import("drizzle-orm");
 		const rows = await db
 			.select({ t: consultations.transcript })
@@ -159,7 +157,7 @@ describe("consultations repo", () => {
 			status: "live",
 		});
 		await finishConsultation(db, id!);
-		const { consultations } = await import("@ktb/db/schema");
+		const { consultations } = await import("@ktb/app-db/schema");
 		const { eq } = await import("drizzle-orm");
 		const rows = await db
 			.select({ s: consultations.status })
@@ -212,7 +210,7 @@ describe("consultations repo", () => {
 		expect(rows[0]?.id).toBeGreaterThanOrEqual(rows.at(-1)?.id ?? 0);
 	});
 
-	describe("relation tuples (P-101)", () => {
+	describe("relation tuples", () => {
 		const ownerTuples = (consultationId: number) =>
 			db
 				.select()
@@ -270,7 +268,7 @@ describe("ConsultationsLive", () => {
 	});
 
 	beforeAll(() => {
-		testDb = makeDb(makeD1(DDL));
+		testDb = makeDb(makeTestD1(DDL));
 		runtime = ManagedRuntime.make(ConsultationsLive.pipe(Layer.provideMerge(liveDeps(testDb))));
 	});
 
@@ -467,7 +465,7 @@ describe("ConsultationsLive", () => {
 			.from(consultationsTable)
 			.where(eq(consultationsTable.id, id!));
 		expect(rows[0]).toMatchObject({ userId: "u2", transcript: "admin note", source: "manual" });
-		// T-037: the audit row carries ids/source only — never the transcript.
+		// the audit row carries ids/source only — never the transcript.
 		const auditRows = await testDb.select().from(adminAudit);
 		const entry = auditRows.find(
 			(r) => r.action === "consultations.create" && r.targetId === String(id),
@@ -546,7 +544,7 @@ describe("ConsultationsLive", () => {
 			.from(consultationsTable)
 			.where(eq(consultationsTable.id, id!));
 		expect(rows).toEqual([]);
-		// T-037/P-086: delete is audited with hadAudio + patientId —
+		// delete is audited with hadAudio + patientId —
 		// never the audio key or record fields.
 		const auditRows = await testDb.select().from(adminAudit);
 		const entry = auditRows.find(
@@ -634,7 +632,7 @@ describe("ConsultationsLive", () => {
 			.update(consultationsTable)
 			.set({ userId: null })
 			.where(eq(consultationsTable.id, id!));
-		// T-182: ownership is the relation tuple, not the user_id column —
+		// ownership is the relation tuple, not the user_id column —
 		// revoke it so the row is genuinely unowned (a stale tuple would
 		// still admit u1, which is the intended ReBAC semantic).
 		await deleteRelationTuples(testDb, {
@@ -720,7 +718,7 @@ describe("ConsultationsLive", () => {
 		);
 	});
 
-	it("attachAnamnesis fills an empty shell's transcript only when one is sent (T-257)", async () => {
+	it("attachAnamnesis fills an empty shell's transcript only when one is sent", async () => {
 		const shell = await asUser(
 			"u1",
 			call((c) => c.create({ userId: "u1", transcript: "", source: "agenda", status: "live" })),
@@ -760,7 +758,7 @@ describe("ConsultationsLive", () => {
 		).toMatchObject({ transcript: "browser transcript", engine: "e2" });
 	});
 
-	it("audits owner mutations with ids/flags only (P-080)", async () => {
+	it("audits owner mutations with ids/flags only", async () => {
 		const id = await asUser(
 			"u1",
 			call((c) => c.create({ userId: "u1", transcript: "secret", source: "mic" })),
@@ -818,7 +816,7 @@ describe("ConsultationsLive", () => {
 		expect(find("consultations.consent.record", saved.id)).toMatchObject({
 			targetType: "consultation",
 		});
-		// P-087 D1 sanitizer drops `contentType` ("content" substring) by
+		// sanitizer drops `contentType` ("content" substring) by
 		// design — `size` survives as the remaining non-sensitive flag.
 		expect(find("consultations.audio.attach", saved.id)?.detail).toContain('"size":5');
 		expect(find("consultations.audio.status", saved.id)?.detail).toContain('"status":"queued"');
@@ -828,6 +826,50 @@ describe("ConsultationsLive", () => {
 			targetType: "consultation",
 		});
 		expect(finished?.detail).toContain('"status":"done"');
+	});
+
+	it("attachAudio audits explicit nulls when optional fields are absent", async () => {
+		const id = await asUser(
+			"u1",
+			call((c) => c.create({ userId: "u1", source: "browser" })),
+		);
+		const applied = await asUser(
+			"u1",
+			call((c) => c.attachAudio("u1", { consultationId: id!, audioKey: "k-min" })),
+		);
+		expect(applied).toBe(true);
+		const rows = await testDb.select().from(adminAudit);
+		const entry = rows.find(
+			(r) => r.action === "consultations.audio.attach" && r.targetId === String(id),
+		);
+		// P-087 sanitizer drops `contentType` ("content" substring); `size`
+		// survives as an explicit null when the upload omitted it.
+		expect(entry?.detail).toContain('"size":null');
+	});
+
+	it("audio live subscriber ignores events for missing rows", async () => {
+		// The after-commit handler re-reads the row before publishing to the
+		// jobs PubSub — a deleted/unknown consultation emits nothing. Build a
+		// runtime that also exposes the EventBus so the test can dispatch the
+		// event directly (attachAudio never emits for a missing row itself).
+		const rt = ManagedRuntime.make(ConsultationsLive.pipe(Layer.provideMerge(liveDeps(testDb))));
+		try {
+			await rt.runPromise(
+				Effect.gen(function* () {
+					const bus = yield* EventBus;
+					yield* bus.dispatch([
+						ConsultationAudioUpdated.make({
+							consultationId: 424247,
+							audioStatus: "stored",
+							audioError: null,
+							tenantId: null,
+						}),
+					]);
+				}),
+			);
+		} finally {
+			await rt.dispose();
+		}
 	});
 
 	it("get audits consultations.read with patientId and the row's tenant", async () => {
@@ -1101,7 +1143,7 @@ describe("ConsultationsLive", () => {
 	});
 });
 
-describe("anamnesis integrity versioning (T-138)", () => {
+describe("anamnesis integrity versioning", () => {
 	let runtime: ManagedRuntime.ManagedRuntime<Consultations | Integrity, never>;
 	let testDb: ReturnType<typeof makeDb>;
 
@@ -1135,7 +1177,7 @@ describe("anamnesis integrity versioning (T-138)", () => {
 	};
 
 	beforeAll(() => {
-		testDb = makeDb(makeD1(DDL));
+		testDb = makeDb(makeTestD1(DDL));
 		runtime = ManagedRuntime.make(ConsultationsLive.pipe(Layer.provideMerge(liveDeps(testDb))));
 	});
 
@@ -1350,7 +1392,7 @@ describe("anamnesis integrity versioning (T-138)", () => {
 	});
 });
 
-describe("verifyIntegrity (T-139)", () => {
+describe("verifyIntegrity", () => {
 	let runtime: ManagedRuntime.ManagedRuntime<Consultations | Integrity, never>;
 	let testDb: ReturnType<typeof makeDb>;
 
@@ -1367,7 +1409,7 @@ describe("verifyIntegrity (T-139)", () => {
 		Effect.flatMap(Consultations, f);
 
 	beforeAll(() => {
-		testDb = makeDb(makeD1(DDL));
+		testDb = makeDb(makeTestD1(DDL));
 		runtime = ManagedRuntime.make(ConsultationsLive.pipe(Layer.provideMerge(liveDeps(testDb))));
 	});
 
@@ -1498,7 +1540,7 @@ describe("audio pipeline", () => {
 		Effect.flatMap(Consultations, f);
 
 	beforeAll(() => {
-		testDb = makeDb(makeD1(DDL));
+		testDb = makeDb(makeTestD1(DDL));
 		runtime = ManagedRuntime.make(ConsultationsLive.pipe(Layer.provideMerge(liveDeps(testDb))));
 	});
 
@@ -1540,6 +1582,43 @@ describe("audio pipeline", () => {
 		});
 		expect(row?.audioStatus).toBe("failed");
 		expect(row?.audioError).toBe("too large");
+	});
+
+	it("machine-guarded writes refuse undeclared sources", async () => {
+		const status = async (id: number) =>
+			(
+				await testDb.query.consultations.findFirst({
+					where: (t, { eq }) => eq(t.id, id),
+				})
+			)?.audioStatus;
+		// `none` has no enqueue edge — a route mark must no-op instead of
+		// dragging the row forward (the upload route always attaches
+		// first). `begin` IS legal from `none`: attach+enqueue markers
+		// both lost still lets the payload-carried job through.
+		const fresh = (await createConsultation(testDb, { userId: "u1", source: "browser" }))!;
+		await markAudioQueued(testDb, fresh);
+		expect(await status(fresh)).toBe("none");
+		expect(await beginAudioJob(testDb, fresh)).toBe(true);
+		expect(await status(fresh)).toBe("processing");
+		// Drive a second row to `done`, then prove every job write is
+		// refused: done is terminal for begin/complete/fail.
+		const id = (await createConsultation(testDb, { userId: "u1", source: "browser" }))!;
+		await attachAudioRecord(testDb, id, { audioKey: "k-guard", size: 1 });
+		await markAudioQueued(testDb, id);
+		expect(await beginAudioJob(testDb, id)).toBe(true);
+		await completeAudioJob(testDb, id, "server text");
+		expect(await status(id)).toBe("done");
+		expect(await beginAudioJob(testDb, id)).toBe(false);
+		await completeAudioJob(testDb, id, "late transcript");
+		await failAudioJob(testDb, id, "late failure");
+		const row = await testDb.query.consultations.findFirst({
+			where: (t, { eq }) => eq(t.id, id),
+		});
+		expect(row).toMatchObject({
+			audioStatus: "done",
+			serverTranscript: "server text",
+			audioError: null,
+		});
 	});
 
 	it("attachAudio/updateAudioStatus enforce ownership", async () => {
@@ -1704,7 +1783,7 @@ describe("audio pipeline", () => {
 			});
 			expect(full?.audioError).toBeNull();
 			expect(seen).toContainEqual({ consultationId: id, audioStatus: "queued", tenantId: null });
-			// T-037: the requeue is audited (this is the /platform/ops retry).
+			// the requeue is audited (this is the /platform/jobs retry).
 			const auditRows = await testDb.select().from(adminAudit);
 			const entry = auditRows.find(
 				(r) => r.action === "consultations.audio.requeue" && r.targetId === String(id),
@@ -1777,7 +1856,7 @@ describe("Consultations.history", () => {
 	};
 
 	beforeAll(async () => {
-		testDb = makeDb(makeD1(DDL));
+		testDb = makeDb(makeTestD1(DDL));
 		runtime = ManagedRuntime.make(ConsultationsLive.pipe(Layer.provideMerge(liveDeps(testDb))));
 		const [p] = await testDb
 			.insert(patientsTable)
@@ -1942,9 +2021,9 @@ describe("Consultations.history", () => {
 		).toBeNull();
 	});
 
-	it("audits history reads on the patient target (P-086)", async () => {
+	it("audits history reads on the patient target", async () => {
 		// Two fresh patients: identical `.read` emissions coalesce inside
-		// Audit.record (P-087 D3), so each via gets its own target.
+		// Audit.record, so each via gets its own target.
 		const [p4] = await testDb
 			.insert(patientsTable)
 			.values({ ownerId: "u1", name: "Audit Hist", createdAt: new Date() })
@@ -2062,7 +2141,7 @@ describe("patientId ownership on save/attach", () => {
 		)?.patientId;
 
 	beforeAll(async () => {
-		testDb = makeDb(makeD1(DDL));
+		testDb = makeDb(makeTestD1(DDL));
 		runtime = ManagedRuntime.make(ConsultationsLive.pipe(Layer.provideMerge(liveDeps(testDb))));
 		await testDb.insert(userTable).values({
 			id: "u2",
@@ -2183,7 +2262,7 @@ describe("consultations.audioJobs query", () => {
 		);
 
 	beforeAll(async () => {
-		testDb = makeDb(makeD1(DDL));
+		testDb = makeDb(makeTestD1(DDL));
 		runtime = ManagedRuntime.make(
 			ConsultationsQueriesLive.pipe(Layer.provideMerge(liveDeps(testDb))),
 		) as ManagedRuntime.ManagedRuntime<Query.Registered<typeof ConsultationsQueries>, never>;
@@ -2246,9 +2325,24 @@ describe("plugins", () => {
 		expect(consultationsPanelPlugin.panel?.pages?.[0]?.path).toBe("/platform/consultations");
 	});
 
+	it("projects ConsultationCreated into a notification draft", () => {
+		const ingestion = consultationsServicesPlugin.notificationIngestions?.[0];
+		expect(ingestion?.event).toBe(ConsultationCreated);
+		const event = { id: 3, userId: "u1", source: "browser" };
+		const draft = ingestion!.project(event, { zk: false, locale: "en" });
+		expect(draft).toMatchObject({
+			userId: "u1",
+			kind: "consultation.created",
+			title: "Consultation started",
+			body: "browser",
+		});
+		// ZK tenants drop the body — `source` is record content.
+		expect(ingestion!.project(event, { zk: true, locale: "en" }).body).toBeUndefined();
+	});
+
 	it("declares the /consultations route subtree", () => {
 		expect(consultationsRoutesPlugin.id).toBe("consultations.routes");
-		// P-033: the subtree is a physical() mount of this package's own
+		// the subtree is a physical() mount of this package's own
 		// src/routes directory — resolved against the host routes dir.
 		expect(JSON.stringify(consultationsRoutesPlugin.routes)).toContain(
 			"plugins/consultations/src/routes",
@@ -2300,6 +2394,7 @@ describe("plugins", () => {
 		expect(plugins.map((p) => p.id)).toEqual([
 			"consultations.tables",
 			"consultations.services",
+			"consultations.cqrs",
 			"consultations.routes",
 			"consultations.chrome",
 			"consultations.panel",
@@ -2307,7 +2402,7 @@ describe("plugins", () => {
 	});
 });
 
-describe("ConsultationsLive tenant scope (P-053)", () => {
+describe("ConsultationsLive tenant scope", () => {
 	let runtime: ManagedRuntime.ManagedRuntime<Consultations, never>;
 	let busRuntime: ManagedRuntime.ManagedRuntime<EventBus, never>;
 	let testDb: ReturnType<typeof makeDb>;
@@ -2359,7 +2454,7 @@ describe("ConsultationsLive tenant scope (P-053)", () => {
 	};
 
 	beforeAll(async () => {
-		testDb = makeDb(makeD1(DDL));
+		testDb = makeDb(makeTestD1(DDL));
 		// The shared DDL seeds only u1 — tenant-member scenarios need u2
 		// (the consultations.user_id FK is enforced by better-sqlite3).
 		await testDb.insert(userTable).values({
@@ -2590,7 +2685,7 @@ describe("ConsultationsLive tenant scope (P-053)", () => {
 		).rejects.toMatchObject({ _tag: "Forbidden" });
 	});
 
-	// ---------- T-145: ZK cipher gates ----------
+	// ---------- ZK cipher gates ----------
 
 	const ENV = "v1.aXYtLmN0";
 	const ENV2 = "v1.YW5hbS5jdA";
@@ -2813,7 +2908,7 @@ describe("ConsultationsLive tenant scope (P-053)", () => {
 	});
 });
 
-describe("ConsultationsLive portal reads (T-141)", () => {
+describe("ConsultationsLive portal reads", () => {
 	let runtime: ManagedRuntime.ManagedRuntime<Consultations, never>;
 	let testDb: ReturnType<typeof makeDb>;
 	const allowed = new Set<number>();
@@ -2828,7 +2923,7 @@ describe("ConsultationsLive portal reads (T-141)", () => {
 	});
 
 	beforeAll(async () => {
-		testDb = makeDb(makeD1(DDL));
+		testDb = makeDb(makeTestD1(DDL));
 		runtime = ManagedRuntime.make(
 			ConsultationsLive.pipe(Layer.provideMerge(Layer.mergeAll(liveDeps(testDb), accessLayer))),
 		);
@@ -2958,7 +3053,7 @@ describe("ConsultationsLive portal reads (T-141)", () => {
 });
 
 describe("ConsultationsLive without the Permissions port", () => {
-	// T-182: record authz resolves owner tuples through @ktb/rbac's
+	// record authz resolves owner tuples through @physal/rbac's
 	// Permissions service — when the rbac plugin isn't composed the
 	// checks must fail closed (Forbidden), never allow.
 	let runtime: ManagedRuntime.ManagedRuntime<Consultations, never>;
@@ -2973,7 +3068,7 @@ describe("ConsultationsLive without the Permissions port", () => {
 		Effect.flatMap(Consultations, f);
 
 	beforeAll(async () => {
-		testDb = makeDb(makeD1(DDL));
+		testDb = makeDb(makeTestD1(DDL));
 		const infra = Layer.mergeAll(
 			Layer.succeed(Db, testDb),
 			Layer.succeed(PlatformAdmin, makePlatformAdminGate(parsePlatformAdminEmails("admin@x.com"))),

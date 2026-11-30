@@ -4,7 +4,7 @@ import {
 	orderPlugins,
 	requireDriver,
 	type Driver,
-} from "@ktb/driver-framework";
+} from "@physal/framework/driver-framework";
 import {
 	appInvocationDuration,
 	appInvocations,
@@ -23,39 +23,50 @@ import {
 	telemetryAnnotations,
 	type ObservabilityEnv,
 	type TelemetryContextValue,
-} from "@ktb/observability";
-import { otlpTelemetryDriver } from "@ktb/observability-otlp";
-import { telemetryConsoleDriver } from "@ktb/observability";
-import type { Plugin } from "@ktb/kernel";
+} from "@physal/framework/observability";
+import { otlpTelemetryDriver } from "@physal/framework/observability-otlp";
+import { telemetryConsoleDriver } from "@physal/framework/observability";
+import type { Plugin } from "@physal/framework/kernel";
 import {
 	collectMiddlewareStages,
 	type MiddlewareRouteInfo,
 	type MiddlewareStage,
-} from "@ktb/kernel";
-import { collectPages } from "./pages.ts";
-import { MiddlewareStages, makeMiddlewareStages } from "@ktb/platform/middleware";
+} from "@physal/framework/kernel";
+import { collectPages } from "@physal/framework/app-host/client";
+import { physalPluginModules } from "./physal-plugins.ts";
+import { MiddlewareStages, makeMiddlewareStages } from "@physal/framework/platform/middleware";
 import {
 	makePlatformAdminGate,
 	parsePlatformAdminEmails,
 	PlatformAdmin,
 	plugins as platformPlugins,
-} from "@ktb/platform";
-import { makePluginStatesLive, PluginDisabled, PluginStates } from "@ktb/platform/plugin-states";
-import { ElementKindsLive } from "@ktb/platform/element-kinds";
-import { collectRouteDefinitions, makeRoutes, Routes } from "@ktb/platform/routes";
+} from "@physal/framework/platform";
+import {
+	makePluginStatesLive,
+	PluginDisabled,
+	PluginStates,
+} from "@physal/framework/platform/plugin-states";
+import { ElementKindsLive } from "@physal/framework/platform/element-kinds";
+import { collectRouteDefinitions, makeRoutes, Routes } from "@physal/framework/platform/routes";
 import {
 	DocumentCollections,
 	DocumentRefTargetsLive,
 	makeDocumentCollections,
-} from "@ktb/document-store";
-import { ViewDefinitions, makeViewDefinitions } from "@ktb/views";
-import { ApiExposures, makeApiExposures } from "@ktb/api";
-import { TriggerDefinitions, makeTriggerDefinitions } from "@ktb/triggers";
-import { FlowDefinitions, makeFlowDefinitions } from "@ktb/flows";
-import { WizardDefinitions, makeWizardDefinitions } from "@ktb/wizards";
-import { packageLive } from "./plugin-state.ts";
+} from "@physal/framework/document-store";
+import { ViewDefinitions, makeViewDefinitions } from "@physal/framework/views";
+import { ApiExposures, makeApiExposures } from "@physal/framework/api";
+import { TriggerDefinitions, makeTriggerDefinitions } from "@physal/framework/triggers";
+import { FlowDefinitions, makeFlowDefinitions } from "@physal/framework/flows";
+import { WizardDefinitions, makeWizardDefinitions } from "@physal/framework/wizards";
+import {
+	NotificationIngestions,
+	makeNotificationIngestions,
+} from "@physal/framework/notifications-port";
+import { packageLive } from "@physal/framework/app-host/client";
 import { Bot, stubBotDriver } from "@ktb/bot";
 import { recallDriver } from "@ktb/bot-recall";
+import { Calendars } from "@physal/framework/calendar";
+import { googleCalendarsDriver } from "@physal/framework/calendar-google";
 import {
 	EvalArtifacts,
 	EvalRunner,
@@ -63,10 +74,11 @@ import {
 	LlmPort,
 	DecisionsFactory,
 } from "@ktb/eval-consultation";
-import { builtinKinds } from "@ktb/orchestrator";
-import { orchestratorRegistryLive, pipelineRegistryLive } from "@ktb/plugin-pipeline";
+import { builtinKinds } from "@physal/framework/orchestrator";
+import { orchestratorRegistryLive, pipelineRegistryLive } from "@physal/framework/plugin-pipeline";
 import { EnvCorrector } from "@ktb/plugin-pipeline-transcript";
-import { Jobs, makeJobs } from "@ktb/jobs-port";
+import { Jobs, makeJobs, queueSend } from "@physal/framework/jobs-port";
+import { insertOutboxRecord, kickOutboxDrain, makeOutbox, Outbox } from "@physal/framework/outbox";
 import { evalLlmAcpDriver } from "@ktb/ai-adapter-acp";
 import { systemOneDecisionsDriver } from "@ktb/ai-adapter-systemone";
 import {
@@ -81,33 +93,44 @@ import * as Option from "effect/Option";
 import * as Layer from "effect/Layer";
 import * as ManagedRuntime from "effect/ManagedRuntime";
 import * as Clock from "effect/Clock";
-import { Binding, DbLive, makeDb, type SqlDatabase } from "@ktb/db";
+import { Binding, type SqlDatabase } from "@physal/framework/db";
+import { AppDbLive, makeDb } from "@ktb/app-db/db";
 import {
 	makeAccountsService,
 	makeApiKeysAdapter,
 	makeAuth,
 	makeAuthService,
-} from "@ktb/auth-better";
-import { Email, nullEmailDriver, type EmailMessage } from "@ktb/email";
-import { cloudflareEmailDriver } from "@ktb/email-cloudflare";
-import { smtpEmailDriver } from "@ktb/email-smtp";
-import { stubEmailDriver } from "@ktb/email-stub";
-import { Captcha, nullCaptchaDriver } from "@ktb/captcha";
-import { stubCaptchaDriver } from "@ktb/captcha-stub";
-import { turnstileCaptchaDriver } from "@ktb/captcha-turnstile";
-import { EntityCipher } from "@ktb/crypto/cipher";
-import { passthroughCipherDriver } from "@ktb/crypto-stub";
-import { buildPermissions } from "@ktb/rbac";
-import { vaultKeyringEnvDriver } from "@ktb/vault-keyring";
-import { Accounts, ApiKeys, Auth } from "@ktb/auth";
-import { Principal } from "@ktb/authz";
-import { Tenant, TenantResolver, type TenantResolverShape, type TenantSelector } from "@ktb/tenant";
+} from "@physal/framework/auth-better";
+import {
+	Email,
+	EMAIL_OUTBOX_KIND,
+	nullEmailDriver,
+	type EmailMessage,
+} from "@physal/framework/email";
+import { cloudflareEmailDriver } from "@physal/framework/email-cloudflare";
+import { smtpEmailDriver } from "@physal/framework/email-smtp";
+import { stubEmailDriver } from "@physal/framework/email-stub";
+import { Captcha, nullCaptchaDriver } from "@physal/framework/captcha";
+import { stubCaptchaDriver } from "@physal/framework/captcha-stub";
+import { turnstileCaptchaDriver } from "@physal/framework/captcha-turnstile";
+import { EntityCipher } from "@physal/framework/crypto/cipher";
+import { SecretKeyring } from "@physal/framework/crypto/secret-keyring";
+import { passthroughCipherDriver } from "@physal/framework/crypto-stub";
+import { buildPermissions } from "@physal/framework/rbac";
+import { vaultKeyringEnvDriver } from "@physal/framework/vault-keyring";
+import { Accounts, ApiKeys, Auth } from "@physal/framework/auth";
+import { Principal } from "@physal/framework/authz";
+import {
+	Tenant,
+	TenantResolver,
+	type TenantResolverShape,
+	type TenantSelector,
+} from "@physal/framework/tenant";
 import { AnamnesisEngine } from "@ktb/anamnesis/services";
-import type { LlmConfig } from "@ktb/anamnesis-llm/services";
 import { llmDrivers } from "@ktb/anamnesis-llm/drivers";
-import { platformPreferringEngine } from "./platform-llm.ts";
 import { correctTranscript as envCorrectTranscript } from "@ktb/anamnesis-llm";
 import { correctTranscriptEffect } from "./transcript-cleanup.ts";
+import { resolveLlmConfig } from "./llm-config.ts";
 import {
 	Command,
 	CommandBus,
@@ -128,56 +151,107 @@ import {
  * import.meta.glob is a build-time transform — Vite emits static imports,
  * so workerd bundling and type safety are preserved.
  *
- * @ktb/platform (packages/platform) is host infrastructure below the
+ * @physal/platform (packages/platform) is host infrastructure below the
  * plugin system, but its manifest still joins the registry — it is
- * registered explicitly here since the plugins/* glob no longer reaches
- * it (T-088).
+ * registered explicitly here since the plugins/* glob does not reach
+ * it.
  */
 export const plugins: readonly Plugin[] = orderPlugins(
 	discoverPlugins({
 		// Every plugins/* entry joins the registry, eval packs included
-		// (P-070): eval.* contributions ride the generic `contributions`
+		// eval.* contributions ride the generic `contributions`
 		// channel — data-only metadata this host never collects (its
-		// consumers opt in per kind; see @ktb/kernel kinds.ts).
+		// consumers opt in per kind; see @physal/kernel kinds.ts).
 		...import.meta.glob("../../../plugins/*/src/index.ts", { eager: true }),
-		"@ktb/platform": { plugins: platformPlugins },
+		// Migrated platform plugins now live in @physal/framework —
+		// imported explicitly (node_modules is outside the glob's
+		// reach). See ./physal-plugins.ts.
+		...physalPluginModules,
+		"@physal/platform": { plugins: platformPlugins },
 	}),
 );
 
-// Route → i18n namespace derivation (PL-008): pure registry helpers,
-// safe on both edges.
-export * from "./namespaces.ts";
+// Generic app-host surface delegated to @physal/framework on the v0.2.0
+// swap: route → i18n namespace derivation (namespaces.ts), the
+// ServerRuntime capability factory (server-runtime.ts), and every other
+// shared helper the local copies used to provide (pages, dispatch,
+// boundaries, chrome, i18n-keys, login-tiles, plugin-state,
+// portal-chrome, app-dispatch). This package's explicit exports below
+// (plugins, cqrsGroups, AppEnv, defaultDrivers, buildApp, createApp,
+// …) shadow physal's generic same-named declarations — consumers keep
+// the product composition while the helpers stay single-sourced.
+export * from "@physal/framework/app-host";
 
 /**
- * CQRS groups are enumerated by convention, not by plugin objects: every
- * plugin api module (`plugins/<name>/src/api.ts`) may export query/command
- * group values, and the `isGroup` guards (provided by the library exactly for
- * host reflection) filter them out of each module's export surface.
- * Events need no enumeration — `EventBus` is already app-wide.
+ * CQRS groups are manifest-declared (E.20): a plugin's `cqrs` field
+ * lists the query/command groups the host folds into the app-wide
+ * buses — the same registry that carries services/tables/routes, so
+ * discovery, topo order and the package-granular enable gate all come
+ * from `plugins` itself. Events need no enumeration — `EventBus` is
+ * already app-wide.
+ *
+ * The enabled-state gate stays package-granular: each group is
+ * tagged with the `pkg` stamp `discoverPlugins` put on the DECLARING
+ * plugin, so a package's CQRS surface is live while ANY of its plugin
+ * ids is enabled — identical to the old api.ts-file ownership.
  */
-const apiModules = import.meta.glob("../../../plugins/*/src/api.ts", { eager: true });
-// Each api module belongs to a plugin PACKAGE (`plugins/<pkg>/src/api.ts`);
-// the enabled-state gate below is package-granular — a package's CQRS
-// surface is live while ANY of its plugin ids is enabled (P-058).
-const apiEntries = Object.entries(apiModules).flatMap(([path, m]) => {
-	const pkg = /(?:^|\/)plugins\/([^/]+)\/src\/api\.ts$/.exec(path)?.[1];
-	/* v8 ignore next -- glob keys always match the plugins/<pkg>/src/api.ts shape */
-	return pkg === undefined
-		? []
-		: Object.values(m as Record<string, unknown>).map((value) => ({ pkg, value }));
+const cqrsPkg = (plugin: Plugin): string => {
+	if (plugin.pkg === undefined) {
+		throw new Error(
+			`plugin "${plugin.id}" declares cqrs groups without a package stamp — ` +
+				"cqrs manifests only resolve for plugins/* discoveries",
+		);
+	}
+	return plugin.pkg;
+};
+
+/** Manifest `cqrs` declarations → package-tagged query/command groups.
+ * Exported for tests: the `pkg`-stamp guard is a fail-fast for
+ * misdeclared manifests (every real `plugins/*` discovery carries the
+ * stamp, so the throw is unreachable through `plugins` itself). */
+export const manifestCqrsGroups = (
+	list: readonly Plugin[],
+): {
+	readonly queries: readonly { readonly pkg: string; readonly group: Query.AnyGroup }[];
+	readonly commands: readonly { readonly pkg: string; readonly group: Command.AnyGroup }[];
+} => ({
+	queries: list.flatMap((plugin) =>
+		(plugin.cqrs?.queries ?? []).map((group) => ({ pkg: cqrsPkg(plugin), group })),
+	),
+	commands: list.flatMap((plugin) =>
+		(plugin.cqrs?.commands ?? []).map((group) => ({ pkg: cqrsPkg(plugin), group })),
+	),
 });
-const queryGroups = apiEntries.flatMap(({ pkg, value }) =>
-	Query.isGroup(value) ? [{ pkg, group: value }] : [],
-);
-const commandGroups = apiEntries.flatMap(({ pkg, value }) =>
-	Command.isGroup(value) ? [{ pkg, group: value }] : [],
-);
+
+const { queries: queryGroups, commands: commandGroups } = manifestCqrsGroups(plugins);
+
+/**
+ * CQRS group sets the app-wide QueryBus/CommandBus dispatch over —
+ * `pkg` is the owning plugin package (enable-state gate label),
+ * `group` the erased cqrs group. `buildApp` callers pass the groups
+ * matching their plugin subset; the default below is the
+ * filesystem-discovered set for the full registry.
+ */
+export interface CqrsGroups {
+	readonly queryGroups: ReadonlyArray<{ readonly pkg: string; readonly group: Query.AnyGroup }>;
+	readonly commandGroups: ReadonlyArray<{
+		readonly pkg: string;
+		readonly group: Command.AnyGroup;
+	}>;
+}
+
+/** CQRS groups discovered from every plugin api module —
+ * the set `createApp` composes for the full plugin registry. */
+export const cqrsGroups: CqrsGroups = { queryGroups, commandGroups };
 
 /** Minimal binding surface the host needs. Any platform (workerd, bun,
  * future adapters) supplies these; the host never touches cloudflare:*. */
 export interface AppEnv extends ObservabilityEnv {
 	readonly DB: SqlDatabase;
 	readonly RECALL_API_KEY?: string;
+	/** Recall bot display name (bot-recall driver) — product branding
+	 * supplied by the app composition. */
+	readonly RECALL_BOT_NAME?: string;
 	readonly BETTER_AUTH_SECRET?: string;
 	readonly BETTER_AUTH_URL?: string;
 	readonly CAPTCHA_STUB?: unknown;
@@ -193,7 +267,7 @@ export interface AppEnv extends ObservabilityEnv {
 	/** Socket transport for the SMTP driver — the deploy target injects
 	 * `cloudflare:sockets` connect (workerd) or its node:net stand-in. */
 	readonly SMTP_CONNECT?: unknown;
-	/** Vault KEK (P-098): 32-byte hex/base64 key wrapping per-secret DEKs.
+	/** Vault KEK: 32-byte hex/base64 key wrapping per-secret DEKs.
 	 * Absent → vault secret ops fail closed. */
 	readonly VAULT_MASTER_KEY?: string;
 	readonly ANTHROPIC_API_KEY?: string;
@@ -201,20 +275,25 @@ export interface AppEnv extends ObservabilityEnv {
 	readonly OPENAI_API_KEY?: string;
 	readonly LLM_BASE_URL?: string;
 	readonly LLM_MODEL?: string;
+	/** Dev shim (apps/web lib/ai.ts): OpenAI-compatible server backing
+	 * the local `AI` binding stand-in — doubles as the keyless OpenAI
+	 * env endpoint for generative calls when no LLM provider key is
+	 * configured (see llmConfig below). */
+	readonly AI_BASE_URL?: string;
 	readonly WORKERS_AI_MODEL?: string;
-	/** Comma-separated admin allowlist for the /platform console (P-026). */
+	/** Comma-separated admin allowlist for the /platform console. */
 	readonly PLATFORM_ADMIN_EMAILS?: string;
 	/** Workers AI binding — optional; any object with `run(model, inputs)`. */
 	readonly AI?: {
 		run(model: string, inputs: unknown): Promise<unknown>;
 	};
-	/** Generic jobs queue producer (PL-007) — the same transport the
+	/** Generic jobs queue producer — the same transport the
 	 * ServerRuntime.jobs capability wraps (apps/web lib/platform.ts
 	 * builds that enqueuer from this binding). When bound, the Jobs
 	 * port is composed as an Effect service so plugin layers can
 	 * enqueue kind-dispatched jobs (eval.run, …) via serviceOption. */
 	readonly AUDIO_QUEUE?: {
-		send(body: unknown): Promise<unknown>;
+		send(body: unknown, options?: { readonly delaySeconds?: number }): Promise<unknown>;
 	};
 }
 
@@ -243,13 +322,27 @@ const accessSpanAttributes = (
  * Captcha to null and credential endpoints (/api/auth/*) would skip
  * verification entirely — fail-open. CAPTCHA_STUB is dev-only (never
  * bound by the Alchemy stack); TURNSTILE_SECRET_KEY comes from the cuora
- * vault. Dev/test keep the null driver.
+ * vault. Dev/test keep the null driver. A CAPTCHA_STUB flag that does
+ * reach a prod env fails the boot — the stub verifier accepts
+ * token-less requests by design, so binding it would silently disable
+ * the bot check.
  */
 export const assertCaptchaConfigured = (
 	env: Pick<AppEnv, "CAPTCHA_STUB" | "TURNSTILE_SECRET_KEY">,
 	production: boolean,
 ): void => {
-	if (production && !env.CAPTCHA_STUB && !env.TURNSTILE_SECRET_KEY) {
+	if (!production) return;
+	// CAPTCHA_STUB accepts every token-less request by design and its
+	// driver is ordered before Turnstile — if the flag leaks into a prod
+	// env the bot check is silently bypassed even when
+	// TURNSTILE_SECRET_KEY is also bound. Fail the boot instead.
+	if (env.CAPTCHA_STUB) {
+		throw new Error(
+			"captcha stub bound for production: CAPTCHA_STUB is dev-only and " +
+				"defeats the bot check — unbind it (TURNSTILE_SECRET_KEY is the prod driver)",
+		);
+	}
+	if (!env.TURNSTILE_SECRET_KEY) {
 		throw new Error(
 			"captcha not configured for production: bind TURNSTILE_SECRET_KEY " +
 				"(CAPTCHA_STUB is dev-only and must never reach a prod deploy)",
@@ -325,17 +418,17 @@ export const defaultPasswordResetEmail = (input: {
 
 export interface AppOptions {
 	/**
-	 * Optional tenant resolver (P-053): when provided, `runAs` resolves
+	 * Optional tenant resolver: when provided, `runAs` resolves
 	 * the request's tenant selector through it inside the per-request
 	 * effect scope and binds `Tenant` next to `Principal`. Apps build it
-	 * with `makeTenantResolver`/`TenantResolverLive` from @ktb/tenant.
+	 * with `makeTenantResolver`/`TenantResolverLive` from @physal/tenant.
 	 * Absent → the default resolver yields `null` (personal scope) and
 	 * `runAs` behaves exactly as before.
 	 */
 	readonly tenantResolver?: TenantResolverShape;
 	/** Composes the sign-up verification email. Defaults to
 	 * {@link defaultVerificationEmail}. May be async — apps resolve
-	 * localized copy from the DB i18n catalog at send time (PL-008). */
+	 * localized copy from the DB i18n catalog at send time. */
 	readonly verificationEmail?: (input: {
 		readonly name: string | null;
 		readonly url: string;
@@ -348,7 +441,7 @@ export interface AppOptions {
 		readonly url: string;
 	}) => EmailContent | Promise<EmailContent>;
 	/**
-	 * Host built-in request-middleware stages (PL-015/P-110): the
+	 * Host built-in request-middleware stages: the
 	 * app-edge gates that are composition-root concerns (session
 	 * principal, plugin enablement, portal audience) and therefore
 	 * cannot be plugin contributions. They join the collected
@@ -357,14 +450,122 @@ export interface AppOptions {
 	 * edge executes so the inspector reflects reality.
 	 */
 	readonly middleware?: readonly MiddlewareStage[];
+	/** Extra layers merged LAST into the core layer (same contract as
+	 * {@link BuildAppSpec.coreLayers}) — the seam for consumer-injected
+	 * services like `@physal/i18n-plugin`'s `I18nCatalogSource`. */
+	readonly coreLayers?: readonly Layer.Any[];
 }
 
 /**
- * Composition root: wires the plugin registry, platform bindings, and
- * impl layers into a runnable app. Deploy targets (apps/web) call this
- * once with their env and re-export the pieces they need.
+ * Port→impl selection is data: impl packages export Driver descriptors
+ * and the first enabled driver for a port wins (array order is the
+ * tie-break). Ordering encodes precedence — e.g. the captcha stub
+ * before Turnstile before the disabled verifier; LLM drivers carry
+ * their own when predicates mirroring the old factory branches.
+ *
+ * Auth and Db stay manual on purpose: they are single-impl ports
+ * wrapping live instances built from `env` (the better-auth object the
+ * routes call directly; the drizzle client over the SqlDatabase
+ * binding), not env-selectable adapters. Engine variance already
+ * lives at the edges — SqlDatabase at `Binding`, better-auth config
+ * in makeAuth — and tests stub these ports via Layer.succeed, which
+ * needs no driver descriptor. Putting them in the registry would add
+ * indirection with no second impl to select between.
+ *
+ * This is the DEFAULT driver set `buildApp` composes when the caller
+ * doesn't pass `drivers` — `createApp` uses it as-is; composition
+ * tests substitute a stub-only list.
  */
-export const createApp = <E extends AppEnv>(env: E, options?: AppOptions) => {
+export const defaultDrivers: readonly Driver<unknown>[] = [
+	recallDriver,
+	stubBotDriver,
+	googleCalendarsDriver,
+	stubCaptchaDriver,
+	turnstileCaptchaDriver,
+	nullCaptchaDriver,
+	smtpEmailDriver,
+	stubEmailDriver,
+	cloudflareEmailDriver,
+	nullEmailDriver,
+	...llmDrivers,
+	// Telemetry port: OTLP exporter wins when an endpoint is bound;
+	// the console driver is the always-eligible local/DX fallback.
+	otlpTelemetryDriver,
+	telemetryConsoleDriver,
+	// Entity cipher: the passthrough is the non-ZK
+	// default — always eligible, LAST in the list once real
+	// keyring-backed drivers arrive (first eligible wins).
+	passthroughCipherDriver,
+	// Vault secrets KEK: eligible only when
+	// VAULT_MASTER_KEY is bound; absent → Secrets fails closed.
+	vaultKeyringEnvDriver,
+	// Eval validator runner: eligible only when the local
+	// pipeline env is wired (EVAL_RUNNER_DIR + EVAL_ASR_BASE_URL);
+	// otherwise no EvalRunner is bound and eval runs stay queued.
+	evalRunnerLocalDriver,
+	// Same env gate, read side: serves run audio to the validator UI.
+	evalArtifactsLocalDriver,
+	// Generative script path for persona cohorts — bound only when
+	// EVAL_ACP_URL points at an agent; otherwise the validator falls
+	// back to the deterministic template renderer.
+	evalLlmAcpDriver,
+	// Endpoint factory for the eval lab — always eligible; it only
+	// resolves descriptor rows into LlmPort layers on demand, so
+	// binding it carries no env requirement of its own.
+	evalLlmFactoryDriver,
+	// Decision-endpoint factory (`systemone` ai_endpoint rows) —
+	// same always-eligible contract as the LLM factory: resolves
+	// descriptors into DecisionsPort layers on demand.
+	systemOneDecisionsDriver,
+];
+
+/** Everything `buildApp` needs to assemble a runnable app. */
+export interface BuildAppSpec<E extends AppEnv = AppEnv> {
+	/** Platform bindings/env the composition reads (DB, secrets, and
+	 * the env each driver's `when`/`provides` predicates see). */
+	readonly env: E;
+	/** Plugin registry to compose — pass `orderPlugins` output (the
+	 * module-level `plugins` export for the full app, a subset for
+	 * composition tests). Registry-derived services (PluginStates,
+	 * Routes, document collections, pipeline/orchestrator registries,
+	 * the CQRS enable gate) are all built from THIS list. */
+	readonly plugins: readonly Plugin[];
+	/** Port→impl driver descriptors; defaults to {@link defaultDrivers}.
+	 * Every REQUIRED port (Bot, Captcha, Email, Telemetry,
+	 * AnamnesisEngine, EntityCipher) must have an eligible driver —
+	 * substitute stub drivers to compose without real providers. */
+	readonly drivers?: readonly Driver<unknown>[];
+	/** CQRS groups the app-wide buses dispatch; defaults to the
+	 * filesystem-discovered {@link cqrsGroups}. Pass the groups
+	 * matching the `plugins` subset — a group whose handler layers
+	 * aren't composed fails layer build. */
+	readonly cqrsGroups?: CqrsGroups;
+	/** Extra layers merged LAST into the core layer: app-specific
+	 * services plugin layers may require, or test stubs that should
+	 * win over driver-selected impls for the same service tag
+	 * (Context.mergeAll is right-biased). Prefer `drivers` for port
+	 * selection; use this for services with no port. Type-erased like
+	 * plugin `services` layers — requirements surface at layer build. */
+	readonly coreLayers?: readonly Layer.Any[];
+	/** {@link AppOptions} — tenant resolver, email composers,
+	 * middleware stages. */
+	readonly options?: AppOptions;
+}
+
+/**
+ * Generic app assembly: plugin registry → service layers → core
+ * layers → CQRS buses → ManagedRuntime, behind one explicit call.
+ * `createApp` is the production composition (full discovered registry
+ * + default drivers); tests and alternate apps call `buildApp`
+ * directly with a plugin subset, stub drivers and extra core layers.
+ */
+export const buildApp = <E extends AppEnv>(spec: BuildAppSpec<E>) => {
+	const { env, plugins, options } = spec;
+	const drivers = spec.drivers ?? defaultDrivers;
+	const { queryGroups, commandGroups } = spec.cqrsGroups ?? cqrsGroups;
+	// Type-erased like plugin `services` layers — unsatisfied
+	// requirements still fail at layer build.
+	const coreLayers = (spec.coreLayers ?? []) as readonly Layer.Layer<unknown, unknown, unknown>[];
 	// isProductionBuild reads import.meta.env.PROD safely: the Vite build
 	// statically replaces it (true for `vp build`/`vp preview` output —
 	// prod deploy — false for dev servers and vitest), while runtimes
@@ -379,63 +580,8 @@ export const createApp = <E extends AppEnv>(env: E, options?: AppOptions) => {
 	const BindingLive = Layer.succeed(Binding, env.DB);
 	const db = makeDb(env.DB);
 
-	// Port→impl selection is data: impl packages export Driver descriptors
-	// and the first enabled driver for a port wins (array order is the
-	// tie-break). Ordering encodes precedence — e.g. the captcha stub
-	// before Turnstile before the disabled verifier; LLM drivers carry
-	// their own when predicates mirroring the old factory branches.
-	// Auth and Db stay manual on purpose: they are single-impl ports
-	// wrapping live instances built here (the better-auth object the
-	// routes call directly; the drizzle client over the SqlDatabase
-	// binding), not env-selectable adapters. Engine variance already
-	// lives at the edges — SqlDatabase at `Binding`, better-auth config
-	// in makeAuth — and tests stub these ports via Layer.succeed, which
-	// needs no driver descriptor. Putting them in the registry would add
-	// indirection with no second impl to select between.
-	const drivers: readonly Driver<unknown>[] = [
-		recallDriver,
-		stubBotDriver,
-		stubCaptchaDriver,
-		turnstileCaptchaDriver,
-		nullCaptchaDriver,
-		smtpEmailDriver,
-		stubEmailDriver,
-		cloudflareEmailDriver,
-		nullEmailDriver,
-		...llmDrivers,
-		// Telemetry port: OTLP exporter wins when an endpoint is bound;
-		// the console driver is the always-eligible local/DX fallback.
-		otlpTelemetryDriver,
-		telemetryConsoleDriver,
-		// Entity cipher (PL-007 F2): the passthrough is the non-ZK
-		// default — always eligible, LAST in the list once real
-		// keyring-backed drivers arrive (first eligible wins).
-		passthroughCipherDriver,
-		// Vault secrets KEK (P-098 C1): eligible only when
-		// VAULT_MASTER_KEY is bound; absent → Secrets fails closed.
-		vaultKeyringEnvDriver,
-		// Eval validator runner (P-081): eligible only when the local
-		// pipeline env is wired (EVAL_RUNNER_DIR + EVAL_ASR_BASE_URL);
-		// otherwise no EvalRunner is bound and eval runs stay queued.
-		evalRunnerLocalDriver,
-		// Same env gate, read side: serves run audio to the validator UI.
-		evalArtifactsLocalDriver,
-		// Generative script path for persona cohorts — bound only when
-		// EVAL_ACP_URL points at an agent; otherwise the validator falls
-		// back to the deterministic template renderer.
-		evalLlmAcpDriver,
-		// Endpoint factory for the eval lab — always eligible; it only
-		// resolves descriptor rows into LlmPort layers on demand, so
-		// binding it carries no env requirement of its own.
-		evalLlmFactoryDriver,
-		// Decision-endpoint factory (`systemone` ai_endpoint rows) —
-		// same always-eligible contract as the LLM factory: resolves
-		// descriptors into DecisionsPort layers on demand.
-		systemOneDecisionsDriver,
-	];
 	// Drivers are type-erased (Layer.Any); each port maps to exactly one
-	// service, so the concrete layer type is restored here — same shape
-	// the hand-written ternaries used to produce.
+	// service, so the concrete layer type is restored here.
 	const layerFor = <S>(port: string, driverEnv: unknown): Layer.Layer<S, never, never> =>
 		requireDriver(drivers, port, driverEnv).provides(driverEnv) as Layer.Layer<S, never, never>;
 
@@ -452,6 +598,10 @@ export const createApp = <E extends AppEnv>(env: E, options?: AppOptions) => {
 	// its secret is bound; null skips verification entirely.
 	const BotLive = layerFor<Bot>(Bot.key, env);
 	const CaptchaLive = layerFor<Captcha>(Captcha.key, env);
+	// External calendar provider registry (P-008): Google is the first
+	// adapter. The provider registry is always available; OAuth operations
+	// appear only when the deployment supplies the Google client env.
+	const CalendarsLive = layerFor<Calendars>(Calendars.key, env);
 
 	// Outbound email. SMTP_URL + EMAIL_FROM select the SMTP driver — an
 	// explicit opt-in that wins over EMAIL_STUB (which stays the dev
@@ -468,14 +618,22 @@ export const createApp = <E extends AppEnv>(env: E, options?: AppOptions) => {
 		...(emailSender === null
 			? {}
 			: {
-					// A failed delivery must not fail the sign-up itself — the
-					// account exists and the link can be requested again.
+					// Transactional email rides the outbox (@physal/outbox):
+					// the rendered message is written as a pending row and
+					// the edge drainer delivers it with retry — a provider
+					// outage delays mail instead of losing it to a
+					// console.error. The sign-up itself never fails on
+					// delivery; only the row write can, and that error is
+					// logged honestly below. The kick is best-effort — the
+					// cron sweep is the durable backstop.
 					sendVerificationEmail: async ({ email, name, url }) => {
 						try {
-							await emailSender.send({
+							const message: EmailMessage = {
 								to: email,
 								...(await verificationEmail({ name, url })),
-							});
+							};
+							await insertOutboxRecord(db, { kind: EMAIL_OUTBOX_KIND, payload: message });
+							kickOutboxDrain(db);
 						} catch (error) {
 							console.error("verification email failed", error);
 						}
@@ -484,10 +642,12 @@ export const createApp = <E extends AppEnv>(env: E, options?: AppOptions) => {
 					// just request the link again.
 					sendPasswordResetEmail: async ({ email, name, url }) => {
 						try {
-							await emailSender.send({
+							const message: EmailMessage = {
 								to: email,
 								...(await passwordResetEmail({ name, url })),
-							});
+							};
+							await insertOutboxRecord(db, { kind: EMAIL_OUTBOX_KIND, payload: message });
+							kickOutboxDrain(db);
 						} catch (error) {
 							console.error("password reset email failed", error);
 						}
@@ -510,7 +670,7 @@ export const createApp = <E extends AppEnv>(env: E, options?: AppOptions) => {
 	// Infra layers are provided to plugin layers explicitly: mergeAll does
 	// not wire one sibling's outputs into another's requirements.
 	// Auth port backed by the same better-auth instance the routes use;
-	// makeAuthService adds the banned-user enforcement + revocation (T-034).
+	// makeAuthService adds the banned-user enforcement + revocation.
 	const AuthServiceLive = Layer.succeed(Auth, makeAuthService(auth, db));
 	// Managed api-key store (better-auth apiKey plugin) — eval
 	// credentials port; same auth instance/table.
@@ -519,17 +679,11 @@ export const createApp = <E extends AppEnv>(env: E, options?: AppOptions) => {
 	// creates accounts through.
 	const AccountsLive = Layer.succeed(Accounts, makeAccountsService(auth));
 	// LLM provider config is resolved here, once — impl packages never
-	// read env themselves.
-	const llmConfig: LlmConfig = {
-		anthropicApiKey: env.ANTHROPIC_API_KEY,
-		openAiApiKey: env.LLM_API_KEY ?? env.OPENAI_API_KEY,
-		openAiBaseUrl: env.LLM_BASE_URL,
-		openAiModel: env.LLM_MODEL,
-		workersAi: env.AI,
-		workersAiModel: env.WORKERS_AI_MODEL,
-	};
+	// read env themselves (see ./llm-config.ts for the AI_BASE_URL
+	// dev-shim rule).
+	const llmConfig = resolveLlmConfig(env);
 	const envAnamnesisEngineLive = layerFor<AnamnesisEngine>(AnamnesisEngine.key, llmConfig);
-	// Env-corrector port (P-120): the transcript env-cleanup stage
+	// Env-corrector port: the transcript env-cleanup stage
 	// probes this ambient service — the durable-safe successor of the
 	// envCorrect run-config function (live functions cannot serialize
 	// through the durable runner). Backed by the same
@@ -539,23 +693,22 @@ export const createApp = <E extends AppEnv>(env: E, options?: AppOptions) => {
 	const EnvCorrectorLive = Layer.succeed(EnvCorrector, {
 		correct: (text: string) => envCorrectTranscript(llmConfig, text),
 	});
-	// F2: the ai-provider plugin's PlatformLlm capability wins over env
-	// providers when a platform-default endpoint is configured; the
-	// wrapped engine is the (b) env fallback → (c) heuristic path.
-	const AnamnesisEngineLive = Layer.unwrap(
-		Effect.map(AnamnesisEngine, (inner) =>
-			Layer.succeed(AnamnesisEngine, platformPreferringEngine(inner)),
-		),
-	).pipe(Layer.provide(envAnamnesisEngineLive));
+	// F2: every AnamnesisEngine driver binds the engine over an
+	// env-derived LlmPort routed through `preferringLlmPortLive` — the
+	// ai-provider plugin's PlatformLlm capability wins over env
+	// providers per call, env is the (b) fallback, the heuristic
+	// extractor the (c) floor. The platform-llm bridge is dissolved:
+	// the precedence lives inside the port itself (@physal/eval-core).
+	const AnamnesisEngineLive = envAnamnesisEngineLive;
 	// Telemetry port: driver-selected exporter set (OTLP when configured,
 	// console JSON otherwise) — provides Logger/Tracer references, the
-	// Telemetry service, metric instrumentation and KTB_LOG_LEVEL.
+	// Telemetry service, metric instrumentation and the LOG_LEVEL var.
 	const TelemetryLive = layerFor<Telemetry>(Telemetry.key, env);
 	// Eval validator runner — absent unless the local pipeline env is
-	// wired; the plugin then leaves run rows `queued` (P-081).
+	// wired; the plugin then leaves run rows `queued`.
 	const EvalRunnerLive = optionalLayerFor<EvalRunner>(EvalRunner.key, env);
 	const EvalArtifactsLive = optionalLayerFor<EvalArtifacts>(EvalArtifacts.key, env);
-	// PL-007/WS-E: the generic jobs enqueue port as an Effect service —
+	// the generic jobs enqueue port as an Effect service —
 	// the same AUDIO_QUEUE transport + job_runs projection the
 	// ServerRuntime.jobs capability wraps (apps/web lib/platform.ts
 	// builds that enqueuer from the same binding). Unbound → no Jobs
@@ -564,10 +717,19 @@ export const createApp = <E extends AppEnv>(env: E, options?: AppOptions) => {
 	const JobsLive =
 		jobsQueue === undefined
 			? Layer.empty
-			: Layer.succeed(Jobs, makeJobs({ send: (envelope) => jobsQueue.send(envelope), db }));
-	// Entity cipher port (T-140): passthrough until ZK keyring drivers
+			: Layer.succeed(Jobs, makeJobs({ send: queueSend(jobsQueue), db }));
+	// Outbox port (@physal/outbox): reliable-delivery writes — always bound
+	// (Db is unconditional); plugins enqueue via serviceOption and the
+	// edge's drain sweep + deliverer registry handle delivery. The auth
+	// email callbacks above write rows directly through the repo
+	// helpers (they are plain async hooks, not Effect code).
+	const OutboxLive = Layer.succeed(Outbox, makeOutbox({ db }));
+	// Entity cipher port: passthrough until ZK keyring drivers
 	// exist — plugins resolve it via serviceOption like other ports.
 	const EntityCipherLive = layerFor<EntityCipher>(EntityCipher.key, env);
+	// Vault KEK keyring (P-098 C1): bound only when VAULT_MASTER_KEY is
+	// set — absent, Secrets ops fail closed via serviceOption.
+	const SecretKeyringLive = optionalLayerFor<SecretKeyring>(SecretKeyring.key, env);
 	// LLM script generation for persona cohorts — bound only when an
 	// ACP endpoint is configured; the service degrades to templates.
 	const LlmLive = optionalLayerFor<LlmPort>(LlmPort.key, env);
@@ -578,7 +740,7 @@ export const createApp = <E extends AppEnv>(env: E, options?: AppOptions) => {
 	// the ai-provider plugin's PlatformDecisions resolves `systemone`
 	// platform defaults through it.
 	const DecisionsFactoryLive = optionalLayerFor<DecisionsFactory>(DecisionsFactory.key, env);
-	// Platform admin gate (P-026): env allowlist resolved once here; the
+	// Platform admin gate: env allowlist resolved once here; the
 	// gate fails closed (Forbidden) when the list is unset/empty. The
 	// RBAC hook admits role-based superadmins: an allow grant on
 	// (platform, admin) — e.g. the seeded `superadmin` role — passes the
@@ -602,14 +764,14 @@ export const createApp = <E extends AppEnv>(env: E, options?: AppOptions) => {
 				),
 		}),
 	);
-	// Runtime plugin enable/config state (P-058): the service is built
+	// Runtime plugin enable/config state: the service is built
 	// from the discovered registry (ids, dep edges, meta.config schemas)
 	// over the Db port — provided here so plugin layers, server fns and
 	// the CQRS gate below all share one instance. `.pipe(Layer.provide(
-	// DbLive))` wires the sibling Db output in explicitly (mergeAll does
+	// AppDbLive))` wires the sibling Db output in explicitly (mergeAll does
 	// not), leaving only `Binding` for the outer provideMerge.
-	const PluginStatesLive = makePluginStatesLive(plugins).pipe(Layer.provide(DbLive));
-	// Document-store collection registry (P-089): the ordered plugin
+	const PluginStatesLive = makePluginStatesLive(plugins).pipe(Layer.provide(AppDbLive));
+	// Document-store collection registry: the ordered plugin
 	// graph's `document.collection` contributions, collected once at
 	// composition — same injection pattern as PluginStates above. The
 	// document-store plugin's service layer consumes it via
@@ -624,20 +786,20 @@ export const createApp = <E extends AppEnv>(env: E, options?: AppOptions) => {
 	);
 	// View-definition registry (view.def contributions): same
 	// composition-time collection as DocumentCollections — the
-	// @ktb/views service layer consumes it via `ViewDefinitions`
+	// @physal/views service layer consumes it via `ViewDefinitions`
 	// (with the same owner→pkg enablement index). Enablement is NOT
 	// filtered here: defs are static composition data and the Views
 	// service re-checks each def's owner against
 	// PluginStates.enabledIds() per request.
 	const ViewDefinitionsLive = Layer.succeed(ViewDefinitions, makeViewDefinitions(plugins));
 	// Api-exposure registry (api.expose contributions): same
-	// composition-time collection — the @ktb/api service layer consumes
+	// composition-time collection — the @physal/api service layer consumes
 	// it via `ApiExposures` (with the same owner→pkg enablement index).
 	// Enablement is likewise enforced at request time inside the Api
 	// service, not at composition.
 	const ApiExposuresLive = Layer.succeed(ApiExposures, makeApiExposures(plugins));
 	// Trigger-definition registry (trigger.def contributions): same
-	// composition-time collection — the @ktb/triggers service layer
+	// composition-time collection — the @physal/triggers service layer
 	// consumes it via `TriggerDefinitions` (which also carries the
 	// owner→pkg enablement index built here). Enablement is NOT
 	// filtered at composition: the Triggers service re-checks each
@@ -645,13 +807,13 @@ export const createApp = <E extends AppEnv>(env: E, options?: AppOptions) => {
 	// toggles apply without a layer rebuild.
 	const TriggerDefinitionsLive = Layer.succeed(TriggerDefinitions, makeTriggerDefinitions(plugins));
 	// Flow-definition registry (flow.def contributions): same
-	// composition-time collection — the @ktb/flows service layer
+	// composition-time collection — the @physal/flows service layer
 	// consumes it via `FlowDefinitions` (with the same owner→pkg
 	// enablement index). Enablement is likewise enforced at request
 	// time inside the Flows service, not here.
 	const FlowDefinitionsLive = Layer.succeed(FlowDefinitions, makeFlowDefinitions(plugins));
 	// Wizard-definition registry (wizard.def contributions): same
-	// composition-time collection — the @ktb/wizards service layer
+	// composition-time collection — the @physal/wizards service layer
 	// consumes it via `WizardDefinitions` (which also carries the
 	// owner→pkg enablement index built here) to verify client-supplied
 	// definition snapshots are real contributions, not forgeries.
@@ -659,8 +821,19 @@ export const createApp = <E extends AppEnv>(env: E, options?: AppOptions) => {
 	// each contributed def's owner against PluginStates.enabledIds()
 	// at startRun, so toggles apply without a layer rebuild.
 	const WizardDefinitionsLive = Layer.succeed(WizardDefinitions, makeWizardDefinitions(plugins));
+	// Notification-ingestion registry (notificationIngestions manifest
+	// field): same composition-time collection — the @physal/framework/notifications
+	// service layer consumes it via `NotificationIngestions` and
+	// subscribes each `{ event, project }` entry on the app-wide
+	// EventBus. Enablement is NOT filtered here (same contract as the
+	// other registries): a disabled producer's entries stay subscribed
+	// but its events are never dispatched.
+	const NotificationIngestionsLive = Layer.succeed(
+		NotificationIngestions,
+		makeNotificationIngestions(plugins),
+	);
 	const RoutesLive = Layer.succeed(Routes, makeRoutes(collectRouteDefinitions(plugins)));
-	// Request-middleware registry (PL-015/P-110): the serializable view
+	// Request-middleware registry: the serializable view
 	// behind /platform/middleware — collected stage metadata (handlers
 	// stripped) in effective order plus the page-route projection the
 	// per-route chain inspector resolves against. Enablement is NOT
@@ -701,11 +874,12 @@ export const createApp = <E extends AppEnv>(env: E, options?: AppOptions) => {
 	// layer build instead of typing an error channel every consumer
 	// would have to erase.
 	const PipelineRegistryLive = pipelineRegistryLive(plugins).pipe(Layer.orDie);
-	// Orchestrator registry (P-120 cutover): every plugin manifest's
+	// Orchestrator registry (cutover): every plugin manifest's
 	// `orchestrations` packs — pipeline.transcript's
-	// consultation-transcript OrchestrationDef twin today — collected
-	// in topo order alongside PipelineRegistryLive. `builtinKinds`
-	// seeds the engine vocabulary (ai/emit/gate/poll/subworkflow)
+	// consultation-transcript OrchestrationDef twin and ai.provider.
+	// services' kinds-only `ai` pack today — collected in topo order
+	// alongside PipelineRegistryLive. `builtinKinds` seeds the
+	// domain-blind engine vocabulary (emit/gate/poll/subworkflow)
 	// ahead of pack kinds so manifest defs may reference them; pack
 	// kinds that shadow a builtin id fail layer build loudly. Same
 	// orDie contract: registration failures are programming errors.
@@ -715,8 +889,9 @@ export const createApp = <E extends AppEnv>(env: E, options?: AppOptions) => {
 	const core = Layer.mergeAll(
 		BotLive,
 		CaptchaLive,
+		CalendarsLive,
 		EmailLive,
-		DbLive,
+		AppDbLive,
 		AuthServiceLive,
 		ApiKeysLive,
 		AccountsLive,
@@ -725,7 +900,9 @@ export const createApp = <E extends AppEnv>(env: E, options?: AppOptions) => {
 		EvalRunnerLive,
 		EvalArtifactsLive,
 		JobsLive,
+		OutboxLive,
 		EntityCipherLive,
+		SecretKeyringLive,
 		LlmLive,
 		LlmFactoryLive,
 		DecisionsFactoryLive,
@@ -737,18 +914,19 @@ export const createApp = <E extends AppEnv>(env: E, options?: AppOptions) => {
 		TriggerDefinitionsLive,
 		FlowDefinitionsLive,
 		WizardDefinitionsLive,
+		NotificationIngestionsLive,
 		RoutesLive,
 		MiddlewareStagesLive,
 		PipelineRegistryLive,
 		OrchestratorRegistryLive,
 		EnvCorrectorLive,
-		// External document-ref target registry (T-149): entity owners
+		// External document-ref target registry: entity owners
 		// register existence checkers into this shared instance from
 		// their service layers; DocumentStore resolves entity refs
 		// through it. Static composition data like DocumentCollections —
 		// provided unconditionally, consumed via serviceOption.
 		DocumentRefTargetsLive,
-		// Element-kind registry (P-102): kind owners (rich-text today)
+		// Element-kind registry: kind owners (rich-text today)
 		// register their server descriptor at layer build; consumers
 		// resolve refs through it. Same unconditional-provide /
 		// serviceOption-consume contract as DocumentRefTargetsLive.
@@ -757,8 +935,13 @@ export const createApp = <E extends AppEnv>(env: E, options?: AppOptions) => {
 		// inside their service layers (CQRS event surface).
 		makeEventBus(),
 		...TenantResolverLive,
+		// Caller-supplied extras LAST: Context.mergeAll is right-biased,
+		// so a coreLayer providing the same service tag as a
+		// driver-selected impl wins — the test-stub seam. Plugin layers
+		// and the CQRS buses are provided `core`, so they see these too.
+		...coreLayers,
 	);
-	// App-wide CQRS buses (P-049): each group's dispatcher is built once,
+	// App-wide CQRS buses: each group's dispatcher is built once,
 	// wrapped in shared middleware, folded into an erased DispatchTable,
 	// and served as QueryBus/CommandBus for dynamic dispatch
 	// (`bus.execute(Def, payload)`). Typed `dispatcher(Group)` remains
@@ -794,7 +977,7 @@ export const createApp = <E extends AppEnv>(env: E, options?: AppOptions) => {
 					return yield* Effect.failCause(exit.cause);
 				}),
 	];
-	// Enabled-state gate (P-058): services layers always compose
+	// Enabled-state gate: services layers always compose
 	// (ManagedRuntime can't recompose per toggle), so dispatch is the
 	// fail-closed seam — a group's handlers are unreachable while EVERY
 	// plugin of its package (`plugins/<pkg>`) is disabled. Membership
@@ -989,11 +1172,11 @@ export const createApp = <E extends AppEnv>(env: E, options?: AppOptions) => {
 	 * Run an Effect program as an authenticated user: binds `Principal`
 	 * and the resolved `Tenant` for the duration of the effect, so domain
 	 * services enforce authorization and tenant scoping themselves
-	 * (defense in depth — handlers no longer need per-call
+	 * (defense in depth — handlers need no per-call
 	 * `requirePermission`/`scopedRepo` bypasses).
 	 *
 	 * `tenantSelector` is the opaque selector the route layer extracted
-	 * from the request (see `tenantSelectorFromHeaders` in @ktb/tenant);
+	 * from the request (see `tenantSelectorFromHeaders` in @physal/tenant);
 	 * it is resolved through the bound `TenantResolver` INSIDE the
 	 * per-request effect scope — never cached across requests. Omit it
 	 * (or pass `null`) for the resolver's default path; when no resolver
@@ -1005,7 +1188,7 @@ export const createApp = <E extends AppEnv>(env: E, options?: AppOptions) => {
 	 * actor is carried on `Principal.actorId`, and the tenant resolves
 	 * for the actor — memberships belong to the person signed in. The
 	 * caller is trusted to have validated the delegation, exactly as it
-	 * is trusted for `user.id` (see `getDoctorUser` in @ktb/server-fns).
+	 * is trusted for `user.id` (see `getDoctorUser` in @physal/server-fns).
 	 */
 	const runAs = <A, E>(
 		user: { readonly id: string; readonly email?: string; readonly actorId?: string },
@@ -1039,7 +1222,7 @@ export const createApp = <E extends AppEnv>(env: E, options?: AppOptions) => {
 		);
 
 	/**
-	 * LLM transcript cleanup (P-017, P-120 cutover) — a thin shell over
+	 * LLM transcript cleanup (cutover) — a thin shell over
 	 * the `consultation-transcript` cleanup chain: ASR-error gating
 	 * through the platform DECISION endpoint, reversible-edit
 	 * correction through the platform GENERATIVE endpoint, env
@@ -1081,7 +1264,7 @@ export const createApp = <E extends AppEnv>(env: E, options?: AppOptions) => {
 		);
 
 	/**
-	 * Edge access log (T-105): emits `http.access` through the configured
+	 * Edge access log: emits `http.access` through the configured
 	 * logger set (console JSON + OTLP) for EVERY request — including
 	 * routes that never enter `run`/`runAs`. The request middleware runs
 	 * outside the Effect runtime, so it reaches this via the app's
@@ -1124,6 +1307,7 @@ export const createApp = <E extends AppEnv>(env: E, options?: AppOptions) => {
 		plugins,
 		BindingLive,
 		CaptchaLive,
+		CalendarsLive,
 		EmailLive,
 		AppLive,
 		runtime,
@@ -1136,3 +1320,13 @@ export const createApp = <E extends AppEnv>(env: E, options?: AppOptions) => {
 		auth,
 	};
 };
+
+/**
+ * Production composition root: the full discovered plugin registry +
+ * {@link defaultDrivers} + filesystem-discovered {@link cqrsGroups}.
+ * Deploy targets (apps/web) call this once with their env and
+ * re-export the pieces they need; tests and alternate apps compose
+ * through {@link buildApp} directly.
+ */
+export const createApp = <E extends AppEnv>(env: E, options?: AppOptions) =>
+	buildApp<E>({ env, plugins, options, coreLayers: options?.coreLayers });

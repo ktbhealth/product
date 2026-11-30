@@ -11,7 +11,7 @@ vi.mock("@tanstack/react-router", async () => {
 	};
 });
 
-import type { KeyringService } from "@ktb/crypto/keyring";
+import type { KeyringService } from "@physal/framework/crypto/keyring";
 
 const mocks = vi.hoisted(() => ({
 	decryptPatient: vi.fn(),
@@ -340,7 +340,7 @@ describe("PatientFormPage — pt-BR", () => {
 	});
 });
 
-describe("PatientFormPage — ZK (T-144)", () => {
+describe("PatientFormPage — ZK", () => {
 	const zkApi: PatientZkApi = {
 		devices: vi.fn(async () => []),
 		dekEnvelopes: vi.fn(async () => ({})),

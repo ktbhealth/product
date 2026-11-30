@@ -1,6 +1,6 @@
 import { createContext } from "react";
 
-import type { JobStatusValue } from "@ktbhealth/ui/components/job-status";
+import type { JobStatusValue } from "@physal/framework/ui/components/job-status";
 
 /**
  * One row in the console jobs feed. Serializable — the host maps domain

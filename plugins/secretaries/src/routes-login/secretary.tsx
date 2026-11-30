@@ -1,5 +1,5 @@
 import { doctorContextFn } from "@ktb/doctors/fns";
-import { createPluginFileRoute, pluginEnabledFn } from "@ktb/server-fns";
+import { createPluginFileRoute, pluginEnabledFn } from "@physal/framework/server-fns";
 
 import { emailEnabledFn, localeFn } from "../fns.ts";
 import { secretaryMessages } from "../i18n.ts";
@@ -22,7 +22,7 @@ export const Route = createPluginFileRoute("secretaries.routes")("/login/secreta
 	loader: async () => ({
 		locale: await localeFn(),
 		emailEnabled: await emailEnabledFn(),
-		// The doctor cross-link follows the /login picker's rule (P-058):
+		// The doctor cross-link follows the /login picker's rule:
 		// the clinical portal and the doctors package must be live.
 		doctorLoginEnabled: (
 			await Promise.all(

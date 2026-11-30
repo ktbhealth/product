@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { reactStartMock, reactStartServerMock } from "@ktb/server-fns/testing";
+import { reactStartMock, reactStartServerMock } from "@physal/framework/server-fns/testing";
 import * as Effect from "effect/Effect";
 
 // portalAudiencesFn + the portalAudienceAllows failure path (fns.ts):
@@ -26,9 +26,55 @@ vi.mock("#/lib/auth.ts", () => ({
 	ensureDoctorUser: async () => state.user,
 }));
 
+// These handlers resolve session + the app runtime through
+// @physal/server-fns (not #/lib/auth.ts) — mirror state.user there and
+// rebuild the wrappers on top of the mock so `run` reaches the same
+// service overrides as the #/lib/platform.ts mock below.
+vi.mock("@physal/framework/server-fns", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@physal/framework/server-fns")>();
+	const Effect = await import("effect/Effect");
+	const { PluginStates } = await import("@physal/framework/platform/plugin-states");
+	const { PortalAudience } = await import("@physal/framework/portal");
+	const states = {
+		isEnabled: () => Effect.succeed(true),
+		enabledIds: () => Effect.succeed(new Set<string>()),
+		config: () => Effect.succeed(undefined),
+		setEnabled: () => Effect.void,
+		setConfig: () => Effect.void,
+		entries: () => Effect.succeed([]),
+	};
+	const runAs = async (_user: unknown, effect: any) => {
+		let e = effect.pipe(Effect.provideService(PluginStates, states as never));
+		if (state.audiences !== undefined) {
+			e = e.pipe(
+				Effect.provideService(PortalAudience, {
+					audiences: () =>
+						state.audiences === null
+							? Effect.fail(new Error("audience down"))
+							: Effect.succeed(state.audiences as ReadonlySet<string>),
+				} as never),
+			);
+		}
+		return Effect.runPromise(e);
+	};
+	const asUser = async () => {
+		if (state.user === null) throw new Error("unauthenticated");
+		return state.user;
+	};
+	return {
+		...actual,
+		getSessionUser: async () => state.user,
+		getDoctorUser: async () => state.user,
+		ensureSessionUser: asUser,
+		ensureDoctorUser: asUser,
+		runAs,
+		...actual.serverFnHandlerMocks(),
+	};
+});
+
 vi.mock("#/lib/platform.ts", async () => {
-	const { PluginStates } = await import("@ktb/platform/plugin-states");
-	const { PortalAudience } = await import("@ktb/portal");
+	const { PluginStates } = await import("@physal/framework/platform/plugin-states");
+	const { PortalAudience } = await import("@physal/framework/portal");
 	const states = {
 		isEnabled: () => Effect.succeed(true),
 		enabledIds: () => Effect.succeed(new Set<string>()),
@@ -71,7 +117,7 @@ vi.mock("#/lib/platform.ts", async () => {
 	};
 });
 
-import type { PanelPage } from "@ktb/kernel";
+import type { PanelPage } from "@physal/framework/kernel";
 import { portalPages } from "./registry.ts";
 import { portalAudiencesFn, pluginStatesFn, portalPageDataFn } from "./fns.ts";
 

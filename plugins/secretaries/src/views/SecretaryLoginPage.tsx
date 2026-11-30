@@ -1,24 +1,24 @@
 import { Link } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
-import { authClient } from "@ktb/auth-better/client";
-import { ForgotPasswordLink } from "@ktb/auth-plugin/views";
-import { sliceMessages } from "@ktb/i18n";
-import type { PageI18nSlice } from "@ktb/kernel";
+import { authClient } from "@physal/framework/auth-better/client";
+import { ForgotPasswordLink } from "@physal/framework/auth-plugin/views";
+import { sliceMessages } from "@physal/framework/i18n";
+import type { PageI18nSlice } from "@physal/framework/kernel";
 
-import { Alert, AlertDescription } from "@ktbhealth/ui/components/alert";
-import { Button } from "@ktbhealth/ui/components/button";
+import { Alert, AlertDescription } from "@physal/framework/ui/components/alert";
+import { Button } from "@physal/framework/ui/components/button";
 import {
 	Card,
 	CardContent,
 	CardDescription,
 	CardHeader,
 	CardTitle,
-} from "@ktbhealth/ui/components/card";
-import { Input } from "@ktbhealth/ui/components/input";
-import { Label } from "@ktbhealth/ui/components/label";
-import { Spinner } from "@ktbhealth/ui/components/spinner";
-import { Tabs, TabsList, TabsTrigger } from "@ktbhealth/ui/components/tabs";
-import { Turnstile } from "@ktbhealth/ui/components/turnstile";
+} from "@physal/framework/ui/components/card";
+import { Input } from "@physal/framework/ui/components/input";
+import { Label } from "@physal/framework/ui/components/label";
+import { Spinner } from "@physal/framework/ui/components/spinner";
+import { Tabs, TabsList, TabsTrigger } from "@physal/framework/ui/components/tabs";
+import { Turnstile } from "@physal/framework/ui/components/turnstile";
 
 import { secretaryMessages, I18N_NAMESPACE } from "../i18n.ts";
 
@@ -49,11 +49,11 @@ export function SecretaryLoginPage({
 	doctorLoginEnabled,
 	api,
 }: {
-	/** DB catalog slice for this route's namespaces (PL-008). */
+	/** DB catalog slice for this route's namespaces. */
 	i18n?: PageI18nSlice;
 	readonly locale: string;
 	readonly emailEnabled: boolean;
-	/** Whether /login/doctor's whole flow is live (P-058) — the /login
+	/** Whether /login/doctor's whole flow is live — the /login
 	 * picker's rule, resolved by the route loader. */
 	readonly doctorLoginEnabled: boolean;
 	readonly api: SecretaryLoginApi;

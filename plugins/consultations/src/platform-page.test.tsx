@@ -18,7 +18,7 @@ vi.mock("@tanstack/react-router", async () => {
 	};
 });
 
-import type { PanelPageContext } from "@ktb/kernel";
+import type { PanelPageContext } from "@physal/framework/kernel";
 
 import type { AdminConsultationRow } from "./index.ts";
 import { ConsultationsPlatformPage } from "./platform-page.tsx";

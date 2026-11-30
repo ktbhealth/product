@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useRouter } from "@tanstack/react-router";
 
-import { makeKeyring } from "@ktb/crypto/keyring";
-import { sliceMessages } from "@ktb/i18n";
-import type { PageContext } from "@ktb/kernel";
+import { makeKeyring } from "@physal/framework/crypto/keyring";
+import { sliceMessages } from "@physal/framework/i18n";
+import type { PageContext } from "@physal/framework/kernel";
 import { decryptPatients, isCipheredPatient } from "@ktb/patients/zk";
-import { vaultStateFn } from "@ktb/vault/fns";
+import { vaultStateFn } from "@physal/framework/vault/fns";
 
 import { approvePatientLinkFn, invitePatientFn, revokePatientLinkFn } from "../fns.ts";
 import { patientAccessMessages, I18N_NAMESPACE } from "../i18n.ts";
@@ -28,12 +28,11 @@ type PatientAccessPortalData =
 	| { readonly view: "missing" };
 
 /** /portal/<instance>/patient-access/<id> — the access surface inside
- * the portal shell (P-081). Server actions stay on this plugin's fns,
+ * the portal shell. Server actions stay on this plugin's fns,
  * which run as the acting doctor like the loaders do. On a ZK tenant
  * the record name arrives as an envelope — this device decrypts it
- * when it holds the patient DEK and runs the T-148 grant pass that
- * wraps record DEKs to the portal devices of the active links, same
- * as the retired /patient-access/$patientId route did. */
+ * when it holds the patient DEK and runs the grant pass that
+ * wraps record DEKs to the portal devices of the active links. */
 export function PatientAccessPortalPage({ data, ctx }: { data: unknown; ctx: PageContext }) {
 	const router = useRouter();
 	// The instance this page renders under — "/portal/doctor/…" →
@@ -79,7 +78,7 @@ export function PatientAccessPortalPage({ data, ctx }: { data: unknown; ctx: Pag
 				/* v8 ignore next -- decryptPatients preserves the row count */
 				if (live && row !== undefined && !isCipheredPatient(row)) setPatientName(row.name);
 			}
-			// T-148 grant pass: wrap the record + ciphered consultation
+			// grant pass: wrap the record + ciphered consultation
 			// DEKs to every registered portal device of the active
 			// links. Best-effort — a device that cannot unwrap a record
 			// simply leaves it for one that can.

@@ -2,14 +2,14 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowLeftIcon, BrainIcon, CheckIcon, ClipboardListIcon, DownloadIcon } from "lucide-react";
 
-import { sliceMessages } from "@ktb/i18n";
-import type { PageI18nSlice } from "@ktb/kernel";
+import { sliceMessages } from "@physal/framework/i18n";
+import type { PageI18nSlice } from "@physal/framework/kernel";
 
-import { Dialog } from "@ktbhealth/ui/components/app-dialog";
-import { Toast, type ToastData } from "@ktbhealth/ui/components/app-toast";
-import { Alert } from "@ktbhealth/ui/components/alert";
-import { Badge } from "@ktbhealth/ui/components/badge";
-import { Button, buttonVariants } from "@ktbhealth/ui/components/button";
+import { Dialog } from "@physal/framework/ui/components/app-dialog";
+import { Toast, type ToastData } from "@physal/framework/ui/components/app-toast";
+import { Alert } from "@physal/framework/ui/components/alert";
+import { Badge } from "@physal/framework/ui/components/badge";
+import { Button, buttonVariants } from "@physal/framework/ui/components/button";
 import {
 	Card,
 	CardAction,
@@ -17,46 +17,46 @@ import {
 	CardFooter,
 	CardHeader,
 	CardTitle,
-} from "@ktbhealth/ui/components/card";
-import { Checkbox } from "@ktbhealth/ui/components/checkbox";
+} from "@physal/framework/ui/components/card";
+import { Checkbox } from "@physal/framework/ui/components/checkbox";
 import {
 	Empty,
 	EmptyDescription,
 	EmptyHeader,
 	EmptyMedia,
 	EmptyTitle,
-} from "@ktbhealth/ui/components/empty";
-import { Field, FieldError, FieldLabel } from "@ktbhealth/ui/components/field";
-import { Input } from "@ktbhealth/ui/components/input";
-import { Label } from "@ktbhealth/ui/components/label";
-import { PageContainer } from "@ktbhealth/ui/components/page-container";
+} from "@physal/framework/ui/components/empty";
+import { Field, FieldError, FieldLabel } from "@physal/framework/ui/components/field";
+import { Input } from "@physal/framework/ui/components/input";
+import { Label } from "@physal/framework/ui/components/label";
+import { PageContainer } from "@physal/framework/ui/components/page-container";
 import {
 	ResizableHandle,
 	ResizablePanel,
 	ResizablePanelGroup,
-} from "@ktbhealth/ui/components/resizable";
-import { PageHeader } from "@ktbhealth/ui/components/page-header";
-import { ScrollArea } from "@ktbhealth/ui/components/scroll-area";
+} from "@physal/framework/ui/components/resizable";
+import { PageHeader } from "@physal/framework/ui/components/page-header";
+import { ScrollArea } from "@physal/framework/ui/components/scroll-area";
 import {
 	Select,
 	SelectContent,
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
-} from "@ktbhealth/ui/components/select";
+} from "@physal/framework/ui/components/select";
 import {
 	Breadcrumb,
 	BreadcrumbItem,
 	BreadcrumbList,
 	BreadcrumbSeparator,
-} from "@ktbhealth/ui/components/breadcrumb";
-import { Spinner } from "@ktbhealth/ui/components/spinner";
-import { Tabs, TabsList, TabsTrigger } from "@ktbhealth/ui/components/tabs";
-import { Textarea } from "@ktbhealth/ui/components/textarea";
+} from "@physal/framework/ui/components/breadcrumb";
+import { Spinner } from "@physal/framework/ui/components/spinner";
+import { Tabs, TabsList, TabsTrigger } from "@physal/framework/ui/components/tabs";
+import { Textarea } from "@physal/framework/ui/components/textarea";
 import { anamnesisToText } from "@ktb/anamnesis";
 import type { Anamnesis, AnamnesisSectionKey } from "@ktb/anamnesis";
 import { SAMPLE_TRANSCRIPT } from "@ktb/anamnesis";
-import { encryptToBlob } from "@ktb/crypto/stream";
+import { encryptToBlob } from "@physal/framework/crypto/stream";
 import { birthDateFromAge, errorMessage, type PatientErrors } from "@ktb/patients/record";
 import {
 	type AccessChoice,
@@ -135,7 +135,7 @@ export interface NewConsultationApi {
 		data: {
 			consultationId: number;
 			/** Parsed document for plaintext writes; a `v1.` envelope for
-			 * `ciphered: true` writes (T-145). */
+			 * `ciphered: true` writes. */
 			anamnesis: Anamnesis | string;
 			engine: string;
 			// Tri-state: undefined keeps the link, null clears it.
@@ -173,7 +173,7 @@ export interface NewConsultationApi {
 		data: { patientId: number; email: string };
 	}): Promise<{ ok: true; emailed: boolean } | { ok: false; error: string }>;
 	/**
-	 * Optional (ZK, T-148): registered portal-device pubkeys of users
+	 * Optional (ZK): registered portal-device pubkeys of users
 	 * holding an active link to `patientId` — save wraps the record DEK
 	 * to them so the portal can decrypt it at once.
 	 */
@@ -198,18 +198,18 @@ export function NewConsultationPage({
 	/** Preselect a patient (e.g. "New consultation" from the patient record). */
 	initialPatientId?: number;
 	/** Pre-created record to fill instead of minting a new one — the
-	 * agenda's "start consult" shell (T-257). The first save writes the
+	 * agenda's "start consult" shell. The first save writes the
 	 * transcript into it; ZK tenants skip it (the shell has no DEK). */
 	resumeConsultationId?: number;
 	api: NewConsultationApi;
 	backend: TranscriptionBackend;
-	/** DB catalog slice for this route's namespaces (PL-008). */
+	/** DB catalog slice for this route's namespaces. */
 	i18n?: PageI18nSlice;
 	/** Active UI locale, injected by the host (route loader / panel ctx). */
 	locale?: string;
-	/** Portal instance base path — internal links stay under it (P-081). */
+	/** Portal instance base path — internal links stay under it. */
 	portalBase?: string;
-	/** ZK context (T-145): present only on ZK tenants — extraction runs
+	/** ZK context: present only on ZK tenants — extraction runs
 	 * locally and the saved record is encrypted + client-signed before
 	 * it leaves the browser. */
 	zk?: ConsultationZk;
@@ -236,7 +236,7 @@ export function NewConsultationPage({
 	// lands here as sent/unsent, or as an "ask" retry form when the invite
 	// failed or the up-front lookup was unavailable.
 	const [access, setAccess] = useState<AccessOutcome | null>(null);
-	// T-258: the access decision is made up front, per patient —
+	// the access decision is made up front, per patient —
 	// standings come from patientAccess, choices from the card.
 	const accessEnabled =
 		typeof api.patientAccess === "function" && typeof api.invitePatient === "function";
@@ -282,7 +282,7 @@ export function NewConsultationPage({
 	const [dictating, setDictating] = useState(false);
 	const [elapsedSec, setElapsedSec] = useState(0);
 	const dictationStartRef = useRef(0);
-	// Audio pipeline (P-015/P-018): after save, the session recording is
+	// Audio pipeline: after save, the session recording is
 	// uploaded and the detail is polled for server/corrected transcripts.
 	const [audioConsultId, setAudioConsultId] = useState<number | null>(null);
 	const [viewedText, setViewedText] = useState<TranscriptView | null>(null);
@@ -325,7 +325,7 @@ export function NewConsultationPage({
 		return () => clearInterval(i);
 	}, [dictating]);
 
-	// Look up the picked patient's portal standing once (T-258). Results
+	// Look up the picked patient's portal standing once. Results
 	// are keyed by patient, so a late answer for a patient the doctor
 	// already switched away from is harmless; until it lands the card
 	// stays hidden and a save asks after the fact.
@@ -387,13 +387,13 @@ export function NewConsultationPage({
 	}
 
 	/**
-	 * ADR-0002 fallback: when a finished capture session looks low-quality
+	 * fallback: when a finished capture session looks low-quality
 	 * (little transcript per voiced second), re-transcribe the recorded
 	 * audio on the server and splice the result in place of the local
 	 * lines. No-op for transcribers without stats/recording support.
 	 */
 	async function maybeServerFallback(mode: "mic" | "tab" | "dict") {
-		// T-145: ZK tenants never send audio/transcript to the server —
+		// ZK tenants never send audio/transcript to the server —
 		// the reprocess fallback is a plaintext upload, so it is skipped.
 		if (zk) return;
 		const tr = mode === "tab" ? tabRef.current : transcriberRef.current;
@@ -547,7 +547,7 @@ export function NewConsultationPage({
 	}
 
 	/**
-	 * P-015 client half: push the session recording to R2 after the
+	 * client half: push the session recording to R2 after the
 	 * consultation exists. The endpoint keeps a single audio object per
 	 * consultation, so only one blob is uploaded — the call-tab capture
 	 * (both parties) wins over the mic, which wins over an uploaded file.
@@ -563,7 +563,7 @@ export function NewConsultationPage({
 			const blob = tabBlob ?? micBlob ?? pendingUploadBlob.current;
 			if (!blob || blob.size === 0) return;
 			uploadedAudioFor.current.add(id);
-			// T-147: under ZK the recording is chunked-encrypted with the
+			// under ZK the recording is chunked-encrypted with the
 			// consultation DEK before upload — the server stores ciphertext
 			// and the Whisper queue never sees it. Fail closed: no grant,
 			// no upload.
@@ -600,7 +600,7 @@ export function NewConsultationPage({
 		setError(null);
 		setSavedId(null);
 		try {
-			// T-145/T-146: under ZK the transcript never leaves the
+			// under ZK the transcript never leaves the
 			// device for KTB — extraction runs locally through the
 			// clinic-configured BYOK port or the heuristic fallback.
 			const res = zk
@@ -626,7 +626,7 @@ export function NewConsultationPage({
 	}
 
 	/**
-	 * T-148: wrap `dek` to every registered portal device of the
+	 * wrap `dek` to every registered portal device of the
 	 * patient's active links (readerKind "patient") and — so the portal
 	 * can render the record name — grant the patient-record DEK to the
 	 * same readers. Best-effort: a failure never blocks the save; the
@@ -680,7 +680,7 @@ export function NewConsultationPage({
 			if (existing) {
 				let data: Parameters<NewConsultationApi["attachAnamnesis"]>[0]["data"];
 				if (zk) {
-					// T-145: encrypt the document under the record DEK and
+					// encrypt the document under the record DEK and
 					// sign the canonical hash with this device's key — the
 					// server stores ciphertext + the signed version entry.
 					const dek = await consultationDek(zk.keyring, zk.api, existing);
@@ -692,7 +692,7 @@ export function NewConsultationPage({
 						engine: engine ?? "unknown",
 						patientId,
 						ciphered: true,
-						// T-148: attach may add readers — portal devices of the
+						// attach may add readers — portal devices of the
 						// linked patient ride the same grant wire.
 						grants: await portalGrants(zk, dek, patientId),
 						version,
@@ -715,11 +715,11 @@ export function NewConsultationPage({
 			} else {
 				let payload: Record<string, unknown>;
 				if (zk) {
-					// T-145: mint the record DEK, wrap it to every approved
+					// mint the record DEK, wrap it to every approved
 					// clinic device, encrypt transcript + anamnesis and sign
 					// the version — grants travel with the create.
 					const { dek, grants } = await newConsultationDek(zk.keyring, zk.api);
-					// T-148: portal devices of the linked patient join the
+					// portal devices of the linked patient join the
 					// grant list at creation (readerKind "patient").
 					grants.push(...(await portalGrants(zk, dek, patientId)));
 					const encrypted = await encryptConsultationDraft(dek, { transcript, anamnesis });
@@ -746,7 +746,7 @@ export function NewConsultationPage({
 			if (!id) throw new Error(t.newConsultation.saveFailed);
 			if (consented) await api.recordConsent({ data: id });
 			setSavedId(id);
-			// T-145+T-147: the upload runs under ZK too — uploadSessionAudio
+			// +the upload runs under ZK too — uploadSessionAudio
 			// encrypts with the record DEK first, so no plaintext audio ever
 			// leaves the device (fail-closed when the grant is missing).
 			void uploadSessionAudio(id);
@@ -784,7 +784,7 @@ export function NewConsultationPage({
 	}
 
 	/**
-	 * Act on the up-front access decision (T-258): send when the doctor
+	 * Act on the up-front access decision: send when the doctor
 	 * chose to, stay quiet when they declined. An unusable email or a
 	 * failed invite comes back as the dialog's retry form; an unknown
 	 * standing falls back to asking after the fact.
@@ -971,7 +971,7 @@ export function NewConsultationPage({
 										data: { name: patientName, birthDate: birthDateFromAge(age) },
 									});
 									if (!res.ok) {
-										// Validation comes back as codes; this view is English-only (T-025).
+										// Validation comes back as codes; this view is English-only.
 										const code = Object.values(res.errors)[0];
 										setPatientError(code ? errorMessage(code, locale) : nc.patientCreateFailed);
 										return;
@@ -981,7 +981,7 @@ export function NewConsultationPage({
 									setPatientId(p.id);
 									setQuickCreatedId(p.id);
 									// A brand-new patient has no portal access — carry the
-									// quick-create answer into their access card (T-258);
+									// quick-create answer into their access card;
 									// "Yes" without a usable email stays undecided.
 									const email = newPatientAccess.email.trim();
 									accessLookedUp.current.add(p.id);
@@ -1046,7 +1046,7 @@ export function NewConsultationPage({
 					) : null}
 
 					{/* capture source — ZK tenants have no server audio/transcript
-					 * path, so upload and the meet bot stay hidden (T-145/T-147). */}
+					 * path, so upload and the meet bot stay hidden. */}
 					{mode === "live" && !zk ? (
 						<Tabs
 							value={source}
@@ -1446,7 +1446,7 @@ export function NewConsultationPage({
 					saveDialog?.kind === "ok" ? (
 						<>
 							{/* Server-side PDF reads plaintext columns — hidden
-							 * under ZK until T-146's client-side renderer. */}
+							 * under ZK until 's client-side renderer. */}
 							{!zk ? (
 								<a
 									href={`/api/consultations/${saveDialog.id}/pdf`}

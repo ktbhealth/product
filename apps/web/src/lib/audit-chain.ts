@@ -1,10 +1,14 @@
-import { insertAuditEntry, verifyAuditChain, type AuditVerifyResult } from "@ktb/audit";
-import type { DbClient } from "@ktb/db";
+import {
+	insertAuditEntry,
+	verifyAuditChain,
+	type AuditVerifyResult,
+} from "@physal/framework/audit";
+import type { DbClient } from "@physal/framework/db";
 
 import { db as platformDb } from "#/lib/platform.ts";
 
 /**
- * Scheduled audit-chain verification (T-139 follow-up): the worker's
+ * Scheduled audit-chain verification (follow-up): the worker's
  * `scheduled` handler (src/server.ts) runs this once per cron fire —
  * daily via the Alchemy `crons` trigger. `scheduled()` never fires in
  * `bun run dev`; the /platform/audit "Verify chain" action covers dev.

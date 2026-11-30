@@ -1,9 +1,11 @@
 import { createMiddleware, createStart } from "@tanstack/react-start";
 import { requestLocale } from "#/lib/i18n.ts";
 import { localeStorage } from "#/lib/locale-context.ts";
-import { accessLog } from "#/lib/access-log.ts";
-import { unwrapResponse } from "#/lib/response.ts";
-import { serverFnIdFromPathname } from "#/lib/server-fn.ts";
+import {
+	accessLog,
+	serverFnIdFromPathname,
+	unwrapResponse,
+} from "@physal/framework/observability-edge";
 import {
 	isValidTraceparent,
 	newRequestId,
@@ -14,7 +16,7 @@ import {
 	httpRequestDuration,
 	serverFnRequests,
 	serverFnRequestDuration,
-} from "@ktb/observability";
+} from "@physal/framework/observability";
 
 // Runs every request inside the locale AsyncLocalStorage so
 // currentLocale() resolves the ktb-locale cookie during SSR and in
@@ -135,7 +137,7 @@ const telemetryMiddleware = createMiddleware().server(
 		//   - 101 upgrade responses (the ACP bridge's DO handoff) —
 		//     workerd marks their headers immutable; touching them throws
 		//     "Can't modify immutable headers" AFTER the 101 is already
-		//     logged, which used to kill the socket pre-handshake.
+		//     logged, which would kill the socket pre-handshake.
 		//   - any other runtime-owned passthrough (a subrequest Response
 		//     returned unwrapped) — same immutability guard.
 		if (response && response.status !== 101) {

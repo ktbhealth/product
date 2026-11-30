@@ -8,26 +8,31 @@ import {
 	eq,
 	gt,
 	gte,
-	isNotNull,
 	isNull,
 	lt,
 	lte,
 	ne,
-	or,
+	notInArray,
 	inArray,
+	or,
 	sql,
 	type SQL,
 } from "drizzle-orm";
 
 import { EventBus, Query } from "@effect-server-utils/cqrs";
-import { Forbidden, Principal, requirePrincipalUser } from "@ktb/authz";
-import { Permissions } from "@ktb/rbac";
+import { Forbidden, Principal, requirePrincipalUser } from "@physal/framework/authz";
+import { Permissions } from "@physal/framework/rbac";
 import { Option } from "effect";
-import { Consultations } from "@ktb/consultations";
-import { Db, type DbClient } from "@ktb/db";
-import { appointments, patients } from "@ktb/db/schema";
+import { Consultations, deleteConsultationRow } from "@ktb/consultations";
+import { Db, type DbClient } from "@physal/framework/db";
+import { appointments, groups, patients } from "@ktb/app-db/schema";
 import { PatientsQueries } from "@ktb/patients/api";
-import { accessibleTenantIds, Tenant, tenantScopeCondition, tenantScopeId } from "@ktb/tenant";
+import {
+	tenantIdAccessible,
+	tenantRowScope,
+	Tenant,
+	tenantScopeId,
+} from "@physal/framework/tenant";
 
 import {
 	AppointmentCancelled,
@@ -51,6 +56,13 @@ export interface AppointmentInput {
 	readonly startsAt: Date;
 	readonly durationMin?: number;
 	readonly note?: string | null;
+	/** External-calendar identity when the row is imported/synced. */
+	readonly external?: {
+		readonly provider: string;
+		readonly calendarId: string;
+		readonly eventId: string;
+		readonly etag?: string;
+	};
 }
 
 /** Owner edit — every key optional; only the listed fields may move. */
@@ -63,7 +75,7 @@ export interface AppointmentPatch {
 
 /**
  * The owner already has a live appointment overlapping the requested
- * slot (P-119-A). Carries the clashing row id so the view can point at
+ * slot. Carries the clashing row id so the view can point at
  * it; a double-booking is a logistics error, never a silent write.
  */
 export class AppointmentConflict extends Data.TaggedError("AppointmentConflict")<{
@@ -78,20 +90,14 @@ export const DEFAULT_DURATION_MIN = 30;
 export const REMINDER_LEAD_MS = 15 * 60 * 1000;
 
 /**
- * Tenant visibility fence (P-053-B), same contract as
+ * Tenant visibility fence, same contract as
  * `patientScope` (@ktb/patients): a row is visible when the
  * `tenantScopeCondition` fence admits it AND it is either a personal
  * row the caller owns or a tenant-owned row (membership already proved
  * by the fence). Personal scope degrades to "own rows only".
  */
 export const appointmentScope = (ownerId: string) =>
-	Effect.map(tenantScopeCondition(appointments), (fence) =>
-		and(fence, or(eq(appointments.ownerId, ownerId), isNotNull(appointments.tenantId))),
-	);
-
-/** True when `tenantId` is in the caller's accessible tenant set. */
-const tenantRowVisible = (tenantId: number) =>
-	Effect.map(accessibleTenantIds, (ids) => ids.some((id) => Number(id) === tenantId));
+	tenantRowScope(appointments, appointments.ownerId, ownerId);
 
 /**
  * Row-level authz — tenant-owned rows are governed by membership (any
@@ -106,7 +112,7 @@ const authorizeAppointmentRow = (
 ) =>
 	Effect.gen(function* () {
 		if (row.tenantId !== null) {
-			if (yield* tenantRowVisible(row.tenantId)) return;
+			if (yield* tenantIdAccessible(row.tenantId)) return;
 			return yield* Effect.fail(new Forbidden({ path: action }));
 		}
 		yield* requirePrincipalUser(row.ownerId, action);
@@ -143,6 +149,11 @@ export async function createAppointment(
 		readonly startsAt: Date;
 		readonly durationMin: number;
 		readonly note?: string | null;
+		readonly externalProvider?: string;
+		readonly externalCalendarId?: string;
+		readonly externalEventId?: string;
+		readonly externalEtag?: string | null;
+		readonly syncState?: string;
 	},
 ): Promise<AppointmentRow | null> {
 	const rows = await db
@@ -166,6 +177,25 @@ export async function updateAppointment(
 	}>,
 ): Promise<AppointmentRow | null> {
 	const rows = await db.update(appointments).set(patch).where(eq(appointments.id, id)).returning();
+	return rows[0] ?? null;
+}
+
+/**
+ * Conditional consultation link for `Appointments.start` — the
+ * `consultation_id IS NULL` predicate makes the UPDATE itself the
+ * mutex: of two concurrent starts only the first returns a row, so a
+ * losing caller must reuse the winner's link instead of overwriting.
+ */
+async function claimConsultationLink(
+	db: DbClient,
+	id: number,
+	consultationId: number,
+): Promise<AppointmentRow | null> {
+	const rows = await db
+		.update(appointments)
+		.set({ consultationId })
+		.where(and(eq(appointments.id, id), isNull(appointments.consultationId)))
+		.returning();
 	return rows[0] ?? null;
 }
 
@@ -211,6 +241,12 @@ export async function listDueAppointments(
 ): Promise<AppointmentListItem[]> {
 	const horizon = new Date(now.getTime() + leadMs);
 	const stale = new Date(now.getTime() - leadMs);
+	// ZK tenants store `patients.name` as a `v1.` AEAD envelope the sweep
+	// cannot decrypt — shipping it on AppointmentReminderDue would put
+	// ciphertext (or an opaque blob) into notification channels, so those
+	// rows never enter the due set. Personal patients (tenant_id NULL)
+	// and non-ZK clinics keep plaintext names and still remind.
+	const zkTenantIds = db.select({ id: groups.id }).from(groups).where(eq(groups.zk, true));
 	const rows = await db
 		.select({ appointment: appointments, patientName: patients.name })
 		.from(appointments)
@@ -221,6 +257,7 @@ export async function listDueAppointments(
 				isNull(appointments.reminderSentAt),
 				lte(appointments.startsAt, horizon),
 				gte(appointments.startsAt, stale),
+				or(isNull(patients.tenantId), notInArray(patients.tenantId, zkTenantIds)),
 			),
 		)
 		.orderBy(asc(appointments.startsAt));
@@ -244,7 +281,7 @@ export async function claimReminder(db: DbClient, id: number, now = new Date()):
  * Appointments domain port — Effect service, swappable in tests.
  *
  * Owner-facing methods enforce authorization against the request
- * `Principal` (@ktb/authz): `ownerId` must be the bound principal's
+ * `Principal` (@physal/authz): `ownerId` must be the bound principal's
  * userId (a secretary acting as the doctor binds the doctor's id) and
  * tenant-owned rows admit any member of that tenant. With no principal
  * (system context) all owner methods fail `Forbidden`.
@@ -289,8 +326,10 @@ export class Appointments extends Context.Service<
 		/**
 		 * Reminder sweep (SYSTEM — no Principal): claims every pending
 		 * appointment inside the lead window and dispatches
-		 * `AppointmentReminderDue` per claimed row. Idempotent via the
-		 * `reminderSentAt` claim; returns how many reminders fired.
+		 * `AppointmentReminderDue` per claimed row. ZK-tenant patients are
+		 * skipped — their name is an undecryptable envelope the event
+		 * cannot carry. Idempotent via the `reminderSentAt` claim;
+		 * returns how many reminders fired.
 		 */
 		readonly dispatchDueReminders: (options?: {
 			readonly now?: Date;
@@ -322,7 +361,7 @@ export const AppointmentsLive = Layer.effect(
 				const owner = yield* patientQueries["patients.ownerOf"]({ id: patientId });
 				if (owner === null) return yield* Effect.fail(new Forbidden({ path }));
 				if (owner.tenantId !== null) {
-					if (!(yield* tenantRowVisible(owner.tenantId))) {
+					if (!(yield* tenantIdAccessible(owner.tenantId))) {
 						return yield* Effect.fail(new Forbidden({ path }));
 					}
 					return;
@@ -383,6 +422,15 @@ export const AppointmentsLive = Layer.effect(
 						startsAt: input.startsAt,
 						durationMin,
 						note: input.note ?? null,
+						...(input.external === undefined
+							? {}
+							: {
+									externalProvider: input.external.provider,
+									externalCalendarId: input.external.calendarId,
+									externalEventId: input.external.eventId,
+									externalEtag: input.external.etag ?? null,
+									syncState: "synced",
+								}),
 					}),
 				);
 				/* v8 ignore next -- the insert returns the row; null only on an FK-edge delete race */
@@ -494,9 +542,30 @@ export const AppointmentsLive = Layer.effect(
 				});
 				/* v8 ignore next -- consultations.create only returns null on an empty insert, which the FK-checked write cannot produce */
 				if (consultationId === null) return null;
-				const updated = yield* Effect.promise(() => updateAppointment(db, id, { consultationId }));
-				/* v8 ignore next -- updateAppointment returns the row; ?? row only on a mid-flight delete */
-				return { appointment: updated ?? row, consultationId };
+				// Claim the link atomically: a concurrent start that already
+				// linked its consultation wins the conditional update. The
+				// loser's freshly created row would be orphaned (live,
+				// unlinked forever), so drop it and reuse the winner's.
+				const claimed = yield* Effect.promise(() => claimConsultationLink(db, id, consultationId));
+				if (claimed !== null) {
+					return { appointment: claimed, consultationId };
+				}
+				yield* Effect.promise(() => deleteConsultationRow(db, consultationId)).pipe(
+					Effect.catchCause((cause) =>
+						// Best-effort cleanup — the appointment already points
+						// at the winner's consultation either way.
+						Effect.logWarning("agenda.start orphan cleanup failed", {
+							consultationId,
+							cause: String(cause),
+						}),
+					),
+				);
+				const fresh = yield* Effect.promise(() => getAppointment(db, id));
+				/* v8 ignore next -- a lost claim means a concurrent winner linked a consultation or the row was deleted mid-flight */
+				if (fresh?.consultationId != null) {
+					return { appointment: fresh, consultationId: fresh.consultationId };
+				}
+				return null;
 			}),
 			dispatchDueReminders: Effect.fn("Appointments.dispatchDueReminders")(function* (options?: {
 				readonly now?: Date;

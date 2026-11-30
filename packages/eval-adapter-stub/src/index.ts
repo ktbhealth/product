@@ -15,7 +15,7 @@ import {
 	type EditList,
 	type EvalAnswer,
 	type RunRecord,
-} from "@ktb/eval-core";
+} from "@physal/framework/eval-core";
 import {
 	AsrPort,
 	DatasetStorePort,
@@ -88,7 +88,7 @@ const record = (stage: string, taskId: string): RunRecord => ({
 // Write-side schema decode — same contract as the real adapters
 // (eval-adapter-local/cloud): the LGPD provenance filter and shape
 // checks fire on putSample/putResult/putBlobMeta, so tests can never
-// persist what production would reject (M8).
+// persist what production would reject.
 const decodeSample = Schema.decodeUnknownSync(Sample);
 const decodeResult = Schema.decodeUnknownSync(SampleResult);
 const decodeBlobMeta = Schema.decodeUnknownSync(BlobMeta);

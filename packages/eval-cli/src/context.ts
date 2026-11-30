@@ -1,5 +1,5 @@
 /**
- * context.ts — shared command context (P-074 phase 4).
+ * context.ts — shared command context.
  *
  * `repoRoot`/`evalsDir` are derived from this file's location
  * (packages/eval-cli/src → repo root) so the CLI works from any cwd; tests

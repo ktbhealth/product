@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { ConfigValidation } from "@ktb/eval-core";
+import type { ConfigValidation } from "@physal/framework/eval-core";
 
 import {
 	ConfidenceCalibrationConfig,
@@ -206,7 +206,7 @@ describe("policyNumberError", () => {
 	});
 });
 
-describe("consultConditions wer-above (P-078)", () => {
+describe("consultConditions wer-above", () => {
 	const outputs = new Map<string, unknown>([
 		["transcribe", { wer: 0.4 }],
 		["cleanup", { wer: 0.1 }],

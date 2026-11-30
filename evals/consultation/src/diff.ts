@@ -1,7 +1,7 @@
 import { normalize, wer, type NormalizeOpts } from "./metrics.ts";
 
 /**
- * Word-level alignment diff (P-081, T-136) — the read-side counterpart
+ * Word-level alignment diff — the read-side counterpart
  * of `wer()`: instead of a scalar, an ordered op list the validator UI
  * renders colored (ok / substituted / deleted / inserted) so a
  * reviewer sees WHERE the ASR erred, not just how much.

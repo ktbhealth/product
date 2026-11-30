@@ -38,7 +38,7 @@ const selectMock = vi.hoisted(() => ({
 	onValueChange: (_value: string | null) => {},
 }));
 
-vi.mock("@ktbhealth/ui/components/select", async () => {
+vi.mock("@physal/framework/ui/components/select", async () => {
 	const React = await import("react");
 	const Item = ({ children, value }: { children?: unknown; value: string }) =>
 		React.createElement(
@@ -93,6 +93,36 @@ const api = () => ({
 	})),
 });
 
+const calendarApi = (over: Partial<AgendaApi> = {}): AgendaApi => ({
+	...api(),
+	calendarConnection: vi.fn<NonNullable<AgendaApi["calendarConnection"]>>(async () => ({
+		ok: true as const,
+		connection: {
+			provider: "google",
+			calendarId: "primary",
+			status: "active",
+			lastSyncAt: null,
+		},
+	})),
+	importGoogleCalendar: vi.fn<NonNullable<AgendaApi["importGoogleCalendar"]>>(async () => ({
+		ok: true as const,
+		result: { imported: 0, existing: 0, skipped: 0, review: [], conflicts: [] },
+	})),
+	...over,
+});
+
+const reviewItem = {
+	externalEventId: "evt-review",
+	title: "Review event",
+	startsAt: new Date("2025-01-06T14:00:00"),
+	endsAt: new Date("2025-01-06T14:30:00"),
+	reason: "patient-needed" as const,
+};
+
+const submitImportDialog = async () => {
+	fireEvent.click(await screen.findByText("Import", { selector: '[type="submit"]' }));
+};
+
 const appt = (over: Partial<AgendaListItem>): AgendaListItem => ({
 	id: 1,
 	patientId: 1,
@@ -110,6 +140,7 @@ afterEach(() => {
 	cleanup();
 	vi.clearAllMocks();
 	routerMocks.pathname = "/portal/doctor/agenda";
+	window.history.replaceState(null, "", "/portal/doctor/agenda");
 });
 
 describe("AgendaPage", () => {
@@ -172,6 +203,267 @@ describe("AgendaPage", () => {
 		fireEvent.click(screen.getByText("Start consult"));
 		await waitFor(() => expect(a.start).toHaveBeenCalledWith(1));
 		await waitFor(() => expect(onStarted).toHaveBeenCalledWith(42));
+	});
+
+	it("shows the connect state when Google Calendar is not connected", async () => {
+		const a: AgendaApi = {
+			...api(),
+			calendarConnection: vi.fn<NonNullable<AgendaApi["calendarConnection"]>>(async () => ({
+				ok: true as const,
+				connection: null,
+			})),
+		};
+		render(<AgendaPage appointments={[]} patients={[]} api={a} />);
+		expect(await screen.findByText("Connect Google Calendar")).toBeTruthy();
+	});
+
+	it("surfaces the OAuth callback outcome once and strips the query parameter", async () => {
+		window.history.pushState(null, "", "/portal/doctor/agenda?calendarImport=connected");
+		render(<AgendaPage appointments={[]} patients={[]} api={api()} />);
+		expect(await screen.findByText("Google Calendar connected.")).toBeTruthy();
+		expect(window.location.search).toBe("");
+	});
+
+	it("imports Google events from the connected state and shows the summary", async () => {
+		const importGoogleCalendar = vi.fn<NonNullable<AgendaApi["importGoogleCalendar"]>>(
+			async () => ({
+				ok: true as const,
+				result: {
+					imported: 1,
+					existing: 2,
+					skipped: 1,
+					review: [
+						{
+							externalEventId: "evt-1",
+							title: "Maria Silva",
+							startsAt: new Date("2025-01-06T14:00:00"),
+							endsAt: new Date("2025-01-06T14:30:00"),
+							reason: "patient-needed" as const,
+						},
+					],
+					conflicts: [],
+				},
+			}),
+		);
+		const onChanged = vi.fn<() => void>();
+		const a: AgendaApi = {
+			...api(),
+			calendarConnection: vi.fn<NonNullable<AgendaApi["calendarConnection"]>>(async () => ({
+				ok: true as const,
+				connection: {
+					provider: "google",
+					calendarId: "primary",
+					status: "active",
+					lastSyncAt: null,
+				},
+			})),
+			importGoogleCalendar,
+		};
+		render(<AgendaPage appointments={[]} patients={[]} api={a} onChanged={onChanged} />);
+		fireEvent.click(await screen.findByText("Import from Google"));
+		// The click opens the filter dialog (defaulting to the current
+		// month); the import fires on submit with the composed AST.
+		fireEvent.click(await screen.findByText("Import", { selector: '[type="submit"]' }));
+		await waitFor(() => expect(importGoogleCalendar).toHaveBeenCalled());
+		const input = importGoogleCalendar.mock.calls[0]?.[0];
+		expect(input?.filter?.op).toBe("and");
+		expect(await screen.findByText(/1 imported · 2 already existed/)).toBeTruthy();
+		await waitFor(() => expect(onChanged).toHaveBeenCalled());
+	});
+
+	it("treats a rejected connection lookup as disconnected", async () => {
+		const a = calendarApi({
+			calendarConnection: vi.fn<NonNullable<AgendaApi["calendarConnection"]>>(async () => {
+				throw new Error("offline");
+			}),
+		});
+		render(<AgendaPage appointments={[]} patients={[]} api={a} />);
+		expect(await screen.findByText("Connect Google Calendar")).toBeTruthy();
+	});
+
+	it("shows the remaining OAuth outcomes and preserves other query params", async () => {
+		window.history.pushState(null, "", "/portal/doctor/agenda?view=month&calendarImport=denied");
+		render(<AgendaPage appointments={[]} patients={[]} api={api()} />);
+		expect(await screen.findByText("Calendar import failed.")).toBeTruthy();
+		expect(window.location.search).toBe("?view=month");
+		cleanup();
+		window.history.pushState(null, "", "/portal/doctor/agenda?calendarImport=calendar-unavailable");
+		render(<AgendaPage appointments={[]} patients={[]} api={api()} />);
+		expect(
+			await screen.findByText("Google Calendar connection is not configured yet."),
+		).toBeTruthy();
+	});
+
+	it("redirects to connect when no connection exists or the import fn is absent", async () => {
+		const disconnected = calendarApi({
+			calendarConnection: vi.fn<NonNullable<AgendaApi["calendarConnection"]>>(async () => ({
+				ok: true as const,
+				connection: null,
+			})),
+		});
+		render(<AgendaPage appointments={[]} patients={[]} api={disconnected} />);
+		fireEvent.click(await screen.findByText("Connect Google Calendar"));
+		await waitFor(() => expect(disconnected.importGoogleCalendar).not.toHaveBeenCalled());
+		cleanup();
+		const noImport = calendarApi({ importGoogleCalendar: undefined });
+		render(<AgendaPage appointments={[]} patients={[]} api={noImport} />);
+		fireEvent.click(await screen.findByText("Import from Google"));
+		await waitFor(() => expect(noImport.calendarConnection).toHaveBeenCalled());
+	});
+
+	it("handles import not-connected, generic failure, empty review, and thrown errors", async () => {
+		const notConnected = calendarApi({
+			importGoogleCalendar: vi.fn<NonNullable<AgendaApi["importGoogleCalendar"]>>(async () => ({
+				ok: false as const,
+				reason: "not-connected" as const,
+			})),
+		});
+		render(<AgendaPage appointments={[]} patients={[]} api={notConnected} />);
+		fireEvent.click(await screen.findByText("Import from Google"));
+		await submitImportDialog();
+		expect(await screen.findByText("Connect Google Calendar")).toBeTruthy();
+		cleanup();
+
+		const generic = calendarApi({
+			importGoogleCalendar: vi.fn<NonNullable<AgendaApi["importGoogleCalendar"]>>(async () => ({
+				ok: false as const,
+				reason: "provider-error" as const,
+			})),
+		});
+		render(<AgendaPage appointments={[]} patients={[]} api={generic} />);
+		fireEvent.click(await screen.findByText("Import from Google"));
+		await submitImportDialog();
+		expect(await screen.findByText("Calendar import failed.")).toBeTruthy();
+		cleanup();
+
+		const empty = calendarApi();
+		render(<AgendaPage appointments={[]} patients={[]} api={empty} />);
+		fireEvent.click(await screen.findByText("Import from Google"));
+		await submitImportDialog();
+		expect(
+			await screen.findByText(/0 imported · 0 already existed · 0 need review · 0 conflicts/),
+		).toBeTruthy();
+		cleanup();
+
+		const thrown = calendarApi({
+			importGoogleCalendar: vi.fn<NonNullable<AgendaApi["importGoogleCalendar"]>>(async () => {
+				throw new Error("boom");
+			}),
+		});
+		render(<AgendaPage appointments={[]} patients={[]} api={thrown} />);
+		fireEvent.click(await screen.findByText("Import from Google"));
+		await submitImportDialog();
+		expect(await screen.findByText("Calendar import failed.")).toBeTruthy();
+	});
+
+	it("resolves review items through the api and removes completed rows", async () => {
+		const resolveCalendarImportItem = vi.fn<NonNullable<AgendaApi["resolveCalendarImportItem"]>>(
+			async () => ({ ok: true as const, result: { status: "created" as const } }),
+		);
+		const a = calendarApi({
+			importGoogleCalendar: vi.fn<NonNullable<AgendaApi["importGoogleCalendar"]>>(async () => ({
+				ok: true as const,
+				result: { imported: 0, existing: 0, skipped: 1, review: [reviewItem], conflicts: [] },
+			})),
+			resolveCalendarImportItem,
+		});
+		const onChanged = vi.fn<() => void>();
+		render(
+			<AgendaPage
+				appointments={[]}
+				patients={[{ id: 7, name: "Maria Resolve" }]}
+				api={a}
+				onChanged={onChanged}
+			/>,
+		);
+		fireEvent.click(await screen.findByText("Import from Google"));
+		await submitImportDialog();
+		await screen.findByText("Review event");
+		fireEvent.click(await screen.findByText("Maria Resolve"));
+		fireEvent.click(screen.getByRole("button", { name: "Schedule" }));
+		await waitFor(() =>
+			expect(resolveCalendarImportItem).toHaveBeenCalledWith({
+				externalEventId: "evt-review",
+				startsAt: reviewItem.startsAt,
+				endsAt: reviewItem.endsAt,
+				patientId: 7,
+			}),
+		);
+		await waitFor(() => expect(screen.queryByText("Review event")).toBeNull());
+		await waitFor(() => expect(onChanged).toHaveBeenCalled());
+	});
+
+	it("keeps failed review rows visible until ignored", async () => {
+		const failedResolve = vi.fn<NonNullable<AgendaApi["resolveCalendarImportItem"]>>(async () => ({
+			ok: false as const,
+		}));
+		const a = calendarApi({
+			importGoogleCalendar: vi.fn<NonNullable<AgendaApi["importGoogleCalendar"]>>(async () => ({
+				ok: true as const,
+				result: { imported: 0, existing: 0, skipped: 1, review: [reviewItem], conflicts: [] },
+			})),
+			resolveCalendarImportItem: failedResolve,
+		});
+		const onChanged = vi.fn<() => void>();
+		render(
+			<AgendaPage
+				appointments={[]}
+				patients={[{ id: 7, name: "Maria Resolve" }]}
+				api={a}
+				onChanged={onChanged}
+			/>,
+		);
+		fireEvent.click(await screen.findByText("Import from Google"));
+		await submitImportDialog();
+		await screen.findByText("Review event");
+		fireEvent.click(await screen.findByText("Maria Resolve"));
+		fireEvent.click(screen.getByRole("button", { name: "Schedule" }));
+		expect(await screen.findByText("Couldn't schedule this event.")).toBeTruthy();
+		const refreshes = onChanged.mock.calls.length;
+		fireEvent.click(screen.getByRole("button", { name: "Ignore" }));
+		expect(screen.queryByText("Review event")).toBeNull();
+		expect(onChanged).toHaveBeenCalledTimes(refreshes);
+	});
+
+	it("clears pending review rows when the dialog closes", async () => {
+		const a = calendarApi({
+			importGoogleCalendar: vi.fn<NonNullable<AgendaApi["importGoogleCalendar"]>>(async () => ({
+				ok: true as const,
+				result: { imported: 0, existing: 0, skipped: 1, review: [reviewItem], conflicts: [] },
+			})),
+		});
+		render(<AgendaPage appointments={[]} patients={[{ id: 7, name: "Maria Resolve" }]} api={a} />);
+		fireEvent.click(await screen.findByText("Import from Google"));
+		await submitImportDialog();
+		await screen.findByText("Review event");
+		fireEvent.click(screen.getAllByRole("button", { name: "Close" }).at(-1)!);
+		expect(screen.queryByText("Review event")).toBeNull();
+	});
+
+	it("surfaces a resolver-unavailable row without calling the api", async () => {
+		const a = calendarApi({
+			importGoogleCalendar: vi.fn<NonNullable<AgendaApi["importGoogleCalendar"]>>(async () => ({
+				ok: true as const,
+				result: { imported: 0, existing: 0, skipped: 1, review: [reviewItem], conflicts: [] },
+			})),
+		});
+		render(<AgendaPage appointments={[]} patients={[{ id: 7, name: "Maria Resolve" }]} api={a} />);
+		fireEvent.click(await screen.findByText("Import from Google"));
+		await submitImportDialog();
+		await screen.findByText("Review event");
+		fireEvent.click(await screen.findByText("Maria Resolve"));
+		fireEvent.click(screen.getByRole("button", { name: "Schedule" }));
+		expect(await screen.findByText("Couldn't schedule this event.")).toBeTruthy();
+	});
+
+	it("closes the import dialog from its cancel action without importing", async () => {
+		const a = calendarApi();
+		render(<AgendaPage appointments={[]} patients={[]} api={a} />);
+		fireEvent.click(await screen.findByText("Import from Google"));
+		const dialog = await screen.findByRole("dialog");
+		fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+		expect(a.importGoogleCalendar).not.toHaveBeenCalled();
 	});
 
 	it("surfaces the error copy when an op is denied", async () => {
@@ -451,7 +743,7 @@ describe("AgendaPage", () => {
 	});
 });
 
-describe("AgendaPage calendar views (T-259)", () => {
+describe("AgendaPage calendar views", () => {
 	type ListFn = NonNullable<AgendaApi["list"]>;
 	const tab = (name: string) => screen.getByRole("tab", { name });
 	/** Today at hh:mm, local time. */

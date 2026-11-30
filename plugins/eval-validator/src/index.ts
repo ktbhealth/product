@@ -6,9 +6,9 @@ import { physical } from "@tanstack/virtual-file-routes";
 import { and, count, desc, eq, inArray } from "drizzle-orm";
 import { ClipboardCheckIcon } from "lucide-react";
 
-import { Forbidden, Principal } from "@ktb/authz";
-import { Db, tx } from "@ktb/db";
-import { consultations, doctors, patients, user as userTable } from "@ktb/db/schema";
+import { Forbidden, Principal } from "@physal/framework/authz";
+import { Db, tx } from "@physal/framework/db";
+import { consultations, doctors, patients, user as userTable } from "@ktb/app-db/schema";
 import { EvalArtifacts, EvalRunner, type Persona } from "@ktb/eval-consultation";
 import {
 	EVAL_ACTION,
@@ -17,18 +17,30 @@ import {
 	evalInstanceItem,
 	type EvalInstanceItem,
 } from "@ktb/eval-persona";
-import { Jobs } from "@ktb/jobs-port";
-import { definePlugin, type Plugin } from "@ktb/kernel";
-import { platformPanelPlugin } from "@ktb/platform";
-import { jobKindContribution } from "@ktb/platform/capabilities";
-import { Permissions } from "@ktb/rbac";
+import { Jobs } from "@physal/framework/jobs-port";
+import { definePlugin, type Plugin } from "@physal/framework/kernel";
+import { platformPanelPlugin } from "@physal/framework/platform";
+import { jobKindContribution } from "@physal/framework/platform/capabilities";
+import { Permissions } from "@physal/framework/rbac";
 
 import { parseJson } from "./core-map.ts";
 import { EvalValidatorPage } from "./platform-page.tsx";
-import { EVAL_RUN_JOB_KIND, executeEvalRun, registerEvalRunJobHandler } from "./run-job.ts";
+import { EVAL_RUN_JOB_KIND, executeEvalRun } from "./run-job.ts";
+import { EVAL_RUN_FAIL_SOURCES } from "./status-machine.ts";
 import { evalRun, evalRunRecord, evalRunSample, type EvalRunSample } from "./schema.ts";
 
 export { evalRun, evalRunRecord, evalRunSample } from "./schema.ts";
+export {
+	evalRunMachine,
+	evalRunSampleMachine,
+	EVAL_RUN_FAIL_SOURCES,
+	EVAL_RUN_FINALIZE_SOURCES,
+	EVAL_RUN_SAMPLE_SOURCES,
+	EVAL_RUN_START_SOURCES,
+	type EvalRunEvent,
+	type EvalRunSampleStatus,
+	type EvalRunStatus,
+} from "./status-machine.ts";
 export {
 	datasetPinFor,
 	runRecordFromRow,
@@ -127,7 +139,7 @@ export interface RunProgress {
 	readonly summary: JsonValue | null;
 	readonly aggregates: readonly AxisAggregate[];
 	readonly samples: readonly RunSampleProgress[];
-	/** Honest capability signals (WS-E): whether an EvalRunner driver
+	/** Honest capability signals: whether an EvalRunner driver
 	 * is bound (runs can execute at all) and whether the jobs queue is
 	 * bound (runs dispatch to the eval.run consumer instead of the
 	 * inline fork). The UI warns before startRun when runnerBound is
@@ -304,7 +316,7 @@ export const EvalValidatorLive = Layer.effect(
 	Effect.gen(function* () {
 		const db = yield* Db;
 		const runner = yield* Effect.serviceOption(EvalRunner);
-		// WS-E: the generic jobs port — bound by app-host when the
+		// the generic jobs port — bound by app-host when the
 		// deploy wires a queue transport (AUDIO_QUEUE). Absent →
 		// startRun keeps the inline forkDetach path.
 		const jobs = yield* Effect.serviceOption(Jobs);
@@ -409,7 +421,7 @@ export const EvalValidatorLive = Layer.effect(
 							.where(eq(evalInstanceItem.id, input.itemId)),
 						...(input.decision === "rejected"
 							? [
-									// WS-F: the item's synthetic consultations row
+									// the item's synthetic consultations row
 									// goes with the corpus — its patientId FK
 									// would block the patient delete below.
 									db.delete(consultations).where(eq(consultations.evalItemId, input.itemId)),
@@ -442,6 +454,13 @@ export const EvalValidatorLive = Layer.effect(
 						),
 				);
 				const picked = items.filter(runnable);
+				// Nothing runnable (empty cohort or an itemIds subset that
+				// filters to zero) must not leave a queued zombie row —
+				// reject before the run exists. `Forbidden` collapses to
+				// `{ ok: false }` on the wire like every other denial.
+				if (picked.length === 0) {
+					return yield* Effect.fail(new Forbidden({ path: "eval.validator.startRun" }));
+				}
 				const runRows = yield* Effect.promise(() =>
 					db
 						.insert(evalRun)
@@ -462,25 +481,23 @@ export const EvalValidatorLive = Layer.effect(
 						.returning(),
 				);
 				const run = runRows[0]!;
-				if (picked.length > 0) {
-					yield* Effect.promise(() =>
-						db.insert(evalRunSample).values(
-							picked.map((p) => ({
-								runId: run.id,
-								itemId: p.id,
-								createdAt: new Date(),
-							})),
-						),
-					);
-				}
-				// WS-E: with the jobs queue bound the run is handed to the
+				yield* Effect.promise(() =>
+					db.insert(evalRunSample).values(
+						picked.map((p) => ({
+							runId: run.id,
+							itemId: p.id,
+							createdAt: new Date(),
+						})),
+					),
+				);
+				// with the jobs queue bound the run is handed to the
 				// eval.run consumer — it flips queued→running and drives
 				// executeEvalRun, which resumes pending samples so a
 				// redelivery after a crash picks up where it stopped.
 				// Without the queue but with a runner, keep the
 				// request-scoped fork (tests + minimal runtimes). Neither
 				// → the row stays honestly queued.
-				if (Option.isSome(jobs) && picked.length > 0) {
+				if (Option.isSome(jobs)) {
 					yield* Effect.tryPromise({
 						try: () => jobs.value.enqueue(EVAL_RUN_JOB_KIND, { runId: run.id }),
 						catch: (error) => error,
@@ -500,11 +517,16 @@ export const EvalValidatorLive = Layer.effect(
 											error: `eval.run enqueue failed: ${String(error)}`,
 										}),
 									})
-									.where(eq(evalRun.id, run.id)),
+									.where(
+										and(
+											eq(evalRun.id, run.id),
+											inArray(evalRun.status, [...EVAL_RUN_FAIL_SOURCES]),
+										),
+									),
 							).pipe(Effect.andThen(Effect.die(error))),
 						),
 					);
-				} else if (Option.isSome(runner) && picked.length > 0) {
+				} else if (Option.isSome(runner)) {
 					// forkDetach: the run outlives this request's scope —
 					// evals take minutes; progress is polled via
 					// `progress`. executeEvalRun re-reads the samples it
@@ -602,11 +624,6 @@ export const EvalValidatorLive = Layer.effect(
 	}),
 );
 
-// EVAL_VALIDATOR_TEST_DDL lives in ./test-ddl.ts — a top-level
-// `${EVAL_PERSONA_TEST_DDL}` const here would dereference the
-// eval-persona binding mid-cycle (ai-provider pins EVAL_* constants
-// from this module, so eval-persona → ai-provider → eval-validator
-// → eval-persona is a real import cycle).
 export const evalValidatorTablesPlugin = definePlugin({
 	id: "eval.validator.tables",
 	meta: { keywords: ["eval", "validator", "tables"] },
@@ -621,7 +638,7 @@ export const evalValidatorServicesPlugin = definePlugin({
 	meta: { keywords: ["eval", "validator", "services"] },
 	requiredDeps: [evalValidatorTablesPlugin.id],
 	services: EvalValidatorLive,
-	// P-094: capability declaration — eval.run is a real job kind but
+	// capability declaration — eval.run is a real job kind but
 	// NOT schedulable: its payload requires a specific eval_run row id,
 	// so cron-style scheduling cannot produce a valid envelope.
 	contributions: [
@@ -633,6 +650,9 @@ export const evalValidatorServicesPlugin = definePlugin({
 });
 
 export const evalValidatorChromePlugin = definePlugin({
+	i18nKeys: {
+		groups: { Evaluation: "panel_group_evaluation" },
+	},
 	id: "eval.validator.chrome",
 	meta: { keywords: ["eval", "validator", "ui"] },
 	requiredDeps: [platformPanelPlugin.id],
@@ -683,7 +703,7 @@ export const evalValidatorPanelPlugin = definePlugin({
 	},
 });
 
-// API subtree (T-133): /api/eval/:sampleId/audio streams synthesized
+// API subtree: /api/eval/:sampleId/audio streams synthesized
 // audio through the EvalArtifacts driver. Route modules live in
 // src/api-routes/ — the generator scans the mounted directory.
 export const evalValidatorRoutesPlugin = definePlugin({
@@ -692,11 +712,10 @@ export const evalValidatorRoutesPlugin = definePlugin({
 	routes: [physical("/api", "../../../../plugins/eval-validator/src/api-routes")],
 });
 
-// WS-E: populate the shared jobHandlers registry with the eval.run
-// consumer — module scope runs at import time, and app-host's eager
-// plugins/* glob guarantees registration before any queue batch is
-// consumed.
-registerEvalRunJobHandler();
+// the eval.run consumer registration lives in ./run-job.ts as a
+// plain JobRegistration value — apps/web's composition root
+// (lib/platform.ts) registers it into its job-handler registry. There
+// is no module-scope mutation: plugin manifests stay data-only.
 
 export const plugins: readonly Plugin[] = [
 	evalValidatorTablesPlugin,
@@ -706,7 +725,7 @@ export const plugins: readonly Plugin[] = [
 	evalValidatorRoutesPlugin,
 ];
 
-declare module "@ktb/kernel" {
+declare module "@physal/framework/kernel" {
 	interface PluginRegistry {
 		"eval.validator.tables": true;
 		"eval.validator.services": true;

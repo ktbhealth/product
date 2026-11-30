@@ -1,22 +1,28 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 
-import { Db, makeDb, type DbClient } from "@ktb/db";
-import { consultations } from "@ktb/db/schema";
-import { makeD1 } from "@ktb/db/testing";
+import { Db, type DbClient } from "@physal/framework/db";
+import { makeDb } from "@ktb/app-db/db";
+import { makeTestD1 } from "@ktb/app-db/testing";
+import { consultations } from "@ktb/app-db/schema";
+
 import { EvalRunner } from "@ktb/eval-consultation";
 import { evalInstance, evalInstanceItem } from "@ktb/eval-persona";
-import { jobHandlers } from "@ktb/jobs-port";
-import { resetServerRuntime, setServerRuntime, type ServerRuntime } from "@ktb/server-fns";
+import {
+	resetServerRuntime,
+	setServerRuntime,
+	type ServerRuntime,
+} from "@physal/framework/server-fns";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as ManagedRuntime from "effect/ManagedRuntime";
+import { TestClock } from "effect/testing";
 
-import { EVAL_RUN_JOB_KIND, executeEvalRun, registerEvalRunJobHandler } from "./run-job.ts";
+import { EVAL_RUN_JOB_KIND, evalRunJobRegistration, executeEvalRun } from "./run-job.ts";
 import { evalRun, evalRunSample } from "./schema.ts";
-import { EVAL_VALIDATOR_TEST_DDL } from "./test-ddl.ts";
+import * as Fiber from "effect/Fiber";
 
-/** WS-E: eval.run job kind — payload decode, the DB-driven
+/** eval.run job kind — payload decode, the DB-driven
  * executeEvalRun (pending-only resume), and the consumer handler's
  * ServerRuntime hop. */
 
@@ -106,12 +112,7 @@ const runtimeFor = (layer: Layer.Layer<unknown, never, never>) => {
 	return rt;
 };
 
-const handler = () => {
-	registerEvalRunJobHandler();
-	const reg = jobHandlers[EVAL_RUN_JOB_KIND];
-	if (reg === undefined) throw new Error("eval.run handler not registered");
-	return reg;
-};
+const handler = () => evalRunJobRegistration();
 
 const envelope = (runId: number) => ({
 	id: `env-${runId}`,
@@ -126,7 +127,7 @@ afterEach(async () => {
 
 describe("eval.run job — executeEvalRun", () => {
 	it("runs a queued run to done: pending samples execute, run flips running→done", async () => {
-		const db = makeDb(makeD1(EVAL_VALIDATOR_TEST_DDL));
+		const db = makeDb(makeTestD1());
 		const { runId } = await seedRun(db, { statuses: ["pending", "pending"] });
 		await Effect.runPromise(executeEvalRun(db, okRunner(), runId));
 		const [run] = await db.select().from(evalRun);
@@ -140,7 +141,7 @@ describe("eval.run job — executeEvalRun", () => {
 	});
 
 	it("resumes after a crash: only pending samples go back through the runner", async () => {
-		const db = makeDb(makeD1(EVAL_VALIDATOR_TEST_DDL));
+		const db = makeDb(makeTestD1());
 		const { runId, itemIds } = await seedRun(db, {
 			statuses: ["ok", "pending", "failed"],
 		});
@@ -156,7 +157,7 @@ describe("eval.run job — executeEvalRun", () => {
 	});
 
 	it("a wholesale runner failure lands the run failed, not stuck running", async () => {
-		const db = makeDb(makeD1(EVAL_VALIDATOR_TEST_DDL));
+		const db = makeDb(makeTestD1());
 		const { runId } = await seedRun(db);
 		const crashing = EvalRunner.of({ run: () => Effect.fail(new Error("boom")) as never });
 		await Effect.runPromise(executeEvalRun(db, crashing, runId));
@@ -166,13 +167,13 @@ describe("eval.run job — executeEvalRun", () => {
 	});
 
 	it("a missing/deleted run row is a succeed-no-op", async () => {
-		const db = makeDb(makeD1(EVAL_VALIDATOR_TEST_DDL));
+		const db = makeDb(makeTestD1());
 		await Effect.runPromise(executeEvalRun(db, okRunner(), 9999));
 		expect(await db.select().from(evalRun)).toHaveLength(0);
 	});
 
 	it("retries a failed run: flips back to running and keeps startedAt", async () => {
-		const db = makeDb(makeD1(EVAL_VALIDATOR_TEST_DDL));
+		const db = makeDb(makeTestD1());
 		const { runId } = await seedRun(db);
 		const startedAt = new Date("2026-01-02T03:04:05.000Z");
 		await db
@@ -186,22 +187,226 @@ describe("eval.run job — executeEvalRun", () => {
 		expect(run?.startedAt).toEqual(startedAt);
 	});
 
-	it("redelivers a done run idempotently: no pending samples reach the runner", async () => {
-		const db = makeDb(makeD1(EVAL_VALIDATOR_TEST_DDL));
+	it("redelivers a done run idempotently: re-claims the lapsed lease and re-finalizes", async () => {
+		const db = makeDb(makeTestD1());
 		const { runId } = await seedRun(db, { statuses: ["ok", "ok"] });
-		await db.update(evalRun).set({ status: "done" }).where(eq(evalRun.id, runId));
+		// lease_until stays null on this row → lapsed → the claim's
+		// done arm admits the redelivery (the machine's finish
+		// self-loop on `done` exists for exactly this rewrite).
+		await db
+			.update(evalRun)
+			.set({ status: "done", done: 2, experiment: "{}" })
+			.where(eq(evalRun.id, runId));
 		const seen: number[] = [];
 		await Effect.runPromise(executeEvalRun(db, okRunner(seen), runId));
-		// pendingSamples empty → the item load is skipped entirely.
+		// pendingSamples empty → the item load is skipped entirely, the
+		// runner fires with no items, and finalize rewrites identical
+		// values under the new lease.
 		expect(seen).toEqual([]);
 		const [run] = await db.select().from(evalRun);
 		expect(run?.status).toBe("done");
 		expect(run?.done).toBe(2);
-		expect(run?.experiment).not.toBeNull();
+		expect(run?.leaseUntil).not.toBeNull();
+		// The experiment projection re-ran — "{}" was a sentinel, the
+		// rewrite lands the real pin.
+		expect(run?.experiment).not.toBe("{}");
+	});
+
+	it("aborts a done-run redelivery while the lease is still live", async () => {
+		const db = makeDb(makeTestD1());
+		const { runId } = await seedRun(db, { statuses: ["ok", "ok"] });
+		await db
+			.update(evalRun)
+			.set({
+				status: "done",
+				done: 2,
+				experiment: "{}",
+				leaseUntil: new Date(Date.now() + 60_000),
+			})
+			.where(eq(evalRun.id, runId));
+		const seen: number[] = [];
+		await Effect.runPromise(executeEvalRun(db, okRunner(seen), runId));
+		expect(seen).toEqual([]);
+		const [run] = await db.select().from(evalRun);
+		expect(run?.status).toBe("done");
+		expect(run?.experiment).toBe("{}");
+	});
+
+	it("aborts a duplicate delivery while another attempt holds the lease", async () => {
+		const db = makeDb(makeTestD1());
+		const { runId } = await seedRun(db);
+		// Simulate a live in-flight attempt: running + unexpired lease.
+		await db
+			.update(evalRun)
+			.set({ status: "running", leaseUntil: new Date(Date.now() + 60_000) })
+			.where(eq(evalRun.id, runId));
+		const seen: number[] = [];
+		await Effect.runPromise(executeEvalRun(db, okRunner(seen), runId));
+		expect(seen).toEqual([]);
+		const [run] = await db.select().from(evalRun);
+		expect(run?.status).toBe("running");
+	});
+
+	it("reclaims a running run whose lease lapsed — the dead-predecessor resume", async () => {
+		const db = makeDb(makeTestD1());
+		const { runId } = await seedRun(db);
+		await db
+			.update(evalRun)
+			.set({ status: "running", leaseUntil: new Date(Date.now() - 1_000) })
+			.where(eq(evalRun.id, runId));
+		await Effect.runPromise(executeEvalRun(db, okRunner(), runId));
+		const [run] = await db.select().from(evalRun);
+		expect(run?.status).toBe("done");
+	});
+
+	it("a concurrent delivery aborts while the first attempt is mid-run", async () => {
+		const db = makeDb(makeTestD1());
+		const { runId } = await seedRun(db, { statuses: ["pending", "pending"] });
+		let release!: () => void;
+		const gate = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		let slowCalls = 0;
+		const slow = EvalRunner.of({
+			run: ({ items, onSample }) => {
+				slowCalls += 1;
+				return Effect.promise(() => gate).pipe(
+					Effect.andThen(
+						Effect.forEach(
+							items,
+							(item) => onSample(item.id, { status: "ok" as const, result: { wer: 0 } }),
+							{ discard: true },
+						),
+					),
+				);
+			},
+		});
+		const first = Effect.runFork(executeEvalRun(db, slow, runId));
+		// Let the first attempt claim the run and reach the runner.
+		await new Promise((resolve) => setTimeout(resolve, 50));
+		const dupSeen: number[] = [];
+		await Effect.runPromise(executeEvalRun(db, okRunner(dupSeen), runId));
+		// The duplicate delivery claimed nothing and ran nothing.
+		expect(slowCalls).toBe(1);
+		expect(dupSeen).toEqual([]);
+		release();
+		await Effect.runPromise(Fiber.join(first));
+		const [run] = await db.select().from(evalRun);
+		expect(run?.status).toBe("done");
+	});
+
+	/** Gated runner: holds every sample until `release()` — used to keep
+	 * an attempt mid-run while the test drives the lease heartbeat. */
+	const gatedRunner = (release: Promise<void>) =>
+		EvalRunner.of({
+			run: ({ items, onSample }) =>
+				Effect.promise(() => release).pipe(
+					Effect.andThen(
+						Effect.forEach(
+							items,
+							(item) => onSample(item.id, { status: "ok" as const, result: { wer: 0 } }),
+							{ discard: true },
+						),
+					),
+				),
+		});
+	const realTick = () => new Promise((r) => setTimeout(r, 50));
+
+	it("finalizes a claimed run with nothing pending without touching items", async () => {
+		const db = makeDb(makeTestD1());
+		// Sample already ok — the claim succeeds but the pending set is
+		// empty, so the runner sees zero items.
+		const { runId } = await seedRun(db, { statuses: ["ok"] });
+		const seen: number[] = [];
+		await Effect.runPromise(executeEvalRun(db, okRunner(seen), runId));
+		expect(seen).toEqual([]);
+		const [run] = await db.select().from(evalRun);
+		expect(run?.status).toBe("done");
+	});
+
+	it("maps a teen persona to a teenage patient context for the runner", async () => {
+		const db = makeDb(makeTestD1());
+		const { runId, itemIds } = await seedRun(db);
+		await db
+			.update(evalInstanceItem)
+			.set({ persona: JSON.stringify({ gender: "f", ageBand: "teen" }) })
+			.where(eq(evalInstanceItem.id, itemIds[0]!));
+		let patient: { age?: number } | undefined;
+		const capture = EvalRunner.of({
+			run: ({ items }) =>
+				Effect.sync(() => {
+					patient = items[0]?.patient as { age?: number } | undefined;
+				}),
+		});
+		await Effect.runPromise(executeEvalRun(db, capture, runId));
+		expect(patient?.age).toBe(15);
+	});
+
+	it("renews the lease on heartbeat while the runner works", async () => {
+		const db = makeDb(makeTestD1());
+		const { runId } = await seedRun(db);
+		let release!: () => void;
+		const gate = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		await Effect.runPromise(
+			Effect.gen(function* () {
+				const fiber = yield* executeEvalRun(db, gatedRunner(gate), runId).pipe(Effect.forkChild);
+				// Let the attempt claim the run and fork the heartbeat.
+				yield* Effect.promise(realTick);
+				const [before] = yield* Effect.promise(() =>
+					db.select().from(evalRun).where(eq(evalRun.id, runId)),
+				);
+				// One heartbeat interval — the CAS renewal is a real async
+				// write, so yield real time for it to land afterwards.
+				yield* TestClock.adjust(31_000);
+				yield* Effect.promise(realTick);
+				const [after] = yield* Effect.promise(() =>
+					db.select().from(evalRun).where(eq(evalRun.id, runId)),
+				);
+				expect(after?.leaseUntil?.getTime()).toBeGreaterThan(before?.leaseUntil?.getTime() ?? 0);
+				release();
+				yield* Fiber.join(fiber);
+			}).pipe(Effect.provide(TestClock.layer())),
+		);
+		const [run] = await db.select().from(evalRun);
+		expect(run?.status).toBe("done");
+	});
+
+	it("hands the run to a new owner when the lease is lost mid-run", async () => {
+		const db = makeDb(makeTestD1());
+		const { runId } = await seedRun(db);
+		let release!: () => void;
+		const gate = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		await Effect.runPromise(
+			Effect.gen(function* () {
+				const fiber = yield* executeEvalRun(db, gatedRunner(gate), runId).pipe(Effect.forkChild);
+				yield* Effect.promise(realTick);
+				// Another consumer claimed the run: lease_until no longer
+				// matches what this attempt last wrote, so the heartbeat
+				// CAS fails and the run resolves as lease-lost.
+				yield* Effect.promise(() =>
+					db
+						.update(evalRun)
+						.set({ leaseUntil: new Date(Date.now() + 600_000) })
+						.where(eq(evalRun.id, runId)),
+				);
+				yield* TestClock.adjust(31_000);
+				yield* Effect.promise(realTick);
+				release();
+				yield* Fiber.join(fiber);
+			}).pipe(Effect.provide(TestClock.layer())),
+		);
+		const [run] = await db.select().from(evalRun);
+		// This attempt observed the loss and returned without
+		// finalizing — the row stays `running` for the new owner.
+		expect(run?.status).toBe("running");
 	});
 
 	it("writes pipeline outputs back onto the item's synthetic consultations row", async () => {
-		const db = makeDb(makeD1(EVAL_VALIDATOR_TEST_DDL));
+		const db = makeDb(makeTestD1());
 		const { runId, itemIds } = await seedRun(db);
 		await db.insert(consultations).values({
 			transcript: "gold script",
@@ -236,7 +441,7 @@ describe("eval.run job — executeEvalRun", () => {
 	});
 
 	it("skips the experiment projection when the run row disappears mid-run", async () => {
-		const db = makeDb(makeD1(EVAL_VALIDATOR_TEST_DDL));
+		const db = makeDb(makeTestD1());
 		const { runId } = await seedRun(db);
 		// Concurrent delete between the finalize update and the
 		// experiment re-read — the projection must no-op, not throw.
@@ -248,7 +453,7 @@ describe("eval.run job — executeEvalRun", () => {
 	});
 
 	it("pins the dataset from params.instanceId when the instance link is gone", async () => {
-		const db = makeDb(makeD1(EVAL_VALIDATOR_TEST_DDL));
+		const db = makeDb(makeTestD1());
 		const { runId, instanceId } = await seedRun(db);
 		// instance_id set-nulls when the cohort instance is deleted —
 		// params.instanceId stays authoritative for the dataset pin.
@@ -262,7 +467,7 @@ describe("eval.run job — executeEvalRun", () => {
 	});
 
 	it("falls back to an unknown dataset pin when neither link nor params survive", async () => {
-		const db = makeDb(makeD1(EVAL_VALIDATOR_TEST_DDL));
+		const db = makeDb(makeTestD1());
 		const { runId } = await seedRun(db);
 		await db.update(evalRun).set({ instanceId: null, params: "{}" }).where(eq(evalRun.id, runId));
 		await Effect.runPromise(executeEvalRun(db, okRunner(), runId));
@@ -291,7 +496,7 @@ describe("eval.run job — consumer handler", () => {
 	});
 
 	it("handle executes the run inside the app runtime", async () => {
-		const db = makeDb(makeD1(EVAL_VALIDATOR_TEST_DDL));
+		const db = makeDb(makeTestD1());
 		const { runId } = await seedRun(db);
 		runtimeFor(
 			Layer.mergeAll(
@@ -308,7 +513,7 @@ describe("eval.run job — consumer handler", () => {
 	});
 
 	it("handle fails the run honestly when no EvalRunner is bound", async () => {
-		const db = makeDb(makeD1(EVAL_VALIDATOR_TEST_DDL));
+		const db = makeDb(makeTestD1());
 		const { runId } = await seedRun(db);
 		// Db only — serviceOption(EvalRunner) is None inside the runtime.
 		runtimeFor(Layer.succeed(Db, db as unknown as DbClient) as Layer.Layer<unknown, never, never>);

@@ -1,4 +1,4 @@
-import { index, integer, sqliteTable, text, uniqueIndex } from "@ktb/db/table";
+import { index, integer, sqliteTable, text, uniqueIndex } from "@physal/framework/db/table";
 
 import { evalInstance, evalInstanceItem } from "@ktb/eval-persona/schema";
 
@@ -19,8 +19,8 @@ import { evalInstance, evalInstanceItem } from "@ktb/eval-persona/schema";
  *   with its metrics JSON (wer, cleanup.werAfter, anamnesis
  *   completeness, diff material, audioUri).
  *
- * Plugin-owned table definitions (P-061): aggregated into the drizzle
- * schema by the generated packages/db/src/schema.gen.ts.
+ * Plugin-owned table definitions: aggregated into the drizzle
+ * schema by the generated packages/app-db/src/schema.gen.ts.
  */
 
 export const evalRun = sqliteTable(
@@ -49,6 +49,13 @@ export const evalRun = sqliteTable(
 		experiment: text(),
 		startedAt: integer("started_at", { mode: "timestamp_ms" }),
 		finishedAt: integer("finished_at", { mode: "timestamp_ms" }),
+		/** Execution lease (eval.run mutual exclusion): the consumer that
+		 * claimed the run writes it and renews it by heartbeat while it
+		 * works. A `running` row is reclaimable only once this lapses —
+		 * a redelivery racing a LIVE attempt aborts instead of
+		 * double-executing; a dead predecessor's lease simply expires.
+		 * NULL = never claimed (or pre-lease rows — reclaimable). */
+		leaseUntil: integer("lease_until", { mode: "timestamp_ms" }),
 		createdBy: text("created_by"),
 		createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
 	},
@@ -80,7 +87,7 @@ export const evalRunSample = sqliteTable(
 );
 export type EvalRunSample = typeof evalRunSample.$inferSelect;
 
-/** Per-stage audit records (WS-D): one row per RunRecord a runner
+/** Per-stage audit records: one row per RunRecord a runner
  * emits (tts/asr/cleanup/anamnesis calls). The indexed columns
  * (stage/engine/model/startedAt) are projections for slicing;
  * `payload` holds the FULL eval-core RunRecord JSON — the row IS the

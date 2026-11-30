@@ -17,11 +17,20 @@
 	// check, EMAIL_STUB logs outbound email instead of sending it, and
 	// the D1 id is a placeholder — a real deploy through wrangler would
 	// either fail on the bogus id or, worse, ship a stub-captcha worker.
-	"vars": { "CAPTCHA_STUB": "1", "EMAIL_STUB": "1" },
+	"vars": {
+		"CAPTCHA_STUB": "1",
+		"EMAIL_STUB": "1",
+		// Product literals consumed by generic infra packages via config
+		// (mirrors alchemy.run.ts bindings): recall bot display name,
+		// observability env-var prefix, SchedulerDo queue binding name.
+		"RECALL_BOT_NAME": "KTB Health",
+		"OBSERVABILITY_ENV_PREFIX": "KTB_",
+		"SCHEDULER_QUEUE_BINDING": "AUDIO_QUEUE",
+	},
 	// Cron Triggers mirror alchemy.run.ts (`crons`) for local emulation —
 	// `scheduled()` still only fires via `wrangler dev --test-scheduled`,
 	// never in plain `bun run dev`. The 5-minute entry is the agenda
-	// reminder sweep (P-008); the daily entry is audit-chain verification.
+	// reminder sweep; the daily entry is audit-chain verification.
 	"triggers": { "crons": ["17 3 * * *", "*/5 * * * *"] },
 	"ai": { "binding": "AI" },
 	"r2_buckets": [
@@ -36,7 +45,7 @@
 		],
 		"consumers": [{ "queue": "ktb-transcription" }, { "queue": "ktb-theme-assets" }],
 	},
-	// ACP bridge (F3b): the durable object holding each ai_endpoint's
+	// ACP bridge: the durable object holding each ai_endpoint's
 	// outbound agent socket. Local emulation only — the production
 	// binding is declared in alchemy.run.ts.
 	"durable_objects": {
@@ -57,7 +66,7 @@
 			// created and bound by Alchemy (deployD1 in alchemy.run.ts).
 			// Do NOT paste a real id here and do NOT deploy via wrangler.
 			"database_id": "00000000-0000-0000-0000-000000000000",
-			"migrations_dir": "../../packages/db/drizzle",
+			"migrations_dir": "../../packages/app-db/drizzle",
 		},
 	],
 }

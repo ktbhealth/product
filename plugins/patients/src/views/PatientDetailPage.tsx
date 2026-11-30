@@ -11,13 +11,13 @@ import {
 	Trash2Icon,
 } from "lucide-react";
 
-import { sliceMessages } from "@ktb/i18n";
-import type { PageI18nSlice } from "@ktb/kernel";
-import { LocalDateTime } from "@ktb/views/views";
+import { sliceMessages } from "@physal/framework/i18n";
+import type { PageI18nSlice } from "@physal/framework/kernel";
+import { LocalDateTime } from "@physal/framework/views/views";
 
-import { Alert } from "@ktbhealth/ui/components/alert";
-import { Badge } from "@ktbhealth/ui/components/badge";
-import { Button } from "@ktbhealth/ui/components/button";
+import { Alert } from "@physal/framework/ui/components/alert";
+import { Badge } from "@physal/framework/ui/components/badge";
+import { Button } from "@physal/framework/ui/components/button";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -25,8 +25,8 @@ import {
 	DropdownMenuItem,
 	DropdownMenuLabel,
 	DropdownMenuTrigger,
-} from "@ktbhealth/ui/components/dropdown-menu";
-import { Empty, EmptyDescription, EmptyMedia } from "@ktbhealth/ui/components/empty";
+} from "@physal/framework/ui/components/dropdown-menu";
+import { Empty, EmptyDescription, EmptyMedia } from "@physal/framework/ui/components/empty";
 import type { Patient } from "../index.ts";
 import { patientMessages, type PatientMessages, I18N_NAMESPACE } from "../i18n.ts";
 import {
@@ -141,16 +141,16 @@ export function PatientDetailPage({
 }: {
 	patient: Patient;
 	consultations: readonly PatientConsultationItem[];
-	/** DB catalog slice for this route's namespaces (PL-008). */
+	/** DB catalog slice for this route's namespaces. */
 	i18n?: PageI18nSlice;
 	/** Active UI locale, injected by the host. */
 	locale: string;
 	deleteApi: PatientDeleteApi;
 	/** Called once the patient (and their consultations) are gone. */
 	onDeleted: () => void;
-	/** Portal instance base path — internal links stay under it (P-081). */
+	/** Portal instance base path — internal links stay under it. */
 	portalBase?: string;
-	/** ZK context (T-144): ciphered rows are decrypted in the browser;
+	/** ZK context: ciphered rows are decrypted in the browser;
 	 * a record without a grant renders a locked card. */
 	zk?: PatientZk;
 }) {
@@ -158,7 +158,7 @@ export function PatientDetailPage({
 	const portalPath = (path: string) => (portalBase ? `${portalBase}${path}` : path);
 	const [deleting, setDeleting] = useState(false);
 
-	// Client-side decrypt under ZK (T-144): `decrypted === null` while
+	// Client-side decrypt under ZK: `decrypted === null` while
 	// pending or when this device holds no grant → locked card.
 	const [decrypted, setDecrypted] = useState<Patient | null>(null);
 	useEffect(() => {
@@ -222,7 +222,7 @@ export function PatientDetailPage({
 				<div className="flex flex-wrap gap-2">
 					{/* The export routes render server-side — under ZK that is
 					 * always ciphertext, decrypted or not. Client-side export
-					 * of the decrypted record is a later task (T-146). */}
+					 * of the decrypted record is a later task. */}
 					{!isCipheredPatient(patient) ? (
 						<DropdownMenu>
 							<DropdownMenuTrigger render={<Button variant="outline" />}>

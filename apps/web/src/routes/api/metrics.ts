@@ -1,11 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import * as Effect from "effect/Effect";
 
-import { Telemetry } from "@ktb/observability";
-import { PlatformAdmin } from "@ktb/platform";
+import { Telemetry } from "@physal/framework/observability";
+import { PlatformAdmin } from "@physal/framework/platform";
 import { getSessionUser } from "#/lib/auth.ts";
 import { run } from "#/lib/platform.ts";
-import { timingSafeEqual } from "#/lib/timing-safe.ts";
+import { timingSafeEqual } from "@physal/framework/observability-edge";
 import { env } from "cloudflare:workers";
 
 /**
