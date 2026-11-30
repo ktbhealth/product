@@ -935,6 +935,212 @@ describe("ConsultationsLive", () => {
 		);
 		expect(await testDb.select().from(adminAudit)).toHaveLength(before);
 	});
+
+	it("reviewTranscript/deferConsultation/approveAnamnesis stamp the review columns (PL-022)", async () => {
+		const id = await asUser(
+			"u1",
+			call((c) => c.create({ userId: "u1", transcript: "t", source: "mic" })),
+		);
+		await asUser(
+			"u1",
+			call((c) =>
+				c.attachAnamnesis("u1", {
+					consultationId: id!,
+					anamnesis: {} as SaveConsultationInput["anamnesis"],
+					engine: "e",
+				}),
+			),
+		);
+
+		const reviewCols = async (cid: number) => {
+			const rows = await testDb
+				.select({
+					tAt: consultationsTable.transcriptReviewedAt,
+					tBy: consultationsTable.transcriptReviewedBy,
+					aAt: consultationsTable.anamnesisReviewedAt,
+					aBy: consultationsTable.anamnesisReviewedBy,
+					aVer: consultationsTable.anamnesisReviewedVersion,
+					until: consultationsTable.deferredUntil,
+				})
+				.from(consultationsTable)
+				.where(eq(consultationsTable.id, cid));
+			return rows[0]!;
+		};
+
+		await asUser(
+			"u1",
+			call((c) => c.reviewTranscript(id!, "u1")),
+		);
+		expect(await reviewCols(id!)).toMatchObject({ tBy: "u1" });
+
+		const until = new Date("2030-01-15T00:00:00Z");
+		await asUser(
+			"u1",
+			call((c) => c.deferConsultation(id!, "u1", until)),
+		);
+		expect((await reviewCols(id!)).until?.getTime()).toBe(until.getTime());
+		// until: null clears the defer.
+		await asUser(
+			"u1",
+			call((c) => c.deferConsultation(id!, "u1", null)),
+		);
+		expect((await reviewCols(id!)).until).toBeNull();
+
+		await asUser(
+			"u1",
+			call((c) => c.approveAnamnesis(id!, "u1")),
+		);
+		const cols = await reviewCols(id!);
+		expect(cols.aBy).toBe("u1");
+		// The approval binds the version stored on the row at stamp time.
+		const [{ version }] = await testDb
+			.select({ version: consultationsTable.anamnesisVersion })
+			.from(consultationsTable)
+			.where(eq(consultationsTable.id, id!));
+		expect(cols.aVer).toBe(version);
+	});
+
+	it("review stamps no-op on missing rows and deny non-owners (PL-022)", async () => {
+		const id = await asUser(
+			"u1",
+			call((c) => c.create({ userId: "u1", transcript: "t", source: "mic" })),
+		);
+
+		for (const mutate of [
+			(c: Consultations["Service"]) => c.reviewTranscript(id!, "u2"),
+			(c: Consultations["Service"]) => c.approveAnamnesis(id!, "u2"),
+			(c: Consultations["Service"]) => c.deferConsultation(id!, "u2", new Date()),
+		]) {
+			await expect(asUser("u2", call(mutate))).rejects.toMatchObject({ _tag: "Forbidden" });
+		}
+
+		// Missing row → owner lookup is null → mutations no-op.
+		for (const mutate of [
+			(c: Consultations["Service"]) => c.reviewTranscript(9999, "u1"),
+			(c: Consultations["Service"]) => c.approveAnamnesis(9999, "u1"),
+			(c: Consultations["Service"]) => c.deferConsultation(9999, "u1", new Date()),
+		]) {
+			await asUser("u1", call(mutate));
+		}
+	});
+
+	it("approveAnamnesis skips rows without an anamnesis version", async () => {
+		const id = await asUser(
+			"u1",
+			call((c) => c.create({ userId: "u1", transcript: "t", source: "mic" })),
+		);
+		// No anamnesis attached → null version → nothing to approve.
+		await asUser(
+			"u1",
+			call((c) => c.approveAnamnesis(id!, "u1")),
+		);
+		const rows = await testDb
+			.select({ aAt: consultationsTable.anamnesisReviewedAt })
+			.from(consultationsTable)
+			.where(eq(consultationsTable.id, id!));
+		expect(rows[0]!.aAt).toBeNull();
+	});
+
+	it("nextPendingReview walks the unsigned, unparked queue (PL-022)", async () => {
+		const create = () =>
+			asUser(
+				"u1",
+				call((c) => c.create({ userId: "u1", transcript: "t", source: "mic" })),
+			);
+		const pending = await create(); // transcript-only, unconfirmed → pending
+		const done = await create(); // transcript confirmed → done
+		await asUser(
+			"u1",
+			call((c) => c.reviewTranscript(done!, "u1")),
+		);
+		const withAnamnesis = await create(); // anamnesis, unapproved → pending
+		await asUser(
+			"u1",
+			call((c) =>
+				c.attachAnamnesis("u1", {
+					consultationId: withAnamnesis!,
+					anamnesis: {} as SaveConsultationInput["anamnesis"],
+					engine: "e",
+				}),
+			),
+		);
+		const approved = await create(); // approved at current version → done
+		await asUser(
+			"u1",
+			call((c) =>
+				c.attachAnamnesis("u1", {
+					consultationId: approved!,
+					anamnesis: {} as SaveConsultationInput["anamnesis"],
+					engine: "e",
+				}),
+			),
+		);
+		await asUser(
+			"u1",
+			call((c) => c.approveAnamnesis(approved!, "u1")),
+		);
+		const parked = await create(); // parked until tomorrow → invisible
+		await asUser(
+			"u1",
+			call((c) => c.deferConsultation(parked!, "u1", new Date(Date.now() + 86_400_000))),
+		);
+
+		// Below the top pending row the next unsigned record is `pending`.
+		expect(
+			await asUser(
+				"u1",
+				call((c) => c.nextPendingReview(withAnamnesis!, "u1")),
+			),
+		).toBe(pending);
+		// The queue walk never returns the current row or a signed/parked one.
+		const next = await asUser(
+			"u1",
+			call((c) => c.nextPendingReview(pending!, "u1")),
+		);
+		expect(next).not.toBeNull();
+		expect(next).not.toBe(pending);
+		expect(next).not.toBe(done);
+		expect(next).not.toBe(approved);
+		expect(next).not.toBe(parked);
+		// Signing every remaining pending row leaves the queue empty for u1.
+		await asUser(
+			"u1",
+			call((c) => c.approveAnamnesis(withAnamnesis!, "u1")),
+		);
+		await asUser(
+			"u1",
+			call((c) => c.reviewTranscript(pending!, "u1")),
+		);
+		// Earlier tests may leave unsigned leftovers — drain them all.
+		for (let i = 0; i < 20; i++) {
+			const left = await asUser(
+				"u1",
+				call((c) => c.nextPendingReview(approved!, "u1")),
+			);
+			if (left === null) break;
+			await asUser(
+				"u1",
+				call((c) => c.reviewTranscript(left, "u1")),
+			);
+			await asUser(
+				"u1",
+				call((c) => c.approveAnamnesis(left, "u1")),
+			);
+		}
+		expect(
+			await asUser(
+				"u1",
+				call((c) => c.nextPendingReview(approved!, "u1")),
+			),
+		).toBeNull();
+		// A user with no rows at all also gets an empty queue.
+		expect(
+			await asUser(
+				"u9",
+				call((c) => c.nextPendingReview(approved!, "u9")),
+			),
+		).toBeNull();
+	});
 });
 
 describe("anamnesis integrity versioning", () => {
