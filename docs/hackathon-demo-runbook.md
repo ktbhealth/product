@@ -54,14 +54,21 @@ Rehearse on the T-201 deployment before filming T-204/T-196.
 ## Local rehearsal (dev:node) — verified commands
 
 Zero-config local path (PR #313): AI, email and captcha are stubbed;
-SQLite lives at `apps/web/data/app.db`. `bun run dev` (workerd) is
-currently broken — use `dev:node` only (T-225 tracks the fix).
+SQLite lives at `apps/web/data/app.db`. Use `dev:node` only: under
+`bun run dev` (workerd) the app starts, but in-app navigation that calls
+a framework server function fails with "runtime not initialized" (sign-in
+included) — most likely because the SSR optimizer pre-bundles
+`@physal/framework` while the
+server-fn RPC loads it from source, so the handler sees a second,
+unregistered runtime. See the `optimizeDeps` notes in
+`apps/web/vite.config.ts`.
 
 ```bash
 git clone https://github.com/ktbhealth/product.git && cd product
 bun install
-bun run db:seed -- --sqlite   # accounts: user@ktb.test etc, pw dev-password-123
-bun run dev:node              # http://localhost:3000 — first page compile ~10-70 s/route
+bun run demo   # = db:seed --sqlite (accounts: user@ktb.test etc, pw
+               # dev-password-123, plus consult #1) then dev:node on
+               # http://localhost:3000 — first page ~45 s cold
 ```
 
 Verified against a live `dev:node` server:
@@ -94,11 +101,14 @@ curl -b cj.txt -X POST http://localhost:3000/api/transcribe \
   -F 'audio=@tone.wav;type=audio/wav'                     # 200 {"text": "<stub pt-BR transcript>"}
 ```
 
-UI path verified via Playwright (headless Chromium): sign-in → dashboard →
-`/portal/doctor/consultations/new` → consent checkbox → patient select →
-"Use sample" → "Generate anamnesis →" (stub = instant) → "Save
-consultation" → success dialog "View consultation" → detail page with
-anamnesis → PDF/FHIR. `consent_at` and `patient_id` confirmed written.
+UI path verified via Playwright (headless Chromium), re-run from a clean
+clone on 2026-11-30: `/` → "Sign in" → "I am a doctor" → credentials →
+`/portal/doctor` → `/portal/doctor/consultations/new` (consultation
+room) → "Quick post-consultation dictation" → patient select → consent
+checkbox → "Use sample" → "Generate anamnesis →" (stub = instant) →
+"Save consultation" → success dialog ("Download PDF" / "View
+consultation") → detail page with anamnesis → PDF/FHIR. `consent_at` and
+`patient_id` confirmed written on the first rehearsal.
 
 ### Rehearsal findings / caveats
 
@@ -113,9 +123,9 @@ anamnesis → PDF/FHIR. `consent_at` and `patient_id` confirmed written.
 - **Cold-compile latency is dev-only**: each route's first hit costs
   ~10-70 s under `vp dev`; subsequent hits are ~1-4 s. Hit every demo
   route once before showtime (does not apply to the deployed build).
-- **Seed gap (T-092, local only)**: `db:seed` still creates 6 accounts +
-  2 patients and **zero consultations** — fine for dev, but the demo
-  consult lives only in prod (consult #6, seeded remotely). Re-run
+- **Seed**: `db:seed` creates 6 accounts, 2 patients and one synthetic
+  consultation (`gp-lombalgia-03`, #1 on a fresh database) — the same
+  consult that prod carries as #6 (seeded remotely). Re-run
   `scripts/seed-remote.ts` if prod D1 is ever rebuilt.
 - **Locale**: UI defaults to English; pt-BR needs `?locale=pt-BR` or the
   `ktb-locale=pt-BR` cookie (there is a locale switcher in the app).
