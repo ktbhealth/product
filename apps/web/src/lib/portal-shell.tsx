@@ -11,6 +11,7 @@ import {
 	BreadcrumbSeparator,
 } from "@physal/framework/ui/components/breadcrumb";
 import { sliceMessages } from "@physal/framework/i18n";
+import { appMessage } from "#/lib/i18n.ts";
 import type { PageI18nSlice, PanelSidebarItem } from "@physal/framework/kernel";
 import type { PortalShellFrameProps } from "@physal/framework/app-host/client";
 
@@ -129,8 +130,14 @@ export function PortalShell({
 	const anchor = items
 		.filter((i) => isItemActive(pathname, i) && i.to !== instance.basePath)
 		.sort((a, b) => b.to.length - a.to.length)[0];
+	// The instance label and the path-derived crumbs ("new", "edit") are
+	// plugin/URL data, not catalog copy — resolve both through `app.*`
+	// keys, falling back to the raw value for ids and unknown segments.
+	const portalLabel = (p: { readonly id: string; readonly label: string }) =>
+		appMessage(i18n, `portal_label_${p.id}`, p.label);
+	const instanceLabel = portalLabel(instance);
 	const crumbs: { label: string; to?: string }[] = [
-		{ label: instance.label, to: instance.basePath },
+		{ label: instanceLabel, to: instance.basePath },
 	];
 	if (pathname === instance.basePath) {
 		crumbs.push({ label: t.overview });
@@ -145,7 +152,7 @@ export function PortalShell({
 		}
 		rest.forEach((seg, i) => {
 			crumbs.push({
-				label: seg.charAt(0).toUpperCase() + seg.slice(1),
+				label: appMessage(i18n, `crumb_${seg}`, seg.charAt(0).toUpperCase() + seg.slice(1)),
 				to: `${base}/${rest.slice(0, i + 1).join("/")}`,
 			});
 		});
@@ -169,7 +176,7 @@ export function PortalShell({
 						    instance badge stays host-owned either way. */}
 						<div className="flex h-6 min-w-0 items-center overflow-hidden">{brand}</div>
 						<span className="rounded border border-sidebar-border px-1 py-0.5 text-[10px] text-muted-foreground uppercase">
-							{instance.label}
+							{instanceLabel}
 						</span>
 					</div>
 				</SidebarHeader>
@@ -224,7 +231,7 @@ export function PortalShell({
 					{portals !== undefined && portals.length > 1 ? (
 						<div className="px-2 pb-2">
 							<Select
-								items={portals.map((p) => ({ value: p.id, label: p.label }))}
+								items={portals.map((p) => ({ value: p.id, label: portalLabel(p) }))}
 								value={instance.id}
 								onValueChange={(v) => {
 									const target = portals.find((p) => p.id === v);
@@ -237,7 +244,7 @@ export function PortalShell({
 								<SelectContent>
 									{portals.map((p) => (
 										<SelectItem key={p.id} value={p.id}>
-											{p.label}
+											{portalLabel(p)}
 										</SelectItem>
 									))}
 								</SelectContent>

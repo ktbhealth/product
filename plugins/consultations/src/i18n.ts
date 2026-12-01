@@ -294,6 +294,13 @@ export interface ConsultationMessages {
 		readonly dialogUpdatedTitle: string;
 		readonly dialogSavedTitle: string;
 		readonly viewConsultation: string;
+		/** Account menu on the consultation room header. */
+		readonly menuPortalHome: string;
+		readonly menuPatients: string;
+		readonly menuReviewQueue: string;
+		/** Toasts for the room's "Test audio" mic check. */
+		readonly audioTestSilent: string;
+		readonly audioTestUnavailable: string;
 		readonly confirm: string;
 		readonly gotIt: string;
 		/** Portal access question in the save dialog — `patient` is the
@@ -444,6 +451,8 @@ export interface ConsultationMessages {
 		readonly networkStatus: string;
 		readonly encryption: string;
 		readonly connectionStable: string;
+		readonly selfSuffix: string;
+		readonly consentRequiredHint: string;
 		/** Close button on the patient picker shown from the room. */
 		readonly pickerDone: string;
 		/** Gear button dialog in the room's preview strip. */
@@ -766,6 +775,11 @@ const en: ConsultationMessages = {
 		dialogUpdatedTitle: "Consultation updated",
 		dialogSavedTitle: "Anamnesis saved successfully",
 		viewConsultation: "View consultation",
+		menuPortalHome: "Portal home",
+		menuPatients: "Patients",
+		menuReviewQueue: "Review queue",
+		audioTestSilent: "Audio test failed — no sound detected. Check your microphone.",
+		audioTestUnavailable: "Audio test failed — microphone unavailable or permission denied.",
 		confirm: "Confirm",
 		gotIt: "Got it",
 		accessQuestion: paramMessage("en", "Send {patient} the patient portal access email?", [
@@ -919,6 +933,8 @@ const en: ConsultationMessages = {
 		networkStatus: "Network status",
 		encryption: "End-to-end encrypted",
 		connectionStable: "Stable connection",
+		selfSuffix: "(You)",
+		consentRequiredHint: "Check the consent box to enable",
 		pickerDone: "Done",
 		audioSettingsTitle: "Audio settings",
 		inputDevice: "Input device",
@@ -1239,6 +1255,11 @@ const ptBR: ConsultationMessages = {
 		dialogUpdatedTitle: "Consulta atualizada",
 		dialogSavedTitle: "Anamnese salva com sucesso",
 		viewConsultation: "Ver consulta",
+		menuPortalHome: "Início do portal",
+		menuPatients: "Pacientes",
+		menuReviewQueue: "Fila de revisão",
+		audioTestSilent: "Teste de áudio falhou: nenhum som detectado. Verifique o microfone.",
+		audioTestUnavailable: "Teste de áudio falhou: microfone indisponível ou permissão negada.",
 		confirm: "Confirmar",
 		gotIt: "Entendi",
 		accessQuestion: paramMessage(
@@ -1396,6 +1417,8 @@ const ptBR: ConsultationMessages = {
 		networkStatus: "Status da rede",
 		encryption: "Criptografado de ponta a ponta",
 		connectionStable: "Conexão estável",
+		selfSuffix: "(Você)",
+		consentRequiredHint: "Marque o consentimento para habilitar",
 		pickerDone: "Concluir",
 		audioSettingsTitle: "Configurações de áudio",
 		inputDevice: "Dispositivo de entrada",
@@ -1719,6 +1742,11 @@ const es: ConsultationMessages = {
 		dialogUpdatedTitle: "Consulta actualizada",
 		dialogSavedTitle: "Anamnesis guardada con éxito",
 		viewConsultation: "Ver consulta",
+		menuPortalHome: "Inicio del portal",
+		menuPatients: "Pacientes",
+		menuReviewQueue: "Cola de revisión",
+		audioTestSilent: "La prueba de audio falló: no se detectó sonido. Revise el micrófono.",
+		audioTestUnavailable: "La prueba de audio falló: micrófono no disponible o permiso denegado.",
 		confirm: "Confirmar",
 		gotIt: "Entendido",
 		accessQuestion: paramMessage(
@@ -1874,6 +1902,8 @@ const es: ConsultationMessages = {
 		networkStatus: "Estado de la red",
 		encryption: "Cifrado de extremo a extremo",
 		connectionStable: "Conexión estable",
+		selfSuffix: "(Usted)",
+		consentRequiredHint: "Marque el consentimiento para habilitar",
 		pickerDone: "Listo",
 		audioSettingsTitle: "Configuración de audio",
 		inputDevice: "Dispositivo de entrada",

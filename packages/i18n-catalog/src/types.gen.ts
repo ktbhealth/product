@@ -90,6 +90,12 @@ export type I18nKey =
 	| "app.capture_status_requesting"
 	| "app.capture_stop"
 	| "app.capture_title"
+	| "app.crumb_activity"
+	| "app.crumb_consultations"
+	| "app.crumb_edit"
+	| "app.crumb_new"
+	| "app.crumb_patients"
+	| "app.crumb_review"
 	| "app.email_reset_body"
 	| "app.email_reset_greeting"
 	| "app.email_reset_greeting_anon"
@@ -225,6 +231,7 @@ export type I18nKey =
 	| "app.nav_consultations"
 	| "app.nav_doctor_login"
 	| "app.nav_doctor_portal"
+	| "app.nav_home"
 	| "app.nav_login"
 	| "app.nav_my_consultations"
 	| "app.nav_patient_login"
@@ -250,6 +257,7 @@ export type I18nKey =
 	| "app.notfound_title"
 	| "app.panel_group_account"
 	| "app.panel_group_assurance"
+	| "app.panel_group_care"
 	| "app.panel_group_concurrency"
 	| "app.panel_group_console"
 	| "app.panel_group_domain_data"
@@ -278,6 +286,9 @@ export type I18nKey =
 	| "app.persona_doctors"
 	| "app.persona_label"
 	| "app.persona_patients"
+	| "app.portal_label_doctor"
+	| "app.portal_label_patient"
+	| "app.portal_label_secretary"
 	| "app.portal_login_desc_in"
 	| "app.portal_login_desc_up"
 	| "app.portal_login_doctor_link"
@@ -671,6 +682,7 @@ export type I18nKey =
 	| "consultations.liveFlow.changePatient"
 	| "consultations.liveFlow.connectionStable"
 	| "consultations.liveFlow.consentDescription"
+	| "consultations.liveFlow.consentRequiredHint"
 	| "consultations.liveFlow.consentTitle"
 	| "consultations.liveFlow.copy"
 	| "consultations.liveFlow.deviceInPerson"
@@ -698,6 +710,7 @@ export type I18nKey =
 	| "consultations.liveFlow.recordPrefix"
 	| "consultations.liveFlow.roomTitle"
 	| "consultations.liveFlow.secondaryAction"
+	| "consultations.liveFlow.selfSuffix"
 	| "consultations.liveFlow.startingSession"
 	| "consultations.liveFlow.startSession"
 	| "consultations.liveFlow.systemDefaultDevice"
@@ -728,6 +741,8 @@ export type I18nKey =
 	| "consultations.newConsultation.anamnesisCopied"
 	| "consultations.newConsultation.anamnesisDrawer"
 	| "consultations.newConsultation.anamnesisDrawerDescription"
+	| "consultations.newConsultation.audioTestSilent"
+	| "consultations.newConsultation.audioTestUnavailable"
 	| "consultations.newConsultation.audioUploadFailed"
 	| "consultations.newConsultation.botDescription"
 	| "consultations.newConsultation.botFailed"
@@ -761,6 +776,9 @@ export type I18nKey =
 	| "consultations.newConsultation.gotIt"
 	| "consultations.newConsultation.listening"
 	| "consultations.newConsultation.lowConfidenceReprocessing"
+	| "consultations.newConsultation.menuPatients"
+	| "consultations.newConsultation.menuPortalHome"
+	| "consultations.newConsultation.menuReviewQueue"
 	| "consultations.newConsultation.micHint"
 	| "consultations.newConsultation.modeDictation"
 	| "consultations.newConsultation.modeLabel"
@@ -2801,6 +2819,12 @@ export interface I18nTypedT {
 	(key: "app.capture_status_requesting"): Effect.Effect<string>;
 	(key: "app.capture_stop"): Effect.Effect<string>;
 	(key: "app.capture_title"): Effect.Effect<string>;
+	(key: "app.crumb_activity"): Effect.Effect<string>;
+	(key: "app.crumb_consultations"): Effect.Effect<string>;
+	(key: "app.crumb_edit"): Effect.Effect<string>;
+	(key: "app.crumb_new"): Effect.Effect<string>;
+	(key: "app.crumb_patients"): Effect.Effect<string>;
+	(key: "app.crumb_review"): Effect.Effect<string>;
 	(key: "app.email_reset_body"): Effect.Effect<string>;
 	(
 		key: "app.email_reset_greeting",
@@ -2946,6 +2970,7 @@ export interface I18nTypedT {
 	(key: "app.nav_consultations"): Effect.Effect<string>;
 	(key: "app.nav_doctor_login"): Effect.Effect<string>;
 	(key: "app.nav_doctor_portal"): Effect.Effect<string>;
+	(key: "app.nav_home"): Effect.Effect<string>;
 	(key: "app.nav_login"): Effect.Effect<string>;
 	(key: "app.nav_my_consultations"): Effect.Effect<string>;
 	(key: "app.nav_patient_login"): Effect.Effect<string>;
@@ -2971,6 +2996,7 @@ export interface I18nTypedT {
 	(key: "app.notfound_title"): Effect.Effect<string>;
 	(key: "app.panel_group_account"): Effect.Effect<string>;
 	(key: "app.panel_group_assurance"): Effect.Effect<string>;
+	(key: "app.panel_group_care"): Effect.Effect<string>;
 	(key: "app.panel_group_concurrency"): Effect.Effect<string>;
 	(key: "app.panel_group_console"): Effect.Effect<string>;
 	(key: "app.panel_group_domain_data"): Effect.Effect<string>;
@@ -2999,6 +3025,9 @@ export interface I18nTypedT {
 	(key: "app.persona_doctors"): Effect.Effect<string>;
 	(key: "app.persona_label"): Effect.Effect<string>;
 	(key: "app.persona_patients"): Effect.Effect<string>;
+	(key: "app.portal_label_doctor"): Effect.Effect<string>;
+	(key: "app.portal_label_patient"): Effect.Effect<string>;
+	(key: "app.portal_label_secretary"): Effect.Effect<string>;
 	(key: "app.portal_login_desc_in"): Effect.Effect<string>;
 	(key: "app.portal_login_desc_up"): Effect.Effect<string>;
 	(key: "app.portal_login_doctor_link"): Effect.Effect<string>;
@@ -3520,6 +3549,7 @@ export interface I18nTypedT {
 	(key: "consultations.liveFlow.changePatient"): Effect.Effect<string>;
 	(key: "consultations.liveFlow.connectionStable"): Effect.Effect<string>;
 	(key: "consultations.liveFlow.consentDescription"): Effect.Effect<string>;
+	(key: "consultations.liveFlow.consentRequiredHint"): Effect.Effect<string>;
 	(key: "consultations.liveFlow.consentTitle"): Effect.Effect<string>;
 	(key: "consultations.liveFlow.copy"): Effect.Effect<string>;
 	(key: "consultations.liveFlow.deviceInPerson"): Effect.Effect<string>;
@@ -3547,6 +3577,7 @@ export interface I18nTypedT {
 	(key: "consultations.liveFlow.recordPrefix"): Effect.Effect<string>;
 	(key: "consultations.liveFlow.roomTitle"): Effect.Effect<string>;
 	(key: "consultations.liveFlow.secondaryAction"): Effect.Effect<string>;
+	(key: "consultations.liveFlow.selfSuffix"): Effect.Effect<string>;
 	(key: "consultations.liveFlow.startingSession"): Effect.Effect<string>;
 	(key: "consultations.liveFlow.startSession"): Effect.Effect<string>;
 	(key: "consultations.liveFlow.systemDefaultDevice"): Effect.Effect<string>;
@@ -3602,6 +3633,8 @@ export interface I18nTypedT {
 	(key: "consultations.newConsultation.anamnesisCopied"): Effect.Effect<string>;
 	(key: "consultations.newConsultation.anamnesisDrawer"): Effect.Effect<string>;
 	(key: "consultations.newConsultation.anamnesisDrawerDescription"): Effect.Effect<string>;
+	(key: "consultations.newConsultation.audioTestSilent"): Effect.Effect<string>;
+	(key: "consultations.newConsultation.audioTestUnavailable"): Effect.Effect<string>;
 	(
 		key: "consultations.newConsultation.audioUploadFailed",
 		params: {
@@ -3671,6 +3704,9 @@ export interface I18nTypedT {
 	(key: "consultations.newConsultation.gotIt"): Effect.Effect<string>;
 	(key: "consultations.newConsultation.listening"): Effect.Effect<string>;
 	(key: "consultations.newConsultation.lowConfidenceReprocessing"): Effect.Effect<string>;
+	(key: "consultations.newConsultation.menuPatients"): Effect.Effect<string>;
+	(key: "consultations.newConsultation.menuPortalHome"): Effect.Effect<string>;
+	(key: "consultations.newConsultation.menuReviewQueue"): Effect.Effect<string>;
 	(
 		key: "consultations.newConsultation.micHint",
 		params: {

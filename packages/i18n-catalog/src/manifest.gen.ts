@@ -37,6 +37,24 @@ export const I18N_MANIFEST = {
 		capture_title: {
 			params: [],
 		},
+		crumb_activity: {
+			params: [],
+		},
+		crumb_consultations: {
+			params: [],
+		},
+		crumb_edit: {
+			params: [],
+		},
+		crumb_new: {
+			params: [],
+		},
+		crumb_patients: {
+			params: [],
+		},
+		crumb_review: {
+			params: [],
+		},
 		email_reset_body: {
 			params: [],
 		},
@@ -450,6 +468,9 @@ export const I18N_MANIFEST = {
 		nav_doctor_portal: {
 			params: [],
 		},
+		nav_home: {
+			params: [],
+		},
 		nav_login: {
 			params: [],
 		},
@@ -523,6 +544,9 @@ export const I18N_MANIFEST = {
 			params: [],
 		},
 		panel_group_assurance: {
+			params: [],
+		},
+		panel_group_care: {
 			params: [],
 		},
 		panel_group_concurrency: {
@@ -607,6 +631,15 @@ export const I18N_MANIFEST = {
 			params: [],
 		},
 		persona_patients: {
+			params: [],
+		},
+		portal_label_doctor: {
+			params: [],
+		},
+		portal_label_patient: {
+			params: [],
+		},
+		portal_label_secretary: {
 			params: [],
 		},
 		portal_login_desc_in: {
@@ -1873,6 +1906,21 @@ export const I18N_MANIFEST = {
 		"newConsultation.viewConsultation": {
 			params: [],
 		},
+		"newConsultation.menuPortalHome": {
+			params: [],
+		},
+		"newConsultation.menuPatients": {
+			params: [],
+		},
+		"newConsultation.menuReviewQueue": {
+			params: [],
+		},
+		"newConsultation.audioTestSilent": {
+			params: [],
+		},
+		"newConsultation.audioTestUnavailable": {
+			params: [],
+		},
 		"newConsultation.confirm": {
 			params: [],
 		},
@@ -2284,6 +2332,12 @@ export const I18N_MANIFEST = {
 			params: [],
 		},
 		"liveFlow.connectionStable": {
+			params: [],
+		},
+		"liveFlow.selfSuffix": {
+			params: [],
+		},
+		"liveFlow.consentRequiredHint": {
 			params: [],
 		},
 		"liveFlow.pickerDone": {
@@ -9249,6 +9303,7 @@ export const I18N_BASE_CATALOG = {
 	nav_consultations: "Consultations",
 	nav_doctor_login: "I am a doctor",
 	nav_doctor_portal: "Doctor portal",
+	nav_home: "Home",
 	nav_login: "Sign in",
 	nav_my_consultations: "My consultations",
 	nav_patient_login: "I am a patient",
@@ -9273,6 +9328,7 @@ export const I18N_BASE_CATALOG = {
 	notfound_cta: "Go to consultations",
 	notfound_title: "Page not found",
 	panel_group_account: "Account",
+	panel_group_care: "Care",
 	panel_group_assurance: "Assurance",
 	panel_group_concurrency: "Concurrency",
 	panel_group_console: "Console",
@@ -9309,6 +9365,15 @@ export const I18N_BASE_CATALOG = {
 	portal_login_heading_up: "Create patient account",
 	portal_login_meta_title: "Patient sign in | KTB Health",
 	portal_login_name: "Full name",
+	portal_label_doctor: "Doctor",
+	portal_label_secretary: "Secretary",
+	portal_label_patient: "Patient",
+	crumb_new: "New",
+	crumb_edit: "Edit",
+	crumb_review: "Review",
+	crumb_activity: "Activity",
+	crumb_consultations: "Consultations",
+	crumb_patients: "Patients",
 	step1_desc:
 		"Captures the consultation, only with consent: microphone, video call tab or a pasted transcript.",
 	step1_title: "Listens",

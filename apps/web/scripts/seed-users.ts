@@ -15,6 +15,10 @@
 //
 //   bun run db:seed                 # uses defaults below (workerd local D1)
 //   SEED_PASSWORD=… bun run db:seed # override the shared password
+//   bun run db:seed -- --demo       # also seed the walkthrough caseload
+//                                   # for admin@ktb.test: 10 synthetic
+//                                   # patients and 11 authored pt-BR
+//                                   # consultations (seed-demo-data.ts)
 //   bun run db:seed -- --sqlite     # dev:node target instead: the SQLite
 //                                   # file at DATABASE_URL (default
 //                                   # ./data/app.db), migrations applied
@@ -38,6 +42,8 @@ import { roles } from "@physal/framework/rbac-plugin/schema";
 import { writeRelationTuple } from "@physal/framework/rbac";
 import { inviteSecretary } from "@ktb/secretaries";
 import type { PatientAccessRelation } from "@ktb/patient-access/schema";
+
+import { DEMO_CONSULTATIONS, DEMO_PATIENTS } from "./seed-demo-data.ts";
 
 const PASSWORD = process.env.SEED_PASSWORD ?? "dev-password-123";
 const USERS = [
@@ -268,6 +274,94 @@ try {
 		grantedBy: ids["admin@ktb.test"],
 	});
 	console.log("[seed] validator@ktb.test has the eval-validator role");
+
+	// Walkthrough caseload (--demo / SEED_DEMO=1): populated patient and
+	// consultation lists for the admin doctor. Same raw-row + owner-tuple
+	// writes as the single demo consultation above, same deterministic
+	// extractor, synthetic=true throughout. Idempotent by patient name
+	// and by transcript content.
+	if (process.env.SEED_DEMO === "1" || process.argv.includes("--demo")) {
+		const adminId = ids["admin@ktb.test"];
+		const extractor = new HeuristicExtractor();
+		const patientIds = new Map<string, number>();
+		for (const p of DEMO_PATIENTS) {
+			const id = await ensurePatient(db, adminId, {
+				name: p.name,
+				email: p.email,
+				birthDate: p.birthDate,
+			});
+			await db
+				.update(patients)
+				.set({
+					gender: p.gender,
+					phone: p.phone,
+					preferredLanguage: "pt-BR",
+					addressLine: p.addressLine,
+					addressNumber: p.addressNumber,
+					district: p.district,
+					city: p.city,
+					state: p.state,
+					postalCode: p.postalCode.replace(/\D/g, ""),
+					country: "BR",
+					nationality: "BR",
+					motherName: p.motherName,
+					maritalStatus: p.maritalStatus,
+					emergencyContactName: p.emergencyContactName,
+					emergencyContactRelationship: p.emergencyContactRelationship,
+					emergencyContactPhone: p.emergencyContactPhone,
+					synthetic: true,
+				})
+				.where(eq(patients.id, id));
+			patientIds.set(p.key, id);
+		}
+		let created = 0;
+		for (const c of DEMO_CONSULTATIONS) {
+			const consult = PTBR_CONSULTATIONS.find((x) => x.slug === c.slug)!;
+			const transcript = consult.turns
+				.map((t) => `${SPEAKER_LABEL[t.speaker]}: ${t.text}`)
+				.join("\n");
+			const [existing] = await db
+				.select({ id: consultations.id })
+				.from(consultations)
+				.where(and(eq(consultations.userId, adminId), eq(consultations.transcript, transcript)));
+			if (existing !== undefined) continue;
+			const at = new Date();
+			at.setDate(at.getDate() - c.daysAgo);
+			at.setHours(c.hour, c.minute, 0, 0);
+			const [row] = await db
+				.insert(consultations)
+				.values({
+					userId: adminId,
+					patientId: patientIds.get(c.patient)!,
+					transcript,
+					anamnesis: JSON.stringify(await extractor.extract(transcript)),
+					engine: extractor.name,
+					source: "browser",
+					status: "done",
+					consentAt: at,
+					synthetic: true,
+					...(c.transcriptReviewed
+						? {
+								transcriptReviewedAt: new Date(at.getTime() + 20 * 60_000),
+								transcriptReviewedBy: adminId,
+							}
+						: {}),
+					createdAt: at,
+				})
+				.returning({ id: consultations.id });
+			await writeRelationTuple(db, {
+				objectType: "consultation",
+				objectId: String(row!.id),
+				relation: "owner",
+				subjectKind: "user",
+				subjectId: adminId,
+			});
+			created++;
+		}
+		console.log(
+			`[seed] demo caseload for admin@ktb.test: ${DEMO_PATIENTS.length} patients, ${created} new consultation(s)`,
+		);
+	}
 
 	console.log(`[seed] password for all: ${PASSWORD}`);
 } finally {

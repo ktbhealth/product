@@ -1157,6 +1157,8 @@ export function NewConsultationPage({
 		networkStatus: lf.networkStatus,
 		encryption: lf.encryption,
 		connectionStable: lf.connectionStable,
+		selfSuffix: lf.selfSuffix,
+		consentRequiredHint: lf.consentRequiredHint,
 	};
 	const liveLabels: Partial<LiveConsultationLabels> = {
 		live: lf.live,
@@ -1476,10 +1478,10 @@ export function NewConsultationPage({
 				await new Promise((r) => setTimeout(r, 80));
 			}
 			if (peak < 0.015) {
-				showToast({ text: "Audio test failed — no sound detected. Check your microphone." });
+				showToast({ text: nc.audioTestSilent });
 			}
 		} catch {
-			showToast({ text: "Audio test failed — microphone unavailable or permission denied." });
+			showToast({ text: nc.audioTestUnavailable });
 		} finally {
 			stream?.getTracks().forEach((track) => track.stop());
 			void audioCtx?.close();
@@ -1639,16 +1641,16 @@ export function NewConsultationPage({
 				<DropdownMenuSeparator />
 				<DropdownMenuGroup>
 					<DropdownMenuItem onClick={() => void navigate({ to: portalPath("") })}>
-						Portal home
+						{nc.menuPortalHome}
 					</DropdownMenuItem>
 					<DropdownMenuItem onClick={() => void navigate({ to: portalPath("/patients") })}>
-						Patients
+						{nc.menuPatients}
 					</DropdownMenuItem>
 					<DropdownMenuItem onClick={() => void navigate({ to: portalPath("/consultations") })}>
-						Consultations
+						{t.detail.back}
 					</DropdownMenuItem>
 					<DropdownMenuItem onClick={() => void navigate({ to: portalPath("/review") })}>
-						Review queue
+						{nc.menuReviewQueue}
 					</DropdownMenuItem>
 				</DropdownMenuGroup>
 			</DropdownMenuContent>

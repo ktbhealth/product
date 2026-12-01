@@ -440,6 +440,7 @@ export const patientPortalPagesPlugin = definePlugin({
 });
 
 export const patientPortalChromePlugin = definePlugin({
+	i18nKeys: { labels: { "/portal/patient": "nav_home" } },
 	id: "patient-portal.chrome",
 	meta: { keywords: ["patient-portal", "ui", "patient"] },
 	requiredDeps: [patientPortalInstancePlugin.id],
